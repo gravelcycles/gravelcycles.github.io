@@ -1,7 +1,7 @@
 // Europe in motion: every timed train at its scheduled position for one day.
-import{CATEGORY_LABELS,PASS_LABELS,tripInfo,clockLabel,clockName,clockUtcOffset}from'./explore-data.js?v=14a270392708fc8e';
-import{solarInstant,sinElevation,lightBand,darkness}from'./explore-sun.js?v=14a270392708fc8e';
-import{fillDaySelect,selectFastest,esc,fmt}from'./explore-ui.js?v=14a270392708fc8e';
+import{CATEGORY_LABELS,PASS_LABELS,tripInfo,clockLabel,clockName,clockUtcOffset}from'./explore-data.js?v=aa8b0a5e0eaaad92';
+import{solarInstant,sinElevation,lightBand,darkness}from'./explore-sun.js?v=aa8b0a5e0eaaad92';
+import{fillDaySelect,selectFastest,esc,fmt}from'./explore-ui.js?v=aa8b0a5e0eaaad92';
 
 const $=id=>document.getElementById(id);
 const RAD=Math.PI/180,KM_PER_WORLD=40075.016/256,TRAIL=10,MAX_ACTIVE=60000;

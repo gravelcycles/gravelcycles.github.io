@@ -111,8 +111,18 @@ export class RailR2{
   }
 
   // The verified bytes of one rail object, as fetched (gzip stays compressed).
+  // A start-up projection fetched by hash while the inventory loaded (railR2Live, /current.json
+  // startup): adopted only when this week's inventory names exactly that path and hash.
+  adoptPrefetch(prefetch){
+    if(prefetch&&this.pointer.objects[prefetch.path]?.sha256===prefetch.sha256)this.prefetched=prefetch;
+    return this;
+  }
   async bytes(path,{signal}={}){
     const info=this.info(path);
+    if(this.prefetched?.path===path&&this.prefetched.sha256===info.sha256){
+      const early=await this.prefetched.promise;
+      if(early&&await sha256Hex(early,this.subtle)===info.sha256)return early;
+    }
     let why=this.refusing()?'worker_refusing':null;
     if(!this.refusing()){
       try{return await this.limit(()=>this._verified(this.workerURL(path),info.sha256,path,'worker',{signal}));}
@@ -133,6 +143,18 @@ export class RailR2{
       catch(error){if(signal?.aborted)throw error;throw this._unavailable(path,'lite_failed');}
       this._degrade('lite',path,why);
       return bytes;
+    }
+    // A week product the Pages tree also carries at its own path (the route-finder timetable,
+    // border links, the start-up projection; never data/, which a pointer site does not hold):
+    // used only when its bytes have exactly the hash this week's inventory names, so the page's
+    // copy serves while the Worker refuses and another week's copy is never mixed in
+    // (docs/fast-release/DC_INTERFACE_CONTRACT.md, section 4).
+    if(!path.startsWith('data/')){
+      try{
+        const bytes=await this._verified(new URL(path,this.pagesBase).href,info.sha256,path,'pages',{signal});
+        this._degrade('lite',path,why);
+        return bytes;
+      }catch(error){if(signal?.aborted)throw error;}
     }
     throw this._unavailable(path,this.refusing()?'worker_refusing':'failed');
   }
@@ -210,14 +232,76 @@ export async function railR2FromBootstrap(pointer,{pagesBase,fetchImpl=globalThi
   if(!validBootstrapPointer(pointer))throw new Error('invalid rail bootstrap pointer');
   const workerInventory=`${pointer.worker}/d/rail/${pointer.manifestSha256}/assets-${pointer.inventory.sha256}.json.gz`;
   const liteInventory=new URL('assets/rail-lite/inventory.json.gz',pagesBase).href;
-  const bytes=await verifiedFrom([workerInventory,liteInventory],pointer.inventory.sha256,fetchImpl,subtle);
+  return sourceFromInventory(pointer.worker,pointer.manifestSha256,pointer.inventory.sha256,[workerInventory,liteInventory],
+    pointer.fallback,{pagesBase,fetchImpl,subtle,now,limit});
+}
+
+async function sourceFromInventory(worker,manifestSha256,inventorySha256,urls,fallback,{pagesBase,fetchImpl,subtle,now,limit,keepLite=row=>true}){
+  const bytes=await verifiedFrom(urls,inventorySha256,fetchImpl,subtle);
   const inventory=JSON.parse(new TextDecoder().decode(await gunzip(bytes)));
-  if(inventory?.kind!=='rail_r2_inventory'||inventory.manifestSha256!==pointer.manifestSha256||!Array.isArray(inventory.objects))throw new Error('invalid rail inventory');
+  if(inventory?.kind!=='rail_r2_inventory'||inventory.manifestSha256!==manifestSha256||!Array.isArray(inventory.objects))throw new Error('invalid rail inventory');
   const objects={};
   for(const row of inventory.objects)objects[row.path]={sha256:row.sha256,bytes:row.bytes};
-  if(objects['data/manifest.json']?.sha256!==pointer.manifestSha256)throw new Error('inventory names another manifest');
-  return new RailR2({kind:'rail_r2_pointer',worker:pointer.worker,manifestSha256:pointer.manifestSha256,objects,
-    fallback:pointer.fallback.map(row=>({path:row.path,sha256:row.sha256}))},{pagesBase,fetchImpl,subtle,...(now?{now}:{}),...(limit?{limit}:{})});
+  if(objects['data/manifest.json']?.sha256!==manifestSha256)throw new Error('inventory names another manifest');
+  return new RailR2({kind:'rail_r2_pointer',worker,manifestSha256,objects,
+    fallback:fallback.filter(row=>keepLite(row,objects)).map(row=>({path:row.path,sha256:row.sha256}))},{pagesBase,fetchImpl,subtle,...(now?{now}:{}),...(limit?{limit}:{})});
+}
+
+// The live week from the Worker (fast-release plan, step 3): /current.json names
+// the current rail manifest, its revision (the inventory SHA-256 of the live
+// composition) and its data contract, read from the same served-set snapshot
+// that gates objects. A data release then needs no Pages push.
+export const SUPPORTED_CONTRACTS=[1];
+export const CURRENT_TIMEOUT_MS=3000;
+
+// The Worker's current week, or null: a refusal (503 while the served set is
+// unreadable), a non-JSON or malformed answer, a timeout, or a contract this
+// viewer cannot read. Null always means "keep the week this page names".
+export async function liveCurrent(worker,{fetchImpl=globalThis.fetch?.bind(globalThis),timeout=CURRENT_TIMEOUT_MS}={}){
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),timeout):null;
+  try{
+    const response=await fetchImpl(`${worker}/current.json`,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller?.signal});
+    if(!response.ok)return null;
+    const current=await response.json();
+    if(current?.kind!=='rail_r2_current'||!SHA.test(current.railManifest||'')||!SHA.test(current.revision||''))return null;
+    if(!SUPPORTED_CONTRACTS.includes(current.contract))return null;
+    return current;
+  }catch{return null;}
+  finally{if(timer)clearTimeout(timer);}
+}
+
+// The source to install: the Worker's live revision when it differs from the
+// page's bootstrap pointer and its inventory loads and verifies, else the
+// page's own week (fetched in parallel, so an unchanged week costs no extra
+// round trip). The live inventory has no Pages copy; lite copies are kept only
+// for objects whose hash the live inventory still names.
+export const STARTUP_PATH='assets/startup/manifest.json';
+// The start-up projection /current.json names (DC contract, section 3), fetched by hash at once,
+// so first paint costs no round trip after the inventory. Null when absent or malformed; a
+// failed read is null too, and the normal read then runs.
+export function startupPrefetch(worker,startup,fetchImpl){
+  if(!startup||startup.path!==STARTUP_PATH||!SHA.test(startup.sha256||'')||!Number.isInteger(startup.bytes))return null;
+  const promise=fetchImpl(`${worker}/o/${startup.sha256}`,{mode:'cors',credentials:'omit'})
+    .then(response=>response.ok?response.arrayBuffer():null).catch(()=>null);
+  return{path:STARTUP_PATH,sha256:startup.sha256,promise};
+}
+
+export async function railR2Live(pointer,options={}){
+  if(!validBootstrapPointer(pointer))throw new Error('invalid rail bootstrap pointer');
+  const fetchImpl=options.fetchImpl||globalThis.fetch?.bind(globalThis);
+  const own=railR2FromBootstrap(pointer,{...options,fetchImpl});own.catch(()=>{});
+  const live=await liveCurrent(pointer.worker,{fetchImpl,...(options.currentTimeout?{timeout:options.currentTimeout}:{})});
+  const prefetch=live?startupPrefetch(pointer.worker,live.startup,fetchImpl):null;
+  if(live&&(live.railManifest!==pointer.manifestSha256||live.revision!==pointer.inventory.sha256)){
+    try{
+      return (await sourceFromInventory(pointer.worker,live.railManifest,live.revision,
+        [`${pointer.worker}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`],pointer.fallback,
+        {...options,fetchImpl,subtle:options.subtle||globalThis.crypto?.subtle,keepLite:(row,objects)=>objects[row.path]?.sha256===row.sha256}))
+        .adoptPrefetch(prefetch);
+    }catch{/* keep the page's week */}
+  }
+  return (await own).adoptPrefetch(prefetch);
 }
 
 export function installRailR2(source){active=source;return source;}

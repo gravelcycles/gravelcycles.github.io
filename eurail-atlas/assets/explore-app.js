@@ -1,6 +1,6 @@
-import{loadExplore,makeStationSearch}from'./explore-data.js?v=14a270392708fc8e';
-import{css,fmt,esc,exploreHash,holdSectionInView}from'./explore-ui.js?v=14a270392708fc8e';
-import{makeLabels}from'./explore-labels.js?v=14a270392708fc8e';
+import{loadExplore,makeStationSearch}from'./explore-data.js?v=aa8b0a5e0eaaad92';
+import{css,fmt,esc,exploreHash,holdSectionInView}from'./explore-ui.js?v=aa8b0a5e0eaaad92';
+import{makeLabels}from'./explore-labels.js?v=aa8b0a5e0eaaad92';
 
 const $=id=>document.getElementById(id);
 const VIEWS=['motion','reach','speed','more'];
@@ -86,7 +86,7 @@ async function main(){
 
   async function view(name){
     if(views[name])return views[name];
-    const module=await import(name==='motion'?'./explore-motion.js?v=14a270392708fc8e':name==='reach'?'./explore-reach.js?v=14a270392708fc8e':name==='speed'?'./explore-speed.js?v=14a270392708fc8e':'./explore-more.js?v=14a270392708fc8e');
+    const module=await import(name==='motion'?'./explore-motion.js?v=aa8b0a5e0eaaad92':name==='reach'?'./explore-reach.js?v=aa8b0a5e0eaaad92':name==='speed'?'./explore-speed.js?v=aa8b0a5e0eaaad92':'./explore-more.js?v=aa8b0a5e0eaaad92');
     return views[name]=module.create(ctx);
   }
   let stopSectionHold=null,routeTicket=0;

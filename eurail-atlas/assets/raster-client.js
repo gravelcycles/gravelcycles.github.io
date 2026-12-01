@@ -1,9 +1,10 @@
+import{cappedPixelRatio}from'./canvas-budget.js?v=aa8b0a5e0eaaad92';
 // Software rasterization stays off the input/animation thread. The main thread
 // presents a completed bitmap; it retains the original geometry for picking.
 export class RasterClient{
   constructor(canvas,{onFrame=()=>{},onBitmap=null,onError=()=>{},canPresent=()=>true,allowIntermediate=()=>false,workerFactory}={}){
     this.canvas=canvas;this.onFrame=onFrame;this.onBitmap=onBitmap;this.onError=onError;this.canPresent=canPresent;this.allowIntermediate=allowIntermediate;this.pending=null;this.active=null;this.sequence=0;this.ready=false;this.destroyed=false;this.sentEpoch=null;this.staticSent=new Map();
-    const create=workerFactory||(()=>{const url=new URL('./raster-worker.js?v=14a270392708fc8e',import.meta.url);url.search=new URL(import.meta.url).search;return new Worker(url,{type:'module',name:'rail-atlas-raster'});});
+    const create=workerFactory||(()=>{const url=new URL('./raster-worker.js?v=aa8b0a5e0eaaad92',import.meta.url);url.search=new URL(import.meta.url).search;return new Worker(url,{type:'module',name:'rail-atlas-raster'});});
     this.worker=create();
     try{this.context=canvas.getContext('bitmaprenderer');}catch{}
     if(!this.context){this.context=canvas.getContext('2d');this.drawImage=true;}
@@ -16,7 +17,7 @@ export class RasterClient{
   paint(view,pixels,{styleKey='',baseKey='',basePixels=null,baseFrequencies=null,localThreshold=false,minimum=0,reviewOn=false,highlights=[],metadata=null,staticLayer=null,edges=true}={}){
     if(this.destroyed||!this.scene)return null;
     if(!(view.width>0&&view.height>0&&Number.isFinite(view.width)&&Number.isFinite(view.height)))return null;
-    const id=++this.sequence,dpr=Math.min(view.dpr||1,Math.sqrt(6000000/(view.width*view.height)),8192/view.width,8192/view.height);
+    const id=++this.sequence,dpr=Math.min(view.dpr||1,cappedPixelRatio(view.width,view.height,view.dpr||1));
     this.pending={id,view:{...view,dpr},pixels,styleKey,baseKey,basePixels,baseFrequencies,localThreshold,minimum,reviewOn,highlights,metadata,staticLayer,edges,scene:this.scene,requestedAt:performance.now()};
     this.pump();return id;
   }

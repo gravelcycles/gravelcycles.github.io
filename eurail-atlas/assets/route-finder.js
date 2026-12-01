@@ -4,6 +4,9 @@
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
+import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=aa8b0a5e0eaaad92';
+
+import{activeRailR2}from'./rail-r2.js?v=aa8b0a5e0eaaad92';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -27,12 +30,16 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL('./route-finder-worker.js?v=14a270392708fc8e',import.meta.url);url.search=new URL(import.meta.url).search;
+    const url=new URL('./route-finder-worker.js?v=aa8b0a5e0eaaad92',import.meta.url);url.search=new URL(import.meta.url).search;
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
     const base=new URL('./route-finder/',import.meta.url).href;
-    waiting.set(0,{resolve(){},reject(){}});worker.postMessage({id:0,method:'init',args:[base]});
+    // On an R2 site the timetable files come from the installed rail source
+    // (hash-checked against the week's inventory), so a week that went live
+    // without a Pages push is searched, not the page's older copy.
+    const source=activeRailR2(),rail=source?{pointer:source.pointer,pagesBase:source.pagesBase}:null;
+    waiting.set(0,{resolve(){},reject(){}});worker.postMessage({id:0,method:'init',args:[base,rail]});
   }
   const id=++sequence;return new Promise((resolve,reject)=>{waiting.set(id,{resolve,reject});worker.postMessage({id,method,args});});
 }
@@ -42,7 +49,7 @@ const toShared=(summary,country,d,minutes)=>minutes-((summary.clock.countryOffse
 
 // api (from app.js): {panel, body, drawTrip(legs, journey), clearTrip(), saveTrip(trip|null), toast(text), coverage()}
 export function createTripPlanner(api){
-  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=14a270392708fc8e',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
+  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=aa8b0a5e0eaaad92',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
   const root=api.body;let summary=null,opening=null,last=null,shown=[],selected=-1,pendingPrefill=null;
   const $=id=>root.querySelector('#'+id);
   const fields={from:null,to:null};
@@ -447,7 +454,7 @@ export function createTripPlanner(api){
     if(result.lastDate)items.push('This is the last date of the timetable week: journeys continuing into the next day end at midnight of the week.');
     $('tripNotices').innerHTML=gapButton+(items.length?`<h4>Not included in this search</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`:'');
     $('tripNotices').querySelector('[data-trip-gap]')?.addEventListener('click',()=>{api.drawGap?.({points:gap.points,from:gap.from.name,to:gap.to.name});
-      if(matchMedia('(max-width:600px)').matches)api.showMap?.('Gap in this week\'s timetable');});
+      if(matchMedia(MOBILE_LAYOUT).matches)api.showMap?.('Gap in this week\'s timetable');});
     $('tripNotices').querySelector('[data-trip-coverage]')?.addEventListener('click',()=>api.coverage?.());
   }
   function page(direction){

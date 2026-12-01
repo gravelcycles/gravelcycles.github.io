@@ -1,5 +1,5 @@
-import{selectedDays,escapeHTML as esc,formatNumber as fmt,normalize,serviceVisible,effectivePass,threshold}from'./atlas-core.js?v=14a270392708fc8e';
-import{contextSelectionKey,contextCountryVisible,restoreContextFocus}from'./context-scope.js?v=14a270392708fc8e';
+import{selectedDays,escapeHTML as esc,formatNumber as fmt,normalize,serviceVisible,effectivePass,threshold}from'./atlas-core.js?v=aa8b0a5e0eaaad92';
+import{contextSelectionKey,contextCountryVisible,restoreContextFocus}from'./context-scope.js?v=aa8b0a5e0eaaad92';
 
 export function relevantTransfers(summary,view){
   const{zoom,bounds,dates,day='all',sources=null,mode='frequency',schematic=true,representedInMainServiceLayer=[]}=view;
@@ -56,7 +56,7 @@ export function transferHTML(row,day='all',dates=row.dates||[]){
 }
 
 export function setupOperatingTransfers({getManifest,getState,getDates,getView,getMap,load,onOpen=()=>{},isFocused=()=>false}){
-  const host=document.querySelector('.map-notices'),filters=document.querySelector('.inspection-filter');if(!host||!filters)return{refresh(){},hide(){}};
+  const host=document.querySelector('.context-panels')||document.querySelector('.map-notices'),filters=document.querySelector('.inspection-filter');if(!host||!filters)return{refresh(){},hide(){}};
   const chip=document.createElement('button');chip.type='button';chip.id='operatingTransfersToggle';chip.className='inline-button operating-transfers-trigger';chip.hidden=true;chip.setAttribute('aria-controls','operatingTransfersPanel');chip.setAttribute('aria-expanded','false');chip.textContent='Replacement connection details ↗';
   const panel=document.createElement('section');panel.id='operatingTransfersPanel';panel.className='service-context-panel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','operatingTransfersTitle');panel.innerHTML='<button class="close-button" aria-label="Close connecting bus information">×</button><h3 id="operatingTransfersTitle">Connecting replacement buses</h3><p>Dashed lines retain temporary replacement-bus connections between documented calling points. They are schematic; the road route is unknown. No bus is counted as a train. These additional connections have no recorded pass or fee eligibility and are hidden when Eurail inclusion is selected. Check boarding locations, pass acceptance and ticket or reservation requirements with the operator.</p><label for="operatingTransfersFilter">Filter stops, line or operator</label><input id="operatingTransfersFilter" type="search" placeholder="Find a replacement connection" style="width:100%;margin:6px 0;padding:8px"><button id="operatingTransfersAll" type="button" hidden>Show all connections in view</button><p id="operatingTransfersSummary"></p><div id="operatingTransfersContent" aria-live="polite"></div>';
   filters.append(chip);host.append(panel);const close=panel.querySelector('button'),content=panel.querySelector('#operatingTransfersContent'),filter=panel.querySelector('#operatingTransfersFilter'),all=panel.querySelector('#operatingTransfersAll'),summary=panel.querySelector('#operatingTransfersSummary');

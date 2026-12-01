@@ -1,4 +1,4 @@
-import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=14a270392708fc8e';
+import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=aa8b0a5e0eaaad92';
 
 // The data worker's rail source reports lite reads here: kept as a page-side
 // flag (for a notice set up later) and dispatched as the same DEGRADED_EVENT
@@ -10,12 +10,12 @@ export function relayRailDegraded(detail){
   relayedLite??=detail;
   try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch{}
 }
-import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=14a270392708fc8e';
-import{decodeJSONBytes}from'./data-codec.js?v=14a270392708fc8e';
-import{queryStationPanelJourneys}from'./station-panel.js?v=14a270392708fc8e';
-import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=14a270392708fc8e';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=14a270392708fc8e';
-import{applyRemoteMeter}from'./net-meter.js?v=14a270392708fc8e';
+import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=aa8b0a5e0eaaad92';
+import{decodeJSONBytes}from'./data-codec.js?v=aa8b0a5e0eaaad92';
+import{queryStationPanelJourneys}from'./station-panel.js?v=aa8b0a5e0eaaad92';
+import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=aa8b0a5e0eaaad92';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=aa8b0a5e0eaaad92';
+import{applyRemoteMeter}from'./net-meter.js?v=aa8b0a5e0eaaad92';
 
 function aborted(){return new DOMException('Data request cancelled','AbortError');}
 let loaderSequence=0;
@@ -35,7 +35,7 @@ export function createPageHydrator(load,process){
 export class AtlasDataLoader{
   constructor({workerFactory}={}){
     this.workerFactory=workerFactory||(()=>{
-      const url=new URL('./data-worker.js?v=14a270392708fc8e',import.meta.url);
+      const url=new URL('./data-worker.js?v=aa8b0a5e0eaaad92',import.meta.url);
       url.search=new URL(import.meta.url).search;
       return new Worker(url,{type:'module',name:'rail-atlas-data'});
     });

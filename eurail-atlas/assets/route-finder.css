@@ -61,7 +61,8 @@
 /* Phones: the sheet covers the map, so a chosen journey has a button to see it,
    and the map a chip back to the results (#tripReturn). */
 .trip-show-map{display:none;width:100%;min-height:44px;margin-top:10px}
-@media (max-width:600px){.trip-show-map{display:block}}
+/* The phone layout of mobile-sheets.js (MOBILE_LAYOUT), where the panel is a full-screen sheet. */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){.trip-show-map{display:block}}
 .trip-loading{display:grid;gap:4px;margin:-6px 0 12px;font-size:12px;color:var(--ink-soft)}
 .trip-loading .loading-track{display:block;height:4px;border-radius:2px;background:#e3e9e5;overflow:hidden}
 .trip-loading .loading-track i{display:block;height:100%;width:0;background:var(--route,#173f3b);transition:width .3s}

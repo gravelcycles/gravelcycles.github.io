@@ -1,5 +1,5 @@
-import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=14a270392708fc8e';
-import{contextCountryVisible}from'./context-scope.js?v=14a270392708fc8e';
+import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=aa8b0a5e0eaaad92';
+import{contextCountryVisible}from'./context-scope.js?v=aa8b0a5e0eaaad92';
 
 // Reviewed links between adjacent border stations. Each national timetable
 // ends the train at its own border station and neither publishes the leg in
@@ -61,7 +61,7 @@ export function setupBorderLinks({getManifest,getState,getDates,getView,getMap,l
   function chrome(){
     // The details use the app's own context panel: the rail canvas is drawn
     // above Leaflet's popup pane.
-    if(key||!globalThis.document)return;const legend=document.getElementById('mapLegend'),host=document.querySelector('.map-notices');
+    if(key||!globalThis.document)return;const legend=document.getElementById('mapLegend'),host=document.querySelector('.context-panels')||document.querySelector('.map-notices');
     if(legend){key=document.createElement('div');key.className='closure-key';key.id='borderLinkKey';key.hidden=true;key.innerHTML='<i style="border-top:3px dashed #6a4c93"></i>'+esc(BORDER_LINK_LABEL);legend.appendChild(key);}
     if(!host)return;
     panel=document.createElement('section');panel.id='borderLinksPanel';panel.className='service-context-panel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','borderLinksTitle');
