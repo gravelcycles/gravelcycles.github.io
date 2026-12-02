@@ -2,10 +2,10 @@
 // reads only the chunks that hold a call at the station, by HTTP range from one
 // blob, instead of every journey part that touches it. The index is valid only
 // beside the delivery it names; anything else falls back to the journey parts.
-import{decodeJSONBytes}from'./data-codec.js?v=28e5baf0e1e6453d';
-import{uiAssetURL,uiAssetURLIfPresent}from'./ui-assets.js?v=28e5baf0e1e6453d';
-import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=28e5baf0e1e6453d';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=28e5baf0e1e6453d';
+import{decodeJSONBytes}from'./data-codec.js?v=48f71be864355d71';
+import{uiAssetURL,uiAssetURLIfPresent}from'./ui-assets.js?v=48f71be864355d71';
+import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=48f71be864355d71';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=48f71be864355d71';
 
 export const STATION_PANEL_KIND='station_panel_journey_index';
 // The index: null when the page's map names none. The blob is required once an index names it.

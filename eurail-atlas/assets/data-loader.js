@@ -1,5 +1,5 @@
-import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=28e5baf0e1e6453d';
-import{uiAssetURL,uiAssetMap}from'./ui-assets.js?v=28e5baf0e1e6453d';
+import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=48f71be864355d71';
+import{uiAssetURL,uiAssetMap}from'./ui-assets.js?v=48f71be864355d71';
 
 // The data worker's rail source reports lite reads here: kept as a page-side
 // flag (for a notice set up later) and dispatched as the same DEGRADED_EVENT
@@ -11,12 +11,12 @@ export function relayRailDegraded(detail){
   relayedLite??=detail;
   try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch{}
 }
-import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=28e5baf0e1e6453d';
-import{decodeJSONBytes}from'./data-codec.js?v=28e5baf0e1e6453d';
-import{queryStationPanelJourneys}from'./station-panel.js?v=28e5baf0e1e6453d';
-import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=28e5baf0e1e6453d';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=28e5baf0e1e6453d';
-import{applyRemoteMeter}from'./net-meter.js?v=28e5baf0e1e6453d';
+import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=48f71be864355d71';
+import{decodeJSONBytes}from'./data-codec.js?v=48f71be864355d71';
+import{queryStationPanelJourneys}from'./station-panel.js?v=48f71be864355d71';
+import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=48f71be864355d71';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=48f71be864355d71';
+import{applyRemoteMeter}from'./net-meter.js?v=48f71be864355d71';
 
 function aborted(){return new DOMException('Data request cancelled','AbortError');}
 let loaderSequence=0;
@@ -36,7 +36,7 @@ export function createPageHydrator(load,process){
 export class AtlasDataLoader{
   constructor({workerFactory}={}){
     this.workerFactory=workerFactory||(()=>{
-      const url=new URL(uiAssetURL('./data-worker.js?v=28e5baf0e1e6453d',import.meta.url));
+      const url=new URL(uiAssetURL('./data-worker.js?v=48f71be864355d71',import.meta.url));
       return new Worker(url,{type:'module',name:'rail-atlas-data'});
     });
     this.pending=new Map();this.sequence=0;this.loaderId=++loaderSequence;this.started=false;this.worker=null;

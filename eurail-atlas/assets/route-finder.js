@@ -1,15 +1,15 @@
-import{uiAssetURL}from'./ui-assets.js?v=28e5baf0e1e6453d';
+import{uiAssetURL}from'./ui-assets.js?v=48f71be864355d71';
 // "Plan a trip": the route finder panel. Loaded on demand when the panel
 // first opens; its timetable (assets/route-finder/, rail_data/route_finder.py)
 // is read and searched in route-finder-worker.js. The panel says what it
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
-import{dayPasses}from'./route-finder-passes.js?v=28e5baf0e1e6453d';
-import{tripSummary}from'./trip-days.js?v=28e5baf0e1e6453d';
-import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=28e5baf0e1e6453d';
+import{dayPasses}from'./route-finder-passes.js?v=48f71be864355d71';
+import{tripSummary}from'./trip-days.js?v=48f71be864355d71';
+import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=48f71be864355d71';
 
-import{activeRailR2}from'./rail-r2.js?v=28e5baf0e1e6453d';
+import{activeRailR2}from'./rail-r2.js?v=48f71be864355d71';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -33,7 +33,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=28e5baf0e1e6453d',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=48f71be864355d71',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
@@ -52,7 +52,7 @@ const toShared=(summary,country,d,minutes)=>minutes-((summary.clock.countryOffse
 
 // api (from app.js): {panel, body, drawTrip(legs, journey), clearTrip(), saveTrip(trip|null), toast(text), coverage()}
 export function createTripPlanner(api){
-  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=28e5baf0e1e6453d',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
+  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=48f71be864355d71',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
   const root=api.body;let summary=null,opening=null,last=null,shown=[],selected=-1,pendingPrefill=null;
   const $=id=>root.querySelector('#'+id);
   const fields={from:null,to:null};
@@ -233,7 +233,7 @@ export function createTripPlanner(api){
      const ends=new Set([...stationsOf(fields.from),...stationsOf(fields.to)]);if(list.some(v=>v.place&&stationsOf(v.place).some(i=>ends.has(i)))){status('A stop on the way cannot be the From or To.');return;}}
     if(!q&&$('tripHours').value==='custom'){const w=dayChoices().travelWindow;if(!(w.start<w.end)){status('Travel hours: the earliest departure must be before the latest arrival (hours across midnight are not offered).');return;}}
     q=q||query();
-    status('Searching…');if(!extend){$('tripResults').innerHTML='';$('tripNotices').innerHTML='';$('tripPaging').hidden=true;}selected=-1;api.clearTrip();
+    status('Searching…');if(!extend){$('tripResults').innerHTML='';if($('tripIdeas')){$('tripIdeas').hidden=true;$('tripIdeas').dataset.state='';}$('tripNotices').innerHTML='';$('tripPaging').hidden=true;}selected=-1;api.clearTrip();
     const before=extend&&last?last.journeys:[];
     const started=performance.now();
     try{const result=await call('route',q);
@@ -325,6 +325,7 @@ export function createTripPlanner(api){
       if(list.children[i]!==li)list.insertBefore(li,list.children[i]||null);
     });
     for(const li of existing.values())li.remove();
+    ideasBox(result);
     selected=openKey?[...list.children].findIndex(li=>li.dataset.key===openKey):-1;
     // The open journey was replaced (a later departure with the same arrival): clear its drawing too.
     if(openKey&&selected<0)api.clearTrip();
@@ -428,6 +429,33 @@ export function createTripPlanner(api){
           <small>arrive ${night.arrLocal.clock} · next train ${night.depLocal.clock}${plus({dayOffset:night.depLocal.dayOffset-night.arrLocal.dayOffset})}${night.minutes>LONG_STOP?` · long stop (${duration(night.minutes)})`:''} · there ${end.arrLocal.clock}${plus(end.arrLocal)} · ${end.changes} change${end.changes===1?'':'s'}</small>
           ${o.labels.length?`<span class="trip-badge">${o.labels.map(l=>NIGHT_LABELS[l]).join(', ')}</span>`:''}${o.current?'<small>shown</small>':''}</button>`;}).join('')+'</div>'+
       (r.stoppedEarly?'<p class="helper">The search stopped early to stay fast: more places may exist.</p>':'');
+  }
+  // Ideas for a multi-day answer (route-finder-service.js ideas): asked for with
+  // a button (a few searches), then up to three labelled whole journeys.
+  const IDEA_LABELS={fastest:'Fastest',fewest_changes:'Fewest changes',balanced_days:'Most even days'};
+  function ideasBox(result){
+    let box=$('tripIdeas');if(!box){box=document.createElement('div');box.id='tripIdeas';box.className='trip-ideas';$('tripResults').before(box);}
+    // Only when ideas() has something to search: a multi-day journey leaving at or after the requested time (UI review, 2 Dec 2026).
+    const q=result.query,multi=q.arriveBy==null&&!(q.via||[]).length&&result.journeys.some(j=>(j.days||[]).length>1&&j.dep>=q.depart);
+    const state=!multi?'none':result.ideas?'done':result.ideasLoading?'loading':'ask';
+    if(box.dataset.state===state&&box.dataset.answer===String(result.ms))return;
+    box.dataset.state=state;box.dataset.answer=String(result.ms);box.hidden=state==='none';
+    if(state==='none'){box.innerHTML='';return;}
+    if(state==='loading'){box.innerHTML='<p class="helper">Looking for ideas…</p>';return;}
+    if(state==='ask'){box.innerHTML='<button type="button" class="inline-button trip-ideas-ask">Ideas: other ways to split the days</button>';
+      box.querySelector('button').onclick=async()=>{const answer=result;answer.ideasLoading=true;ideasBox(answer);
+        try{answer.ideas=await call('ideas',answer.query,answer.journeys);}catch{answer.ideas={ideas:[],failed:true};}
+        answer.ideasLoading=false;if(last===answer)ideasBox(answer);};
+      return;}
+    const list=result.ideas.ideas||[];
+    if(!list.length){box.innerHTML=`<p class="helper">${result.ideas.failed?'Ideas could not be searched.':'No other ideas were found for this trip.'}</p>`;return;}
+    box.innerHTML='<p class="helper">Ideas, each a whole journey from this week\'s timetable:</p><div class="trip-night-chips">'+list.map((x,k)=>{const j=x.journey,days=j.days||[],nights=days.filter(d=>d.night).map(d=>d.night.city||d.night.station.name);
+      return`<button type="button" class="trip-night-chip" data-k="${k}"><strong>${x.labels.map(l=>IDEA_LABELS[l]).join(' · ')}</strong>
+        <small>${j.depLocal.clock}${plus(j.depLocal)} → ${j.arrLocal.clock}${plus(j.arrLocal)} · ${days.length} day${days.length===1?'':'s'} · longest ${duration(Math.max(...days.map(d=>d.minutes),0))} · ${j.changes} change${j.changes===1?'':'s'}</small>
+        ${nights.length?`<small>nights in ${esc(nights.join(', '))}</small>`:''}</button>`;}).join('')+'</div>'+(result.ideas.stoppedEarly?'<p class="helper">The search stopped early to stay fast: more ideas may exist.</p>':'');
+    box.querySelectorAll('.trip-night-chip').forEach(chip=>chip.onclick=()=>{const j=list[Number(chip.dataset.k)].journey;
+      let i=result.journeys.findIndex(x=>key(x)===key(j));if(i<0){result.journeys.push(j);}selected=-1;render(result);
+      const k=shown.findIndex(x=>key(x)===key(j));if(k>=0)choose(k);});
   }
   // Picking another place: that journey replaces this one in the list and opens.
   function swapJourney(from,to){

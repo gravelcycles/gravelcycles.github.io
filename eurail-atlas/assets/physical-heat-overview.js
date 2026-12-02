@@ -10,8 +10,8 @@
  * RailRenderer.setStaticLayer), beneath the sections, in the same frame as
  * them (docs/design/traffic-convergence.md, option A): there is no separate
  * overview canvas, worker or handoff any more. */
-import{FREQUENCY_COLORS}from'./atlas-core.js?v=28e5baf0e1e6453d';
-import{rgb}from'./rail-gpu.js?v=28e5baf0e1e6453d';
+import{FREQUENCY_COLORS}from'./atlas-core.js?v=48f71be864355d71';
+import{rgb}from'./rail-gpu.js?v=48f71be864355d71';
 
 export const PHYSICAL_OVERVIEW_FORMAT='rail-atlas-physical-heat-overview-v1';
 const invalid=message=>{throw new Error('Invalid Traffic overview'+(message?': '+message:''));};

@@ -3,11 +3,11 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=28e5baf0e1e6453d';
-import{latinSpellings}from'./transliterate.js?v=28e5baf0e1e6453d';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=28e5baf0e1e6453d';
-import{daylightWindow}from'./route-finder-sun.js?v=28e5baf0e1e6453d';
-import{splitDays}from'./trip-days.js?v=28e5baf0e1e6453d';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=48f71be864355d71';
+import{latinSpellings}from'./transliterate.js?v=48f71be864355d71';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=48f71be864355d71';
+import{daylightWindow}from'./route-finder-sun.js?v=48f71be864355d71';
+import{splitDays}from'./trip-days.js?v=48f71be864355d71';
 
 export const KIND='route_finder_timetable';
 // Extra searches one query may add for travel hours and a daily limit (AR3 I7).
@@ -278,6 +278,24 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       return list.filter(o=>o.current||o.labels.length);};
     let kept=label(options);if(kept.length<options.length)kept=label(kept);
     return{options:kept,stoppedEarly:budget.stopped};
+  }
+  // Ideas (owner, 1 Dec 2026: "it's ok if not all routes are the most
+  // efficient but just to give some more ideas"): for a multi-day answer, the
+  // whole journeys that are fastest, need the fewest changes and have the most
+  // even days, among the answer's journeys leaving at or after the requested
+  // time and the other places to spend the first night of its fastest
+  // multi-day journey (nightOptions, same budget). -> {ideas: [{labels, journey}],
+  // stoppedEarly}; one entry per journey, with every label it wins.
+  async function ideas(q,journeys){
+    requireBuilt();const from=journeys.filter(j=>q.arriveBy!=null||j.dep>=q.depart),multi=from.filter(j=>(j.days||[]).length>1);
+    if(!multi.length)return{ideas:[],stoppedEarly:false};
+    const base=multi.reduce((a,b)=>b.arr<a.arr?b:a),night=await nightOptions(q,base,0);
+    const pool=[...from,...night.options.filter(o=>!o.current).map(o=>o.journey)],longest=j=>Math.max(...(j.days||[{minutes:j.minutes}]).map(x=>x.minutes));
+    const best=(f,g)=>pool.reduce((a,b)=>f(b)<f(a)||f(b)===f(a)&&g(b)<g(a)?b:a);
+    const out=[];
+    for(const[label,j]of[['fastest',best(j=>j.arr,j=>j.trains)],['fewest_changes',best(j=>j.trains,j=>j.arr)],['balanced_days',best(longest,j=>j.arr)]]){
+      const same=out.find(x=>x.journey===j);if(same)same.labels.push(label);else out.push({labels:[label],journey:j});}
+    return{ideas:out,stoppedEarly:night.stoppedEarly};
   }
   // A daily limit (audit 2026-12, bug 3): the travel days of journey j end
   // where each day's limit runs out. The first day over the limit ends at the
@@ -706,6 +724,6 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
   async function stationIdsOf(indices){requireBuilt();const ids=await stationIds();return indices.map(i=>ids[i]);}
   async function journeyIds(patterns){requireBuilt();const ids=(await once('journey-ids',()=>json('journey-ids.json.gz'))).ids;return patterns.map(p=>ids[p]);}
 
-  return{open,prepare,searchStations,searchPlaces,resolveIds,route,sweep,legStops,nightOptions,tightenAll,busesAt,geometry,journeyIds,legIdentities,legPoints,warmDrawing,stationIdsOf,station:i=>{requireBuilt();return station(i);}};
+  return{open,prepare,searchStations,searchPlaces,resolveIds,route,sweep,legStops,nightOptions,ideas,tightenAll,busesAt,geometry,journeyIds,legIdentities,legPoints,warmDrawing,stationIdsOf,station:i=>{requireBuilt();return station(i);}};
 }
 

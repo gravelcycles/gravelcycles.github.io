@@ -120,3 +120,5 @@
 .trip-night-chip{display:grid;gap:2px;text-align:left;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;max-width:100%}
 .trip-night-chip small{color:var(--ink-soft)}
 .trip-night-chip.current{border-color:var(--trip-day,currentColor);cursor:default}
+.trip-ideas{display:grid;gap:4px;margin:0 0 8px}
+.trip-ideas-ask{justify-self:start}

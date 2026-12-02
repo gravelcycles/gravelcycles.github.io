@@ -1,5 +1,5 @@
-import{normalize}from'./atlas-core.js?v=28e5baf0e1e6453d';
-import{latinSpellings}from'./transliterate.js?v=28e5baf0e1e6453d';
+import{normalize}from'./atlas-core.js?v=48f71be864355d71';
+import{latinSpellings}from'./transliterate.js?v=48f71be864355d71';
 
 // Canonical places are a display/lookup layer. Journey calls and rail geometry
 // continue to use the original source station IDs and boarding locations.

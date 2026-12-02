@@ -1,4 +1,4 @@
-import{normalize,validMapLocation}from'./atlas-core.js?v=28e5baf0e1e6453d';
+import{normalize,validMapLocation}from'./atlas-core.js?v=48f71be864355d71';
 
 export function restoreContextFocus(chip){
   // Phone sheets clear background inertness in their hidden-state observer.
