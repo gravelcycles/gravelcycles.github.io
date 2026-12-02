@@ -1,5 +1,5 @@
-import{escapeHTML as esc}from'./atlas-core.js?v=48f71be864355d71';
-import{uiAssetURLIfPresent}from'./ui-assets.js?v=48f71be864355d71';
+import{escapeHTML as esc}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=0df7139e1d582466';
 
 // Explains withheld clock times for a source whose reviewed publication scope
 // does not include its individual timetable. `status` is the source's entry in

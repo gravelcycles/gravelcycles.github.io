@@ -1,7 +1,7 @@
 // The "How it works" opening of About names the service week and the number
 // of timetable sources. Both come from the delivery (its dates and manifest),
 // never from typed text, so a new week or a new source updates the guide.
-import{dateRangeLabels,formatNumber}from'./atlas-core.js?v=48f71be864355d71';
+import{dateRangeLabels,formatNumber}from'./atlas-core.js?v=f4fb0a853b0cc052';
 
 // "1–7 November 2026"; a week crossing a year already names both years.
 export function aboutWeekLabel(dates){

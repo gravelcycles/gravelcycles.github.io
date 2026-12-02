@@ -1,5 +1,5 @@
-import{validBusDocument}from'./bus-core.js?v=48f71be864355d71';
-import{safeBusBase}from'./bus-delivery.js?v=48f71be864355d71';
+import{validBusDocument}from'./bus-core.js?v=f8ee7ad568982a08';
+import{safeBusBase}from'./bus-delivery.js?v=8d3a72cd22288fc3';
 
 const limits=Object.freeze({wireBytes:512*1024,decodedBytes:4*1024*1024,rows:2048,vertices:12000});
 const hash=/^[a-f0-9]{64}$/,classes=new Set(['publisher_stop_chain','source_sampled_path','provider_nonliteral_unverified','schematic_missing','schematic_rejected','inferred_road']);

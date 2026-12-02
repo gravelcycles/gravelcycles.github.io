@@ -3,11 +3,11 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=48f71be864355d71';
-import{latinSpellings}from'./transliterate.js?v=48f71be864355d71';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=48f71be864355d71';
-import{daylightWindow}from'./route-finder-sun.js?v=48f71be864355d71';
-import{splitDays}from'./trip-days.js?v=48f71be864355d71';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=486174b43093ccf5';
+import{latinSpellings}from'./transliterate.js?v=5357c340306338b6';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=1b0be592e7b39650';
+import{daylightWindow}from'./route-finder-sun.js?v=d66fb4335e9a5663';
+import{splitDays}from'./trip-days.js?v=61e8863009f37e09';
 
 export const KIND='route_finder_timetable';
 // Extra searches one query may add for travel hours and a daily limit (AR3 I7).

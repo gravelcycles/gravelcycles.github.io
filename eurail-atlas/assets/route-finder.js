@@ -1,15 +1,15 @@
-import{uiAssetURL}from'./ui-assets.js?v=48f71be864355d71';
+import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
 // "Plan a trip": the route finder panel. Loaded on demand when the panel
 // first opens; its timetable (assets/route-finder/, rail_data/route_finder.py)
 // is read and searched in route-finder-worker.js. The panel says what it
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
-import{dayPasses}from'./route-finder-passes.js?v=48f71be864355d71';
-import{tripSummary}from'./trip-days.js?v=48f71be864355d71';
-import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=48f71be864355d71';
+import{dayPasses}from'./route-finder-passes.js?v=019f6a9ddd7ffb95';
+import{tripSummary}from'./trip-days.js?v=61e8863009f37e09';
+import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
 
-import{activeRailR2}from'./rail-r2.js?v=48f71be864355d71';
+import{activeRailR2}from'./rail-r2.js?v=85b95aca53f89a9d';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -33,7 +33,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=48f71be864355d71',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=a0f59971b5596eba',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
@@ -52,7 +52,7 @@ const toShared=(summary,country,d,minutes)=>minutes-((summary.clock.countryOffse
 
 // api (from app.js): {panel, body, drawTrip(legs, journey), clearTrip(), saveTrip(trip|null), toast(text), coverage()}
 export function createTripPlanner(api){
-  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=48f71be864355d71',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
+  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=25437b2e7d4d3159',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
   const root=api.body;let summary=null,opening=null,last=null,shown=[],selected=-1,pendingPrefill=null;
   const $=id=>root.querySelector('#'+id);
   const fields={from:null,to:null};
@@ -111,7 +111,8 @@ export function createTripPlanner(api){
       const same=li.querySelector(`button[data-act="${button.dataset.act}"]`);(same.disabled?li.querySelector('button[data-act="'+(button.dataset.act==='up'?'down':'up')+'"]'):same).focus();});
     $('tripWhen').onchange=()=>{const now=$('tripWhen').value==='now';$('tripDate').hidden=now;$('tripTime').hidden=now;};
     $('tripHours').onchange=()=>{const v=$('tripHours').value;$('tripHoursCustom').hidden=v!=='custom';$('tripMarginRow').hidden=v!=='daylight';};
-    $('tripForm').onsubmit=event=>{event.preventDefault();search();};
+    // On a touch screen, close the keyboard on search so the results get the whole sheet (owner, 2 Dec, iPhone).
+    $('tripForm').onsubmit=event=>{event.preventDefault();submits++;if(globalThis.matchMedia?.('(pointer:coarse)').matches)document.activeElement?.blur?.();search();};
     $('tripEarlier').onclick=()=>page(-1);$('tripLater').onclick=()=>page(1);
     $('tripSort').onchange=()=>{if(last)render(last);};
     $('tripMore').addEventListener('toggle',moreSummary);root.addEventListener('change',moreSummary);
@@ -537,10 +538,14 @@ export function createTripPlanner(api){
     search(q,direction);
   }
 
+  // open() focuses a field once the timetable summary is ready, which can take seconds on a phone: never after the
+  // person has searched or is already in a field meanwhile (a late focus reopened the keyboard after Find trains).
+  let submits=0;
+  function focusUnlessActed(el,before){const a=document.activeElement;if(el&&submits===before&&!(a&&api.panel.contains(a)&&a.matches('input,select,textarea,button')))el.focus();}
   async function open(prefill=null){
     if(!root.firstChild)shell();
     api.panel.hidden=false;
-    const input=$('trip-from');
+    const input=$('trip-from'),before=submits;
     try{await ready();}catch{return;}
     const trip=prefill||pendingPrefill;pendingPrefill=null;
     if(trip&&summary.state==='built'){
@@ -558,8 +563,8 @@ export function createTripPlanner(api){
       else if(trip.maxDay){const o=document.createElement('option');o.value=String(trip.maxDay);o.textContent=duration(trip.maxDay);$('tripMaxDay').append(o);$('tripMaxDay').value=o.value;}
       if(f.eurailOnly||f.noReservation||f.noSupplement||Number.isInteger(trip.maxChanges)||trip.minChange||trip.dayWindow||trip.maxDay)$('tripMore').open=true;
       moreSummary();
-      if(fields.from&&fields.to&&trip.search!==false)search();else(fields.from?$('trip-to'):input).focus();
-    }else if(!fields.from)input?.focus();
+      if(fields.from&&fields.to&&trip.search!==false)search();else focusUnlessActed(fields.from?$('trip-to'):input,before);
+    }else if(!fields.from)focusUnlessActed(input,before);
   }
   // Closing the panel stops filling the day (UI review, 1 Dec 2026): the worker is not kept busy for a hidden list.
   function close(){if(last){last.stopped=true;last.filling=false;}api.panel.hidden=true;api.clearTrip();api.saveTrip(null);}

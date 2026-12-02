@@ -4,7 +4,7 @@
 // "Ended" means the last service date is over everywhere in scope: the UTC
 // calendar date is past it (Europe's westernmost clocks are at UTC), so the
 // line never appears while that day is still running somewhere.
-import{dateRangeLabels}from'./atlas-core.js?v=48f71be864355d71';
+import{dateRangeLabels}from'./atlas-core.js?v=f4fb0a853b0cc052';
 
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 export function todayUTC(now=new Date()){return now.toISOString().slice(0,10);}

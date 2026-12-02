@@ -1,6 +1,6 @@
-import{BUS_LIMITS}from'./bus-core.js?v=48f71be864355d71';
-import{uiAssetURL}from'./ui-assets.js?v=48f71be864355d71';
-import{BusDataService}from'./bus-data-worker.js?v=48f71be864355d71';
+import{BUS_LIMITS}from'./bus-core.js?v=f8ee7ad568982a08';
+import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
+import{BusDataService}from'./bus-data-worker.js?v=15bc1f55b9fc527a';
 
 const aborted=()=>new DOMException('Stale bus request','AbortError');
 let sequence=0;
@@ -8,7 +8,7 @@ function work(id,active){if(typeof globalThis.document?.dispatchEvent==='functio
 
 export class BusDataClient{
   constructor(base,{workerFactory,fetcher,maximumBytes=BUS_LIMITS.cacheBytes,requireHashes=false,overview=null,detailsBaseUrl=null,overviewBaseUrl=null,busAtlasOverview=null,busGeometry=null,busNetwork=null,busDuplicates=null,countryOverview=null,places=null,localRouting=null,detailPacks=null}={}){
-    this.base=new URL(base).href;this.options={maximumBytes,requireHashes:requireHashes||detailsBaseUrl!==null,overview,busAtlasOverview,busGeometry,busNetwork,busDuplicates,countryOverview,places,localRouting,detailPacks,detailsBaseUrl:detailsBaseUrl===null?null:String(detailsBaseUrl),overviewBaseUrl:overviewBaseUrl===null?null:String(overviewBaseUrl),...(fetcher?{fetcher}:{})};this.workerFactory=workerFactory||(()=>{const url=new URL(uiAssetURL('./bus-data-worker.js?v=48f71be864355d71',import.meta.url));return new Worker(url,{type:'module',name:'bus-atlas-data'});});this.worker=null;this.started=false;this.pending=new Map();this.fallback=null;this.manifestDescriptor=null;
+    this.base=new URL(base).href;this.options={maximumBytes,requireHashes:requireHashes||detailsBaseUrl!==null,overview,busAtlasOverview,busGeometry,busNetwork,busDuplicates,countryOverview,places,localRouting,detailPacks,detailsBaseUrl:detailsBaseUrl===null?null:String(detailsBaseUrl),overviewBaseUrl:overviewBaseUrl===null?null:String(overviewBaseUrl),...(fetcher?{fetcher}:{})};this.workerFactory=workerFactory||(()=>{const url=new URL(uiAssetURL('./bus-data-worker.js?v=15bc1f55b9fc527a',import.meta.url));return new Worker(url,{type:'module',name:'bus-atlas-data'});});this.worker=null;this.started=false;this.pending=new Map();this.fallback=null;this.manifestDescriptor=null;
   }
   start(){
     if(this.started)return;this.started=true;

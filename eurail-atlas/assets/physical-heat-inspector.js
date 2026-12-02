@@ -1,7 +1,7 @@
-import{escapeHTML as esc,formatNumber as fmt,selectedDays,dateLabel,effectivePass,worldPoint,validMapLocation}from'./atlas-core.js?v=48f71be864355d71';
-import{sectionCount,sectionDaily,sectionSourceBreakdown,sectionCohortBreakdown,sectionDateCoverage}from'./physical-heat.js?v=48f71be864355d71';
-import{edgeInScope}from'./project-scope.js?v=48f71be864355d71';
-import{trafficDuplicateNote}from'./rail-duplicates.js?v=48f71be864355d71';
+import{escapeHTML as esc,formatNumber as fmt,selectedDays,dateLabel,effectivePass,worldPoint,validMapLocation}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{sectionCount,sectionDaily,sectionSourceBreakdown,sectionCohortBreakdown,sectionDateCoverage}from'./physical-heat.js?v=f4fb0a853b0cc052';
+import{edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
+import{trafficDuplicateNote}from'./rail-duplicates.js?v=aa4926a6f24093f0';
 
 const coordinateLabel=([lon,lat],precision=6)=>`${Math.abs(lat).toFixed(precision)}° ${lat<0?'S':'N'}, ${Math.abs(lon).toFixed(precision)}° ${lon<0?'W':'E'}`;
 export function physicalSectionMidpoint(section){

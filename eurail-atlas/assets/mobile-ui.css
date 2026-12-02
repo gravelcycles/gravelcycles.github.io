@@ -80,3 +80,22 @@
  .country-dialog .country-current-details{max-height:25%}
  .country-dialog .country-choices{min-height:60px;overscroll-behavior:contain}
 }
+/* Full-screen phone sheets follow the visual viewport's offset as well as its height (mobile-sheets.js): with the
+   keyboard open, iOS pans the visual viewport, and a sheet pinned to the layout top left the map showing between it
+   and the keyboard. The trip sheet also drops the desktop card's margin, which pushed it 7 px down. Fields are at
+   least 16 px so iOS Safari does not zoom the page on focus (the zoom stayed after "Find trains", with a scroll bar). */
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){
+  .sidebar,.map-focus .sidebar,.station-search,.map-focus .station-search,.service-context-panel,.country-dialog,.method-dialog,.coverage-dialog{top:var(--sheet-viewport-top,0px);bottom:auto}
+  .inspector[data-detent=full],body #inspector[data-detent=full]{top:var(--sheet-viewport-top,0px)}
+  .service-context-panel{margin:0}
+  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){font-size:16px}
+  /* Touch targets of at least 44 px for the trip form, the compare bar and the filter reset. */
+  body :is(.trip-station input,.trip-when select,.trip-when input,.trip-inline select,.trip-via-tools select){min-height:44px}
+  body .trip-via-move button{min-width:44px;min-height:44px}
+  body :is(.trip-add-via,.trip-swap){min-height:44px;margin-block:0;display:inline-flex;align-items:center}
+  body .trip-more>summary{min-height:44px}
+  body :is(.trip-night-more,.trip-ideas-ask){min-height:44px;display:inline-flex;align-items:center}
+  .compare-bar .text-button{min-height:44px;padding-inline:8px}
+  #resetFilters{min-height:44px;padding-inline:4px}
+  #shareButton,#methodButton{min-width:44px;min-height:44px;justify-content:center}
+}

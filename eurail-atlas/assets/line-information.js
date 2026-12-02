@@ -1,5 +1,5 @@
-import{approximateAlignment,inferredRailPath,inferredAlignment,sumDays,isTemporaryReplacement,straightJump}from'./atlas-core.js?v=48f71be864355d71';
-import{replacementRailCorridor}from'./replacement-service.js?v=48f71be864355d71';
+import{approximateAlignment,inferredRailPath,inferredAlignment,sumDays,isTemporaryReplacement,straightJump}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{replacementRailCorridor}from'./replacement-service.js?v=b2241eb7d4e2c0e4';
 
 export function connectionFrequencyInformation(edge,{day='all',dates=[],detail=null}={}){
   if(edge.throughConnection)return{

@@ -8,7 +8,10 @@ export function setupMobileSheets({closeControls,closeSearch,closeInspector,getM
   const previous=new Map(panels.map(panel=>[panel,panel.hidden])),parents=new Map(panels.map(panel=>[panel,panel.parentElement]));
   const heading=document.querySelector('.map-heading'),headingParent=heading.parentElement,headingNext=heading.nextElementSibling;
   const background=[...document.querySelectorAll('.site-header,#map,.map-tools,.view-tools,.controls-toggle,.map-key,.map-footer')];
-  function viewport(){document.documentElement.style.setProperty('--sheet-viewport-height',(visualViewport?.height||innerHeight)+'px');}
+  // Full-screen phone sheets fill the visual viewport. With the keyboard open, iOS shrinks the visual viewport and
+  // also pans it down (offsetTop); a sheet pinned to the layout top would then end above the keyboard and show the
+  // map between them, so the sheets follow the offset too (mobile-ui.css, --sheet-viewport-top).
+  function viewport(){const root=document.documentElement.style,vv=globalThis.visualViewport;root.setProperty('--sheet-viewport-height',(vv?.height||innerHeight)+'px');root.setProperty('--sheet-viewport-top',Math.max(0,vv?.offsetTop||0)+'px');}
   function responsiveTools(){
     // Workspace/map stacking contexts sit below the header. Modal phone
     // sheets live at body level; returning to desktop restores their parents.
@@ -104,7 +107,7 @@ export function setupMobileSheets({closeControls,closeSearch,closeInspector,getM
     }
   },true);
   query.addEventListener('change',()=>{responsiveTools();sync();viewport();});
-  visualViewport?.addEventListener('resize',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});
+  visualViewport?.addEventListener('resize',viewport,{passive:true});visualViewport?.addEventListener('scroll',viewport,{passive:true});window.addEventListener('resize',viewport,{passive:true});
   responsiveTools();viewport();sync();
   return{get mobile(){return query.matches;},collapse:()=>setDetent('peek',{focus:true}),expand:()=>setDetent('full'),get detent(){return detent;}};
 }

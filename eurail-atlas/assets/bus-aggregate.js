@@ -1,6 +1,6 @@
-import{validBusDocument}from'./bus-core.js?v=48f71be864355d71';
-import{safeBusBase}from'./bus-delivery.js?v=48f71be864355d71';
-import{worldPoint}from'./atlas-core.js?v=48f71be864355d71';
+import{validBusDocument}from'./bus-core.js?v=f8ee7ad568982a08';
+import{safeBusBase}from'./bus-delivery.js?v=8d3a72cd22288fc3';
+import{worldPoint}from'./atlas-core.js?v=f4fb0a853b0cc052';
 
 export const BUS_AGGREGATE_LIMITS=Object.freeze({wireBytes:3*1024*1024,decodedBytes:16*1024*1024,vertices:250000,segments:1000000,profiles:65536,pixels:8*1024*1024});
 const hash=/^[a-f0-9]{64}$/;

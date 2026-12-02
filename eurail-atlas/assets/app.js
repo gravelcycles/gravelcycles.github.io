@@ -1,65 +1,65 @@
-import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=48f71be864355d71';
-import{uiAssetURL}from'./ui-assets.js?v=48f71be864355d71';
-import{MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=48f71be864355d71';
-import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=48f71be864355d71';
-import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=48f71be864355d71';
-import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=48f71be864355d71';
-import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=48f71be864355d71';
-import{decodeThroughServices}from'./through-services.js?v=48f71be864355d71';
-import{decodeContinuationGeometry,createContinuationEdgeMerger,stationWithContinuationSources,continuationAvailabilityNote,deduplicateContinuationAvailability,continuationMetrics,continuationPolicyText}from'./through-continuations.js?v=48f71be864355d71';
-import{RailRenderer,renderStyles}from'./map-renderer.js?v=48f71be864355d71';
-import{createFilteredLayer}from'./traffic-filtered-layer.js?v=48f71be864355d71';
-import{documentCanvasPixels,surfacePixelCap}from'./canvas-budget.js?v=48f71be864355d71';
-import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=48f71be864355d71';
-import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=48f71be864355d71';
-import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=48f71be864355d71';
-import{atlasFramePadding}from'./frame-padding.js?v=48f71be864355d71';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=48f71be864355d71';
-import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=48f71be864355d71';
-import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=48f71be864355d71';
-import{showWeekEnded}from'./week-ended.js?v=48f71be864355d71';
+import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
+import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
+import{MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=ea06f93301a8ed06';
+import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=b2241eb7d4e2c0e4';
+import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=73c71ac8c1b9e56f';
+import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=4516ff38ccfcd426';
+import{decodeThroughServices}from'./through-services.js?v=3375195fb82a06be';
+import{decodeContinuationGeometry,createContinuationEdgeMerger,stationWithContinuationSources,continuationAvailabilityNote,deduplicateContinuationAvailability,continuationMetrics,continuationPolicyText}from'./through-continuations.js?v=41eac11a0eaff5fb';
+import{RailRenderer,renderStyles}from'./map-renderer.js?v=bff5c69d88303377';
+import{createFilteredLayer}from'./traffic-filtered-layer.js?v=51fefd98e874247f';
+import{documentCanvasPixels,surfacePixelCap}from'./canvas-budget.js?v=4651c3870ca78129';
+import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa254538';
+import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
+import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=bc343f345420ac87';
+import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=12939cbe454e4c1a';
+import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=85b95aca53f89a9d';
+import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
+import{showWeekEnded}from'./week-ended.js?v=0e81aeed16acf242';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
-import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=48f71be864355d71';
-import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=48f71be864355d71';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=48f71be864355d71';
-import{setupViewportRefresh}from'./viewport-refresh.js?v=48f71be864355d71';
-import{installSmoothWheelZoom}from'./wheel-zoom.js?v=48f71be864355d71';
-import{setupCoverage}from'./coverage-panel.js?v=48f71be864355d71';
-import{createCompletePairMerger}from'./network-view.js?v=48f71be864355d71';
-import{setupServiceContext}from'./service-context.js?v=48f71be864355d71';
-import{setupInfrastructureContext}from'./infrastructure-context.js?v=48f71be864355d71';
-import{setupOperatingTransfers}from'./operating-transfers.js?v=48f71be864355d71';
-import{setupBorderLinks}from'./border-links.js?v=48f71be864355d71';
-import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=48f71be864355d71';
-import{setupTrainInspector}from'./train-inspector.js?v=48f71be864355d71';
-import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=48f71be864355d71';
-import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route-pick.js?v=48f71be864355d71';
-import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=48f71be864355d71';
-import{matchesFocus}from'./route-focus.js?v=48f71be864355d71';
-import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=48f71be864355d71';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=48f71be864355d71';
-import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=48f71be864355d71';
-import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=48f71be864355d71';
-import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=48f71be864355d71';
-import{mainHubStations}from'./hub-stations.js?v=48f71be864355d71';
-import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=48f71be864355d71';
-import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?v=48f71be864355d71';
-import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=48f71be864355d71';
-import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=48f71be864355d71';
-import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverview,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=48f71be864355d71';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=48f71be864355d71';
-import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=48f71be864355d71';
-import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=48f71be864355d71';
-import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=48f71be864355d71';
-import{createCityHubsLoader}from'./city-hubs-loader.js?v=48f71be864355d71';
-import{setupFrequencyFilter}from'./frequency-filter.js?v=48f71be864355d71';
-import{createNativePublicNumberLoader,nativePublicTrainLabels}from'./native-public-numbers.js?v=48f71be864355d71';
-import{fillAboutGuide}from'./about-guide.js?v=48f71be864355d71';
-import{watchAboutVisuals}from'./about-guide.js?v=48f71be864355d71';
+import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
+import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=8c156cda1c207cfe';
+import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
+import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
+import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
+import{createCompletePairMerger}from'./network-view.js?v=1864f106e15edfad';
+import{setupServiceContext}from'./service-context.js?v=48b47a5978ec3313';
+import{setupInfrastructureContext}from'./infrastructure-context.js?v=636fea2dd7fd03c4';
+import{setupOperatingTransfers}from'./operating-transfers.js?v=5f62dd6bdb96b426';
+import{setupBorderLinks}from'./border-links.js?v=c37bcc929747e36e';
+import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=bece06f5b536fed4';
+import{setupTrainInspector}from'./train-inspector.js?v=652943ccc34445c8';
+import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=dc0b75ffacc69444';
+import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route-pick.js?v=71be72a471649967';
+import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=e5daccb5b3662974';
+import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
+import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=bd3ca8785e48e319';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=eff5329a887c867d';
+import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=2e6e17a72b7efda6';
+import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=f7eb4e0faa8758ee';
+import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6f6911ae372499c3';
+import{mainHubStations}from'./hub-stations.js?v=da1d533713e6eda4';
+import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=949d440e203adc5b';
+import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?v=683c862133b72db7';
+import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=f4fb0a853b0cc052';
+import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=e507be07014b630a';
+import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverview,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=a3397f456fa06352';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=0a81f8bbb3c43235';
+import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
+import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=cd706b51820dd3f0';
+import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
+import{createCityHubsLoader}from'./city-hubs-loader.js?v=a7fadd336a6a6848';
+import{setupFrequencyFilter}from'./frequency-filter.js?v=8a298992b716081a';
+import{createNativePublicNumberLoader,nativePublicTrainLabels}from'./native-public-numbers.js?v=14d15b0f7fa61736';
+import{fillAboutGuide}from'./about-guide.js?v=0cf590e79d42e41a';
+import{watchAboutVisuals}from'./about-guide.js?v=0cf590e79d42e41a';
 // The JSON response cache (json(), below); declared first, like the cache it replaces.
 const JSON_CACHE_MAX=64,jsonCache=createPromiseCache(JSON_CACHE_MAX,(url,options)=>dataLoader.load(url,options));
-import{shippedDuplicatesURL,validDuplicates,duplicatesMatchDelivery,createDuplicateIndex,duplicateNote,duplicateMethodText,DUPLICATE_SCOPE}from'./rail-duplicates.js?v=48f71be864355d71';
+import{shippedDuplicatesURL,validDuplicates,duplicatesMatchDelivery,createDuplicateIndex,duplicateNote,duplicateMethodText,DUPLICATE_SCOPE}from'./rail-duplicates.js?v=aa4926a6f24093f0';
 
 const stationCatalog=new StationCatalog();
 const $=id=>document.getElementById(id),state=readState(location.search),edges=new Map(),stationMap=stationCatalog.sourceStations,chunkLoaded=new Set(),detailData=new Map(),hubMap=new Map();
@@ -203,7 +203,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=48f71be864355d71');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=2a9641157c61a5d9');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
@@ -420,7 +420,7 @@ addEventListener('popstate',event=>{
 // What's new (its module and packet) is requested only when About opens;
 // ?about=new lands on its list (id aboutWhatsNew in ABOUT_SECTIONS).
 function scrollAboutSection(){const id=ABOUT_SECTIONS[state.about],node=id&&document.getElementById(id);if(node&&!node.hidden&&$('methodDialog').open)node.scrollIntoView({block:'start'});}
-function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=48f71be864355d71').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=48f71be864355d71').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
+function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=f617d234439fd526').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=25be06c0b48624b2').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
   return ensureManifestPart(manifest,'provenance',{keys:METHOD_PROVENANCE,startupURL:startupManifestHref}).then(loaded=>{if(!loaded)return;const downloads=$('publicDownloads');updateMethod();if(downloads)$('methodContent').appendChild(downloads);scrollAboutSection();});
 }).catch(error=>toast(detailNotice(error,'Source details could not load. Please retry.')));}
 function reconcileSources(){
@@ -964,6 +964,9 @@ function refreshViewTools(){
   }
 }
 function loadCountryContext(){
+  // An R2 site: the outlines are in the rail inventory, and a request made before the pointer is installed would go
+  // to Pages data/ (absent there) and leave the boot's retry waiting on that failure. Refuse uncached until then.
+  if(manifest?.railPointer&&!activeRailR2())return Promise.reject(new Error('Country outlines wait for the rail pointer'));
   if(!countryContextPromise){const url=manifest?.files?.context?dataURL(manifest.files.context):new URL('assets/countries.geojson',location.href).href;countryContextPromise=json(url).catch(error=>{countryContextPromise=null;throw error;});}
   return countryContextPromise;
 }
@@ -1790,7 +1793,7 @@ async function setTransitEnabled(on){const box=$('showTransit'),info=$('transitI
   box.checked=!!on;state.transit=!!on;saveURL();
   if(!on){transitLayer?.disable();closeTransitPanels();return;}
   status.textContent='Loading city transit…';
-  try{transitModule??=await import('./transit-layer.js?v=48f71be864355d71');
+  try{transitModule??=await import('./transit-layer.js?v=ed2579b5ad0f9117');
     transitLayer??=new transitModule.TransitLayer(map,{onStatus:text=>{if(box.checked)status.textContent=text;},onSelect:(d,day)=>{if(!box.checked)return;detail.innerHTML=transitModule.transitDetailHTML(d,day);detail.hidden=false;$('transitDetailClose').onclick=()=>{detail.hidden=true;detail.innerHTML='';};}});
     if(state.transitDay&&!transitLayer.enabled)transitLayer.day=state.transitDay;
     await transitLayer.enable();if(!box.checked){transitLayer.disable();return;}
@@ -1959,4 +1962,4 @@ if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser){initMap();setTimeou
 // Clips beside the About steps: fetched only once About is open (about-guide.js).
 if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser)watchAboutVisuals(document,{phone:()=>matchMedia(MOBILE_LAYOUT).matches,reducedMotion:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
 // ?week=<hex prefix>: a dismissable notice when the named week is not the one on the map (weeks.js).
-if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=48f71be864355d71').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});
+if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=f617d234439fd526').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});
