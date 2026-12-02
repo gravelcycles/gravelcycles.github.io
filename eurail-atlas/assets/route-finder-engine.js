@@ -491,6 +491,22 @@ export function daySweep(week,C,query,from,until,max=Infinity,pending=null){
   return{journeys,next:t,pending};
 }
 
+// Border crossings of an engine journey (owner, 1 Dec: "mestre -> bern doesn't
+// figure out routes via lugano"): each pair of consecutive calls ridden whose
+// stations lie in two different known countries, as [from, to] station
+// indices in travel order. Walks cross nothing (a reviewed footpath joins two
+// stations of one place). Used to tell corridors apart (Domodossola – Brig
+// against Como – Chiasso); stations of no known country never count.
+export function crossings(week,journey){
+  const country=week.stations.country,countries=week.stations.countries,out=[];
+  const known=s=>!!countries[country[s]];
+  for(const seg of journey.legs.flat()){if(seg.walk)continue;
+    const ps=week.patternStart[seg.pattern];
+    for(let i=seg.board;i<seg.alight;i++){const a=week.patternStation[ps+i],b=week.patternStation[ps+i+1];
+      if(known(a)&&known(b)&&country[a]!==country[b])out.push([a,b]);}}
+  return out;
+}
+
 // Fewest trains from `from` to every station over the week's timetable
 // patterns, whatever the times and dates (owner, 27 Nov: when no route exists
 // because data is missing, say why). Uint8Array by station: 0 at the origin,

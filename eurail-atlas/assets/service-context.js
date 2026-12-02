@@ -1,5 +1,5 @@
-import{selectedDays,escapeHTML as esc,capFramePadding}from'./atlas-core.js?v=14a270392708fc8e';
-import{contextSelectionKey,contextCountryVisible,createContextCountryResolver,restoreContextFocus}from'./context-scope.js?v=14a270392708fc8e';
+import{selectedDays,escapeHTML as esc,capFramePadding}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{contextSelectionKey,contextCountryVisible,createContextCountryResolver,restoreContextFocus}from'./context-scope.js?v=dacc2b222190e0a6';
 
 export function contextVisible(state){return state.closedCorridors===true;}
 

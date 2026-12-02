@@ -1,4 +1,5 @@
-import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=14a270392708fc8e';
+import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{uiAssetURL,uiAssetMap}from'./ui-assets.js?v=dacc2b222190e0a6';
 
 // The data worker's rail source reports lite reads here: kept as a page-side
 // flag (for a notice set up later) and dispatched as the same DEGRADED_EVENT
@@ -10,12 +11,12 @@ export function relayRailDegraded(detail){
   relayedLite??=detail;
   try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch{}
 }
-import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=14a270392708fc8e';
-import{decodeJSONBytes}from'./data-codec.js?v=14a270392708fc8e';
-import{queryStationPanelJourneys}from'./station-panel.js?v=14a270392708fc8e';
-import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=14a270392708fc8e';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=14a270392708fc8e';
-import{applyRemoteMeter}from'./net-meter.js?v=14a270392708fc8e';
+import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=dacc2b222190e0a6';
+import{decodeJSONBytes}from'./data-codec.js?v=dacc2b222190e0a6';
+import{queryStationPanelJourneys}from'./station-panel.js?v=dacc2b222190e0a6';
+import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=dacc2b222190e0a6';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=dacc2b222190e0a6';
+import{applyRemoteMeter}from'./net-meter.js?v=dacc2b222190e0a6';
 
 function aborted(){return new DOMException('Data request cancelled','AbortError');}
 let loaderSequence=0;
@@ -35,8 +36,7 @@ export function createPageHydrator(load,process){
 export class AtlasDataLoader{
   constructor({workerFactory}={}){
     this.workerFactory=workerFactory||(()=>{
-      const url=new URL('./data-worker.js?v=14a270392708fc8e',import.meta.url);
-      url.search=new URL(import.meta.url).search;
+      const url=new URL(uiAssetURL('./data-worker.js?v=dacc2b222190e0a6',import.meta.url));
       return new Worker(url,{type:'module',name:'rail-atlas-data'});
     });
     this.pending=new Map();this.sequence=0;this.loaderId=++loaderSequence;this.started=false;this.worker=null;
@@ -45,6 +45,8 @@ export class AtlasDataLoader{
     if(this.started)return;this.started=true;
     try{
       this.worker=this.workerFactory();
+      // The worker has no document: a page with a version map sends it before any request.
+      const assets=uiAssetMap();if(assets)this.worker.postMessage({op:'uiAssets',map:assets});
       this.worker.onmessage=event=>{
         // Byte counts of the worker's requests, for the loading screens.
         if(event.data?.netMeter){applyRemoteMeter(event.data.netMeter);return;}
@@ -52,6 +54,9 @@ export class AtlasDataLoader{
         const response=event.data,job=this.pending.get(response?.id);if(!job)return;
         // Progress of a long query (parts or chunks read so far); not a result.
         if(response.progress){job.onProgress?.(response.progress.done,response.progress.total);return;}
+        // One part of a large reply (data-worker.js loadReplyMessages): its rows are kept until the last message.
+        if(response.part){const parts=job.parts||(job.parts=new Map()),rows=parts.get(response.part.key)||[];for(const row of response.part.rows)rows.push(row);parts.set(response.part.key,rows);return;}
+        if(response.parts&&response.result){for(const[key,count]of Object.entries(response.parts)){const rows=job.parts?.get(key)||[];if(rows.length!==count){response.error={name:'Error',message:'Incomplete reply: '+key+' '+rows.length+' of '+count};break;}response.result[key]=rows;}job.parts=null;}
         const settle=(method,value)=>{if(this.pending.get(response.id)!==job)return;this.pending.delete(response.id);job.transportWorkEnd?.();job.cleanup();job[method](value);};
         if(response.error){const error=new Error(response.error.message);error.name=response.error.name||'Error';settle('reject',error);}
         else if(isPhysicalTransfer(response.result)){

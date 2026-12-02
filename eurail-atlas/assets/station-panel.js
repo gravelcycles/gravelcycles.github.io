@@ -2,12 +2,14 @@
 // reads only the chunks that hold a call at the station, by HTTP range from one
 // blob, instead of every journey part that touches it. The index is valid only
 // beside the delivery it names; anything else falls back to the journey parts.
-import{decodeJSONBytes}from'./data-codec.js?v=14a270392708fc8e';
-import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=14a270392708fc8e';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=14a270392708fc8e';
+import{decodeJSONBytes}from'./data-codec.js?v=dacc2b222190e0a6';
+import{uiAssetURL,uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=dacc2b222190e0a6';
 
 export const STATION_PANEL_KIND='station_panel_journey_index';
-export function stationPanelURL(name='station-panel.json'){const url=new URL('./'+name,import.meta.url);url.search=new URL(import.meta.url).search;return url.href;}
+// The index: null when the page's map names none. The blob is required once an index names it.
+export function stationPanelURL(name='station-panel.json',options){return uiAssetURLIfPresent('./'+name,import.meta.url,options);}
 const sameDates=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((value,i)=>value===b[i]);
 export function validStationPanel(index,manifest){
   if(!index||index.kind!==STATION_PANEL_KIND||index.schemaVersion!==1||!manifest)return false;
@@ -16,7 +18,7 @@ export function validStationPanel(index,manifest){
   if(!blob||typeof blob.path!=='string'||!/^[\w.-]+$/.test(blob.path)||!Number.isInteger(blob.bytes)||typeof blob.sha256!=='string')return false;
   return Array.isArray(index.ranges)&&!!index.stations&&typeof index.stations==='object';
 }
-export function stationPanelBlobURL(index){const url=new URL(stationPanelURL(index.blob.path));url.searchParams.set('v',index.blob.sha256.slice(0,16));return url.href;}
+export function stationPanelBlobURL(index){const url=new URL(uiAssetURL('./'+index.blob.path,import.meta.url));url.searchParams.set('v',index.blob.sha256.slice(0,16));return url.href;}
 // Contiguous chunks become one request; each run keeps its members' lengths so
 // the worker can split the bytes back into gzip members.
 export function stationPanelRuns(index,stationIds){

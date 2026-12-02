@@ -1,8 +1,8 @@
 // Reach: earliest arrival at every station from a chosen origin and time,
 // by connection scan over one day's timed trains, with walking transfers.
-import{tripInfo,clockLabel,haversineKm}from'./explore-data.js?v=14a270392708fc8e';
-import{footLinks,dayConnections,CHANGE,INF}from'./explore-scan.js?v=14a270392708fc8e';
-import{fillDaySelect,attachStationSearch,esc,fmt}from'./explore-ui.js?v=14a270392708fc8e';
+import{tripInfo,clockLabel,haversineKm}from'./explore-data.js?v=dacc2b222190e0a6';
+import{footLinks,dayConnections,CHANGE,INF}from'./explore-scan.js?v=dacc2b222190e0a6';
+import{fillDaySelect,attachStationSearch,esc,fmt}from'./explore-ui.js?v=dacc2b222190e0a6';
 
 const $=id=>document.getElementById(id);
 const BANDS=6;

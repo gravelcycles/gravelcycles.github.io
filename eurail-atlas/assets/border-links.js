@@ -1,5 +1,6 @@
-import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=14a270392708fc8e';
-import{contextCountryVisible}from'./context-scope.js?v=14a270392708fc8e';
+import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{contextCountryVisible}from'./context-scope.js?v=dacc2b222190e0a6';
 
 // Reviewed links between adjacent border stations. Each national timetable
 // ends the train at its own border station and neither publishes the leg in
@@ -7,7 +8,8 @@ import{contextCountryVisible}from'./context-scope.js?v=14a270392708fc8e';
 // They add no call or train and carry no pass or fee evidence. The packet is
 // matched against one published data release and is drawn only beside it: the
 // delivery's own copy when it has one, otherwise the copy shipped with the map.
-export function shippedBorderLinksURL(){const url=new URL('./border-links.json',import.meta.url);url.search=new URL(import.meta.url).search;return url.href;}
+// null when the page's map names no packet.
+export function shippedBorderLinksURL(options){return uiAssetURLIfPresent('./border-links.json',import.meta.url,options);}
 export const BORDER_LINK_LABEL='Approximate border link · leg not published by either timetable';
 const EVIDENCE={train_number:'same public train number',train_number_and_clock:'same public train number and timetable handoff',clock:'timetable handoff only'};
 
@@ -53,7 +55,7 @@ export function borderLinkHTML(group){
   return`<article class="service-notice border-link-notice"><h4>${esc(group.directions[0].from)} ↔ ${esc(group.directions[0].to)}</h4><p><strong>${esc(BORDER_LINK_LABEL)}</strong></p><p>${esc(group.throughService||'')}${Number.isFinite(group.km)?` · about ${esc(fmt(group.km))} km in a straight line`:''}</p><p>Neither national timetable supplies this leg: one ends the train at its border station and the other starts it at theirs. The dashed straight line is not the track alignment. It adds no stop and no extra train, and it shows only the dated train pairs below. A change of train at the border may still be needed, and no pass or fee condition is recorded for this leg.</p>${directions}<div class="service-notice-links">${links}</div></article>`;
 }
 
-export function setupBorderLinks({getManifest,getState,getDates,getView,getMap,load,loadShipped=()=>fetch(shippedBorderLinksURL()).then(response=>{if(!response.ok)throw new Error('No shipped border links');return response.json();}),onOpen=()=>{}}){
+export function setupBorderLinks({getManifest,getState,getDates,getView,getMap,load,loadShipped=()=>{const url=shippedBorderLinksURL();if(!url)return Promise.reject(new Error('No shipped border links'));return fetch(url).then(response=>{if(!response.ok)throw new Error('No shipped border links');return response.json();});},onOpen=()=>{}}){
   let path=null,revision=null,data=null,promise=null,layer=null,renderer=null,shown=null,key=null,panel=null,content=null,opened=null,opener=null;
   const lines=new Map();
   function hide(focus=false){if(!panel||panel.hidden)return;panel.hidden=true;opened=null;if(focus)opener?.focus?.({preventScroll:true});opener=null;}
@@ -61,7 +63,7 @@ export function setupBorderLinks({getManifest,getState,getDates,getView,getMap,l
   function chrome(){
     // The details use the app's own context panel: the rail canvas is drawn
     // above Leaflet's popup pane.
-    if(key||!globalThis.document)return;const legend=document.getElementById('mapLegend'),host=document.querySelector('.map-notices');
+    if(key||!globalThis.document)return;const legend=document.getElementById('mapLegend'),host=document.querySelector('.context-panels')||document.querySelector('.map-notices');
     if(legend){key=document.createElement('div');key.className='closure-key';key.id='borderLinkKey';key.hidden=true;key.innerHTML='<i style="border-top:3px dashed #6a4c93"></i>'+esc(BORDER_LINK_LABEL);legend.appendChild(key);}
     if(!host)return;
     panel=document.createElement('section');panel.id='borderLinksPanel';panel.className='service-context-panel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','borderLinksTitle');

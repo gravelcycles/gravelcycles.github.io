@@ -3,15 +3,22 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,MAX_TRAINS}from'./route-finder-engine.js?v=14a270392708fc8e';
-import{latinSpellings}from'./transliterate.js?v=14a270392708fc8e';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=14a270392708fc8e';
-import{daylightWindow}from'./route-finder-sun.js?v=14a270392708fc8e';
-import{splitDays}from'./trip-days.js?v=14a270392708fc8e';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=dacc2b222190e0a6';
+import{latinSpellings}from'./transliterate.js?v=dacc2b222190e0a6';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=dacc2b222190e0a6';
+import{daylightWindow}from'./route-finder-sun.js?v=dacc2b222190e0a6';
+import{splitDays}from'./trip-days.js?v=dacc2b222190e0a6';
 
 export const KIND='route_finder_timetable';
 // Extra searches one query may add for travel hours and a daily limit (AR3 I7).
 export const SEARCH_BUDGET={searches:8,ms:8000};
+// Corridors (owner, 1 Dec 2026: "mestre -> bern doesn't figure out routes via
+// lugano for some reason. sbb can figure these out"): a forward search also
+// looks for the fastest journey over each other border crossing, up to this
+// many corridors in all. Two crossings within CORRIDOR_KM of each other (the
+// midpoints of their hops) are one corridor: Domodossola – Brig and Iselle –
+// Brig are both the Simplon, Como – Chiasso and Varese – Stabio both Ticino.
+export const MAX_CORRIDORS=3,CORRIDOR_KM=25;
 // The country of a source id's two-letter prefix (source ids start with the
 // country code, as in config/rail-sources), in the names stations.json uses;
 // only to say which sources without times touch a gap.
@@ -154,6 +161,49 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     return allowed;
   }
 
+  // ---- Corridors (distinct border crossings) ----
+  const geoData=()=>once('geo',()=>json('station-geo.json.gz'));
+  // The midpoint of a crossing hop [from, to], and an equirectangular distance in km.
+  const midpoint=(geo,[a,b])=>[(geo.lat[a]+geo.lat[b])/2e5,(geo.lon[a]+geo.lon[b])/2e5];
+  const kmApart=([la1,lo1],[la2,lo2])=>111.195*Math.hypot((lo2-lo1)*Math.cos((la1+la2)*Math.PI/360),la2-la1);
+  // Two lists of crossing midpoints are one corridor when each point of one has one of the other within CORRIDOR_KM.
+  const covers=(a,b)=>a.every(p=>b.some(r=>kmApart(p,r)<=CORRIDOR_KM));
+  const sameCorridor=(a,b)=>a.length>0&&b.length>0&&covers(a,b)&&covers(b,a);
+  // q.corridors: [[from, to] crossings] per corridor (as a route() answer lists
+  // them), q.avoid: indices of corridors whose crossings may not be used.
+  const corridorPoints=(geo,list)=>(list||[]).map(c=>c.map(pair=>midpoint(geo,pair)));
+  // The hop mask of connection set C without the crossings near `points`
+  // (and, with a travel window, only inside it). Cached on C.
+  function avoidMask(C,geo,points,win){
+    const id='avoid:'+points.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join(';')+'|'+(win?win.id:'');
+    C.usable??=new Map();if(C.usable.has(id))return C.usable.get(id);
+    const base=win?hopMask(C,win,offsetOf):null,m=base?base.slice():new Uint8Array(C.count).fill(1),country=stations.country,known=s=>!!stations.countries[country[s]];
+    for(let c=0;c<C.count;c++){const a=C.from[c],b=C.to[c];
+      if(!m[c]||country[a]===country[b]||!known(a)||!known(b))continue;
+      const mid=midpoint(geo,[a,b]);if(points.some(p=>kmApart(mid,p)<=CORRIDOR_KM))m[c]=0;}
+    C.usable.set(id,m);return m;
+  }
+  // The search mask for a query that avoids corridors (null when it avoids none).
+  async function avoidUsable(C,q,avoid,win){
+    if(!avoid||!avoid.length||!q.corridors)return null;
+    const geo=await geoData(),all=corridorPoints(geo,q.corridors);
+    return avoidMask(C,geo,avoid.flatMap(i=>all[i]||[]),win);
+  }
+  // Each described journey's corridor: the index in `list` (crossings per
+  // corridor) of the one it uses, or null (no crossing, or one not listed).
+  async function tagCorridors(journeys,list){
+    if(!list||!list.length)return;
+    const geo=await geoData(),all=corridorPoints(geo,list);
+    for(const j of journeys){const mine=crossings(week,{legs:j.legs.filter(l=>!l.walk).map(l=>({pattern:l.pattern,board:l.board,alight:l.alight}))}).map(pair=>midpoint(geo,pair));
+      const i=all.findIndex(c=>sameCorridor(c,mine));j.corridor=i>=0?i:null;}
+  }
+
+  // The corridors of an answer: their crossings (passed back in q.corridors)
+  // and a label naming the stations of each crossing, never a line or pass name.
+  async function corridorList(list){
+    return list.map(c=>({crossings:c,label:c.map(([a,b])=>stations.names[a]+' – '+stations.names[b]).join(', ')}));
+  }
+
   // q: {date (index), from:[station], to:[station], via:[{stations,stopover}],
   //     depart | arriveBy (minutes after 00:00 of the date on the shared clock),
   //     maxChanges, minChange, direct, filters, tighten}
@@ -245,6 +295,29 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
         kept.sort((a,b)=>a.arr-b.arr||a.trains-b.trains);}
       dailyLimit={limit:q.maxDay,hidden:hidden.length,shortestHiddenLongestDay:hidden.length?Math.min(...hidden.map(longest)):null};
       journeys=kept;}
+    // Corridors: the fastest journey over each other border crossing (owner,
+    // 1 Dec 2026), each found by the same exact search with the crossings
+    // already listed left out. A journey found so is shown beside the others
+    // (alternative, with the corridors it avoided) even when a faster one
+    // leaves at the same time: the visitor sees Simplon and Ticino routes.
+    // A search that already has its corridors (q.corridors: earlier or later
+    // journeys of the same answer) keeps them, so each journey's corridor
+    // index means the same in the whole list.
+    let corridors=q.corridors&&q.corridors.length?q.corridors:null;
+    if(!corridors&&forward&&!q.direct&&!q.maxDay&&!longer&&journeys.length){
+      const geo=await geoData(),found=[],extra=[];
+      const add=j=>{const x=crossings(week,j);if(!x.length)return false;const points=x.map(pair=>midpoint(geo,pair));
+        if(found.some(c=>sameCorridor(c.points,points)))return false;found.push({crossings:x,points});return true;};
+      if(add(journeys[journeys.length-1]))
+        while(found.length<MAX_CORRIDORS){
+          const usable=avoidMask(C,geo,found.flatMap(c=>c.points),win),r=earliest(week,C,{...query,depart:q.depart,usable});
+          if(!r.length)break;const f=r[r.length-1],avoided=found.map((_,i)=>i);
+          if(!add(f))break;f.avoid=avoided;
+          // Already in the list (the fewer-change journey of the first answer): kept once.
+          if(!journeys.some(j=>rawKey(j)===rawKey(f)))extra.push(f);
+        }
+      if(found.length>1){corridors=found.map(c=>c.crossings);journeys=[...journeys,...extra];}
+    }
     // With a pass filter, say whether trains the filter leaves out (unknown or
     // excluded) would give an earlier or simpler journey.
     let leftOut=null;
@@ -254,7 +327,9 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     // Each journey's travel days and nights (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md, section 3).
     const described=await Promise.all(journeys.map(j=>describe(j,d)));
     await attachDays(described,d,win,viaStays(q));
+    await tagCorridors(described,corridors);
     return{date:d,dateIso:index.binding.dates[d],journeys:described,leftOut,notices:await notices(journeys,q),lastDate:d===index.binding.dates.length-1,longer,noJourney,
+      corridors:corridors?await corridorList(corridors):null,
       travelHours:win?{daylight:!!q.travelWindow.daylight,nightTrainsExcluded:true}:null,dailyLimit,stoppedEarly:budget.stopped};
   }
 
@@ -330,9 +405,13 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     // onward trains as the earliest ones, which can move a day's start earlier
     // and lengthen that day. Otherwise the journey stays as it was.
     const viaStops=viaStays(q),fits=t=>!q.maxDay||Math.max(...rawDays(t,q.date,win,viaStops).map(x=>x.minutes))<=q.maxDay;
-    for(const j of journeys){const raw={dep:j.dep,arr:j.arr,trains:j.trains};const t=tighten(week,C,{...query,depart:j.dep},{...raw,legs:[]});
+    for(const j of journeys){const raw={dep:j.dep,arr:j.arr,trains:j.trains};
+      // A corridor alternative is refined without the corridors it avoided, so it stays on its own.
+      const avoid=await avoidUsable(C,q,j.avoid,win),t=tighten(week,C,{...query,depart:j.dep,...(avoid?{usable:avoid}:{})},{...raw,legs:[]});
+      if(avoid)t.avoid=j.avoid;
       out.push(t.legs&&t.legs.length&&fits(t)?await describe(t,q.date):j);}
     await attachDays(out,q.date,win,viaStays(q));
+    await tagCorridors(out,q.corridors);
     return out;
   }
   // The journeys of a day's window (daySweep), a few per call so the panel can
@@ -343,12 +422,15 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     const win=await travelWindow(q),query={from:q.from,to:q.to,via:(q.via||[]).filter(v=>v.stations&&v.stations.length),maxChanges:q.direct?0:(q.maxChanges??5),minChange:q.minChange??5,
       ...(allowedPatterns?{tripAllowed:t=>allowedPatterns[tripPattern(t)]===1}:{}),...(win?{usable:hopMask(C,win,offsetOf)}:{})};
     // A search answer not yet tightened waits here for the next call of the same window.
-    const at=JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,from,until]);
+    // q.avoid (with q.corridors): the day of one corridor, the others left out.
+    const avoid=await avoidUsable(C,q,q.avoid,win);if(avoid)query.usable=avoid;
+    const at=JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,q.corridors||null,q.avoid||null,from,until]);
     const part=daySweep(week,C,query,from,until,max,sweepPending&&sweepPending.at===at?sweepPending.pending:null);
-    sweepPending=part.pending?{at:JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,part.next,until]),pending:part.pending}:null;
+    sweepPending=part.pending?{at:JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,q.corridors||null,q.avoid||null,part.next,until]),pending:part.pending}:null;
     // The daily limit applies to swept journeys too (hidden, and counted).
     const viaStops=viaStays(q),fit=q.maxDay?part.journeys.filter(j=>Math.max(...rawDays(j,q.date,win,viaStops).map(x=>x.minutes))<=q.maxDay):part.journeys;
-    const described=await Promise.all(fit.map(j=>describe(j,q.date)));await attachDays(described,q.date,win,viaStops);
+    const described=await Promise.all(fit.map(j=>describe(avoid?{...j,avoid:q.avoid}:j,q.date)));await attachDays(described,q.date,win,viaStops);
+    await tagCorridors(described,q.corridors);
     return{journeys:described,hiddenByDailyLimit:part.journeys.length-fit.length,next:part.next,done:part.next>=until&&!part.pending};
   }
   // Every call of a described leg, boarding to alighting (owner, 27 Nov:
@@ -391,7 +473,8 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
         stops:Array.from({length:seg.alight-seg.board+1},(_,k)=>week.patternStation[ps+seg.board+k]),
         boardingNote:(codeAt(seg.board)&3)===2||(codeAt(seg.board)&3)===3?'request':'',alightingNote:(codeAt(seg.alight)>>2&3)===2||(codeAt(seg.alight)>>2&3)===3?'request':''});
     }
-    return{dep:j.dep,arr:j.arr,trains:j.trains,changes:j.changes,minutes:j.arr-j.dep,depLocal:local(j.from,j.dep,d),arrLocal:local(j.to,j.arr,d),legs};
+    return{dep:j.dep,arr:j.arr,trains:j.trains,changes:j.changes,minutes:j.arr-j.dep,depLocal:local(j.from,j.dep,d),arrLocal:local(j.to,j.arr,d),legs,
+      ...(j.avoid?{alternative:true,avoid:j.avoid.slice()}:{})};
   }
   // The minutes to add to the shared clock for station s's local clock on
   // delivery date `date` (countryOffsets is indexed by delivery date).

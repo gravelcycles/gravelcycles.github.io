@@ -1,5 +1,5 @@
-import{selectedDays,escapeHTML as esc}from'./atlas-core.js?v=14a270392708fc8e';
-import{contextSelectionKey,contextCountryVisible,createContextCountryResolver,restoreContextFocus}from'./context-scope.js?v=14a270392708fc8e';
+import{selectedDays,escapeHTML as esc}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{contextSelectionKey,contextCountryVisible,createContextCountryResolver,restoreContextFocus}from'./context-scope.js?v=dacc2b222190e0a6';
 
 export function relevantInfrastructure(summary,view){
   const{zoom,bounds,dates,day='all',physicalRailways=false}=view;
@@ -21,7 +21,7 @@ export function infrastructureHTML(row){
 }
 
 export function setupInfrastructureContext({getManifest,getState,getDates,getView,getMap,load,getStations=()=>[],onOpen=()=>{},onChange=()=>{}}){
-  const host=document.querySelector('.map-notices'),filters=document.getElementById('contextFilters');if(!host||!filters)return{refresh(){},hide(){},visibleCount(){return 0;}};
+  const host=document.querySelector('.context-panels')||document.querySelector('.map-notices'),filters=document.getElementById('contextFilters');if(!host||!filters)return{refresh(){},hide(){},visibleCount(){return 0;}};
   const chip=document.createElement('button');chip.type='button';chip.id='infrastructureContextToggle';chip.className='inline-button';chip.hidden=true;
   chip.setAttribute('aria-controls','infrastructureContextPanel');chip.setAttribute('aria-expanded','false');chip.textContent='Physical railway details ↗';
   const panel=document.createElement('section');panel.id='infrastructureContextPanel';panel.className='service-context-panel';panel.hidden=true;

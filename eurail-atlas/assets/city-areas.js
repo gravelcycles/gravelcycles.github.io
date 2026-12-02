@@ -1,6 +1,6 @@
-import{normalize,validMapLocation}from'./atlas-core.js?v=14a270392708fc8e';
-import{countryMatches}from'./explorer-core.js?v=14a270392708fc8e';
-import{latinSpellings}from'./transliterate.js?v=14a270392708fc8e';
+import{normalize,validMapLocation}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{countryMatches}from'./explorer-core.js?v=dacc2b222190e0a6';
+import{latinSpellings}from'./transliterate.js?v=dacc2b222190e0a6';
 
 const searchIndex=new WeakMap();
 const countryAliases={'The Netherlands':'Netherlands','Bosnia and Herzegovina':'Bosnia-Herzegovina'};

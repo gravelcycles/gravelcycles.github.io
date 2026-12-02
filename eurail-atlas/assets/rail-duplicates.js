@@ -1,3 +1,4 @@
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
 // National feeds overlap: the Geneva Léman Express is in the Swiss and the
 // French feed. The published delivery counts every feed's copy and stays
 // unchanged. This packet, shipped with the map and matched against exactly one
@@ -5,7 +6,8 @@
 // what each published count loses when they are counted once. Without a
 // matching packet every count is the published one.
 export const DUPLICATES_FORMAT='rail-atlas-duplicates-v1';
-export function shippedDuplicatesURL(){const url=new URL('./rail-duplicates.json',import.meta.url);url.search=new URL(import.meta.url).search;return url.href;}
+// null when the page's map names no packet (a held week ships none).
+export function shippedDuplicatesURL(options){return uiAssetURLIfPresent('./rail-duplicates.json',import.meta.url,options);}
 
 const SHA256=/^[0-9a-f]{64}$/;
 const index=(value,limit)=>Number.isInteger(value)&&value>=0&&value<limit;

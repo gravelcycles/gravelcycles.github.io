@@ -1,17 +1,41 @@
-import{RailR2,installRailR2,weekCacheKey}from'./rail-r2.js?v=14a270392708fc8e';
-import{decodeJSONResponse,decodeJSONBytes}from'./data-codec.js?v=14a270392708fc8e';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=14a270392708fc8e';
-import{setMeterSink}from'./net-meter.js?v=14a270392708fc8e';
+import{RailR2,installRailR2,weekCacheKey}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{decodeJSONResponse,decodeJSONBytes}from'./data-codec.js?v=dacc2b222190e0a6';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=dacc2b222190e0a6';
+import{setMeterSink}from'./net-meter.js?v=dacc2b222190e0a6';
 export{fetchWithTransientRetry};
-import{queryStationPanelJourneys}from'./station-panel.js?v=14a270392708fc8e';
-import{decodeDisplay}from'./display-codec.js?v=14a270392708fc8e';
-import{prepareEdge,normalize,journeyMatchesEdge,worldPoint}from'./atlas-core.js?v=14a270392708fc8e';
-import{PHYSICAL_HEAT_FORMAT,decodePhysicalHeat}from'./physical-heat.js?v=14a270392708fc8e';
-import{packPhysicalTransfer}from'./physical-transfer.js?v=14a270392708fc8e';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=14a270392708fc8e';
+import{queryStationPanelJourneys}from'./station-panel.js?v=dacc2b222190e0a6';
+import{setUiAssetMap}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{decodeDisplay}from'./display-codec.js?v=dacc2b222190e0a6';
+import{prepareEdge,normalize,journeyMatchesEdge,worldPoint}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{PHYSICAL_HEAT_FORMAT,decodePhysicalHeat}from'./physical-heat.js?v=dacc2b222190e0a6';
+import{packPhysicalTransfer,isPhysicalTransfer}from'./physical-transfer.js?v=dacc2b222190e0a6';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=dacc2b222190e0a6';
 
 // Keep geometry as transferable numeric buffers. Sending the original nested
 // coordinate arrays as well would make structured cloning stall the UI thread.
+// A large document's edge rows go back in several messages (load-audit follow-up, December 2026): the main
+// thread deserializes a structured-clone message in one task, and the through-continuation geometry alone took
+// 240-460 ms there at 4x CPU. Each part carries only its own rows' geometry buffers; the last message carries the
+// rest of the document with `parts` naming the list it completes (data-loader.js reassembles it in order).
+export const LOAD_PART_ROWS=1000;
+export function loadReplyMessages(id,{data,transfer},rows=LOAD_PART_ROWS){
+  const edges=Array.isArray(data?.edges)?data.edges:null;
+  if(!edges||edges.length<=rows||isPhysicalTransfer(data))return[{message:{id,result:data},transfer}];
+  // Only rows that each own their geometry buffer can travel apart. A compact display shares one buffer between
+  // all its rows (display-codec.js): moving it with the first part would detach it under every later part, and
+  // copying it per part would multiply it, so such a document stays one message.
+  const seen=new Set();
+  for(const edge of edges){const buffer=edge?._world?.buffer;if(!buffer)continue;if(seen.has(buffer))return[{message:{id,result:data},transfer}];seen.add(buffer);}
+  const owned=new Set(transfer),messages=[];
+  for(let start=0;start<edges.length;start+=rows){
+    const slice=edges.slice(start,start+rows),buffers=[];
+    for(const edge of slice){const buffer=edge?._world?.buffer;if(buffer&&owned.has(buffer)){owned.delete(buffer);buffers.push(buffer);}}
+    messages.push({message:{id,part:{key:'edges',rows:slice}},transfer:buffers});
+  }
+  messages.push({message:{id,result:{...data,edges:[]},parts:{edges:edges.length}},transfer:[...owned]});
+  return messages;
+}
+
 export function prepareLoadedData(data){
   const physical=data?.format===PHYSICAL_HEAT_FORMAT;
   if(physical)data=decodePhysicalHeat(data);
@@ -194,6 +218,8 @@ if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalSco
   globalThis.addEventListener('message',async event=>{
     const message=event.data;
     if(message?.op==='cancel'){controllers.get(message.id)?.abort();return;}
+    // The page's version map (ui-assets.js), sent before the first request.
+    if(message?.op==='uiAssets'){setUiAssetMap(message.map);return;}
     // The main thread installs the rail pointer before its first data request;
     // messages are ordered, so every later fetch in this worker goes through it.
     if(message?.op==='railR2'){
@@ -212,7 +238,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalSco
         if(!controller.signal.aborted)globalThis.postMessage({id:message.id,result:transport.data},transport.transfer);
       }else if(message.op==='load'||message.op==='decode'){
         const result=prepareLoadedData(message.op==='decode'?await decodeJSONBytes(message.bytes):await readJSON(message.url,{fresh:message.fresh,signal:controller.signal}));
-        if(!controller.signal.aborted){const transport=packPhysicalTransfer(result.data)||result;globalThis.postMessage({id:message.id,result:transport.data},transport.transfer);}
+        if(!controller.signal.aborted){const packed=packPhysicalTransfer(result.data);if(packed)globalThis.postMessage({id:message.id,result:packed.data},packed.transfer);else for(const part of loadReplyMessages(message.id,result))globalThis.postMessage(part.message,part.transfer);}
       }else if(message.op==='journeys'){
         const result=await queryJourneys(message.urls,message.from,message.to,{signal:controller.signal});
         if(!controller.signal.aborted)globalThis.postMessage({id:message.id,result});

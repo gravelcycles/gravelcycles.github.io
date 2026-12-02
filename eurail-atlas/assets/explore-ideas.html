@@ -439,13 +439,17 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const fmt=n=>Math.round(n).toLocaleString('en-GB');
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const dur=m=>{m=Math.round(m);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// A data-tip attribute comes back from getAttribute with its entities decoded, so its text is escaped again here
+// and only the tip's own <b>, </b> and <br> tags are restored: no other markup from the data reaches innerHTML.
+const tipHTML=raw=>esc(raw).replace(/&lt;(\/?b|br)&gt;/g,'<$1>');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 $('f-runs').textContent=fmt(D.info.runs);$('f-trips').textContent=fmt(D.info.wedTrips);$('f-conn').textContent=fmt(D.info.wedConn);
 $('n-dup').textContent=`${fmt(D.info.dups)} trips this week were copies of the same train published by two national feeds, most of them the Geneva Léman Express and French trains in the Swiss feed. They are removed here and everywhere else in Explore, including partial copies that list only one country's stops.`;
 
 /* tooltip */
 const tip=$('tip');
+// html is markup built here with esc() on every data value; a data-tip attribute goes through tipHTML first.
 function showTip(html,x,y){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,x+12))+'px';tip.style.top=Math.max(6,(y-h-12<6?y+16:y-h-12))+'px'}
 function hideTip(){tip.hidden=true}
 // Touch has no hover: a tap shows the same readout, and scrolling clears it.
@@ -453,8 +457,8 @@ if(matchMedia('(pointer:coarse)').matches){
   document.addEventListener('click',e=>{hideTip();e.target.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:e.clientX,clientY:e.clientY}))});
   addEventListener('scroll',hideTip,{passive:true});
 }
-document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY)});
-document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY)});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(tipHTML(t.getAttribute('data-tip')),e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(tipHTML(t.getAttribute('data-tip')),e.clientX,e.clientY)});
 document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))hideTip()});
 
 /* map projection shared with the idea book: data units are (lon+12)*40, (72-lat)*40 */
@@ -690,13 +694,23 @@ function dot(c,x,y,r){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}
 })();
 };
 // Data lives in the Explore delivery; its manifest hash busts the cache.
+function parseIdeasData(text){
+  let body=String(text).trim();const prefix='window.MORE=';
+  if(body.startsWith(prefix)){body=body.slice(prefix.length).trim();if(body.endsWith(';'))body=body.slice(0,-1);}
+  const value=JSON.parse(body);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid Ideas data');return value;
+}
 (function(){
   const base=new URL('../explore-data/',location.href),fail=()=>{document.getElementById('ideasError').hidden=false;};
   fetch(new URL('manifest.json',base)).then(r=>{if(!r.ok)throw new Error('manifest');return r.json();}).then(m=>{
     // A delivery without Ideas data is for a week this page was not written for.
     const name=m.files&&m.files.ideas;if(!name){const box=document.getElementById('ideasError');box.textContent='These views were written for the week of 1 to 7 November 2026 and have not been rebuilt for the timetable now published. The Explore views use the current week.';box.hidden=false;return;}
     const url=new URL(name,base),sha=m.assets&&m.assets[name]&&m.assets[name].sha256;if(sha)url.searchParams.set('v',sha.slice(0,16));
-    const s=document.createElement('script');s.src=url.href;s.onload=()=>{try{window.startIdeas();}catch(e){console.error(e);fail();}};s.onerror=fail;document.head.appendChild(s);
+    // Read as data, never run as a script: the file is "window.MORE=<JSON>;" (scripts/build_explore_ideas.py),
+    // or plain JSON, and only the JSON is parsed.
+    return fetch(url).then(r=>{if(!r.ok)throw new Error('ideas');return r.text();}).then(text=>{
+      window.MORE=parseIdeasData(text);
+      try{window.startIdeas();}catch(e){console.error(e);fail();}
+    });
   }).catch(fail);
 })();
 </script>

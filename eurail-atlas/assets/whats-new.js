@@ -3,7 +3,8 @@
 // list is `whats-new.json`, which the build generates for every release from
 // the release entries (rail_data/whats_new.py, reports/releases/) and the
 // publisher binds to them. It is requested only when About opens.
-import{escapeHTML as esc}from'./atlas-core.js?v=14a270392708fc8e';
+import{escapeHTML as esc}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
 
 export const WHATS_NEW_FORMAT='euro-rail-whats-new-v1';
 // The direct link is ?about=new: the About parameter and this element id are
@@ -13,7 +14,8 @@ export const ABOUT_ANCHOR='aboutWhatsNew';
 export const KIND_LABELS={ui:'Map',transit:'City transit',bus:'Buses',rail:'Trains',explore:'Explore'};
 const PAGES=new Set(['assets/explore.html','assets/buses.html']);
 
-export function whatsNewURL(){const url=new URL('./whats-new.json',import.meta.url);url.search=new URL(import.meta.url).search;return url.href;}
+// null when the page's map names no list.
+export function whatsNewURL(options){return uiAssetURLIfPresent('./whats-new.json',import.meta.url,options);}
 
 // A link may only stay inside the atlas: a query on the map, or one of its own pages.
 export function safeHref(href){return typeof href==='string'&&(PAGES.has(href)||/^\?[A-Za-z0-9_.,:~=&%\-]+$/.test(href))?href:null;}
@@ -27,7 +29,7 @@ export function validWhatsNew(data){
 }
 
 let packet=null,pending=null;
-export function loadWhatsNew(load=()=>fetch(whatsNewURL()).then(response=>response.ok?response.json():null)){
+export function loadWhatsNew(load=()=>{const url=whatsNewURL();return url?fetch(url).then(response=>response.ok?response.json():null):null;}){
   if(!pending)pending=Promise.resolve().then(load).then(data=>{packet=validWhatsNew(data)?data:false;return packet||null;},()=>{packet=false;return null;});
   return pending;
 }

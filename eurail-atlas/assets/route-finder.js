@@ -1,9 +1,14 @@
+import{uiAssetURL}from'./ui-assets.js?v=dacc2b222190e0a6';
 // "Plan a trip": the route finder panel. Loaded on demand when the panel
 // first opens; its timetable (assets/route-finder/, rail_data/route_finder.py)
 // is read and searched in route-finder-worker.js. The panel says what it
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
+import{dayPasses}from'./route-finder-passes.js?v=dacc2b222190e0a6';
+import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=dacc2b222190e0a6';
+
+import{activeRailR2}from'./rail-r2.js?v=dacc2b222190e0a6';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -27,12 +32,16 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL('./route-finder-worker.js?v=14a270392708fc8e',import.meta.url);url.search=new URL(import.meta.url).search;
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=dacc2b222190e0a6',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
     const base=new URL('./route-finder/',import.meta.url).href;
-    waiting.set(0,{resolve(){},reject(){}});worker.postMessage({id:0,method:'init',args:[base]});
+    // On an R2 site the timetable files come from the installed rail source
+    // (hash-checked against the week's inventory), so a week that went live
+    // without a Pages push is searched, not the page's older copy.
+    const source=activeRailR2(),rail=source?{pointer:source.pointer,pagesBase:source.pagesBase}:null;
+    waiting.set(0,{resolve(){},reject(){}});worker.postMessage({id:0,method:'init',args:[base,rail]});
   }
   const id=++sequence;return new Promise((resolve,reject)=>{waiting.set(id,{resolve,reject});worker.postMessage({id,method,args});});
 }
@@ -42,7 +51,7 @@ const toShared=(summary,country,d,minutes)=>minutes-((summary.clock.countryOffse
 
 // api (from app.js): {panel, body, drawTrip(legs, journey), clearTrip(), saveTrip(trip|null), toast(text), coverage()}
 export function createTripPlanner(api){
-  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=14a270392708fc8e',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
+  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=dacc2b222190e0a6',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
   const root=api.body;let summary=null,opening=null,last=null,shown=[],selected=-1,pendingPrefill=null;
   const $=id=>root.querySelector('#'+id);
   const fields={from:null,to:null};
@@ -229,10 +238,12 @@ export function createTripPlanner(api){
     try{const result=await call('route',q);
       // A long journey found with more trains than the default: the rest of the day uses the same limit.
       if(result.longer&&!extend)result.query={...q,maxChanges:result.longer.maxChanges};
+      // Corridors (distinct border crossings): later searches of this answer keep them.
+      if(result.corridors&&!extend)result.query={...(result.query||q),corridors:result.corridors.map(c=>c.crossings),_corridors:result.corridors};
       const multiDay=result.longer?.days==='multi';
       if(extend){const seen=new Set(before.map(key));let added=result.journeys.filter(j=>!seen.has(key(j)));
         if(q.arriveBy==null&&added.length){added=await call('tightenAll',q,added);added=added.filter(j=>!seen.has(key(j)));}
-        result.journeys=extend<0?[...added,...before]:[...before,...added];result.query={...q,_when:last.query._when,_mapped:last.query._mapped};
+        result.journeys=extend<0?[...added,...before]:[...before,...added];result.query={...q,_when:last.query._when,_mapped:last.query._mapped,corridors:last.query.corridors,_corridors:last.query._corridors};
         if(!added.length)api.toast?.(extend<0?'No earlier journey in this timetable week.':'No later journey on this date.');}
       const current=last={...result,query:result.query||q,ms:Math.round(performance.now()-started)};render(last);if(!extend)saveTrip(q);api.searched?.(last.ms);
       // First answer shown at once; then each journey is refined to leave as late as it can for the same arrival.
@@ -250,20 +261,25 @@ export function createTripPlanner(api){
     const all=[...current.journeys];
     for(const j of journeys){
       // A later departure with the same arrival and no more trains replaces an earlier one.
-      const i=all.findIndex(x=>x.arr===j.arr&&x.trains>=j.trains&&x.dep<=j.dep);
+      // Only within one corridor (border crossing): a slower route over another one stays listed.
+      const same=x=>(x.corridor??null)===(j.corridor??null);
+      const i=all.findIndex(x=>same(x)&&x.arr===j.arr&&x.trains>=j.trains&&x.dep<=j.dep);
       if(i>=0){if(dayKey(all[i])!==dayKey(j))all[i]=j;continue;}
-      if(!all.some(x=>x.arr<=j.arr&&x.trains<=j.trains&&x.dep>=j.dep))all.push(j);
+      if(!all.some(x=>same(x)&&x.arr<=j.arr&&x.trains<=j.trains&&x.dep>=j.dep))all.push(j);
     }
     current.journeys=all;
   }
   async function fillDay(current){
     const q=current.query,start=toShared(summary,fields.from.country,q.date,0),end=start+1440,t0=performance.now();
+    if(current.stopped)return;
     current.filling=true;delete root.dataset.dayFilledMs;
-    for(const[a,b]of[[Math.max(start,q.depart),end],[start,Math.min(end,q.depart)]]){
-      let t=a;
-      while(t<b){
-        let part;try{part=await call('sweep',q,t,b,1);}catch{current.filling=false;return;}
-        if(last!==current)return;
+    // The whole day, then each corridor and the fewest trains near the
+    // requested time (route-finder-passes.js). Closing the panel stops it.
+    for(const pass of dayPasses(q,current.journeys,start,end)){
+      let t=pass.from;
+      while(t<pass.until){
+        let part;try{part=await call('sweep',pass.query,t,pass.until,1);}catch{current.filling=false;return;}
+        if(last!==current||current.stopped)return;
         merge(current,part.journeys);t=part.next;
         render(current);
       }
@@ -301,7 +317,7 @@ export function createTripPlanner(api){
     const openKey=selected>=0?list.children[selected]?.dataset.key:null;
     shown.forEach((j,i)=>{
       const k=key(j);let li=existing.get(k);existing.delete(k);
-      if(!li){const t=document.createElement('template');t.innerHTML=card(j,cities);li=t.content.firstElementChild;li.dataset.key=k;
+      if(!li){const t=document.createElement('template');t.innerHTML=card(j,cities,q._corridors);li=t.content.firstElementChild;li.dataset.key=k;
         li.querySelector('.trip-summary').onclick=()=>choose([...list.children].indexOf(li));}
       li.querySelector('.trip-summary').dataset.i=String(i);
       li.classList.toggle('trip-past',q.arriveBy==null&&j.dep<q.depart);li.classList.toggle('trip-next',i===next);
@@ -322,11 +338,11 @@ export function createTripPlanner(api){
     if(q._mapped&&q._when==='now')$('tripWeek').textContent='Timetable week '+dayLabel(summary.dates[0])+' – '+dayLabel(summary.dates[summary.dates.length-1])+'; showing '+base+' at the current time.';
   }
   function scrollParent(el){for(let e=el.parentElement;e;e=e.parentElement){const y=getComputedStyle(e).overflowY;if((y==='auto'||y==='scroll')&&e.scrollHeight>e.clientHeight)return e;}return document.scrollingElement;}
-  function card(j,cities){
+  function card(j,cities,corridors){
     return`<li class="trip-result"><button type="button" class="trip-summary" aria-expanded="false">
       <span class="trip-times"><strong>${j.depLocal.clock}${plus(j.depLocal)}</strong> → <strong>${j.arrLocal.clock}${plus(j.arrLocal)}</strong></span>
       ${cities?`<span class="trip-ends">${esc(j.legs[0].from.name)} → ${esc(j.legs[j.legs.length-1].to.name)}</span>`:''}
-      <span class="trip-meta">${duration(j.minutes)} · ${j.changes?j.changes+' change'+(j.changes>1?'s':''):'direct'}${(j.days||[]).length>1?` · <span class="trip-badge trip-days-badge">${j.days.at(-1).dayOffset-j.days[0].dayOffset+1} days</span>`:''}${badges(j)}</span>
+      <span class="trip-meta">${duration(j.minutes)} · ${j.changes?j.changes+' change'+(j.changes>1?'s':''):'direct'}${(j.days||[]).length>1?` · <span class="trip-badge trip-days-badge">${j.days.at(-1).dayOffset-j.days[0].dayOffset+1} days</span>`:''}${badges(j)}${corridors&&corridors.length>1&&j.corridor!=null&&corridors[j.corridor]?` · <span class="trip-badge trip-corridor" title="Border crossing of this route">via ${esc(corridors[j.corridor].label)}</span>`:''}</span>
       <span class="trip-trains">${esc(j.legs.filter(l=>!l.stayOnBoard).map(l=>l.walk?'walk '+l.minutes+' min':l.label||l.line||l.operator).join(' · '))}</span></button>
       <div class="trip-detail" hidden></div></li>`;
   }
@@ -447,7 +463,7 @@ export function createTripPlanner(api){
     if(result.lastDate)items.push('This is the last date of the timetable week: journeys continuing into the next day end at midnight of the week.');
     $('tripNotices').innerHTML=gapButton+(items.length?`<h4>Not included in this search</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`:'');
     $('tripNotices').querySelector('[data-trip-gap]')?.addEventListener('click',()=>{api.drawGap?.({points:gap.points,from:gap.from.name,to:gap.to.name});
-      if(matchMedia('(max-width:600px)').matches)api.showMap?.('Gap in this week\'s timetable');});
+      if(matchMedia(MOBILE_LAYOUT).matches)api.showMap?.('Gap in this week\'s timetable');});
     $('tripNotices').querySelector('[data-trip-coverage]')?.addEventListener('click',()=>api.coverage?.());
   }
   function page(direction){
@@ -481,6 +497,7 @@ export function createTripPlanner(api){
       if(fields.from&&fields.to&&trip.search!==false)search();else(fields.from?$('trip-to'):input).focus();
     }else if(!fields.from)input?.focus();
   }
-  function close(){api.panel.hidden=true;api.clearTrip();api.saveTrip(null);}
+  // Closing the panel stops filling the day (UI review, 1 Dec 2026): the worker is not kept busy for a hidden list.
+  function close(){if(last){last.stopped=true;last.filling=false;}api.panel.hidden=true;api.clearTrip();api.saveTrip(null);}
   return{open,close,isOpen:()=>!api.panel.hidden,prefill:trip=>{pendingPrefill=trip;}};
 }

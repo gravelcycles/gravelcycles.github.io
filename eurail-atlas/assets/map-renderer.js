@@ -1,14 +1,15 @@
-import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=14a270392708fc8e';
-import{RailGPU,rgb,frequencyPriority}from'./rail-gpu.js?v=14a270392708fc8e';
-import{RouteIndex}from'./rail-picking.js?v=14a270392708fc8e';
-import{renderWorld}from'./rail-lod.js?v=14a270392708fc8e';
-import{RasterClient}from'./raster-client.js?v=14a270392708fc8e';
-import{matchesFocus}from'./route-focus.js?v=14a270392708fc8e';
-import{isPhysicalSection}from'./physical-heat.js?v=14a270392708fc8e';
-import{edgeInScope}from'./project-scope.js?v=14a270392708fc8e';
-import{createPhysicalCountCache}from'./physical-count-cache.js?v=14a270392708fc8e';
-import{supplementalFocusItems}from'./supplemental-availability.js?v=14a270392708fc8e';
-import{staticLayerNear}from'./physical-heat-overview.js?v=14a270392708fc8e';
+import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{RailGPU,rgb,frequencyPriority}from'./rail-gpu.js?v=dacc2b222190e0a6';
+import{RouteIndex}from'./rail-picking.js?v=dacc2b222190e0a6';
+import{renderWorld}from'./rail-lod.js?v=dacc2b222190e0a6';
+import{cappedPixelRatio,releaseCanvas}from'./canvas-budget.js?v=dacc2b222190e0a6';
+import{RasterClient}from'./raster-client.js?v=dacc2b222190e0a6';
+import{matchesFocus}from'./route-focus.js?v=dacc2b222190e0a6';
+import{isPhysicalSection}from'./physical-heat.js?v=dacc2b222190e0a6';
+import{edgeInScope}from'./project-scope.js?v=dacc2b222190e0a6';
+import{createPhysicalCountCache}from'./physical-count-cache.js?v=dacc2b222190e0a6';
+import{supplementalFocusItems}from'./supplemental-availability.js?v=dacc2b222190e0a6';
+import{staticLayerNear}from'./physical-heat-overview.js?v=dacc2b222190e0a6';
 
 export const sameCamera=(a,b)=>['width','height','zoom','scale','centerX','centerY'].every(key=>a[key]===b[key]);
 
@@ -48,6 +49,19 @@ export const zoomStrokeBoost=zoom=>Math.max(0,Math.min(7,Math.floor(zoom)-11))*2
 
 // Same policy predicates as qualifiesEdge, with each service count calculated
 // only once. The tests compare visibility for all modes/days/source switches.
+// A cache-key token for a set of ids (focus, highlights) that costs no allocation while the set's contents are
+// unchanged: pick() builds its key on every pointer move, and a hub's focus holds thousands of ids. The set may be
+// changed in place (app.js clears and refills journeyHighlights), so its members are compared with a kept copy, and
+// a new token is issued only when they differ. Empty and missing sets share one token; arrays fall back to JSON.
+const idTokens=new WeakMap();let idTokenSeq=0;
+export function idSetToken(ids){
+  if(!ids)return'empty';
+  if(!(ids instanceof Set))return JSON.stringify([...ids]);
+  if(!ids.size)return'empty';
+  const record=idTokens.get(ids);
+  if(record&&record.copy.size===ids.size){let same=true;for(const id of ids)if(!record.copy.has(id)){same=false;break;}if(same)return record.token;}
+  const next={copy:new Set(ids),token:'ids'+(++idTokenSeq)};idTokens.set(ids,next);return next.token;
+}
 export function prepareStyles(edges,{state,dates,stations,focusIds},zoom){
   const pixels=new Uint8Array(edges.length*16),frequencies=new Float64Array(edges.length*2),days=Math.max(1,selectedDays(state.day,dates).length),pass=effectivePass(state),colors=new Map();
   const physicalCounts=state.mode==='traffic'?createPhysicalCountCache({...state,pass},selectedDays(state.day,dates)):null,normalPaint=[new Map(),new Map()],reviewPaint=[new Map(),new Map()],boost=zoomStrokeBoost(zoom);
@@ -140,7 +154,7 @@ export class RailRenderer{
     map.getContainer().insertBefore(this.backdrop,this.canvas);this.backdropView=null;
     if(this.gpu){
       this.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.gpuLost=true;this.canvas.hidden=true;this.surface=canvas();this.surface.dataset.renderer='canvas';this.ctx=this.surface.getContext('2d');map.getContainer().appendChild(this.surface);this.canvas.dataset.renderer='canvas-fallback';this.schedule();});
-      this.canvas.addEventListener('webglcontextrestored',()=>{try{this.gpu.restore();if(this.surface!==this.canvas)this.surface.remove();this.surface=this.canvas;this.canvas.hidden=false;this.gpuLost=false;this.canvas.dataset.renderer='webgl';this.edgesReference=null;this.highlightKey=null;this.highlightEdgesReference=null;this.schedule();}catch{this.gpuLost=true;}});
+      this.canvas.addEventListener('webglcontextrestored',()=>{try{this.gpu.restore();if(this.surface!==this.canvas)releaseCanvas(this.surface);this.surface=this.canvas;this.canvas.hidden=false;this.gpuLost=false;this.canvas.dataset.renderer='webgl';this.edgesReference=null;this.highlightKey=null;this.highlightEdgesReference=null;this.schedule();}catch{this.gpuLost=true;}});
     }
     // During a pinch, wheel zoom or drag the worker's frames are shown as they arrive, each aligned from the camera
     // it was painted for, so lines follow the gesture instead of stretching until it ends (owner, 27 November).
@@ -218,7 +232,7 @@ export class RailRenderer{
   scheduleView(){this.intent++;this.requestFrame();}
   requestFrame(){if(!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=0;if(this.fullFrame){this.fullFrame=false;this.draw();}else this.drawView();});}
   resize(view){
-    const dpr=Math.min(2,devicePixelRatio||1),width=Math.round(view.width*dpr),height=Math.round(view.height*dpr);
+    const dpr=cappedPixelRatio(view.width,view.height),width=Math.round(view.width*dpr),height=Math.round(view.height*dpr);
     this.dpr=dpr;if(this.raster)return;
     if(this.surface.width!==width||this.surface.height!==height){this.surface.width=width;this.surface.height=height;this.surface.style.width=view.width+'px';this.surface.style.height=view.height+'px';}
     this.dpr=dpr;
@@ -242,7 +256,7 @@ export class RailRenderer{
   }
   // Traffic styles never read stations (only the Italy view does), so the
   // station list arriving later does not restyle 700k physical sections.
-  filterKey({state,stations,focusIds},zoom){const layers=serviceLayers(state);return JSON.stringify([state.scopeRevision||0,state.duplicateRevision||0,state.mode,state.day,state.pass,state.review,state.charge,state.chargeMatch,state.included,layers.trains,layers.replacements,state.alternatives,state.schematic,state.aligned,state.inferred,state.sources?[...state.sources].sort():null,[...state.altSourceIds||[]].sort(),zoom<5,zoomStrokeBoost(zoom),state.mode==='traffic'?0:stations.size,focusIds?[...focusIds]:null]);}
+  filterKey({state,stations,focusIds},zoom){const layers=serviceLayers(state);return JSON.stringify([state.scopeRevision||0,state.duplicateRevision||0,state.mode,state.day,state.pass,state.review,state.charge,state.chargeMatch,state.included,layers.trains,layers.replacements,state.alternatives,state.schematic,state.aligned,state.inferred,state.sources?[...state.sources].sort():null,[...state.altSourceIds||[]].sort(),zoom<5,zoomStrokeBoost(zoom),state.mode==='traffic'?0:stations.size,focusIds?idSetToken(focusIds):null]);}
   draw(){
     if(this.zoomAnimating||this.wheelZooming)return;
     const started=performance.now(),data=this.getData(),view=this.view();if(!(view.width>0&&view.height>0))return;this.resize(view);if(!this.raster)this.surface.style.transform='';
@@ -329,7 +343,7 @@ export class RailRenderer{
     this.canvas.dispatchEvent(new CustomEvent('atlasdraw',{detail:{...info.metadata.detail,...info.profile,renderMs:info.latencyMs,workerPaintMs:info.workerPaintMs,latencyMs:info.latencyMs,engine:'worker-canvas'}}));
   }
   workerFailed(){
-    this.raster?.destroy();this.raster=null;if(this.surface!==this.canvas)this.surface.remove();
+    this.raster?.destroy();this.raster=null;if(this.surface!==this.canvas)releaseCanvas(this.surface);
     this.canvas.hidden=true;this.surface=canvas();this.surface.dataset.renderer='canvas';this.ctx=this.surface.getContext('2d');this.map.getContainer().appendChild(this.surface);this.canvas.dataset.renderer='canvas-fallback';this.canvas.setAttribute('aria-busy','false');this.map.getContainer().setAttribute('aria-busy','false');this.schedule();
   }
   updateHighlights(data){
@@ -385,7 +399,7 @@ export class RailRenderer{
   pick(x,y){
     this.freshGeometry();
     if(!this.index||this.zoomAnimating||this.wheelZooming)return null;
-    const data=this.getData(),zoom=this.map.getZoom(),baseKey=this.filterKey(data,zoom),minimum=threshold(data.state.min),key=baseKey+':min:'+minimum+':selected:'+(data.selected?.id||'')+':highlighted:'+JSON.stringify([...data.highlightIds||[]]);
+    const data=this.getData(),zoom=this.map.getZoom(),baseKey=this.filterKey(data,zoom),minimum=threshold(data.state.min),key=baseKey+':min:'+minimum+':selected:'+(data.selected?.id||'')+':highlighted:'+idSetToken(data.highlightIds);
     if(this.pickStyleKey!==key||this.pickStyleEdges!==this.meshEdges){
       let base=this.styleCache.get(baseKey);if(!base){base=prepareStyles(this.meshEdges,data,zoom);this.styleCache.set(baseKey,base);if(this.styleCache.size>4)this.styleCache.delete(this.styleCache.keys().next().value);}
       const pixels=thresholdStyles(base,minimum),focusData=data.focusIds?.size?{...data,focusIds:null,state:fullRouteState(data.state)}:null;

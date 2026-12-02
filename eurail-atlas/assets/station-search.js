@@ -1,8 +1,8 @@
-import{normalize,validMapLocation}from'./atlas-core.js?v=14a270392708fc8e';
-import{stationSearchText,stationSourceSelected,stationSourceLabel,stationMemberIds}from'./station-identity.js?v=14a270392708fc8e';
-import{stationInScope}from'./project-scope.js?v=14a270392708fc8e';
-import{countryMatches}from'./explorer-core.js?v=14a270392708fc8e';
-import{latinSpellings}from'./transliterate.js?v=14a270392708fc8e';
+import{normalize,validMapLocation}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{stationSearchText,stationSourceSelected,stationSourceLabel,stationMemberIds}from'./station-identity.js?v=dacc2b222190e0a6';
+import{stationInScope}from'./project-scope.js?v=dacc2b222190e0a6';
+import{countryMatches}from'./explorer-core.js?v=dacc2b222190e0a6';
+import{latinSpellings}from'./transliterate.js?v=dacc2b222190e0a6';
 
 const searchNameCache=new WeakMap();
 function searchNames(station){
@@ -64,7 +64,9 @@ export function setupStationSearch({getStations,getState,ensureStations,ensureQu
   // from the start-up station list (main stations) and the city names, then
   // repaint with every station.
   async function search(){
-    const ticket=++sequence,current=()=>ticket===sequence&&!root.hidden&&document.activeElement===input;status.textContent='Loading station index…';
+    const ticket=++sequence,current=()=>ticket===sequence&&!root.hidden&&document.activeElement===input;
+    if(normalize(input.value).length<2&&!isComplete()){list.replaceChildren();list.hidden=true;input.setAttribute('aria-expanded','false');status.textContent='Enter at least two characters.';return;}
+    status.textContent='Loading station index…';
     const full=ensureStations(),cities=getCities(input.value);
     try{
       if(ensureQuickStations&&!isComplete()){
@@ -79,8 +81,9 @@ export function setupStationSearch({getStations,getState,ensureStations,ensureQu
   }
   function open(){onOpen?.();root.hidden=false;toggle.setAttribute('aria-expanded','true');input.focus();if(input.value)input.select();search();}
   toggle.onclick=()=>root.hidden?open():close();
-  // Start the index download as soon as the search button is approached.
-  for(const type of['pointerenter','touchstart','focus'])toggle.addEventListener(type,()=>{ensureStations().catch(()=>{});},{once:true,passive:true});document.getElementById('closeStationSearch').onclick=()=>{close();toggle.focus();};
+  // The full index (several megabytes) is fetched on intent only: the first search with two letters, not a pointer
+  // passing over the search button, the panel opening empty or a single letter.
+  document.getElementById('closeStationSearch').onclick=()=>{close();toggle.focus();};
   input.oninput=()=>{hide();clearTimeout(timer);timer=setTimeout(search,80);};
   input.onkeydown=event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();toggle.focus();return;}

@@ -1,4 +1,5 @@
-import{escapeHTML as esc}from'./atlas-core.js?v=14a270392708fc8e';
+import{escapeHTML as esc}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
 
 // Explains withheld clock times for a source whose reviewed publication scope
 // does not include its individual timetable. `status` is the source's entry in
@@ -12,7 +13,8 @@ import{escapeHTML as esc}from'./atlas-core.js?v=14a270392708fc8e';
 // claims no licence reason and nothing about what is shown.
 export const GENERIC_WITHHELD_CLOCK_NOTE='Times are not shown because this source’s published edition does not include individual clock times.';
 
-export function clockNoticesURL(){const url=new URL('./clock-notices.json',import.meta.url);url.search=new URL(import.meta.url).search;return url.href;}
+// null when the page's map names no packet.
+export function clockNoticesURL(options){return uiAssetURLIfPresent('./clock-notices.json',import.meta.url,options);}
 
 export function validClockNotices(data){
   return data?.schemaVersion===1&&data.format==='rail-atlas-clock-notices-v1'&&typeof data.releaseId==='string'&&data.releaseId!==''
@@ -21,7 +23,7 @@ export function validClockNotices(data){
 
 let notices=null,pending=null;
 export function currentClockNotices(){return notices||null;}
-export function loadClockNotices(load=()=>fetch(clockNoticesURL()).then(response=>response.ok?response.json():null)){
+export function loadClockNotices(load=()=>{const url=clockNoticesURL();return url?fetch(url).then(response=>response.ok?response.json():null):null;}){
   if(!pending)pending=Promise.resolve().then(load).then(data=>{notices=validClockNotices(data)?data:false;return notices||null;},()=>{notices=false;return null;});
   return pending;
 }

@@ -1,62 +1,68 @@
-import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=14a270392708fc8e';
-import{MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=14a270392708fc8e';
-import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=14a270392708fc8e';
-import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=14a270392708fc8e';
-import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=14a270392708fc8e';
-import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=14a270392708fc8e';
-import{decodeThroughServices}from'./through-services.js?v=14a270392708fc8e';
-import{decodeContinuationGeometry,createContinuationEdgeMerger,stationWithContinuationSources,continuationAvailabilityNote,deduplicateContinuationAvailability,continuationMetrics,continuationPolicyText}from'./through-continuations.js?v=14a270392708fc8e';
-import{RailRenderer}from'./map-renderer.js?v=14a270392708fc8e';
-import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=14a270392708fc8e';
-import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=14a270392708fc8e';
-import{atlasFramePadding}from'./frame-padding.js?v=14a270392708fc8e';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=14a270392708fc8e';
-import{railFetch,railR2FromBootstrap,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=14a270392708fc8e';
-import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=14a270392708fc8e';
-import{showWeekEnded}from'./week-ended.js?v=14a270392708fc8e';
+import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=dacc2b222190e0a6';
+import{uiAssetURL}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=dacc2b222190e0a6';
+import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=dacc2b222190e0a6';
+import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=dacc2b222190e0a6';
+import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=dacc2b222190e0a6';
+import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=dacc2b222190e0a6';
+import{decodeThroughServices}from'./through-services.js?v=dacc2b222190e0a6';
+import{decodeContinuationGeometry,createContinuationEdgeMerger,stationWithContinuationSources,continuationAvailabilityNote,deduplicateContinuationAvailability,continuationMetrics,continuationPolicyText}from'./through-continuations.js?v=dacc2b222190e0a6';
+import{RailRenderer,renderStyles}from'./map-renderer.js?v=dacc2b222190e0a6';
+import{createFilteredLayer}from'./traffic-filtered-layer.js?v=dacc2b222190e0a6';
+import{documentCanvasPixels,surfacePixelCap}from'./canvas-budget.js?v=dacc2b222190e0a6';
+import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=dacc2b222190e0a6';
+import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=dacc2b222190e0a6';
+import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=dacc2b222190e0a6';
+import{atlasFramePadding}from'./frame-padding.js?v=dacc2b222190e0a6';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=dacc2b222190e0a6';
+import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=dacc2b222190e0a6';
+import{showWeekEnded}from'./week-ended.js?v=dacc2b222190e0a6';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
-import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=14a270392708fc8e';
-import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=14a270392708fc8e';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=14a270392708fc8e';
-import{setupViewportRefresh}from'./viewport-refresh.js?v=14a270392708fc8e';
-import{installSmoothWheelZoom}from'./wheel-zoom.js?v=14a270392708fc8e';
-import{setupCoverage}from'./coverage-panel.js?v=14a270392708fc8e';
-import{createCompletePairMerger}from'./network-view.js?v=14a270392708fc8e';
-import{setupServiceContext}from'./service-context.js?v=14a270392708fc8e';
-import{setupInfrastructureContext}from'./infrastructure-context.js?v=14a270392708fc8e';
-import{setupOperatingTransfers}from'./operating-transfers.js?v=14a270392708fc8e';
-import{setupBorderLinks}from'./border-links.js?v=14a270392708fc8e';
-import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=14a270392708fc8e';
-import{setupTrainInspector}from'./train-inspector.js?v=14a270392708fc8e';
-import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=14a270392708fc8e';
-import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route-pick.js?v=14a270392708fc8e';
-import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=14a270392708fc8e';
-import{matchesFocus}from'./route-focus.js?v=14a270392708fc8e';
-import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=14a270392708fc8e';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=14a270392708fc8e';
-import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=14a270392708fc8e';
-import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=14a270392708fc8e';
-import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=14a270392708fc8e';
-import{mainHubStations}from'./hub-stations.js?v=14a270392708fc8e';
-import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=14a270392708fc8e';
-import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?v=14a270392708fc8e';
-import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=14a270392708fc8e';
-import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=14a270392708fc8e';
-import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverview,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=14a270392708fc8e';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=14a270392708fc8e';
-import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=14a270392708fc8e';
-import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=14a270392708fc8e';
-import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=14a270392708fc8e';
-import{createCityHubsLoader}from'./city-hubs-loader.js?v=14a270392708fc8e';
-import{setupFrequencyFilter}from'./frequency-filter.js?v=14a270392708fc8e';
-import{createNativePublicNumberLoader,nativePublicTrainLabels}from'./native-public-numbers.js?v=14a270392708fc8e';
-import{fillAboutGuide}from'./about-guide.js?v=14a270392708fc8e';
-import{watchAboutVisuals}from'./about-guide.js?v=14a270392708fc8e';
-import{shippedDuplicatesURL,validDuplicates,duplicatesMatchDelivery,createDuplicateIndex,duplicateNote,duplicateMethodText,DUPLICATE_SCOPE}from'./rail-duplicates.js?v=14a270392708fc8e';
+import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=dacc2b222190e0a6';
+import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=dacc2b222190e0a6';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=dacc2b222190e0a6';
+import{setupViewportRefresh}from'./viewport-refresh.js?v=dacc2b222190e0a6';
+import{installSmoothWheelZoom}from'./wheel-zoom.js?v=dacc2b222190e0a6';
+import{setupCoverage}from'./coverage-panel.js?v=dacc2b222190e0a6';
+import{createCompletePairMerger}from'./network-view.js?v=dacc2b222190e0a6';
+import{setupServiceContext}from'./service-context.js?v=dacc2b222190e0a6';
+import{setupInfrastructureContext}from'./infrastructure-context.js?v=dacc2b222190e0a6';
+import{setupOperatingTransfers}from'./operating-transfers.js?v=dacc2b222190e0a6';
+import{setupBorderLinks}from'./border-links.js?v=dacc2b222190e0a6';
+import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=dacc2b222190e0a6';
+import{setupTrainInspector}from'./train-inspector.js?v=dacc2b222190e0a6';
+import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=dacc2b222190e0a6';
+import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route-pick.js?v=dacc2b222190e0a6';
+import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=dacc2b222190e0a6';
+import{matchesFocus}from'./route-focus.js?v=dacc2b222190e0a6';
+import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=dacc2b222190e0a6';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=dacc2b222190e0a6';
+import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=dacc2b222190e0a6';
+import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=dacc2b222190e0a6';
+import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=dacc2b222190e0a6';
+import{mainHubStations}from'./hub-stations.js?v=dacc2b222190e0a6';
+import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=dacc2b222190e0a6';
+import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?v=dacc2b222190e0a6';
+import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=dacc2b222190e0a6';
+import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=dacc2b222190e0a6';
+import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverview,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=dacc2b222190e0a6';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=dacc2b222190e0a6';
+import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=dacc2b222190e0a6';
+import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=dacc2b222190e0a6';
+import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=dacc2b222190e0a6';
+import{createCityHubsLoader}from'./city-hubs-loader.js?v=dacc2b222190e0a6';
+import{setupFrequencyFilter}from'./frequency-filter.js?v=dacc2b222190e0a6';
+import{createNativePublicNumberLoader,nativePublicTrainLabels}from'./native-public-numbers.js?v=dacc2b222190e0a6';
+import{fillAboutGuide}from'./about-guide.js?v=dacc2b222190e0a6';
+import{watchAboutVisuals}from'./about-guide.js?v=dacc2b222190e0a6';
+// The JSON response cache (json(), below); declared first, like the cache it replaces.
+const JSON_CACHE_MAX=64,jsonCache=createPromiseCache(JSON_CACHE_MAX,(url,options)=>dataLoader.load(url,options));
+import{shippedDuplicatesURL,validDuplicates,duplicatesMatchDelivery,createDuplicateIndex,duplicateNote,duplicateMethodText,DUPLICATE_SCOPE}from'./rail-duplicates.js?v=dacc2b222190e0a6';
 
 const stationCatalog=new StationCatalog();
-const $=id=>document.getElementById(id),state=readState(location.search),cache=new Map(),edges=new Map(),stationMap=stationCatalog.sourceStations,chunkLoaded=new Set(),detailData=new Map(),hubMap=new Map();
+const $=id=>document.getElementById(id),state=readState(location.search),edges=new Map(),stationMap=stationCatalog.sourceStations,chunkLoaded=new Set(),detailData=new Map(),hubMap=new Map();
 // Independent bus services live on assets/buses.html; trains retain their own layers.
 const busEnabled=false,busLayer=null,busPicked=false;let lastSummaryVisible=0;
 const scheduleBusControlLayout=()=>{},setBusEnabled=()=>{},busViewURL=url=>url;
@@ -70,7 +76,7 @@ let duplicatePacket=null,duplicateIndex=null;
 // details), so a Traffic start-up fetches it after the first frame: on a slow
 // phone it would otherwise share the link with the overview.
 let startDuplicatePacket;
-const duplicatePacketReady=window.busPageRedirect||window.atlasUnsupportedBrowser?Promise.resolve():new Promise(resolve=>{startDuplicatePacket=()=>{startDuplicatePacket=()=>{};fetch(shippedDuplicatesURL()).then(response=>response.ok?response.json():null).then(value=>{duplicatePacket=validDuplicates(value)?value:null;}).catch(()=>{duplicatePacket=null;}).finally(resolve);};});
+const duplicatePacketReady=window.busPageRedirect||window.atlasUnsupportedBrowser?Promise.resolve():new Promise(resolve=>{startDuplicatePacket=()=>{startDuplicatePacket=()=>{};(url=>url?fetch(url).then(response=>response.ok?response.json():null):Promise.resolve(null))(shippedDuplicatesURL()).then(value=>{duplicatePacket=validDuplicates(value)?value:null;}).catch(()=>{duplicatePacket=null;}).finally(resolve);};});
 if(startDuplicatePacket){if(new URLSearchParams(location.search).get('view')==='traffic')setTimeout(()=>startDuplicatePacket(),10000);else startDuplicatePacket();}
 function syncDuplicates(){
   let next=null;
@@ -197,7 +203,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=14a270392708fc8e');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=dacc2b222190e0a6');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
@@ -301,7 +307,7 @@ function refreshRouteFocus(){renderer?.schedule();stationMarkers?.render();opera
 function mapFocusTop(){
   const origin=map.getContainer().getBoundingClientRect().top;
   let top=document.querySelector('.site-header').getBoundingClientRect().bottom+70;
-  for(const notice of document.querySelectorAll('.map-notices > :not([hidden])')){const box=notice.getBoundingClientRect();if(box.height)top=Math.max(top,box.bottom+14);}
+  for(const notice of document.querySelectorAll('.map-notices > :not([hidden]), .context-panels > :not([hidden])')){const box=notice.getBoundingClientRect();if(box.height)top=Math.max(top,box.bottom+14);}
   return top-origin;
 }
 const infrastructureContext=setupInfrastructureContext({onOpen:()=>openContextPanel('infrastructureContextPanel'),getManifest:()=>manifest,getState:()=>state,getDates:()=>dates,getStations:()=>stationList,onChange:()=>refresh({details:false}),getMap:()=>map,getView:()=>map?{zoom:map.getZoom(),bounds:[map.getBounds().getWest(),map.getBounds().getSouth(),map.getBounds().getEast(),map.getBounds().getNorth()]}:null,load:path=>json(dataURL(path))});
@@ -324,7 +330,9 @@ function loadManifestDocument(){
   if(!startup)return complete();
   return json(startup,{fresh:true}).then(value=>{if(!usableManifest(value))throw new Error('Unusable start-up manifest');startupManifestHref=startup;return value;}).catch(complete);
 }
-function json(url,{fresh=false,signal}={}){if(!cache.has(url)){const promise=dataLoader.load(url,{fresh,signal}).catch(error=>{if(cache.get(url)===promise)cache.delete(url);throw error;});cache.set(url,promise);}return cache.get(url);}
+// Responses by URL (bounded-caches.js): pending loads are shared and kept; beyond JSON_CACHE_MAX the least recently
+// used settled responses are dropped and read again (from the HTTP cache) if asked for.
+function json(url,{fresh=false,signal}={}){return jsonCache.get(url,{fresh,signal});}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 function status(message){$('screenReaderStatus').textContent=message;}
 function sourceById(id){return manifest?.sources?.find(s=>s.id===id)||{id,name:id};}
@@ -349,7 +357,7 @@ let lastCityOverview=null;
 function cityZoomChanged(){const overview=cityOverview();if(lastCityOverview!==null&&overview!==lastCityOverview&&selected?._cityConnection)closeInspector();lastCityOverview=overview;}
 function cityOverview(){return typeof map!=='undefined'&&map?map.getZoom()<CITY_OVERVIEW_MAX_ZOOM:true;}
 function currentEdges(){
-  if(state.mode==='traffic')return physicalHeatEdges;
+  if(state.mode==='traffic')return trafficEdgesWithSide();
   if(usesHubConnections(state)&&!trainFocus&&!selectedStation){
     const key=JSON.stringify([cityOverview(),state.duplicateRevision||0,state.hubCount,state.hubExamples,state.hubCity,state.day,effectivePass(state),state.alternatives,state.accommodation,state.review,state.charge,state.chargeMatch,state.included,state.trains,[...(state.sources||[])].sort(),!!cityDocument]);
     if(key!==cityEdgesKey){cityEdgesKey=key;cityEdges=cityConnectionEdges(cityDocument,state,dates,{overview:cityOverview()});}
@@ -412,7 +420,7 @@ addEventListener('popstate',event=>{
 // What's new (its module and packet) is requested only when About opens;
 // ?about=new lands on its list (id aboutWhatsNew in ABOUT_SECTIONS).
 function scrollAboutSection(){const id=ABOUT_SECTIONS[state.about],node=id&&document.getElementById(id);if(node&&!node.hidden&&$('methodDialog').open)node.scrollIntoView({block:'start'});}
-function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=14a270392708fc8e').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=14a270392708fc8e').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
+function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=dacc2b222190e0a6').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=dacc2b222190e0a6').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
   return ensureManifestPart(manifest,'provenance',{keys:METHOD_PROVENANCE,startupURL:startupManifestHref}).then(loaded=>{if(!loaded)return;const downloads=$('publicDownloads');updateMethod();if(downloads)$('methodContent').appendChild(downloads);scrollAboutSection();});
 }).catch(error=>toast(detailNotice(error,'Source details could not load. Please retry.')));}
 function reconcileSources(){
@@ -454,7 +462,7 @@ async function hydrateDisplayEdge(edge){
 const hydrateMetadataPage=createPageHydrator(url=>json(url),async(data,network,url)=>{
   if(data.stations)await mergeStations(data,{paint:false});await addEdges(data.edges||[]);
   if(network){for(const pair of aggregateMapPairs(data.edges||[]))hydratedNetworkPairs.add(pair.id);edgeVersion++;}
-  cache.delete(url);
+  jsonCache.delete(url);
 });
 async function loadCompleteNetwork({forRoute=false}={}){
   ensureContinuationGeometry().catch(()=>{});
@@ -571,14 +579,18 @@ function pumpTrafficTiles(){
   const tiles=physicalTiles;if(!tiles)return;
   while(tiles.pending.size<4&&tiles.queue.length){const k=tiles.queue.shift();if(!tiles.edges[k]&&!tiles.pending.has(k))loadTrafficTile(k).catch(()=>{});}
 }
+// A decoded tile's sections, checked against its index entry.
+function trafficTileEdges(tile,data){
+  if(data.format!=='rail-atlas-physical-heat-v1'||data.dates.some((date,i)=>date!==dates[i])||data.display?.firstIndex!==tile.first||data.edges.length!==tile.sections)throw new Error('Traffic tile does not match its index');
+  applyPhysicalSourceAvailability(data,manifest.sources);
+  return data.edges.map(prepareEdge).filter(Boolean);
+}
 function loadTrafficTile(k){
   const tiles=physicalTiles;if(tiles.edges[k])return Promise.resolve(tiles.edges[k]);if(tiles.pending.has(k))return tiles.pending.get(k);
   const tile=tiles.index.tiles.list[k],generation=physicalHeatGeneration;
   const pending=dataLoader.loadPhysicalDisplay(displayAssetURL(displayTilePath(tile),tile.sha256)).then(data=>{
     if(generation!==physicalHeatGeneration||physicalTiles!==tiles)return null;
-    if(data.format!=='rail-atlas-physical-heat-v1'||data.dates.some((date,i)=>date!==dates[i])||data.display?.firstIndex!==tile.first||data.edges.length!==tile.sections)throw new Error('Traffic tile does not match its index');
-    applyPhysicalSourceAvailability(data,manifest.sources);
-    const edges=data.edges.map(prepareEdge).filter(Boolean);
+    const edges=trafficTileEdges(tile,data);
     tiles.idKeys.set(data.display.idKeys,tile.first);
     for(const row of edges){const at=provisionalIndex(row.id);if(at!==null)physicalByDisplay[at]=row;}
     tiles.edges[k]=edges;tiles.used[k]=performance.now();tiles.version++;tiles.failed?.delete(k);if(tiles.urgent.delete(k))tiles.mergeNow=true;return edges;
@@ -647,6 +659,125 @@ function trafficHold(){
   const reason=trafficPhoneHold({phone:true,zoom,exact:overviewIsExact(),focused:activeFocusIds()!==null,variant,viewTiles,budget:TRAFFIC_TILE_BUDGET.phone,staticAvailable:bucket!==null&&!physicalHeatError&&!overviewFailed(layerVariant,bucket)});
   return reason?{reason,variant:layerVariant}:null;
 }
+// A phone's held view is drawn filtered all the same (docs/design/traffic-phone-europe.md): the tiles are styled
+// one at a time with the viewer's own styling and reduced to the zoom bucket's quarter-pixel primitives
+// (traffic-filtered-layer.js); only those are kept, never the tiles' sections. The view's tiles go first, nearest
+// the centre, then the rest of the network, so a pan at the same zoom needs no rebuild. The layer is handed to the
+// renderer as it grows (at most about once a second). Keyed by the filters, the focus, the bucket and the width
+// set; the last two finished layers are kept, and any change of key cancels a build in progress.
+const TRAFFIC_FILTERED_PARALLEL=2,TRAFFIC_FILTERED_SLICE=2048,TRAFFIC_FILTERED_KEEP=2;
+const trafficFilteredDone=new Map();let trafficFilteredTiming=null,trafficFilteredBuild=null,trafficFocusSeq=0;const trafficFocusTokens=new WeakMap();
+const NOT_FILTERS=new Set(['about','edge','station','lat','lon','z','key','examples','dir','from','to','between','route','match']);
+function trafficFilterKey(){
+  const p=new URLSearchParams(serializeState(state));for(const name of[...p.keys()])if(NOT_FILTERS.has(name))p.delete(name);p.sort();
+  const focus=activeFocusIds();let token='-';if(focus&&typeof focus==='object'){if(!trafficFocusTokens.has(focus))trafficFocusTokens.set(focus,++trafficFocusSeq);token=trafficFocusTokens.get(focus);}
+  return p.toString()+'|focus:'+token;
+}
+function trafficFilteredBucket(zoom){const buckets=overviewBuckets(physicalIndexValue,'default');return Math.max(buckets[0]??3,Math.ceil(zoom));}
+// The layer for a held view, or null while none is ready (the overview stays meanwhile).
+function trafficFilteredLayer(zoom,widths){
+  const tiles=physicalTiles;if(!tiles||!renderer)return null;
+  const filters=trafficFilterKey(),bucket=trafficFilteredBucket(zoom),key='filtered:'+bucket+':'+widths+':'+filters;
+  const done=trafficFilteredDone.get(key);
+  if(done){trafficFilteredDone.delete(key);trafficFilteredDone.set(key,done);if(trafficFilteredBuild&&trafficFilteredBuild.key!==key)trafficFilteredBuild.cancelled=true;return done;}
+  if(trafficFilteredBuild?.key!==key||trafficFilteredBuild.cancelled||trafficFilteredBuild.tiles!==tiles){if(trafficFilteredBuild)trafficFilteredBuild.cancelled=true;trafficFilteredBuild=startTrafficFiltered(key,filters,bucket,widths,tiles);}
+  const build=trafficFilteredBuild;
+  // Until the new build covers the view, the same filters at another bucket (a pinch) beat a partial layer.
+  if(!build.viewDone)for(const[other,layer]of[...trafficFilteredDone].reverse())if(layer.filters===filters)return layer;
+  return build.layer;
+}
+// Traffic's edges: the merged tiles, plus, under a filtered layer, its side sections from tiles not merged.
+let trafficSideCache={layer:null,merged:null,base:null,edges:null};
+function trafficEdgesWithSide(){
+  const layer=trafficStatic?.filtered?trafficStatic:null;if(!layer?.side?.size||!physicalTiles)return physicalHeatEdges;
+  const c=trafficSideCache;if(c.layer===layer&&c.merged===physicalTiles.merged&&c.base===physicalHeatEdges)return c.edges;
+  const extra=[];for(const[k,rows]of layer.side)if(!physicalTiles.merged.has(k))for(const row of rows)extra.push(row);
+  trafficSideCache={layer,merged:physicalTiles.merged,base:physicalHeatEdges,edges:extra.length?physicalHeatEdges.concat(extra):physicalHeatEdges};
+  return trafficSideCache.edges;
+}
+// ?debug=traffic: what Traffic is drawing and what it holds, in a small panel the owner can screenshot on a phone
+// (renderer, static layer and its state, bucket, hold, tiles, memory estimates, canvas megapixels, heap). The same
+// numbers are on <html data-traffic-debug> as JSON, for the browser tests.
+function trafficDebugInfo(){
+  const layer=trafficStatic,shown=renderer?.staticPresented||null,build=trafficFilteredBuild,tiles=physicalTiles,hold=trafficHold();
+  let instances=0;for(const g of layer?.groups||[])instances+=g.lines.length/4+g.dots.length/2;
+  const bytes=staticLayerBytes(layer),canvasPixels=documentCanvasPixels();
+  return{renderer:renderer?.canvas?.dataset.renderer||null,mode:state.mode,zoom:map?Number(map.getZoom().toFixed(2)):null,
+    staticKey:layer?.key||null,staticState:!layer?'none':layer.filtered?(layer.partial?'filtered-partial':'filtered'):hold?'held-overview':'overview',
+    presentedKey:shown?.key||null,frameStatic:!!renderer?.frameStatic,frameEdges:renderer?.frameEdges!==false,bucket:layer?.bucket??null,
+    hold:hold?.reason||null,build:build?{processed:build.processed,total:build.total,failed:build.failed,seconds:Number(((performance.now()-build.startedAt)/1000).toFixed(1)),scratchBytes:build.builder.stats().bytes,timing:build.timing}:null,
+    lastBuildTiming:trafficFilteredTiming,tilesDecoded:tiles?tiles.edges.filter(Boolean).length:0,tilesPending:tiles?tiles.pending.size+tiles.queue.length:0,sideSections:layer?.side?[...layer.side.values()].reduce((n,r)=>n+r.length,0):0,
+    staticBytes:bytes,workerCopyBytes:renderer?.raster?bytes:0,gpuBytes:renderer?.gpu?instances*24:0,
+    canvasMP:Number((canvasPixels/1e6).toFixed(2)),canvasMB:Number((canvasPixels*4/1048576).toFixed(1)),canvasCapMP:Number((surfacePixelCap()/1e6).toFixed(2)),dpr:renderer?.dpr??null,
+    heapMB:performance.memory?Number((performance.memory.usedJSHeapSize/1048576).toFixed(1)):null};
+}
+function startTrafficDebug(){
+  const panel=document.createElement('pre');panel.id='trafficDebug';panel.setAttribute('aria-hidden','true');
+  panel.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:6px 8px;max-width:calc(100vw - 8px);font:10px/1.3 ui-monospace,monospace;white-space:pre-wrap;background:rgba(255,255,255,.92);color:#123;border:1px solid #9ab;border-radius:4px;pointer-events:none';
+  document.body.appendChild(panel);
+  const mb=n=>(n/1048576).toFixed(1)+' MB';
+  const tick=()=>{try{const d=trafficDebugInfo();document.documentElement.dataset.trafficDebug=JSON.stringify(d);
+    panel.textContent=`renderer ${d.renderer} · ${d.mode} · z${d.zoom} · dpr ${d.dpr}\nstatic ${d.staticState} · bucket ${d.bucket} · hold ${d.hold||'-'} · in frame ${d.frameStatic?'yes':'no'}, edges ${d.frameEdges?'yes':'no'}\n`+
+      (d.build?`building ${d.build.processed}/${d.build.total} areas · ${d.build.seconds} s · failed ${d.build.failed} · scratch ${mb(d.build.scratchBytes)}\n`:'')+
+      `tiles ${d.tilesDecoded} decoded, ${d.tilesPending} pending · side ${d.sideSections}\nlayer ${mb(d.staticBytes)} · worker ${mb(d.workerCopyBytes)} · gpu ${mb(d.gpuBytes)}\ncanvas ${d.canvasMP} MP (${d.canvasMB} MB) · cap ${d.canvasCapMP} MP each`+(d.heapMB!==null?` · heap ${d.heapMB} MB`:'');}catch(error){panel.textContent='debug: '+(error?.message||error);}};
+  tick();setInterval(tick,1000);
+}
+if(new URLSearchParams(location.search).get('debug')==='traffic'){if(document.readyState==='loading')addEventListener('DOMContentLoaded',startTrafficDebug);else startTrafficDebug();}
+function trafficFilteredProgress(){const b=trafficFilteredBuild;return b?`${fmt(b.processed)} of ${fmt(b.total)} map areas`:'loading…';}
+function startTrafficFiltered(key,filters,bucket,widths,tiles){
+  const view=physicalViewTiles(),order=[...new Set([...view,...tiles.index.tiles.list.map((_,k)=>k)])],viewSet=new Set(view);
+  const builder=createFilteredLayer({key,bucket}),zoomForStyles=widths==='w95'?4:5,generation=physicalHeatGeneration;
+  const build={key,filters,bucket,tiles,builder,total:order.length,viewTotal:view.length,processed:0,viewProcessed:0,viewDone:view.length===0,layer:null,cancelled:false,failed:0,startedAt:performance.now(),handedAt:0,serial:0,side:new Map(),timing:{}};
+  const live=()=>!build.cancelled&&generation===physicalHeatGeneration&&physicalTiles===tiles&&state.mode==='traffic';
+  const yieldNow=()=>new Promise(resolve=>setTimeout(resolve,0));
+  // The longest main-thread stretch of each step (?debug=traffic), to keep every one well under a long task.
+  const timed=(name,run)=>{const t=performance.now(),out=run(),ms=performance.now()-t;if(!(build.timing[name]>=ms))build.timing[name]=Math.round(ms);return out;};
+  const hand=(final=false)=>timed('hand',()=>{
+    const layer=timed('emit',()=>build.builder.layer());layer.key=key+(final?'':'#'+(++build.serial));layer.pass=filters;layer.filters=filters;layer.partial=!final;layer.side=new Map(build.side);
+    build.layer=layer;build.handedAt=performance.now();
+    if(final){build.layer.key=key;trafficFilteredTiming=build.timing;trafficFilteredDone.set(key,build.layer);while(trafficFilteredDone.size>TRAFFIC_FILTERED_KEEP)trafficFilteredDone.delete(trafficFilteredDone.keys().next().value);if(trafficFilteredBuild===build)trafficFilteredBuild=null;}
+    timed('overview',()=>updateTrafficOverview());timed('summary',()=>updateMapSummary());
+  });
+  const one=async k=>{
+    const tile=tiles.index.tiles.list[k];
+    let edges=tiles.edges[k];
+    // Every heavy step starts in a task of its own: a continuation after an await would otherwise run in the same
+    // task as the worker message that resolved it (its deserialization) and as the other stream's continuation.
+    if(!edges){const data=await dataLoader.loadPhysicalDisplay(displayAssetURL(displayTilePath(tile),tile.sha256));await yieldNow();if(!live())return;edges=timed('decode',()=>trafficTileEdges(tile,data));}
+    await yieldNow();
+    if(!live())return;
+    const data=renderer.getData(),pixels=timed('style',()=>renderStyles(edges,data,zoomForStyles)),side=[];
+    // Dashed sections and the focus's own sections are not in the layer: they stay real sections, drawn on top
+    // with their dashes and focus outlines and pickable (trafficEdgesWithSide). They are few.
+    for(let i=0;i<edges.length;i++){const o=i*16;if((pixels[o+4]||pixels[o+12])&&(pixels[o+5]||pixels[o+13]||data.focusIds&&matchesFocus(edges[i],data.focusIds))){side.push(edges[i]);pixels.fill(0,o,o+16);}}
+    if(side.length)build.side.set(k,side);
+    await yieldNow();
+    for(let start=0;start<edges.length;start+=TRAFFIC_FILTERED_SLICE){
+      if(!live())return;
+      const end=Math.min(edges.length,start+TRAFFIC_FILTERED_SLICE);timed('add',()=>build.builder.add(edges.slice(start,end),pixels.subarray(start*16,end*16)));
+      if(end<edges.length)await yieldNow();
+    }
+  };
+  (async()=>{
+    let next=0;
+    const worker=async()=>{
+      while(next<order.length&&live()){
+        // A gesture goes first: building waits until the map is still.
+        while(renderer.gesturing&&live())await new Promise(resolve=>setTimeout(resolve,150));
+        if(!live())return;
+        const k=order[next++];
+        try{await one(k);}catch(error){build.failed++;console.warn('Euro Rail Traffic: filtered tile '+k+' failed ('+(error?.message||error)+').');}
+        if(!live())return;
+        build.processed++;if(viewSet.has(k)&&++build.viewProcessed===build.viewTotal)build.viewDone=true;
+        if(build.processed<build.total&&(build.viewDone&&build.viewProcessed===build.viewTotal&&viewSet.has(k)||performance.now()-build.handedAt>1000))hand(false);
+        await yieldNow();
+      }
+    };
+    await Promise.all(Array.from({length:TRAFFIC_FILTERED_PARALLEL},worker));
+    if(live())hand(true);
+  })();
+  return build;
+}
 // Overview packets by layer key: a packet is decoded, packed into the
 // renderer's static layer (staticLayerFor) and its decoded groups dropped at
 // once. Only the layer on screen and the one wanted (while a bucket swap is
@@ -671,8 +802,13 @@ function updateTrafficOverview(){
   const variant=hold?hold.variant:index?overviewVariant(state,index.overview):null,entryIndex=overviewEntry(index,variant);
   const widths=overviewWidths(zoom);
   const plan=trafficStaticPlan({active:state.mode==='traffic',error:!!physicalHeatError,focused,hold:!!hold,variant,zoom,buckets:variant?overviewBuckets(index,variant):[],decoded:key=>!!overviewPackets.get(key+':'+widths)?.layer,currentPass:trafficStatic?trafficStatic.pass:null});
-  const was=trafficStatic,key=plan.key&&plan.key+':'+widths,bucket=plan.bucket,entry=key&&overviewPackets.get(key);
-  if(plan.action==='show')setTrafficStatic(entry.layer);
+  // A held view's filtered layer (trafficFilteredLayer), once one is ready; past the hold (zoom 8) the same
+  // filters' layer stays until the view's exact sections replace it in the renderer (staticLayerWanted).
+  const filtered=state.mode!=='traffic'||physicalHeatError?null:hold?trafficFilteredLayer(zoom,widths):!variant&&trafficStatic?.filtered&&trafficStatic.filters===trafficFilterKey()?trafficStatic:null;
+  if(!hold&&trafficFilteredBuild){trafficFilteredBuild.cancelled=true;trafficFilteredBuild=null;}
+  const was=trafficStatic,key=filtered?null:plan.key&&plan.key+':'+widths,bucket=plan.bucket,entry=key&&overviewPackets.get(key);
+  if(filtered)setTrafficStatic(filtered);
+  else if(plan.action==='show')setTrafficStatic(entry.layer);
   else{
     // 'clear', or 'keep': the same variant's previous bucket stays until this one is decoded (it moves with the
     // frame like the edges).
@@ -1007,8 +1143,8 @@ function updateMapSummary(visible=lastSummaryVisible){
   if(state.mode==='traffic'){
     // The overview in the frame on screen (the renderer's static layer), and a phone's hold on a filter or focus.
     const shown=renderer?.staticPresented||null,exact=overviewIsExact(),hold=shown?trafficHold():null,sections=shown?(shown.pass?physicalIndexValue?.overview?.pass:physicalIndexValue?.overview)?.visibleSections:null;
-    summary.lastElementChild.textContent=physicalHeatError?'Rail traffic unavailable · select Traffic to retry':hold?`Zoom in to apply this ${hold.reason==='focus'?'focus':'filter'} to Traffic · showing ${shown.pass?'the Eurail overview':'all sources'}`:!shown&&exact?'Loading estimated rail traffic…':shown&&exact?`${fmt(sections)} railway sections across the network · ${date}`:shown?`Overview · ${fmt(sections)} railway sections across the network · exact counts for this view loading…`:!physicalHeatDocument?'Loading estimated rail traffic…':!physicalViewReady()?`Loading exact rail traffic for this view · ${trafficTileProgress()}`:`${fmt(visible||0)} railway sections · ${date}`;
-    summary.title=(hold?`On a phone, applying this ${hold.reason==='focus'?'focus':'filter'} to the whole network at this zoom would load more data than a phone can hold, so the map shows the overview for ${shown.pass?'Eurail-included contributions with the default sources':'the default sources'} over the whole week. Zoom in to apply it; tapping a line still opens its exact counts. `:shown&&exact?'The whole network at this zoom, with the default sources over the whole week: the same colours and widths the exact sections give. The number counts sections across the whole network, not only this view. Tap a line for its exact counts; zoom in past level '+overviewExactBelowZoom(physicalIndexValue)+' or change a filter to load the sections of this view. ':shown?'Overview: colours for the default sources over the whole week'+(shown.pass?', Eurail-included contributions only':'')+', drawn before the exact sections arrive. The number counts sections across the whole network, not only this view. Tapping a line loads the exact counts for that area first. ':'')+'Estimated scheduled source traversals over shared physical railway sections. Both directions; replacement buses excluded; coverage and source overlap vary.';$('overviewNote').hidden=true;return;}
+    summary.lastElementChild.textContent=physicalHeatError?'Rail traffic unavailable · select Traffic to retry':hold&&shown.filtered?(shown.partial?`Applying this ${hold.reason==='focus'?'focus':'filter'} to Traffic · ${trafficFilteredProgress()}`:`${fmt(shown.sections)} railway sections across the network · ${date}`):hold?`Zoom in to apply this ${hold.reason==='focus'?'focus':'filter'} to Traffic · showing ${shown.pass?'the Eurail overview':'all sources'}`:!shown&&exact?'Loading estimated rail traffic…':shown&&exact?`${fmt(sections)} railway sections across the network · ${date}`:shown?`Overview · ${fmt(sections)} railway sections across the network · exact counts for this view loading…`:!physicalHeatDocument?'Loading estimated rail traffic…':!physicalViewReady()?`Loading exact rail traffic for this view · ${trafficTileProgress()}`:`${fmt(visible||0)} railway sections · ${date}`;
+    summary.title=(hold&&shown.filtered?`The whole network at this zoom with this ${hold.reason==='focus'?'focus':'filter'}, drawn from the exact sections and simplified to what a phone screen can show. The number counts sections across the whole network, not only this view. Tap a line for its exact counts. `:hold?`On a phone, applying this ${hold.reason==='focus'?'focus':'filter'} to the whole network at this zoom would load more data than a phone can hold, so the map shows the overview for ${shown.pass?'Eurail-included contributions with the default sources':'the default sources'} over the whole week. Zoom in to apply it; tapping a line still opens its exact counts. `:shown&&exact?'The whole network at this zoom, with the default sources over the whole week: the same colours and widths the exact sections give. The number counts sections across the whole network, not only this view. Tap a line for its exact counts; zoom in past level '+overviewExactBelowZoom(physicalIndexValue)+' or change a filter to load the sections of this view. ':shown?'Overview: colours for the default sources over the whole week'+(shown.pass?', Eurail-included contributions only':'')+', drawn before the exact sections arrive. The number counts sections across the whole network, not only this view. Tapping a line loads the exact counts for that area first. ':'')+'Estimated scheduled source traversals over shared physical railway sections. Both directions; replacement buses excluded; coverage and source overlap vary.';$('overviewNote').hidden=true;return;}
   const label=usesHubConnections(state)?'city railway paths':'connections',loading=manifest?.files?.displayNetwork&&!completeNetworkLoaded&&!usesHubConnections(state)&&state.mode!=='italy';
   summary.lastElementChild.textContent=`${fmt(visible||0)} ${label} · ${date}${loading?' · loading…':''}`;
   summary.title=`${fmt(visible||0)} source-defined ${label} in view · ${dateLabel(state.day,dates)}`;
@@ -1138,7 +1274,7 @@ async function loadItalyNetwork(){
   if(!manifest?.files?.italyNetwork)return;
   if(!italyNetworkPromise)italyNetworkPromise=(async()=>{
     await ensureThroughServices();const url=dataURL(manifest.files.italyNetwork),data=await json(url);
-    await mergeStations(data);await addEdges(data.edges||[]);cache.delete(url);
+    await mergeStations(data);await addEdges(data.edges||[]);jsonCache.delete(url);
     renderer.schedule();renderHubs();
   })().catch(error=>{italyNetworkPromise=null;toast('Italian timetable layer could not load. Pan or zoom to retry.');throw error;});
   return italyNetworkPromise;
@@ -1152,7 +1288,7 @@ async function loadVisibleChunks(){
   const run=++chunkRun,view=map.getBounds().pad(.15),candidates=(manifest.chunks||[]).filter(chunk=>(!busesOnly()||chunk.serviceMode==='temporary_replacement_bus')&&boundsIntersect(chunk.bounds,view)),queue=boundedDetailQueue(candidates,chunkLoaded,localDetailPolicy());
   if(!queue.length)return;
   if(!manifest.provenance?.spatialProjection)ensureStations().catch(()=>{});let failed=false;
-  async function worker(){while(queue.length){if(run!==chunkRun)return;const chunk=queue.shift(),request={chunk,controller:new AbortController()};chunkLoaded.add(chunk.id);chunkRequests.set(chunk.id,request);try{const url=dataURL(chunk.url),data=await json(url,{signal:request.controller.signal});if(request.controller.signal.aborted)throw new DOMException('Data request cancelled','AbortError');if(data.stations)await mergeStations(data,{paint:false});await addEdges(data.edges||data);cache.delete(url);paintChunks();}catch(error){if(chunkRequests.get(chunk.id)===request)chunkLoaded.delete(chunk.id);if(error.name!=='AbortError'){failed=true;console.warn('Euro Rail chunk unavailable:',chunk.id);}}finally{if(chunkRequests.get(chunk.id)===request)chunkRequests.delete(chunk.id);}}}
+  async function worker(){while(queue.length){if(run!==chunkRun)return;const chunk=queue.shift(),request={chunk,controller:new AbortController()};chunkLoaded.add(chunk.id);chunkRequests.set(chunk.id,request);try{const url=dataURL(chunk.url),data=await json(url,{signal:request.controller.signal});if(request.controller.signal.aborted)throw new DOMException('Data request cancelled','AbortError');if(data.stations)await mergeStations(data,{paint:false});await addEdges(data.edges||data);jsonCache.delete(url);paintChunks();}catch(error){if(chunkRequests.get(chunk.id)===request)chunkLoaded.delete(chunk.id);if(error.name!=='AbortError'){failed=true;console.warn('Euro Rail chunk unavailable:',chunk.id);}}finally{if(chunkRequests.get(chunk.id)===request)chunkRequests.delete(chunk.id);}}}
   await Promise.all(Array.from({length:Math.min(3,queue.length)},worker));
   if(run===chunkRun)paintChunks(true);
   if(failed)toast('Some local lines could not load. Pan or zoom to retry.');
@@ -1171,7 +1307,7 @@ async function mergeStations(data,{full=false,paint=true}={}){
   if(paint){renderHubs();renderer.schedule();}return stationList;
 }
 function loadBootstrapStations(){if(!bootstrapStationPromise){const path=manifest.files.overviewStations||manifest.files.stations;bootstrapStationPromise=json(dataURL(path)).then(data=>mergeStations(data,{full:!manifest.files.overviewStations})).catch(error=>{bootstrapStationPromise=null;throw error;});}return bootstrapStationPromise;}
-async function ensureStations(){if(fullStationsLoaded)return stationList;if(!stationLoadPromise)stationLoadPromise=(async()=>{await ensureManifest();await loadBootstrapStations();if(!fullStationsLoaded){const url=dataURL(manifest.files.stations),data=await json(url);await mergeStations(data,{full:true});cache.delete(url);}return stationList;})().catch(error=>{stationLoadPromise=null;throw error;});return stationLoadPromise;}
+async function ensureStations(){if(fullStationsLoaded)return stationList;if(!stationLoadPromise)stationLoadPromise=(async()=>{await ensureManifest();await loadBootstrapStations();if(!fullStationsLoaded){const url=dataURL(manifest.files.stations),data=await json(url);await mergeStations(data,{full:true});jsonCache.delete(url);}return stationList;})().catch(error=>{stationLoadPromise=null;throw error;});return stationLoadPromise;}
 function loadHubs(){return loadCityHubs();}
 function loadHubCities(){
   if(!manifest?.files?.hubCities)return loadHubs();
@@ -1233,7 +1369,7 @@ function renderStationMarkers(){
   }
 }
 function loadCityAreas(){
-  const app=new URL(import.meta.url),url=new URL('./rail-city-areas.json.gz',app);url.search=app.search;
+  const url=new URL(uiAssetURL('./rail-city-areas.json.gz',import.meta.url));
   return json(url.href).then(data=>data.cities);
 }
 // The station-panel index (assets/station-panel.json) lets a panel read only
@@ -1241,7 +1377,7 @@ function loadCityAreas(){
 // this delivery; a missing, stale or unreadable index, or a host that will not
 // serve byte ranges, falls back to the journey parts.
 let stationPanelPromise=null,stationPanelBroken=false;
-function stationPanel(){if(!stationPanelPromise)stationPanelPromise=railFetch(stationPanelURL()).then(response=>response.ok?response.json():null).then(index=>validStationPanel(index,manifest)?index:null).catch(()=>null);return stationPanelPromise;}
+function stationPanel(){if(!stationPanelPromise)stationPanelPromise=Promise.resolve(stationPanelURL()).then(url=>url?railFetch(url).then(response=>response.ok?response.json():null):null).then(index=>validStationPanel(index,manifest)?index:null).catch(()=>null);return stationPanelPromise;}
 // Loading screens (load-status.js): one card over the map for Traffic and
 // Hubs, one inside the details panel for a station, city or connection. Both
 // read the state the views already keep; nothing here changes what loads.
@@ -1420,7 +1556,11 @@ async function ensureEdgePublicNumbers(edge,{signal}={}){
     while(edgePublicNumbers.size>16)edgePublicNumbers.delete(edgePublicNumbers.keys().next().value);
   });
 }
-async function detailsFor(edge){if(edge._cityConnection)return null;await ensureManifest();if(edge._directionEdges){const details=await Promise.all(edge._directionEdges.map(detailsFor));const grouped=new Map();for(let i=0;i<details.length;i++){for(const line of details[i]?.lines||[]){const key=JSON.stringify([line.label,line.operator,line.source||edge.source,line.serviceMode||'rail']);if(!grouped.has(key)){const row={...line,source:line.source||edge.source,publicTrains:[],sleepServices:[]};for(const f of ['daily','eurailDaily','boardableDaily','eurailBoardableDaily','conditionalDaily','conditionalBoardableDaily','reviewedEurailDaily','reviewedEurailBoardableDaily','reviewedConditionalDaily','reviewedConditionalBoardableDaily'])row[f]=Array(7).fill(0);for(const f of ['weekly','eurailWeekly','boardableWeekly','eurailBoardableWeekly','conditionalWeekly','conditionalBoardableWeekly','reviewedEurailWeekly','reviewedEurailBoardableWeekly','reviewedConditionalWeekly','reviewedConditionalBoardableWeekly'])row[f]=0;grouped.set(key,row);}const row=grouped.get(key);for(const f of ['daily','eurailDaily','boardableDaily','eurailBoardableDaily','conditionalDaily','conditionalBoardableDaily','reviewedEurailDaily','reviewedEurailBoardableDaily','reviewedConditionalDaily','reviewedConditionalBoardableDaily'])for(let d=0;d<7;d++)row[f][d]+=Number(line[f]?.[d])||0;for(const f of ['weekly','eurailWeekly','boardableWeekly','eurailBoardableWeekly','conditionalWeekly','conditionalBoardableWeekly','reviewedEurailWeekly','reviewedEurailBoardableWeekly','reviewedConditionalWeekly','reviewedConditionalBoardableWeekly'])row[f]+=Number(line[f])||0;row.publicTrains.push(...(line.publicTrains||[]));row.sleepServices=mergeSleepServices(row.sleepServices,line.sleepServices);}}const result={lines:[...grouped.values()],otherLines:details.reduce((sum,row)=>sum+(Number(row?.otherLines)||0),0),reviewedRuleIds:[...new Set(details.flatMap(row=>row?.reviewedRuleIds||[]))],reservation:policyStatuses(details,'reservation'),supplement:policyStatuses(details,'supplement'),directions:edge._directionEdges.map((e,i)=>({from:e.a,to:e.b,count:edgeCount(e,state,dates),calledFromStation:details[i]?.calledFromStation||e.calledFromStation,calledToStation:details[i]?.calledToStation||e.calledToStation}))};detailData.set(edge.id,result);return result;}if(detailData.has(edge.id))return detailData.get(edge.id);const chunk=edge.detailChunk;if(!chunk)return null;let path=typeof chunk==='string'?chunk:chunk.url;if(manifest.detailChunks&&typeof chunk==='string'){const found=manifest.detailChunks.find(c=>c.id===chunk);if(found)path=found.url;}const data=await json(dataURL(path));const rows=data.legs||data.edges||data.details||data;if(Array.isArray(rows)){for(const r of rows)if(r.id)detailData.set(r.id,r);}else if(rows&&typeof rows==='object'){for(const[id,row]of Object.entries(rows))detailData.set(id,{id,...row});}return detailData.get(edge.id)||null;}
+// Detail rows are kept for the last DETAIL_CHUNKS_KEPT chunks read (they held every row of every chunk ever opened,
+// and the chunk itself stayed in the JSON cache beside them). Rows of an older chunk are dropped, except the selected
+// connection's; a dropped row is read again (from the HTTP cache) when it is needed.
+const DETAIL_CHUNKS_KEPT=12,detailChunkRows=createChunkRows(DETAIL_CHUNKS_KEPT,{drop:id=>detailData.delete(id),keep:id=>id===selected?.id});
+async function detailsFor(edge){if(edge._cityConnection)return null;await ensureManifest();if(edge._directionEdges){const details=await Promise.all(edge._directionEdges.map(detailsFor));const grouped=new Map();for(let i=0;i<details.length;i++){for(const line of details[i]?.lines||[]){const key=JSON.stringify([line.label,line.operator,line.source||edge.source,line.serviceMode||'rail']);if(!grouped.has(key)){const row={...line,source:line.source||edge.source,publicTrains:[],sleepServices:[]};for(const f of ['daily','eurailDaily','boardableDaily','eurailBoardableDaily','conditionalDaily','conditionalBoardableDaily','reviewedEurailDaily','reviewedEurailBoardableDaily','reviewedConditionalDaily','reviewedConditionalBoardableDaily'])row[f]=Array(7).fill(0);for(const f of ['weekly','eurailWeekly','boardableWeekly','eurailBoardableWeekly','conditionalWeekly','conditionalBoardableWeekly','reviewedEurailWeekly','reviewedEurailBoardableWeekly','reviewedConditionalWeekly','reviewedConditionalBoardableWeekly'])row[f]=0;grouped.set(key,row);}const row=grouped.get(key);for(const f of ['daily','eurailDaily','boardableDaily','eurailBoardableDaily','conditionalDaily','conditionalBoardableDaily','reviewedEurailDaily','reviewedEurailBoardableDaily','reviewedConditionalDaily','reviewedConditionalBoardableDaily'])for(let d=0;d<7;d++)row[f][d]+=Number(line[f]?.[d])||0;for(const f of ['weekly','eurailWeekly','boardableWeekly','eurailBoardableWeekly','conditionalWeekly','conditionalBoardableWeekly','reviewedEurailWeekly','reviewedEurailBoardableWeekly','reviewedConditionalWeekly','reviewedConditionalBoardableWeekly'])row[f]+=Number(line[f])||0;row.publicTrains.push(...(line.publicTrains||[]));row.sleepServices=mergeSleepServices(row.sleepServices,line.sleepServices);}}const result={lines:[...grouped.values()],otherLines:details.reduce((sum,row)=>sum+(Number(row?.otherLines)||0),0),reviewedRuleIds:[...new Set(details.flatMap(row=>row?.reviewedRuleIds||[]))],reservation:policyStatuses(details,'reservation'),supplement:policyStatuses(details,'supplement'),directions:edge._directionEdges.map((e,i)=>({from:e.a,to:e.b,count:edgeCount(e,state,dates),calledFromStation:details[i]?.calledFromStation||e.calledFromStation,calledToStation:details[i]?.calledToStation||e.calledToStation}))};detailData.set(edge.id,result);return result;}if(detailData.has(edge.id))return detailData.get(edge.id);const chunk=edge.detailChunk;if(!chunk)return null;let path=typeof chunk==='string'?chunk:chunk.url;if(manifest.detailChunks&&typeof chunk==='string'){const found=manifest.detailChunks.find(c=>c.id===chunk);if(found)path=found.url;}const url=dataURL(path),data=await json(url);jsonCache.delete(url);const rows=data.legs||data.edges||data.details||data,ids=[];if(Array.isArray(rows)){for(const r of rows)if(r.id){detailData.set(r.id,r);ids.push(r.id);}}else if(rows&&typeof rows==='object'){for(const[id,row]of Object.entries(rows)){detailData.set(id,{id,...row});ids.push(id);}}detailChunkRows.add(path,ids);return detailData.get(edge.id)||null;}
 // Station pairs of one service are drawn along the same rails, so a stretch of
 // track usually carries several of them (Basel–Olten, Basel–Bern, Basel–Domodossola…).
 // A click offers every pair drawn there, busiest first, rather than opening
@@ -1646,7 +1786,7 @@ async function setTransitEnabled(on){const box=$('showTransit'),info=$('transitI
   box.checked=!!on;state.transit=!!on;saveURL();
   if(!on){transitLayer?.disable();closeTransitPanels();return;}
   status.textContent='Loading city transit…';
-  try{transitModule??=await import('./transit-layer.js?v=14a270392708fc8e');
+  try{transitModule??=await import('./transit-layer.js?v=dacc2b222190e0a6');
     transitLayer??=new transitModule.TransitLayer(map,{onStatus:text=>{if(box.checked)status.textContent=text;},onSelect:(d,day)=>{if(!box.checked)return;detail.innerHTML=transitModule.transitDetailHTML(d,day);detail.hidden=false;$('transitDetailClose').onclick=()=>{detail.hidden=true;detail.innerHTML='';};}});
     if(state.transitDay&&!transitLayer.enabled)transitLayer.day=state.transitDay;
     await transitLayer.enable();if(!box.checked){transitLayer.disable();return;}
@@ -1764,8 +1904,16 @@ async function boot(){
     // An R2 site: install the rail pointer (hash-checked inventory from the
     // Worker or its lite copy on Pages) before any data request.
     if(manifest.railPointer&&!activeRailR2()){
-      try{dataLoader.useRailR2(await railR2FromBootstrap(manifest.railPointer,{pagesBase:new URL('./',location.href).href}));}
+      let source;
+      try{source=dataLoader.useRailR2(await railR2Live(manifest.railPointer,{pagesBase:new URL('./',location.href).href}));}
       catch(error){throw new Error('Train data is temporarily unavailable; please try again after 00:00 UTC.');}
+      // The Worker names a newer week than this page embeds (a data release
+      // without a Pages push): drop the page's preloads and read that week's
+      // own manifest through the installed source.
+      if(source.pointer.manifestSha256!==manifest.railPointer.manifestSha256){
+        window.atlasDisplayPromise=null;window.atlasCompletePromise=null;jsonCache.delete(manifestURL.href);
+        manifest=await loadManifestDocument();
+      }
     }
     if(manifest.schemaVersion!==1||!manifest.files?.overview||!Array.isArray(manifest.dates)||manifest.dates.length!==7)throw new Error('Unsupported atlas data manifest');
     applyProjectScope(state,manifest.projectScope);
@@ -1787,9 +1935,13 @@ async function boot(){
         if(state.station!==id||selected||selectedStation)return;
         const city=cities.find(row=>row.id===id),s=city?{...city,isCityArea:true}:resolvedStation(id);
         const linked=state.between?{id:state.between,dir:state.betweenDir}:null;
-        if(s)pickStation(s,{inspect:true,center:!state.center,restore:!!state.center});
-        if(s&&linked){const b=resolvedStation(linked.id);if(b&&selectedStation)openBetween(b,{dir:linked.dir,restore:true});}
-        else toast('This selection is unavailable in the current release.');
+        // Only a station that cannot be found, or a linked second station that cannot, is unavailable: a plain
+        // shared station link opens without any notice.
+        if(!s)toast('This selection is unavailable in the current release.');
+        else{
+          pickStation(s,{inspect:true,center:!state.center,restore:!!state.center});
+          if(linked){const b=resolvedStation(linked.id);if(b&&selectedStation)openBetween(b,{dir:linked.dir,restore:true});else toast('The linked second station is unavailable in the current release.');}
+        }
       }).catch(()=>toast('Selection details could not load. Please retry search.'));
     }
     status(state.mode==='traffic'?'Estimated physical rail traffic loaded. Both directions; buses excluded.':manifest.files.displayNetwork?'Atlas ready. Loading the complete network at every zoom.':'Atlas loaded. Zoom in for local lines.');
@@ -1797,8 +1949,10 @@ async function boot(){
   finally{booting=false;saveURL();}
 }
 
-if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser){initMap();setupEvents();applyControls();$('showTransit').checked=!!state.transit;boot().finally(()=>{if(state.transit)setTransitEnabled(true);if(state.trip)openTripPlanner(state.trip);if(state.about)method(state.about);else if(state.coverage)openCoverageLink(state.coverage);});}
+// Start-up in two tasks: the map and its renderer first, then the controls and the data load. One task of all four
+// reached 300-380 ms at 4x CPU, the longest on the phone Traffic test once the geometry reply came in parts.
+if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser){initMap();setTimeout(()=>{setupEvents();applyControls();$('showTransit').checked=!!state.transit;boot().finally(()=>{if(state.transit)setTransitEnabled(true);if(state.trip)openTripPlanner(state.trip);if(state.about)method(state.about);else if(state.coverage)openCoverageLink(state.coverage);});},0);}
 // Clips beside the About steps: fetched only once About is open (about-guide.js).
 if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser)watchAboutVisuals(document,{phone:()=>matchMedia(MOBILE_LAYOUT).matches,reducedMotion:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
 // ?week=<hex prefix>: a dismissable notice when the named week is not the one on the map (weeks.js).
-if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=14a270392708fc8e').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});
+if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=dacc2b222190e0a6').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});

@@ -1,4 +1,4 @@
-import{validBusDocument}from'./bus-core.js?v=14a270392708fc8e';
+import{validBusDocument}from'./bus-core.js?v=dacc2b222190e0a6';
 
 // Trips that two feeds of one published cohort both carry are shown once. The
 // list is a display derivative of the immutable cohort, built by
