@@ -1,4 +1,4 @@
-import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=28e5baf0e1e6453d';
 // National feeds overlap: the Geneva Léman Express is in the Swiss and the
 // French feed. The published delivery counts every feed's copy and stays
 // unchanged. This packet, shipped with the map and matched against exactly one

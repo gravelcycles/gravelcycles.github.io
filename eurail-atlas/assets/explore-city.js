@@ -1,7 +1,7 @@
 // City figures for More views: the hub cities of a delivery, the hourly tide
 // of trains into and out of each, and the fastest journey between each pair.
-import{haversineKm,clockUtcOffset}from'./explore-data.js?v=dacc2b222190e0a6';
-import{dayConnections,makeFastestSearch}from'./explore-scan.js?v=dacc2b222190e0a6';
+import{haversineKm,clockUtcOffset}from'./explore-data.js?v=28e5baf0e1e6453d';
+import{dayConnections,makeFastestSearch}from'./explore-scan.js?v=28e5baf0e1e6453d';
 
 const LABELS={zurich:'Zürich','istanbul-halkali':'Istanbul',krakow:'Kraków',poznan:'Poznań',wroclaw:'Wrocław',gdansk:'Gdańsk',klaipeda:'Klaipėda'};
 export const hubLabel=key=>LABELS[key]||key.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');

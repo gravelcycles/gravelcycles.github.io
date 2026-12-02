@@ -1,7 +1,7 @@
 // Shared journey search for the Explore views: one day's hops sorted by
 // departure, walking links between nearby stations, and a connection scan
 // that reports the fastest journeys of the day rather than earliest arrivals.
-import{haversineKm}from'./explore-data.js?v=dacc2b222190e0a6';
+import{haversineKm}from'./explore-data.js?v=28e5baf0e1e6453d';
 
 export const CHANGE=5,WALK_M=700,INF=1e9;
 const NO_START=-32768;

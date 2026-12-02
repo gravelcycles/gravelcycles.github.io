@@ -1,5 +1,5 @@
-import{escapeHTML as esc}from'./atlas-core.js?v=dacc2b222190e0a6';
-import{BUS_LIMITS}from'./bus-core.js?v=dacc2b222190e0a6';
+import{escapeHTML as esc}from'./atlas-core.js?v=28e5baf0e1e6453d';
+import{BUS_LIMITS}from'./bus-core.js?v=28e5baf0e1e6453d';
 
 export function cityArea(city,radiusKm=15){
   const dy=radiusKm/111.2,dx=dy/Math.max(.15,Math.cos(city.lat*Math.PI/180));

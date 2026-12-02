@@ -2,9 +2,9 @@
 // country wake-up curves, weekend service, commuter tides, corridor strings,
 // border crossings, the city-pair league and slow neighbours, all derived
 // from one chosen day.
-import{haversineKm,clockLabel,tripInfo,weekdayIndex}from'./explore-data.js?v=dacc2b222190e0a6';
-import{fillDaySelect,attachStationSearch,esc,fmt}from'./explore-ui.js?v=dacc2b222190e0a6';
-import{hubCities,cityTides,neighbourSearch,MIN_CITY_TRAINS,NEIGHBOUR_FROM,INDIRECT_CHANGES,indirectChanges}from'./explore-city.js?v=dacc2b222190e0a6';
+import{haversineKm,clockLabel,tripInfo,weekdayIndex}from'./explore-data.js?v=28e5baf0e1e6453d';
+import{fillDaySelect,attachStationSearch,esc,fmt}from'./explore-ui.js?v=28e5baf0e1e6453d';
+import{hubCities,cityTides,neighbourSearch,MIN_CITY_TRAINS,NEIGHBOUR_FROM,INDIRECT_CHANGES,indirectChanges}from'./explore-city.js?v=28e5baf0e1e6453d';
 
 const $=id=>document.getElementById(id);
 const DEFAULT_STATIONS=['Zürich HB','Utrecht Centraal','Wien Hbf','München Hbf','Madrid Atocha','Warszawa Centralna'];

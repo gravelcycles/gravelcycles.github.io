@@ -70,3 +70,17 @@ export function nightPlace(station,cityOf=null){
   const city=cityOf?cityOf(station.index):null;
   return city&&city.name?city.name:station.name;
 }
+
+// The trip summary (owner, 1 Dec 2026: "would be great to show highlight
+// travel time per day, total travel time (not in start/end city etc)"): from
+// the first departure to the last arrival, so time in the start and end
+// cities is never counted. total = on trains + walking + waits at changes +
+// nights. A stay-on-board handoff's dwell is a wait. -> {total, onTrain,
+// walking, waits, nights, nightCount, changes, days: [travel minutes per day]}
+export function tripSummary(journey,days){
+  const legs=journey.legs||[];if(!legs.length)return null;
+  const sum=list=>list.reduce((a,l)=>a+(l.arr-l.dep),0);
+  const total=journey.arr-journey.dep,onTrain=sum(legs.filter(l=>!l.walk)),walking=sum(legs.filter(l=>l.walk));
+  const nightDays=(days||[]).filter(d=>d.night),nights=nightDays.reduce((a,d)=>a+d.night.minutes,0);
+  return{total,onTrain,walking,waits:total-onTrain-walking-nights,nights,nightCount:nightDays.length,changes:journey.changes,days:(days||[]).map(d=>d.minutes)};
+}

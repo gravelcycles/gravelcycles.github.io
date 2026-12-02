@@ -1,8 +1,8 @@
 // Route finder worker: owns the route-finder timetable for the session and
 // answers {id, method, args} messages with {id, result} or {id, error}.
 // Created only when the route finder opens (assets/route-finder.js).
-import{createService}from'./route-finder-service.js?v=dacc2b222190e0a6';
-import{RailR2,installRailR2,railFetch}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{createService}from'./route-finder-service.js?v=28e5baf0e1e6453d';
+import{RailR2,installRailR2,railFetch}from'./rail-r2.js?v=28e5baf0e1e6453d';
 
 let service=null,base='';
 const gunzip=async bytes=>{
@@ -10,7 +10,7 @@ const gunzip=async bytes=>{
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).arrayBuffer();
   }
-  const{gunzip:inflate}=await import('./gunzip.js?v=dacc2b222190e0a6');const out=inflate(bytes);
+  const{gunzip:inflate}=await import('./gunzip.js?v=28e5baf0e1e6453d');const out=inflate(bytes);
   return out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);
 };
 // Bytes as they arrive, posted to the page a few times a second: the panel

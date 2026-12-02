@@ -1,6 +1,6 @@
-import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=dacc2b222190e0a6';
-import{uiAssetURLIfPresent}from'./ui-assets.js?v=dacc2b222190e0a6';
-import{contextCountryVisible}from'./context-scope.js?v=dacc2b222190e0a6';
+import{selectedDays,escapeHTML as esc,formatNumber as fmt,serviceVisible,effectivePass}from'./atlas-core.js?v=28e5baf0e1e6453d';
+import{uiAssetURLIfPresent}from'./ui-assets.js?v=28e5baf0e1e6453d';
+import{contextCountryVisible}from'./context-scope.js?v=28e5baf0e1e6453d';
 
 // Reviewed links between adjacent border stations. Each national timetable
 // ends the train at its own border station and neither publishes the leg in

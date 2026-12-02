@@ -12,8 +12,8 @@
 // ?week=<hex prefix of at least 8 characters> names a week. The current week
 // needs nothing; any other answer is a dismissable notice that never blocks
 // the map. A missing or unreadable weeks.json shows no section and no notice.
-import{escapeHTML as esc}from'./atlas-core.js?v=dacc2b222190e0a6';
-import{uiAssetURL}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{escapeHTML as esc}from'./atlas-core.js?v=28e5baf0e1e6453d';
+import{uiAssetURL}from'./ui-assets.js?v=28e5baf0e1e6453d';
 
 export const WEEKS_KIND='euro_rail_weeks_index';
 export const ABOUT_ANCHOR='aboutWeeks';

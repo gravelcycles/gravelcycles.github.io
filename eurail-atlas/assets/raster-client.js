@@ -1,11 +1,11 @@
-import{uiAssetURL}from'./ui-assets.js?v=dacc2b222190e0a6';
-import{cappedPixelRatio}from'./canvas-budget.js?v=dacc2b222190e0a6';
+import{uiAssetURL}from'./ui-assets.js?v=28e5baf0e1e6453d';
+import{cappedPixelRatio}from'./canvas-budget.js?v=28e5baf0e1e6453d';
 // Software rasterization stays off the input/animation thread. The main thread
 // presents a completed bitmap; it retains the original geometry for picking.
 export class RasterClient{
   constructor(canvas,{onFrame=()=>{},onBitmap=null,onError=()=>{},canPresent=()=>true,allowIntermediate=()=>false,workerFactory}={}){
     this.canvas=canvas;this.onFrame=onFrame;this.onBitmap=onBitmap;this.onError=onError;this.canPresent=canPresent;this.allowIntermediate=allowIntermediate;this.pending=null;this.active=null;this.sequence=0;this.ready=false;this.destroyed=false;this.sentEpoch=null;this.staticSent=new Map();
-    const create=workerFactory||(()=>{const url=new URL(uiAssetURL('./raster-worker.js?v=dacc2b222190e0a6',import.meta.url));return new Worker(url,{type:'module',name:'rail-atlas-raster'});});
+    const create=workerFactory||(()=>{const url=new URL(uiAssetURL('./raster-worker.js?v=28e5baf0e1e6453d',import.meta.url));return new Worker(url,{type:'module',name:'rail-atlas-raster'});});
     this.worker=create();
     try{this.context=canvas.getContext('bitmaprenderer');}catch{}
     if(!this.context){this.context=canvas.getContext('2d');this.drawImage=true;}

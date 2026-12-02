@@ -6,7 +6,7 @@
 // app.js takes a prefetched response only when its own URL is identical
 // (takeTrafficPrefetch); otherwise it fetches as before. A wrong guess costs
 // one download, never a wrong picture: every packet is still validated.
-import{europeFrame,atlasFramePadding}from'./frame-padding.js?v=dacc2b222190e0a6';
+import{europeFrame,atlasFramePadding}from'./frame-padding.js?v=28e5baf0e1e6453d';
 
 export const TRAFFIC_INDEX_PATH='assets/physical-heat/manifest.json';
 const MOBILE_LAYOUT='(max-width:700px), (max-height:500px) and (pointer:coarse)';

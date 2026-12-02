@@ -3,11 +3,11 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=dacc2b222190e0a6';
-import{latinSpellings}from'./transliterate.js?v=dacc2b222190e0a6';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=dacc2b222190e0a6';
-import{daylightWindow}from'./route-finder-sun.js?v=dacc2b222190e0a6';
-import{splitDays}from'./trip-days.js?v=dacc2b222190e0a6';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=28e5baf0e1e6453d';
+import{latinSpellings}from'./transliterate.js?v=28e5baf0e1e6453d';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=28e5baf0e1e6453d';
+import{daylightWindow}from'./route-finder-sun.js?v=28e5baf0e1e6453d';
+import{splitDays}from'./trip-days.js?v=28e5baf0e1e6453d';
 
 export const KIND='route_finder_timetable';
 // Extra searches one query may add for travel hours and a daily limit (AR3 I7).
@@ -19,6 +19,18 @@ export const SEARCH_BUDGET={searches:8,ms:8000};
 // midpoints of their hops) are one corridor: Domodossola – Brig and Iselle –
 // Brig are both the Simplon, Como – Chiasso and Varese – Stabio both Ticino.
 export const MAX_CORRIDORS=3,CORRIDOR_KM=25;
+// Nights (owner, 1 Dec 2026: "when we have the Day 1 etc there's more than 1
+// place it makes sense to spend the night. i'm curious if the algo finds all
+// of those"): up to NIGHT_CANDIDATES other cities per night, each tried with
+// two searches (to the city that evening, on from it the next morning, from
+// NIGHT_MORNING local time or the start of the travel hours), within
+// NIGHT_BUDGET. A daily limit plans nights the same way (audit 2026-12, bug
+// 3), at most NIGHT_DEPTH nights deep.
+export const NIGHT_CANDIDATES=4,NIGHT_BUDGET={searches:8,ms:6000},NIGHT_MORNING=300,NIGHT_DEPTH=6;
+// A whole day-by-day plan (all its nights, both searches of each, and the
+// extra travel-hour searches of those searches) shares one budget (UI review,
+// 1 Dec 2026): on top of the normal search, never more than this.
+export const PLAN_BUDGET={searches:12,ms:8000};
 // The country of a source id's two-letter prefix (source ids start with the
 // country code, as in config/rail-sources), in the names stations.json uses;
 // only to say which sources without times touch a gap.
@@ -198,11 +210,100 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       const i=all.findIndex(c=>sameCorridor(c,mine));j.corridor=i>=0?i:null;}
   }
 
+  // ---- Nights ----
+  const budgetOf=({searches,ms})=>{const b={n:0,stopped:false,until:Date.now()+ms};b.spend=()=>{if(b.n>=searches||Date.now()>b.until){b.stopped=true;return false;}b.n++;return true;};return b;};
+  // Station -> its most populous Hubs city ({id, name, population, stations}).
+  const cityOfStation=()=>once('cityOfStation',async()=>{const m=new Map();for(const c of await cityList())for(const s of c.stations){const o=m.get(s);if(!o||c.population>o.population)m.set(s,c);}return m;});
+  // A described journey from its legs (search date d).
+  function joined(legs){
+    const first=legs[0],last=legs[legs.length-1],trains=legs.filter(l=>!l.walk&&!l.stayOnBoard).length;
+    return{dep:first.dep,arr:last.arr,trains,changes:Math.max(0,trains-1),minutes:last.arr-first.dep,depLocal:first.depLocal,arrLocal:last.arrLocal,legs};
+  }
+  // The legs of a journey described on date D, on the clock of date d (D >= d).
+  const rebased=(j,D,d)=>D===d?j.legs:j.legs.map(l=>{const dep=l.dep+(D-d)*1440,arr=l.arr+(D-d)*1440;
+    return{...l,dep,arr,base:d,depLocal:local(l.from.index,dep,d),arrLocal:local(l.to.index,arr,d)};});
+  // Journey j (described on q.date, with days) with the night after day n spent
+  // at one of `targets`: day n's legs become the fastest journey from day n's
+  // first station and departure to a target that arrives the same local day,
+  // then the fastest from there the next morning to q.to (same filters, change
+  // time, travel hours and daily limit). Earlier days are kept. Null when there
+  // is none (or the budget is spent). Only dated trains of the week are used.
+  async function nightAt(q,j,n,targets,budget){
+    const d=q.date,day=j.days&&j.days[n];if(!day)return null;
+    const start=j.legs[day.first],D=d+Math.floor(start.dep/1440),last=index.binding.dates.length-1;
+    if(D>=last||!budget.spend())return null;
+    const sub={...q,via:[],arriveBy:null,corridors:undefined,avoid:undefined,direct:false,_depth:(q._depth||0)+1,_planBudget:budget};
+    const a=await route({...sub,maxDay:null,date:D,from:[start.from.index],to:targets,depart:start.dep-(D-d)*1440});
+    const evening=a.longer?null:a.journeys.filter(x=>x.arrLocal.dayOffset===x.depLocal.dayOffset).sort((x,y)=>x.arr-y.arr)[0];
+    if(!evening)return null;
+    const at=evening.legs[evening.legs.length-1].to.index,D2=D+evening.arrLocal.dayOffset+1;
+    if(D2>last||!budget.spend())return null;
+    const win=await travelWindow(q),morning=win?win.start(at,D2):NIGHT_MORNING;
+    const b=await route({...sub,date:D2,from:[at],depart:morning-offsetOf(at,D2)});
+    const rest=b.journeys.slice().sort((x,y)=>x.arr-y.arr||x.trains-y.trains)[0];if(!rest)return null;
+    const out=joined([...j.legs.slice(0,day.first),...rebased(evening,D,d),...rebased(rest,D2,d)]);
+    await attachDays([out],d,win,viaStays(q));
+    const night=out.days[n]&&out.days[n].night;
+    return night&&night.station.index===at?out:null;
+  }
+  // Other places to spend night n of journey j (described on q.date, with
+  // days): the cities of the stations its trains call at on day n and day
+  // n + 1, biggest first, NIGHT_CANDIDATES at most, each tried with nightAt().
+  // Returns {options: [{journey, place, labels, current}], stoppedEarly}: the
+  // current night and the alternatives that are best on something (labels:
+  // fastest, fewest_changes, fewest_days, balanced_days, bigger_city).
+  async function nightOptions(q,j,n){
+    requireBuilt();const day=j.days&&j.days[n];
+    if(!day||!day.night||(q.via||[]).some(v=>v.stations&&v.stations.length)||q.arriveBy!=null)return{options:[],stoppedEarly:false};
+    const cities=await cityOfStation(),budget=budgetOf(NIGHT_BUDGET);
+    const here=cities.get(day.night.station.index),skip=new Set([...q.from,...q.to].map(s=>cities.get(s)?.id).filter(Boolean));
+    if(here)skip.add(here.id);
+    const found=new Map(),next=j.days[n+1];
+    for(const leg of j.legs.slice(day.first,(next?next.last:day.last)+1)){if(leg.walk)continue;
+      for(const c of await legStops(leg)){const city=cities.get(c.station.index);if(city&&!skip.has(city.id)&&!found.has(city.id))found.set(city.id,city);}}
+    const candidates=[...found.values()].sort((a,b)=>b.population-a.population||a.id.localeCompare(b.id)).slice(0,NIGHT_CANDIDATES);
+    const place=(city,station)=>({name:city?city.name:station.name,population:city?city.population:0,station});
+    const options=[{journey:j,place:place(here,day.night.station),current:true}];
+    for(const city of candidates){
+      const alt=await nightAt(q,j,n,city.stations.filter(s=>stations.countries[stations.country[s]]),budget);
+      if(alt)options.push({journey:alt,place:place(city,alt.days[n].night.station),current:false});
+      if(budget.stopped)break;}
+    const metric={fastest:o=>o.journey.arr,fewest_changes:o=>o.journey.trains,fewest_days:o=>o.journey.days.at(-1).dayOffset-o.journey.days[0].dayOffset,
+      balanced_days:o=>Math.max(...o.journey.days.map(x=>x.minutes)),bigger_city:o=>-o.place.population};
+    // A label goes to the options best at it, unless all are equal; options best
+    // at nothing are dropped and the labels computed again on those left.
+    const label=list=>{for(const o of list)o.labels=[];
+      for(const[name,f]of Object.entries(metric)){const values=list.map(f),best=Math.min(...values);
+        if(values.some(v=>v!==best))list.forEach((o,i)=>{if(values[i]===best)o.labels.push(name);});}
+      return list.filter(o=>o.current||o.labels.length);};
+    let kept=label(options);if(kept.length<options.length)kept=label(kept);
+    return{options:kept,stoppedEarly:budget.stopped};
+  }
+  // A daily limit (audit 2026-12, bug 3): the travel days of journey j end
+  // where each day's limit runs out. The first day over the limit ends at the
+  // last stop its trains reach within the limit from that day's first
+  // departure; the night is spent there and the rest is searched again from
+  // the next morning, with the same limit (so later days are planned the same
+  // way, NIGHT_DEPTH deep). Each day starts at its own time: no window is
+  // shared between days. Null when no such plan keeps every day within it.
+  async function planWithinLimit(q,j,budget){
+    const n=j.days.findIndex(x=>x.minutes>q.maxDay);if(n<0)return j;
+    const day=j.days[n],from=j.legs[day.first].dep;let stop=null;
+    for(const leg of j.legs.slice(day.first,day.last+1)){if(leg.walk)continue;
+      for(const c of await legStops(leg))if(c.arr!==null&&c.dropOff&&c.arr>from&&c.arr-from<=q.maxDay&&c.station.index!==j.legs[day.first].from.index)stop=c.station.index;}
+    if(stop===null)return null;
+    const alt=await nightAt(q,j,n,[stop],budget);
+    return alt&&alt.days.every(x=>x.minutes<=q.maxDay)?alt:null;
+  }
+
   // The corridors of an answer: their crossings (passed back in q.corridors)
   // and a label naming the stations of each crossing, never a line or pass name.
   async function corridorList(list){
     return list.map(c=>({crossings:c,label:c.map(([a,b])=>stations.names[a]+' – '+stations.names[b]).join(', ')}));
   }
+
+  // An engine journey found on the connections of date d - 1, on date d's clock.
+  const onDate=j=>({...j,dep:j.dep-1440,arr:j.arr-1440,legs:j.legs.map(l=>({...l,dep:l.dep-1440,arr:l.arr-1440}))});
 
   // q: {date (index), from:[station], to:[station], via:[{stations,stopover}],
   //     depart | arriveBy (minutes after 00:00 of the date on the shared clock),
@@ -228,18 +329,28 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       ...(w?{usable:hopMask(C,w,offsetOf),slack:w.slack}:{})});
     const auto=!q.direct&&(q.maxChanges===undefined||q.maxChanges===null);
     const query=queryFor(C,q.direct?0:(q.maxChanges??5));
-    let journeys,longer=null,noJourney=null,state=null,dailyLimit=null;
+    let journeys,longer=null,noJourney=null,state=null,dailyLimit=null,overLimit=[];
     // A per-query budget for the extra searches a window or a daily limit adds
     // (AR3 I7): when it is spent they stop and the answer says so.
     const budget={searches:0,max:SEARCH_BUDGET.searches,until:Date.now()+SEARCH_BUDGET.ms,stopped:false};
-    const spend=()=>{if(budget.searches>=budget.max||Date.now()>budget.until){budget.stopped=true;return false;}budget.searches++;return true;};
+    const spend=()=>{if(q._planBudget&&!q._planBudget.spend()){budget.stopped=true;return false;}
+      if(budget.searches>=budget.max||Date.now()>budget.until){budget.stopped=true;return false;}budget.searches++;return true;};
     const last=Math.min(d+3,index.binding.dates.length-1),vias=query.via;
     // No travel hours at all at the origin, the destination or a via on every
     // searched date (polar night under Daylight, AR3 I5): say so before searching.
     if(win){for(const[side,stations]of[['from',q.from],['to',q.to],...vias.map((v,n)=>['via'+n,v.stations])])
       if(emptyEverywhere(win,stations,d,last))return{date:d,dateIso:index.binding.dates[d],journeys:[],leftOut:null,notices:await notices([],q),lastDate:d===index.binding.dates.length-1,longer:null,
         noJourney:{reason:'no_travel_hours',side,station:station(stations[0]),daylight:!!q.travelWindow.daylight,lastSearchedDate:index.binding.dates[last]}};}
-    if(!forward)journeys=arriveBy(week,C,{...query,arriveBy:q.arriveBy});
+    // Arrive by (audit 2026-12, bug 2): the date and the day before, as the
+    // panel says. The connections of date d - 1 cover d - 1 and d; the arrival
+    // time moves onto their clock and the journeys come back onto date d's
+    // (a departure the day before reads -1). The first date of the week has no
+    // day before: d and d + 1 as until now.
+    const back=!forward&&d>0?await connectionsFor(d-1):null;
+    // open: without the pass filters (the "left out" comparison only).
+    const arriveByOn=(q2,{open=false}={})=>{const lift=open?{tripAllowed:undefined}:{};
+      return back?arriveBy(week,back,{...queryFor(back,q2.maxChanges),...lift,arriveBy:q.arriveBy+1440}).map(onDate):arriveBy(week,C,{...q2,...lift,arriveBy:q.arriveBy});};
+    if(!forward)journeys=arriveByOn(query);
     // The search state is kept so a long search can carry on from it without scanning date d again.
     else{({journeys,state}=earliest(week,C,{...query,depart:q.depart,keepState:true}));if(q.tighten===true)journeys=journeys.map(j=>tighten(week,C,{...query,depart:j.dep},j));}
     // Dates d and d + 1, then on through d + 2 and d + 3 (carried state), with up to maxChanges + 1 trains.
@@ -279,16 +390,17 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     if(win&&!journeys.length&&noJourney?.reason!=='no_travel_hours'&&spend()){
       const open=await route({...q,travelWindow:null,maxDay:null});
       noJourney=open.journeys.length?{reason:'outside_travel_hours',withoutHours:open.journeys.length,firstWithoutHours:{depLocal:open.journeys[0].depLocal,arrLocal:open.journeys[0].arrLocal,trains:open.journeys[0].trains},
-        arriveBy:!forward,lastSearchedDate:index.binding.dates[forward?last:Math.min(d+1,index.binding.dates.length-1)]}:(open.noJourney||noJourney);}
+        arriveBy:!forward,lastSearchedDate:index.binding.dates[forward?last:back?d:Math.min(d+1,index.binding.dates.length-1)]}:(open.noJourney||noJourney);}
     // The daily limit (AR3 I3): every journey shown has no day longer than it.
     // Journeys over it are hidden; forward searches also try sub-windows of the
     // limit's length inside the travel hours (early, middle, late), each an exact
     // search whose journeys mostly meet the limit by construction, then checked.
     if(q.maxDay&&journeys.length){
       const viaStops=viaStays(q),longest=j=>Math.max(...rawDays(j,d,win,viaStops).map(x=>x.minutes));
-      const fits=j=>longest(j)<=q.maxDay,hidden=journeys.filter(j=>!fits(j));
+      const fits=j=>longest(j)<=q.maxDay,hidden=journeys.filter(j=>!fits(j));overLimit=hidden;
       let kept=journeys.filter(fits);
-      if(hidden.length&&forward){const seen=new Set(kept.map(rawKey));
+      // Inside a day-by-day plan (q._depth) the plan itself replaces the sub-windows.
+      if(hidden.length&&forward&&!q._depth){const seen=new Set(kept.map(rawKey));
         for(const w of subWindows(win,q.maxDay)){if(!spend())break;
           const found=await longSearch(query.maxChanges,undefined,false,w);
           for(const j of found)if(fits(j)&&!seen.has(rawKey(j))){seen.add(rawKey(j));kept.push(j);}}
@@ -321,16 +433,27 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     // With a pass filter, say whether trains the filter leaves out (unknown or
     // excluded) would give an earlier or simpler journey.
     let leftOut=null;
-    if(allowedPatterns){const open=q.arriveBy!=null?arriveBy(week,C,{...query,tripAllowed:undefined,arriveBy:q.arriveBy}):earliest(week,C,{...query,tripAllowed:undefined,depart:q.depart});
+    if(allowedPatterns){const open=q.arriveBy!=null?arriveByOn(query,{open:true}):earliest(week,C,{...query,tripAllowed:undefined,depart:q.depart});
       const better=open.filter(o=>!journeys.some(j=>j.trains<=o.trains&&(q.arriveBy!=null?j.dep>=o.dep:j.arr<=o.arr)));
       leftOut={betterJourneysWithoutFilter:better.length,patternsLeftOut:allowedPatterns.length-allowedPatterns.reduce((a,b)=>a+b,0)};}
     // Each journey's travel days and nights (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md, section 3).
     const described=await Promise.all(journeys.map(j=>describe(j,d)));
     await attachDays(described,d,win,viaStays(q));
     await tagCorridors(described,corridors);
+    // A daily limit that left no journey: the fastest one it hid, planned day
+    // by day (each day from its own start, nights where the limit runs out).
+    // One budget for the whole plan: made here at the top, passed down to every level.
+    const planBudget=q._planBudget||null;let planCut=false;
+    if(overLimit.length&&!journeys.length&&forward&&(q._depth||0)>=NIGHT_DEPTH&&planBudget)planBudget.stopped=true;
+    if(overLimit.length&&!journeys.length&&forward&&(q._depth||0)<NIGHT_DEPTH&&!(q.via||[]).some(v=>v.stations&&v.stations.length)){
+      const fastest=overLimit.reduce((a,b)=>b.arr<a.arr?b:a),j=await describe(fastest,d);await attachDays([j],d,win,viaStays(q));
+      const shared=planBudget||budgetOf(PLAN_BUDGET),plan=await planWithinLimit(q,j,shared);
+      if(!planBudget&&shared.stopped){planCut=true;dailyLimit.planCutShort=true;}
+      if(plan&&plan!==j&&!described.some(x=>x.dep===plan.dep&&x.arr===plan.arr&&x.trains===plan.trains)){plan.plannedForDailyLimit=true;described.push(plan);dailyLimit.planned=1;}
+      if(!journeys.length&&described.length)noJourney=null;}
     return{date:d,dateIso:index.binding.dates[d],journeys:described,leftOut,notices:await notices(journeys,q),lastDate:d===index.binding.dates.length-1,longer,noJourney,
       corridors:corridors?await corridorList(corridors):null,
-      travelHours:win?{daylight:!!q.travelWindow.daylight,nightTrainsExcluded:true}:null,dailyLimit,stoppedEarly:budget.stopped};
+      travelHours:win?{daylight:!!q.travelWindow.daylight,nightTrainsExcluded:true}:null,dailyLimit,stoppedEarly:budget.stopped||planCut};
   }
 
   // The missing stretch (owner, 27 Nov: "if a route is missing tell which chunk
@@ -451,7 +574,7 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       throw new Error('route_finder_leg_does_not_match_its_trip');
     const out=[];
     for(let x=leg.board;x<=leg.alight;x++){const s=week.patternStation[ps+x],c=week.code[ps+x];
-      out.push({station:station(s),arrLocal:x>leg.board?local(s,start+week.arrival[k0+x],leg.base):null,depLocal:x<leg.alight?local(s,start+week.departure[k0+x],leg.base):null,
+      out.push({station:station(s),arr:x>leg.board?start+week.arrival[k0+x]:null,arrLocal:x>leg.board?local(s,start+week.arrival[k0+x],leg.base):null,depLocal:x<leg.alight?local(s,start+week.departure[k0+x],leg.base):null,
         pickup:(c&3)!==1,dropOff:(c>>2&3)!==1,request:(c&3)>=2||(c>>2&3)>=2});}
     return out;
   }
@@ -583,6 +706,6 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
   async function stationIdsOf(indices){requireBuilt();const ids=await stationIds();return indices.map(i=>ids[i]);}
   async function journeyIds(patterns){requireBuilt();const ids=(await once('journey-ids',()=>json('journey-ids.json.gz'))).ids;return patterns.map(p=>ids[p]);}
 
-  return{open,prepare,searchStations,searchPlaces,resolveIds,route,sweep,legStops,tightenAll,busesAt,geometry,journeyIds,legIdentities,legPoints,warmDrawing,stationIdsOf,station:i=>{requireBuilt();return station(i);}};
+  return{open,prepare,searchStations,searchPlaces,resolveIds,route,sweep,legStops,nightOptions,tightenAll,busesAt,geometry,journeyIds,legIdentities,legPoints,warmDrawing,stationIdsOf,station:i=>{requireBuilt();return station(i);}};
 }
 

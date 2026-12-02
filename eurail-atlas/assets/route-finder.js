@@ -1,14 +1,15 @@
-import{uiAssetURL}from'./ui-assets.js?v=dacc2b222190e0a6';
+import{uiAssetURL}from'./ui-assets.js?v=28e5baf0e1e6453d';
 // "Plan a trip": the route finder panel. Loaded on demand when the panel
 // first opens; its timetable (assets/route-finder/, rail_data/route_finder.py)
 // is read and searched in route-finder-worker.js. The panel says what it
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
-import{dayPasses}from'./route-finder-passes.js?v=dacc2b222190e0a6';
-import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=dacc2b222190e0a6';
+import{dayPasses}from'./route-finder-passes.js?v=28e5baf0e1e6453d';
+import{tripSummary}from'./trip-days.js?v=28e5baf0e1e6453d';
+import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=28e5baf0e1e6453d';
 
-import{activeRailR2}from'./rail-r2.js?v=dacc2b222190e0a6';
+import{activeRailR2}from'./rail-r2.js?v=28e5baf0e1e6453d';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -32,7 +33,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=dacc2b222190e0a6',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=28e5baf0e1e6453d',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
@@ -51,7 +52,7 @@ const toShared=(summary,country,d,minutes)=>minutes-((summary.clock.countryOffse
 
 // api (from app.js): {panel, body, drawTrip(legs, journey), clearTrip(), saveTrip(trip|null), toast(text), coverage()}
 export function createTripPlanner(api){
-  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=dacc2b222190e0a6',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
+  if(!document.querySelector('link[data-trip-planner]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./route-finder.css?v=28e5baf0e1e6453d',import.meta.url).href;link.dataset.tripPlanner='';document.head.append(link);}
   const root=api.body;let summary=null,opening=null,last=null,shown=[],selected=-1,pendingPrefill=null;
   const $=id=>root.querySelector('#'+id);
   const fields={from:null,to:null};
@@ -360,6 +361,13 @@ export function createTripPlanner(api){
     if(selected===i){selected=-1;api.clearTrip();return;}
     selected=i;const j=shown[i],detail=items[i].querySelector('.trip-detail');detail.innerHTML=legsHTML(j);
     detail.querySelector('.trip-show-map').onclick=()=>api.showMap?.(j.legs[0].from.name+' → '+j.legs[j.legs.length-1].to.name);
+    // Other places to stay: searched when asked for (a few searches per night).
+    detail.querySelectorAll('.trip-night-more').forEach(button=>button.onclick=async event=>{
+      event.stopPropagation();const box=button.nextElementSibling,n=Number(button.dataset.night),answer=last;
+      button.disabled=true;box.hidden=false;box.textContent='Looking for other places to stay…';
+      try{const r=await call('nightOptions',answer.query,j,n);if(last!==answer)return;box.innerHTML=nightChips(r,n);
+        box.querySelectorAll('.trip-night-chip').forEach(chip=>chip.onclick=e=>{e.stopPropagation();const o=r.options[Number(chip.dataset.k)];if(!o.current)swapJourney(j,o.journey);});}
+      catch{box.textContent='Other places to stay could not be searched.';}});
     // Each leg's calls and times, loaded when first opened.
     detail.querySelectorAll('.trip-stops-toggle').forEach(button=>button.onclick=async event=>{
       event.stopPropagation();const list=button.closest('.trip-leg').querySelector('.trip-calls'),open=list.hidden;
@@ -390,13 +398,41 @@ export function createTripPlanner(api){
     // travel day, numbered by calendar date (AR3 M4), with the night after it.
     const days=j.days||[];
     if(days.length<2)return`<ol class="trip-legs">${legItems(j,j.legs).join('')}</ol>`+button;
-    const day0=days[0].dayOffset;
-    return days.map((day,n)=>{const number=day.dayOffset-day0+1,nights=day.night?day.night.depLocal.dayOffset-day.night.arrLocal.dayOffset:0,colour=DAY_COLOURS[n%DAY_COLOURS.length];
+    const day0=days[0].dayOffset,nightsOpen=!(last?.query?.via||[]).length&&last?.query?.arriveBy==null;
+    return summaryHTML(j)+days.map((day,n)=>{const number=day.dayOffset-day0+1,nights=day.night?day.night.depLocal.dayOffset-day.night.arrLocal.dayOffset:0,colour=DAY_COLOURS[n%DAY_COLOURS.length];
       return`<section class="trip-day" data-day="${number}" style="--trip-day:${colour}"><h4 class="trip-day-head"><span>Day ${number}</span> ${esc(dayLabel(dateAt(day.dayOffset)))}
         <small>${day.depLocal.clock} → ${day.arrLocal.clock}${plus({dayOffset:day.arrLocal.dayOffset-day.depLocal.dayOffset})} · ${duration(day.minutes)} travel</small></h4>
         <ol class="trip-legs">${legItems(j,j.legs.slice(day.first,day.last+1)).join('')}</ol></section>`+
       (day.night?`<div class="trip-night" role="note" style="--trip-day:${colour}"><strong>${nights>1?nights+' nights':'Night'} in ${nightName(day.night)}</strong>
-        <small>arrive ${day.night.arrLocal.clock} · next train ${day.night.depLocal.clock}${plus({dayOffset:day.night.depLocal.dayOffset-day.night.arrLocal.dayOffset})}</small></div>`:'');}).join('')+button;
+        <small>arrive ${day.night.arrLocal.clock} · next train ${day.night.depLocal.clock}${plus({dayOffset:day.night.depLocal.dayOffset-day.night.arrLocal.dayOffset})}</small>
+        ${nightsOpen?`<button type="button" class="inline-button trip-night-more" data-night="${n}">Other places to stay</button><div class="trip-night-options" hidden></div>`:''}</div>`:'');}).join('')+button;
+  }
+  // The trip summary of a multi-day journey (trip-days.js tripSummary): from
+  // the first train to the last arrival, with a bar per travel day.
+  function summaryHTML(j){
+    const days=j.days||[],s=tripSummary(j,days);if(!s)return'';const max=Math.max(1,...s.days),day0=days[0].dayOffset;
+    return`<div class="trip-summary-bar"><p><strong>${duration(s.total)}</strong> from the first train to the last arrival · ${duration(s.onTrain)} on trains${s.walking?` · ${duration(s.walking)} walking`:''} · ${duration(s.waits)} waiting at changes · ${s.nightCount} night${s.nightCount===1?'':'s'} (${duration(s.nights)}) · ${s.changes} change${s.changes===1?'':'s'}</p>
+      <ol class="trip-day-bars">${s.days.map((m,n)=>`<li style="--trip-day:${DAY_COLOURS[n%DAY_COLOURS.length]}"><span>Day ${days[n].dayOffset-day0+1}</span><i style="width:${Math.max(4,Math.round(100*m/max))}%"></i><b>${duration(m)}</b></li>`).join('')}</ol></div>`;
+  }
+  // Other places to spend a night (route-finder-service.js nightOptions): one
+  // chip per place, the current one first, each labelled with what it is best at.
+  // A night stop longer than this is called a long stop on its chip (UI review, 1 Dec 2026).
+  const LONG_STOP=1200;
+  const NIGHT_LABELS={fastest:'fastest',fewest_changes:'fewest changes',fewest_days:'fewest days',balanced_days:'most even days',bigger_city:'bigger city'};
+  function nightChips(r,n){
+    const others=r.options.filter(o=>!o.current);
+    if(!others.length)return`<p class="helper">No other place to stay was found on this route${r.stoppedEarly?' (the search stopped early to stay fast)':''}.</p>`;
+    return`<p class="helper">Other places to spend this night, each a whole journey from this week's timetable:</p><div class="trip-night-chips">`+
+      r.options.map((o,k)=>{const night=o.journey.days[n].night,end=o.journey;
+        return`<button type="button" class="trip-night-chip${o.current?' current':''}" data-k="${k}" aria-pressed="${o.current}"><strong>${esc(o.place.name)}</strong>
+          <small>arrive ${night.arrLocal.clock} · next train ${night.depLocal.clock}${plus({dayOffset:night.depLocal.dayOffset-night.arrLocal.dayOffset})}${night.minutes>LONG_STOP?` · long stop (${duration(night.minutes)})`:''} · there ${end.arrLocal.clock}${plus(end.arrLocal)} · ${end.changes} change${end.changes===1?'':'s'}</small>
+          ${o.labels.length?`<span class="trip-badge">${o.labels.map(l=>NIGHT_LABELS[l]).join(', ')}</span>`:''}${o.current?'<small>shown</small>':''}</button>`;}).join('')+'</div>'+
+      (r.stoppedEarly?'<p class="helper">The search stopped early to stay fast: more places may exist.</p>':'');
+  }
+  // Picking another place: that journey replaces this one in the list and opens.
+  function swapJourney(from,to){
+    if(!last)return;const i=last.journeys.indexOf(from);if(i<0)return;last.journeys[i]=to;selected=-1;render(last);
+    const k=shown.indexOf(to);if(k>=0)choose(k);
   }
   function legItems(j,legs){
     const out=[];let previous=null;
