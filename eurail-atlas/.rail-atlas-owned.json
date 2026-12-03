@@ -175,21 +175,105 @@
       "bytes": 6137,
       "sha256": "d3528fa9365973cddff2dcc2b8e801e7e864e5d6542ef2d76a4958eaae4b6bb1"
     },
+    "assets/about-visuals/explore-desktop-ec2f653b8360.webp": {
+      "bytes": 123726,
+      "sha256": "ec2f653b83600d30fd582c2e6bf811cd47920edb2407af8cb32a21f0a1beec8a"
+    },
+    "assets/about-visuals/explore-desktop-poster-460c07a05ebb.webp": {
+      "bytes": 28036,
+      "sha256": "460c07a05ebb544d60793e3b89c35d8eca0e8016473be3549ba4f1a560aca90f"
+    },
+    "assets/about-visuals/explore-phone-15c8d82be938.webp": {
+      "bytes": 78438,
+      "sha256": "15c8d82be938ce59e4e7d6f696e7b55c17dffb8733abb002793633b7bea76412"
+    },
+    "assets/about-visuals/explore-phone-poster-d31e44f5665e.webp": {
+      "bytes": 17632,
+      "sha256": "d31e44f5665eccae3131883346a1adc6546850a09625a831affccd592341cccd"
+    },
+    "assets/about-visuals/line-desktop-226b01fbfd35.webp": {
+      "bytes": 66864,
+      "sha256": "226b01fbfd35dfae3b653546f760810fe63fa8ec224dd480dc491f6f2c0c4910"
+    },
+    "assets/about-visuals/line-desktop-poster-763ad940e307.webp": {
+      "bytes": 20504,
+      "sha256": "763ad940e307ae557c22600dbcad92f0c4ab368e36ea7e07788cc9da18ed75d7"
+    },
+    "assets/about-visuals/line-phone-ed4bcad11f85.webp": {
+      "bytes": 41236,
+      "sha256": "ed4bcad11f855b4a35646b7a2e04a15fbb9fd93e8ee934c831cc74d9f2bbf9aa"
+    },
+    "assets/about-visuals/line-phone-poster-9107d3b98ebf.webp": {
+      "bytes": 11960,
+      "sha256": "9107d3b98ebfb05e32cc4f440a27231f9b05265b35c395095e00e19c4eacfbcd"
+    },
     "assets/about-visuals/manifest.json": {
-      "bytes": 2564,
-      "sha256": "019900feec786583d9f75873d642607f0e42f14ddfd4b7e9272363be7f192ab7"
+      "bytes": 9528,
+      "sha256": "0b54f6a1ca3744331838d55d09e000eaed6eb3a5297418bbb0b8a139eda62ffd"
+    },
+    "assets/about-visuals/route-desktop-5ad3a7306022.webp": {
+      "bytes": 41610,
+      "sha256": "5ad3a7306022e03d8d4666f2de10d439a2a71c54e67bde6e5f84afadd374aebe"
+    },
+    "assets/about-visuals/route-desktop-poster-57d0dbe17a07.webp": {
+      "bytes": 22444,
+      "sha256": "57d0dbe17a075fd3bcb89836d66a0dc7a4680bfdd4b3c428804953008ae58ad8"
+    },
+    "assets/about-visuals/route-phone-4a1a481ee6d2.webp": {
+      "bytes": 21672,
+      "sha256": "4a1a481ee6d2404a1c0e77c0882657785df045f5003dab9345fc92d2add2dae9"
+    },
+    "assets/about-visuals/route-phone-poster-f70d7a9d762e.webp": {
+      "bytes": 10402,
+      "sha256": "f70d7a9d762eccfc5cf8c88985fffca447ea06fc002a0210766d0280e13fbfff"
+    },
+    "assets/about-visuals/station-desktop-3bd63228018f.webp": {
+      "bytes": 40520,
+      "sha256": "3bd63228018f78d6f8d2e144712f5317a228b62f824bb421e50a8a5b1f4ed824"
+    },
+    "assets/about-visuals/station-desktop-poster-1e03b6f064b9.webp": {
+      "bytes": 19794,
+      "sha256": "1e03b6f064b904cc7f3dd5a7a4fba39242e6ee74f9894130bb13ec41388bc653"
+    },
+    "assets/about-visuals/station-phone-887b2775af6d.webp": {
+      "bytes": 33634,
+      "sha256": "887b2775af6d5eb465bb0ee73ffcdbe6b1d610530a87299662cd0efa8ff2383d"
+    },
+    "assets/about-visuals/station-phone-poster-773fc5677ce8.webp": {
+      "bytes": 11910,
+      "sha256": "773fc5677ce84f24aea5ff64ffd2393d4334d21caa8d62b60a67b6a318979c30"
+    },
+    "assets/about-visuals/transit-desktop-bbf21bc91c6b.webp": {
+      "bytes": 50954,
+      "sha256": "bbf21bc91c6b0f7f50adf38c2e1819ef6fe05768931d65488f7ca53fa2b5d738"
+    },
+    "assets/about-visuals/transit-desktop-poster-29f8e9bac4aa.webp": {
+      "bytes": 15196,
+      "sha256": "29f8e9bac4aae62467d2614e3744c45d0f48a6a11d27cdc7b6c66e521fd5e4d3"
+    },
+    "assets/about-visuals/transit-phone-4ab49141818f.webp": {
+      "bytes": 43614,
+      "sha256": "4ab49141818f079783c08922dfc655c74d2f12072cc81a3bc6fae408b6be2198"
+    },
+    "assets/about-visuals/transit-phone-poster-9c1fb8253006.webp": {
+      "bytes": 12914,
+      "sha256": "9c1fb8253006b1f1ce1393492ed68b2637ac633e8f657ae9f2f87cff0e174840"
     },
     "assets/app.css": {
       "bytes": 58958,
       "sha256": "992e357b8446563f0db50cc782d8e2ae4d4b7d7491046c1e2b04bd8c8cbc47c9"
     },
     "assets/app.js": {
-      "bytes": 253007,
-      "sha256": "68ab582b6c998c2b3985b3e5ed366f94b9ef1cea15606e90fa63554e50ac7505"
+      "bytes": 254291,
+      "sha256": "7c2a1caec48c9f827f601d154f30c66575bffe50be0cf0ce2677231eca172c73"
     },
     "assets/atlas-core.js": {
       "bytes": 36620,
       "sha256": "5536ecbdb219d1058a9cc86924f6bc394c4d72cb0536d1c70e550a822f065d49"
+    },
+    "assets/basemap.js": {
+      "bytes": 9837,
+      "sha256": "773ea440d0179674f261d8ba1870f6e8e3cfed18d81143584ba5e4d1e00d82f7"
     },
     "assets/border-links.js": {
       "bytes": 11796,
@@ -1556,8 +1640,8 @@
       "sha256": "6887dad5fdea7c7a5404c680ef784c16311cbdb133fb1c221968a4f0ebfd7061"
     },
     "assets/buses.html": {
-      "bytes": 8681,
-      "sha256": "0824900003f1ae2c98036721a0cadb1ae025b43aef1f88de775e3b3013365718"
+      "bytes": 8838,
+      "sha256": "f01b9d32ddfaa1e98b26ba7f2e7873794f1d7933de397d2ad725c26cc744b209"
     },
     "assets/canvas-budget.js": {
       "bytes": 1615,
@@ -1640,8 +1724,8 @@
       "sha256": "396d3ad16073d4d2255477f809d9d31934438acb2ef78881598b6846c00b7b73"
     },
     "assets/explore-ideas.html": {
-      "bytes": 76509,
-      "sha256": "bdc3e4e69efe8759e34213c9e528feeeb1749300ea95486d8449491c331ae611"
+      "bytes": 76666,
+      "sha256": "55bb2951b8574184763f0ebbb0291ff6eda517b840b0f929c8f38a220dd8782b"
     },
     "assets/explore-labels.js": {
       "bytes": 4337,
@@ -1680,8 +1764,8 @@
       "sha256": "b97d9709b8a22182d15b1483367ba8c606c8d3c5df7ef9d3762cda0a62cc1d13"
     },
     "assets/explore.html": {
-      "bytes": 15417,
-      "sha256": "a542ead61957fdf5ae817bf1ca4d7d2737e071af20fbb183f86b4cf57ba43958"
+      "bytes": 15574,
+      "sha256": "b594fcec1ae1c249c210274b068308d4b31ac175e869e2ca8ccb3612d6e01ba4"
     },
     "assets/explorer-core.js": {
       "bytes": 16775,
@@ -1706,6 +1790,22 @@
     "assets/hub-stations.js": {
       "bytes": 11429,
       "sha256": "47dc00d93ee98e16287b9c34c2f5fda4df7ac4293435c8b2406df20b4a086bce"
+    },
+    "assets/hubs-app.js": {
+      "bytes": 112274,
+      "sha256": "795c16e3fc3f3dcece554a0353ac95126ebc3c904037c273c6261a45f6dbb382"
+    },
+    "assets/hubs-data.js": {
+      "bytes": 254097,
+      "sha256": "1648ff0f867e8250182ffffeee9e060684c63871b0eb3d0418ccc5e6e5865552"
+    },
+    "assets/hubs.css": {
+      "bytes": 35791,
+      "sha256": "d5ac9189d29b3182df860679dd7d04209540f5b03568c8764f74a3b6d42a8b40"
+    },
+    "assets/hubs.html": {
+      "bytes": 17818,
+      "sha256": "9ec3d6e7de93ee1a26a43e2b52220222d59a786eb9031a2a78592ad277c1e3b9"
     },
     "assets/infrastructure-context.js": {
       "bytes": 8836,
@@ -1904,8 +2004,8 @@
       "sha256": "c4d924ffd206a042722345fc02a967cf085be97281276bcd3955db8d5de1bff9"
     },
     "assets/rail-lite/inventory.json.gz": {
-      "bytes": 206349,
-      "sha256": "db2f871173e94fcc63bb7b670d540ee885fb801c0907be392783ed84927df90e"
+      "bytes": 206402,
+      "sha256": "c37980c177921f244b673b70998856ae362888826b03127fa7cf5d44ae61b8cd"
     },
     "assets/rail-lod.js": {
       "bytes": 1680,
@@ -1944,20 +2044,20 @@
       "sha256": "683c862133b72db7e19746ed794756ef6e7ef07eabe0105e13965e117febf72e"
     },
     "assets/route-finder-daylimit.js": {
-      "bytes": 16372,
-      "sha256": "a2e0c9fce6e8dbfdda9bfefb4f6488a466ee9114a5d1bf691a1ad132bb5bdb5e"
+      "bytes": 19467,
+      "sha256": "d1ab49e65683781a34a2e461e593b4aadef0410d987f075492d7d2e497051ace"
     },
     "assets/route-finder-engine.js": {
-      "bytes": 38575,
-      "sha256": "8b8db225c3c7c9f15d53e533362f0279526ff0ba901c49ed80431c41b7f621c9"
+      "bytes": 45576,
+      "sha256": "d0597b453af4235e3954ff32cf0b327bf7f9bef29b1971e9938bff5c64d84a92"
     },
     "assets/route-finder-passes.js": {
       "bytes": 2943,
       "sha256": "019f6a9ddd7ffb952ffc88db77b8cf6d73175a5cfd5b7d43f41bfe565d9bd321"
     },
     "assets/route-finder-service.js": {
-      "bytes": 59252,
-      "sha256": "4db887d10bfea39480729cded3a00cfb8929aa71761d45d1825b3ebb314b1508"
+      "bytes": 61473,
+      "sha256": "f44b309730360f32125c20fd73c50e809abb04bbbbe4ac189fa25db29c981579"
     },
     "assets/route-finder-sun.js": {
       "bytes": 2299,
@@ -1965,11 +2065,11 @@
     },
     "assets/route-finder-window.js": {
       "bytes": 2209,
-      "sha256": "555c6cdbfffda57a8f1b995b5d1bd58e1f4674c406387aa85a99b5050a50d38d"
+      "sha256": "6cc65e7aed38939b4a686a62cafc4edb6b60318171d1e50a2b2beb206e489e2e"
     },
     "assets/route-finder-worker.js": {
       "bytes": 2922,
-      "sha256": "0a5483589299a4a17218ada8562006d56a40ae4e0b3caa01012f0220c340f552"
+      "sha256": "e3e89136ba86f27688296de5ffede256061dd8b0277dcc1f80bce84270b82263"
     },
     "assets/route-finder.css": {
       "bytes": 9597,
@@ -1977,7 +2077,7 @@
     },
     "assets/route-finder.js": {
       "bytes": 58904,
-      "sha256": "f657b54885a49bdae2ca075a5b03ee140301ab88584ecc9f14b68a8b59eed9a6"
+      "sha256": "9dd4b59d056f6ac70fead9927e771e58999b01df92427f57625841eaff455c31"
     },
     "assets/route-finder/cities.json.gz": {
       "bytes": 29126,
@@ -2200,8 +2300,8 @@
       "sha256": "0df7139e1d5824667831bd2ddb2855526ada4132a26abf01f05f637cbe44aec1"
     },
     "assets/ui-assets.json": {
-      "bytes": 6380,
-      "sha256": "248765959c2ac85afa429a3d0dec12fe55446180c61711124ade9cb4de7762f2"
+      "bytes": 6537,
+      "sha256": "7b8032fc4ac90ea2b63a64aea68b62a7f68bc7c2284ee60e9ee104f12927bf60"
     },
     "assets/viewport-refresh.js": {
       "bytes": 905,
@@ -2224,8 +2324,8 @@
       "sha256": "8c394846dab8aee16817795cbd88a38c8b672855c40616b203f5519ad5a71b42"
     },
     "assets/whats-new.json": {
-      "bytes": 10419,
-      "sha256": "12803bdef6112a3768eef986876eba0142b2147e31528be2927d43673de2bb1f"
+      "bytes": 10471,
+      "sha256": "50e461d75e6da2f09f0147e46fa9d83bf753ccddbd282e7ae18b7118045fc51b"
     },
     "assets/wheel-zoom.js": {
       "bytes": 3618,
@@ -35851,13 +35951,17 @@
       "bytes": 4318430,
       "sha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085"
     },
+    "explore-data/ideas.js": {
+      "bytes": 2392902,
+      "sha256": "13846cde0bc6ea9d694298d2f69a3d2c9f1544fc4e65def5f98f0c787ec4fb72"
+    },
     "explore-data/journeys.json.gz": {
       "bytes": 379555,
       "sha256": "461d5bc0208c3ed750e365bb12a1fce1eb8b59ace667e293ee2ea54ab16de3af"
     },
     "explore-data/manifest.json": {
-      "bytes": 5026,
-      "sha256": "254259778bb266d2f588844f9a983dd16a7088fc292615e3e6ee0a80e194c055"
+      "bytes": 5171,
+      "sha256": "239e330a9899e266bc2988ec9c99f31f87def80234fe5d8d5190fd6dafcef003"
     },
     "explore-data/stations.json.gz": {
       "bytes": 519694,
@@ -35872,8 +35976,8 @@
       "sha256": "989747880ed2a5f00eaa42da52ae7894dcdcb0966a84f10927c7c4a51dd8a464"
     },
     "index.html": {
-      "bytes": 605094,
-      "sha256": "19e8235512a7cbc55ed0b791d34fa0995cddd581b10178b466d98a2b831af6d8"
+      "bytes": 605898,
+      "sha256": "68078de006a07200462a5b51879687df5a85745ea9f402377bffd7aff8c954b2"
     },
     "transit-data/assets.json.gz": {
       "bytes": 839229,
@@ -87472,7 +87576,7 @@
   "manifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
   "prefix": "eurail-atlas",
   "r2Pointer": {
-    "inventorySha256": "db2f871173e94fcc63bb7b670d540ee885fb801c0907be392783ed84927df90e",
+    "inventorySha256": "c37980c177921f244b673b70998856ae362888826b03127fa7cf5d44ae61b8cd",
     "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "worker": "https://eurail-atlas-data.travels-journey-atlas.workers.dev"
   },

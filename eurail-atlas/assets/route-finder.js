@@ -34,7 +34,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=0a5483589299a4a1',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=e3e89136ba86f276',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};

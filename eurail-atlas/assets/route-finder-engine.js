@@ -281,7 +281,7 @@ function rides(week,C,state,p,k,s,finalWalk=null){
     if(++guard>64)throw new Error('route_finder_reconstruction_loop');
     const i=at(p,k,s);let c=parentConn[i],e=parentEnter[i];let viaStep=parentVia[i];
     // Reached in an earlier search (an earlier date's connections): its rides come first.
-    if(pendingConn===NONE&&viaStep===3)return[...rides(week,state.carry.C,state.carry,p,k,s),...legs];
+    if(pendingConn===NONE&&viaStep===3)return[...carriedLegs(week,state.carry,p,k,s),...legs];
     if(pendingConn!==NONE){c=pendingConn;e=pendingEnter;viaStep=0;pendingConn=NONE;}
     else if(viaStep===2){
       // A walk to s after the ride that arrived at walkFrom (same trains, same phase).
@@ -304,9 +304,113 @@ function rides(week,C,state,p,k,s,finalWalk=null){
   }
   // A walk from the origin to the first boarding station.
   if(walkFrom){const i=at(p,0,s);if(parentVia[i]===2)legs.unshift([{walk:true,from:walkFrom[i],to:s,minutes:walkMinutes[i]}]);
-    else if(parentVia[i]===3)return[...rides(week,state.carry.C,state.carry,p,0,s),...legs];}
-  else if(state.carry&&state.parentVia[at(p,0,s)]===3)return[...rides(week,state.carry.C,state.carry,p,0,s),...legs];
+    else if(parentVia[i]===3)return[...carriedLegs(week,state.carry,p,0,s),...legs];}
+  else if(state.carry&&state.parentVia[at(p,0,s)]===3)return[...carriedLegs(week,state.carry,p,0,s),...legs];
   return legs;
+}
+
+// The legs reaching (phase, trains, station) of an earlier search: from its
+// connections, or from its detached legs when its connections were released.
+function carriedLegs(week,prev,p,k,s){return prev.detached?prev.legsAt(p,k,s):rides(week,prev.C,prev,p,k,s);}
+
+// ---- Detached states (multi-date searches past d + 3) ----
+// A search carried over several dates keeps each earlier search's state for
+// the reconstruction of journeys, and each state holds its connection set
+// (about 80 MB on a full week). detach() keeps only the legs that reach each
+// arrival, in a tree shared by all arrivals (one node per arrival, holding
+// its last ride and a link to the arrival it boarded from), so the connection
+// sets can be released. A later search carries on from a detached state as it
+// would from the state itself, and reconstructs the same journeys.
+
+// Leg groups (rides and walks) in a tree. Segment rows: walk, trip, day,
+// index, pattern, board, alight, from, to, dep, arr, stayOnBoard or minutes.
+const SEG=12;
+export function legTree(){
+  let segs=new Int32Array(SEG*1024),nSeg=0;const groupStart=[],nodeGroups=[],nodeUp=[],nodeLink=[],links=[];
+  const putSeg=g=>{if((nSeg+1)*SEG>segs.length){const b=new Int32Array(segs.length*2);b.set(segs);segs=b;}const o=nSeg++*SEG;
+    if(g.walk){segs[o]=1;segs[o+7]=g.from;segs[o+8]=g.to;segs[o+11]=g.minutes;}
+    else{segs[o]=0;segs[o+1]=g.trip;segs[o+2]=g.day;segs[o+3]=g.index;segs[o+4]=g.pattern;segs[o+5]=g.board;segs[o+6]=g.alight;segs[o+7]=g.from;segs[o+8]=g.to;segs[o+9]=g.dep;segs[o+10]=g.arr;segs[o+11]=g.stayOnBoard?1:0;}};
+  const getSeg=i=>{const o=i*SEG;return segs[o]?{walk:true,from:segs[o+7],to:segs[o+8],minutes:segs[o+11]}
+    :{trip:segs[o+1],day:segs[o+2],index:segs[o+3],pattern:segs[o+4],board:segs[o+5],alight:segs[o+6],from:segs[o+7],to:segs[o+8],dep:segs[o+9],arr:segs[o+10],stayOnBoard:segs[o+11]===1};};
+  return{
+    // groups: leg groups in travel order; up: the node before them (or -1); link: [detached state, its key] before them (or null).
+    add(groups,up,link){const id=nodeUp.length;nodeGroups.push(groupStart.length);
+      for(const g of groups){groupStart.push(nSeg);for(const x of g)putSeg(x);}groupStart.push(nSeg);
+      nodeUp.push(up);nodeLink.push(link?links.push(link)-1:-1);nodeGroups.push(groupStart.length-1);return id;},
+    // The leg groups of node id and every node before it, in travel order.
+    legs(id){const chain=[];let tail=null;
+      for(let x=id;x>=0;x=nodeUp[x]){chain.push(x);if(nodeLink[x]>=0){tail=links[nodeLink[x]];break;}}
+      const out=tail?tail[0].legsOf(tail[1]):[];
+      for(let n=chain.length-1;n>=0;n--){const x=chain[n],a=nodeGroups[2*x],b=nodeGroups[2*x+1];
+        for(let g=a;g<b;g++){const group=[];for(let i=groupStart[g];i<groupStart[g+1];i++)group.push(getSeg(i));out.push(group);}}
+      return out;},
+    get size(){return{nodes:nodeUp.length,segments:nSeg,bytes:segs.byteLength+8*(groupStart.length+nodeGroups.length+2*nodeUp.length)};}};
+}
+
+// One step of rides(): the leg groups that end at (phase, trains, station) of
+// a state (travel order) and where they started: {groups, next: [p, k, s]}
+// or {groups, end: true} at the origin, or {carry: [p, k, s]} (reached in the
+// state's own earlier search).
+function step(week,state,p,k,s){
+  const C=state.C,{parentConn,parentEnter,parentVia,records,at,walkFrom,walkMinutes,offset}=state,i=at(p,k,s);
+  if(k===0){
+    if(walkFrom&&parentVia[i]===2)return{groups:[[{walk:true,from:walkFrom[i],to:s,minutes:walkMinutes[i]}]],end:true};
+    if(state.carry&&parentVia[i]===3)return{carry:[p,0,s]};
+    return{groups:[],end:true};}
+  let c=parentConn[i],e=parentEnter[i],viaStep=parentVia[i];const after=[];
+  if(viaStep===3)return{carry:[p,k,s]};
+  if(viaStep===2){after.push([{walk:true,from:walkFrom[i],to:s,minutes:walkMinutes[i]}]);s=walkFrom[i];viaStep=0;}
+  if(c===NONE)throw new Error('route_finder_no_parent');
+  const ride=[];let t=C.trip[c],phase=viaStep===1?p-1:p;
+  for(;;){
+    if(e>=0){ride.unshift(segment(week,C,t,e,c,false,offset));break;}
+    const[q,t1,cs,before]=records[-e-2];
+    if(t1!==t){ride.unshift(segment(week,C,t,firstCallAfter(C,t,cs),c,true,offset));c=cs;t=t1;}
+    phase=q;e=before;
+  }
+  for(let n=ride.length-1;n>0;n--)if(ride[n].trip===ride[n-1].trip&&!ride[n].stayOnBoard){ride[n-1].alight=ride[n].alight;ride[n-1].to=ride[n].to;ride[n-1].arr=ride[n].arr;ride.splice(n,1);}
+  return{groups:[ride,...after],next:[phase,k-1,C.from[e]]};
+}
+
+// The tree node of (p, k, s) of a state (not detached), built with its
+// predecessors (memo: Map key -> node, per state). An earlier search reached
+// through a carry is built into the same tree, unless it is detached already.
+function nodeOf(week,tree,memos,state,p,k,s){
+  const pending=[];let st=state,key=(p*(st.K+1)+k)*st.N+s,id=-1,link=null;
+  for(;;){
+    let memo=memos.get(st);if(!memo){memo=new Map();memos.set(st,memo);}
+    if(memo.has(key)){id=memo.get(key);break;}
+    const r=step(week,st,p,k,s);
+    if(r.carry){const prev=st.carry;[p,k,s]=r.carry;
+      if(prev.detached){link=[prev,(p*(prev.K+1)+k)*prev.N+s];pending.push([st,key,[]]);break;}
+      pending.push([st,key,null]);st=prev;key=(p*(st.K+1)+k)*st.N+s;continue;}
+    pending.push([st,key,r.groups]);
+    if(r.end)break;
+    [p,k,s]=r.next;key=(p*(st.K+1)+k)*st.N+s;
+  }
+  // Nodes from the earliest step onward; a carry step shares its predecessor's node.
+  for(let n=pending.length-1;n>=0;n--){const[stn,keyn,groups]=pending[n];
+    if(groups===null){memos.get(stn).set(keyn,id);continue;}
+    id=tree.add(groups,id,n===pending.length-1?link:null);memos.get(stn).set(keyn,id);}
+  return id;
+}
+
+// A detached copy of an earliest() state (keepState): the same arrivals and
+// the legs reaching each, without its connection set or earlier states (an
+// earlier detached state stays referenced: it is small). Arrivals that are
+// no better than with one train fewer are left out: no journey reconstructs
+// through them (a journey that did would have one train fewer).
+export function detach(week,state){
+  if(state.detached)return state;
+  // Its own indexer: the state's `at` is a closure of the search and could keep its connection set alive.
+  const{P,K,N,best}=state,at=(p,k,s)=>(p*(K+1)+k)*N+s,tree=legTree(),memos=new Map(),node=new Int32Array(best.length).fill(NONE),kept=new Int32Array(best.length).fill(INF);
+  for(let p=0;p<P;p++)for(let k=0;k<=K;k++)for(let s=0;s<N;s++){const i=at(p,k,s),b=best[i];if(b>=INF)continue;
+    if(k>0&&best[at(p,k-1,s)]<=b){kept[i]=b;continue;}
+    node[i]=nodeOf(week,tree,memos,state,p,k,s);kept[i]=b;}
+  return{detached:true,P,K,N,at,top:state.top,offset:state.offset,change:state.change,best:kept,tree,
+    legsAt(p,k,s){let kk=k;while(kk>0&&node[at(p,kk,s)]===NONE&&kept[at(p,kk-1,s)]===kept[at(p,kk,s)])kk--;
+      const id=node[at(p,kk,s)];if(id===NONE)throw new Error('route_finder_detached_no_legs');return tree.legs(id);},
+    legsOf(key){const s=key%N,pk=(key-s)/N,k=pk%(K+1),p=(pk-k)/(K+1);return this.legsAt(p,k,s);}};
 }
 
 // Times of the walks (from the rides beside them) and the journey's totals.

@@ -27,7 +27,7 @@
 // maxChanges, horizon, slack, reviewed footpaths, stay-on-board links,
 // keepState and carry (multi-date searches). Not supported: arriveFrom.
 
-import{MAX_TRAINS,INF,checkedMask,segment,finish,firstCallAfter}from'./route-finder-engine.js?v=8b8db225c3c7c9f1';
+import{MAX_TRAINS,INF,checkedMask,segment,finish,firstCallAfter,legTree}from'./route-finder-engine.js?v=d0597b453af4235e';
 
 const NONE=-1,NEG=-INF;
 // Node kinds: the origin, a train arrival, a train arrival that reached a via
@@ -101,9 +101,12 @@ export function earliestWithinDays(week,C,query){
   const carry=query.carry||null;let top=0;
   if(carry){const prev=carry.state;if(prev.P!==P||prev.K!==K||prev.N!==N||!prev.withinDays)throw new Error('route_finder_carry_does_not_match');
     const sh=carry.shift,minus=v=>v>=INF?INF:v<=NEG?NEG:v-sh;
+    if(prev.detached){for(const r of prev.rows){const x=node(CARRIED,r.cell,minus(r.t),minus(r.a),minus(r.n),minus(r.d),r.w,NONE,NONE,r.ref,NONE);put(r.cell,x);}
+      for(let k=0;k<=K;k++){const r=prev.best[k];if(r){const x=node(CARRIED,r.cell,minus(r.t),minus(r.t),NEG,NEG,0,NONE,NONE,r.ref,NONE);bestAt[k]=nT[x];bestNode[k]=x;}}}
+    else{
     for(let c=0;c<prev.cells.length;c++){const o=prev.cells[c];if(!o)continue;
       for(const y of prev.kept(o)){const x=node(CARRIED,c,minus(prev.nT[y]),minus(prev.nA[y]),minus(prev.nN[y]),minus(prev.nD[y]),prev.nW[y],NONE,NONE,y,NONE);put(c,x);}}
-    for(let k=0;k<=K;k++)if(prev.bestNode[k]!==NONE){const y=prev.bestNode[k],x=node(CARRIED,prev.nCell[y],minus(prev.nT[y]),minus(prev.nA[y]),NEG,NEG,0,NONE,NONE,y,NONE);bestAt[k]=nT[x];bestNode[k]=x;}
+    for(let k=0;k<=K;k++)if(prev.bestNode[k]!==NONE){const y=prev.bestNode[k],x=node(CARRIED,prev.nCell[y],minus(prev.nT[y]),minus(prev.nA[y]),NEG,NEG,0,NONE,NONE,y,NONE);bestAt[k]=nT[x];bestNode[k]=x;}}
     top=prev.top;}
   else for(const o of query.from){
     // The day starts at the first train (or the walk to it): any first boarding opens a day.
@@ -189,7 +192,7 @@ function legsTo(week,state,x){
     if(++guard>256)throw new Error('route_finder_reconstruction_loop');
     const kind=state.nKind[x];
     if(kind===ORIGIN)return out;
-    if(kind===CARRIED)return[...legsTo(week,state.carry,state.nFrom[x]),...out];
+    if(kind===CARRIED)return[...(state.carry.detached?state.carry.legsOf(state.nFrom[x]):legsTo(week,state.carry,state.nFrom[x])),...out];
     const s=state.nCell[x]%state.N;
     if(kind===WALK){out.unshift([{walk:true,from:state.nWalk[x],to:s,minutes:state.nA[x]-state.nA[state.nFrom[x]]}]);x=state.nFrom[x];continue;}
     // RIDE or VIA: the ride from its boarding (through via ride-throughs and stay-on-board hand-offs).
@@ -203,4 +206,49 @@ function legsTo(week,state,x){
     for(let n=ride.length-1;n>0;n--)if(ride[n].trip===ride[n-1].trip&&!ride[n].stayOnBoard){ride[n-1].alight=ride[n].alight;ride[n-1].to=ride[n].to;ride[n-1].arr=ride[n].arr;ride.splice(n,1);}
     out.unshift(ride);x=state.nFrom[x];
   }
+}
+
+// One step back from node x: its leg groups (travel order) and the node before
+// them. -> {groups, up} | {end: true} | {carry: node of the earlier search}.
+function stepNode(week,state,x){
+  const kind=state.nKind[x];
+  if(kind===ORIGIN)return{end:true};
+  if(kind===CARRIED)return{carry:state.nFrom[x]};
+  const s=state.nCell[x]%state.N;
+  if(kind===WALK)return{groups:[[{walk:true,from:state.nWalk[x],to:s,minutes:state.nA[x]-state.nA[state.nFrom[x]]}]],up:state.nFrom[x]};
+  const C=state.C,ride=[];let c=state.nConn[x],e=state.nEnter[x],t=C.trip[c];
+  for(;;){
+    if(e>=0){ride.unshift(segment(week,C,t,e,c,false,state.offset));break;}
+    const[t1,cs,before]=state.records[-e-2];
+    if(t1!==t){ride.unshift(segment(week,C,t,firstCallAfter(C,t,cs),c,true,state.offset));c=cs;t=t1;}
+    e=before;
+  }
+  for(let n=ride.length-1;n>0;n--)if(ride[n].trip===ride[n-1].trip&&!ride[n].stayOnBoard){ride[n-1].alight=ride[n].alight;ride[n-1].to=ride[n].to;ride[n-1].arr=ride[n].arr;ride.splice(n,1);}
+  return{groups:[ride],up:state.nFrom[x]};
+}
+
+// A detached copy of an earliestWithinDays() state (keepState): the labels a
+// later search carries on from (route-finder-engine.js detach(), same idea),
+// each with the legs reaching it, without the connection sets.
+export function detachWithinDays(week,state){
+  if(state.detached)return state;
+  const tree=legTree(),memos=new Map();
+  const treeOf=(st,x)=>{const pending=[];let id=-1,link=null;
+    for(;;){let memo=memos.get(st);if(!memo){memo=new Map();memos.set(st,memo);}
+      if(memo.has(x)){id=memo.get(x);break;}
+      const r=stepNode(week,st,x);
+      if(r.carry!==undefined){const prev=st.carry;
+        if(prev.detached){link=[prev,r.carry];pending.push([st,x,[]]);break;}
+        pending.push([st,x,null]);st=prev;x=r.carry;continue;}
+      if(r.end){pending.push([st,x,[]]);break;}
+      pending.push([st,x,r.groups]);x=r.up;}
+    for(let n=pending.length-1;n>=0;n--){const[stn,xn,groups]=pending[n];
+      if(groups===null){memos.get(stn).set(xn,id);continue;}
+      id=tree.add(groups,id,n===pending.length-1?link:null);memos.get(stn).set(xn,id);}
+    return id;};
+  const row=(x,cell)=>({cell,t:state.nT[x],a:state.nA[x],n:state.nN[x],d:state.nD[x],w:state.nW[x],ref:treeOf(state,x)});
+  const rows=[];
+  for(let c=0;c<state.cells.length;c++){const o=state.cells[c];if(!o)continue;for(const x of state.kept(o))rows.push(row(x,c));}
+  const best=Array.from({length:state.K+1},(_,k)=>state.bestNode[k]===NONE?null:row(state.bestNode[k],state.nCell[state.bestNode[k]]));
+  return{withinDays:true,detached:true,P:state.P,K:state.K,N:state.N,top:state.top,offset:state.offset,rows,best,tree,legsOf:id=>tree.legs(id)};
 }

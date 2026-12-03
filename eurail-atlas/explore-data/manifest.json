@@ -17,7 +17,8 @@
   "stations": "stations.json.gz",
   "journeys": "journeys.json.gz",
   "summary": "summary.json.gz",
-  "timetable": "timetable.bin.gz"
+  "timetable": "timetable.bin.gz",
+  "ideas": "ideas.js"
  },
  "counts": {
   "stations": 32905,
@@ -189,6 +190,10 @@
    "bytes": 799,
    "contentBytes": 1548,
    "encoding": "gzip"
+  },
+  "ideas.js": {
+   "sha256": "13846cde0bc6ea9d694298d2f69a3d2c9f1544fc4e65def5f98f0c787ec4fb72",
+   "bytes": 2392902
   }
  },
  "methodology": {

@@ -3,12 +3,12 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=8b8db225c3c7c9f1';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,detach,MAX_TRAINS}from'./route-finder-engine.js?v=d0597b453af4235e';
 import{latinSpellings}from'./transliterate.js?v=5357c340306338b6';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=555c6cdbfffda57a';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=6cc65e7aed38939b';
 import{daylightWindow}from'./route-finder-sun.js?v=d66fb4335e9a5663';
 import{splitDays,NIGHT_WAIT}from'./trip-days.js?v=61e8863009f37e09';
-import{earliestWithinDays}from'./route-finder-daylimit.js?v=a2e0c9fce6e8dbfd';
+import{earliestWithinDays,detachWithinDays}from'./route-finder-daylimit.js?v=d1ab49e65683781a';
 
 export const KIND='route_finder_timetable';
 const INF_MINUTES=0x3fffffff;
@@ -148,6 +148,30 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     const C=connections.get(d);connections.delete(d);connections.set(d,C);
     while(connections.size>2)connections.delete(connections.keys().next().value);
     return C;
+  }
+
+  // A search carried on, date pair by date pair, to the end of the week (owner,
+  // 27 Nov: across Europe "even if it takes like 50 hours"; the d + 3 cap is
+  // lifted, AR3 B1): from `first` (the search of dates d and d + 1, with its
+  // state), on through d + 2 and d + 3, d + 4 and d + 5, and so on.
+  // run(Cx, D, carry) searches the pair starting at date D, carrying on from
+  // `carry`. Before the next pair, the state is detached (its legs kept, its
+  // connections released) and its connection set leaves the cache, so at most
+  // two sets are alive: date d's (the rest of the answer reads it) and the
+  // pair being searched. Stops at the first pair with journeys, unless `all`
+  // (then every pair's journeys are returned), or when `more()` says no (the
+  // query's budget). -> {journeys, lastDate} (the last date searched).
+  async function carryOn(d,first,run,detachState,{all=false,more=()=>true}={}){
+    const dates=index.binding.dates.length,found=all?[...first.journeys]:[];
+    let prev={state:first.state,C:first.C},lastDate=Math.min(d+1,dates-1);
+    for(let D=d+2;D<dates;D+=2){
+      if(!all&&found.length||!more())break;
+      const CD=await connectionsFor(D),r=run(CD,D,{state:prev.state,C:prev.C,shift:2880});lastDate=Math.min(D+1,dates-1);
+      found.push(...r.journeys);
+      if(!all&&r.journeys.length)break;
+      if(D+2<dates){const detached=detachState(week,r.state);if(prev.C&&prev.C.d!==d)connections.delete(prev.C.d);if(D!==d)connections.delete(D);prev={state:detached,C:null};}
+    }
+    return{journeys:found,lastDate};
   }
 
   // Everything a search on date d reads, loaded ahead while the visitor fills
@@ -334,8 +358,8 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
   // A forward search that finds nothing on dates d and d + 1 looks further
   // (owner, 27 Nov: "pick a start point, say Brasov, and we'll figure out how
   // to get you there to Palermo, even if it takes like 50 hours"): with more
-  // trains when the week's timetable needs them, then on through dates d + 2
-  // and d + 3 (overnight waits of up to about 72 h). If there is still nothing,
+  // trains when the week's timetable needs them, then on through the later
+  // dates of the week, two at a time (carryOn). If there is still nothing,
   // `noJourney` says why. Only the week's dated trains are used.
   async function route(q){
     requireBuilt();
@@ -349,13 +373,13 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       ...(w?{usable:hopMask(C,w,offsetOf),slack:w.slack}:{})});
     const auto=!q.direct&&(q.maxChanges===undefined||q.maxChanges===null);
     const query=queryFor(C,q.direct?0:(q.maxChanges??5));
-    let journeys,longer=null,noJourney=null,state=null,dailyLimit=null,overLimit=[];
+    let journeys,longer=null,noJourney=null,state=null,dailyLimit=null,overLimit=[],moreTrains=null;
     // A per-query budget for the extra searches a window or a daily limit adds
     // (AR3 I7): when it is spent they stop and the answer says so.
     const budget={searches:0,max:SEARCH_BUDGET.searches,until:Date.now()+SEARCH_BUDGET.ms,stopped:false};
     const spend=()=>{if(q._planBudget&&!q._planBudget.spend()){budget.stopped=true;return false;}
       if(budget.searches>=budget.max||Date.now()>budget.until){budget.stopped=true;return false;}budget.searches++;return true;};
-    const last=Math.min(d+3,index.binding.dates.length-1),vias=query.via;
+    const last=index.binding.dates.length-1,vias=query.via;
     // No travel hours at all at the origin, the destination or a via on every
     // searched date (polar night under Daylight, AR3 I5): say so before searching.
     if(win){for(const[side,stations]of[['from',q.from],['to',q.to],...vias.map((v,n)=>['via'+n,v.stations])])
@@ -373,17 +397,18 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     if(!forward)journeys=arriveByOn(query);
     // The search state is kept so a long search can carry on from it without scanning date d again.
     else{({journeys,state}=earliest(week,C,{...query,depart:q.depart,keepState:true}));if(q.tighten===true)journeys=journeys.map(j=>tighten(week,C,{...query,depart:j.dep},j));}
-    // Dates d and d + 1, then on through d + 2 and d + 3 (carried state), with up to maxChanges + 1 trains.
+    // Dates d and d + 1, then on to the end of the week (carried state), with up to maxChanges + 1 trains.
     // `always` carries on even when dates d and d + 1 found journeys: a claimed
-    // minimum must cover all four dates (a later train may need fewer changes).
+    // minimum must cover every searched date (a later train may need fewer changes).
+    let lastSearched=Math.min(d+1,index.binding.dates.length-1);
     const longSearch=async(maxChanges,slack,always=false,w=win)=>{
       const first=maxChanges===query.maxChanges&&slack===undefined&&w===win?{journeys,state}:earliest(week,C,{...queryFor(C,maxChanges,w),depart:q.depart,keepState:true,...(slack!==undefined?{slack}:{})});
-      if(first.journeys.length&&!always||d+2>=index.binding.dates.length)return first.journeys;
-      const C2=await connectionsFor(d+2);
-      const later=earliest(week,C2,{...queryFor(C2,maxChanges,w),depart:q.depart-2880,carry:{state:first.state,C,shift:2880},...(slack!==undefined?{slack}:{})});
-      // A walk into the destination found on dates d and d + 1 is not part of the
-      // carried state, so with `always` both searches' journeys are returned.
-      return always?[...first.journeys,...later]:later;
+      if(first.journeys.length&&!always)return first.journeys;
+      // A walk into the destination found on an earlier pair is not part of the
+      // carried state, so with `always` every pair's journeys are returned.
+      const r=await carryOn(d,{...first,C},(Cx,D,carry)=>earliest(week,Cx,{...queryFor(Cx,maxChanges,w),depart:q.depart-(D-d)*1440,carry,keepState:true,...(slack!==undefined?{slack}:{})}),detach,{all:always});
+      lastSearched=Math.max(lastSearched,r.lastDate);
+      return r.journeys;
     };
     if(!journeys.length){
       const why=await explain(q,query.via,allowedPatterns);
@@ -396,12 +421,16 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
         journeys=await longSearch(maxChanges);
         if(journeys.length)longer={maxChanges,days:journeys.some(j=>j.arr>=2880||j.legs.some(l=>l.day>d+1))?'multi':'two'};
         else{
-          const lastSearchedDate=index.binding.dates[Math.min(d+3,index.binding.dates.length-1)];
+          const lastSearchedDate=index.binding.dates[lastSearched];
           // A limit set too low: the same search with the most trains, every
           // trade-off kept (no slack), gives the real fewest trains of a journey
-          // leaving from this time on these dates.
-          const open=maxChanges<MAX_TRAINS-1?await longSearch(MAX_TRAINS-1,Infinity,true):[];
-          noJourney=open.length?{reason:'more_changes',fewestTrains:Math.min(...open.map(j=>j.trains)),lastSearchedDate}:{reason:'not_in_dates',lastSearchedDate};
+          // leaving from this time on these dates. With travel hours it waits:
+          // the search without them (below) decides the reason first, with its
+          // own check, so a week is not searched twice for nothing.
+          noJourney={reason:'not_in_dates',lastSearchedDate};
+          moreTrains=maxChanges<MAX_TRAINS-1?async()=>{const open=await longSearch(MAX_TRAINS-1,Infinity,true);
+            if(open.length)noJourney={reason:'more_changes',fewestTrains:Math.min(...open.map(j=>j.trains)),lastSearchedDate};}:null;
+          if(!win&&moreTrains){await moreTrains();moreTrains=null;}
         }
       }
     }
@@ -410,14 +439,15 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     if(win&&!journeys.length&&noJourney?.reason!=='no_travel_hours'&&spend()){
       const open=await route({...q,travelWindow:null,maxDay:null});
       noJourney=open.journeys.length?{reason:'outside_travel_hours',withoutHours:open.journeys.length,firstWithoutHours:{depLocal:open.journeys[0].depLocal,arrLocal:open.journeys[0].arrLocal,trains:open.journeys[0].trains},
-        arriveBy:!forward,lastSearchedDate:index.binding.dates[forward?last:back?d:Math.min(d+1,index.binding.dates.length-1)]}:(open.noJourney||noJourney);}
+        arriveBy:!forward,lastSearchedDate:index.binding.dates[forward?last:back?d:Math.min(d+1,index.binding.dates.length-1)]}:(open.noJourney||noJourney);moreTrains=null;}
+    if(moreTrains)await moreTrains();
     // The daily limit (audit 2026-12, bug 3) is a search constraint: every
     // journey shown has no day longer than it, and none that keeps it on the
     // searched dates is missed. The plain search's journeys over the limit are
     // counted (the panel says how many the limit hid); when there are any, the
     // exact search (route-finder-daylimit.js: each day measured from its own
     // first departure, nights by the rule of trip-days.js) runs on dates d and
-    // d + 1, carried on through d + 2 and d + 3 when those find nothing. Each
+    // d + 1, carried on to the end of the week when those find nothing. Each
     // journey is checked again with the panel's own day split; one that fails
     // it is never shown (and counted in dailyLimit.mismatch). Arrive-by
     // searches keep the check alone (dates d - 1 and d).
@@ -429,13 +459,12 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
         const within=(Cx,maxChanges)=>({...queryFor(Cx,maxChanges),maxDay:q.maxDay,stays:viaStops,nightFrom:nightThreshold(d,Cx,win)});
         const exact=async maxChanges=>{
           const first=earliestWithinDays(week,C,{...within(C,maxChanges),depart:q.depart,keepState:true});
-          if(first.journeys.length||d+2>=index.binding.dates.length||!spend())return first.journeys;
-          const C2=await connectionsFor(d+2);
-          return earliestWithinDays(week,C2,{...within(C2,maxChanges),depart:q.depart-2880,carry:{state:first.state,C,shift:2880}});};
-        const maxChanges=longer?longer.maxChanges:query.maxChanges;
-        let found=spend()?await exact(maxChanges):[];
-        // More trains only when the visitor set no limit on changes.
-        if(!found.length&&auto&&maxChanges<MAX_TRAINS-1&&spend())found=await exact(MAX_TRAINS-1);
+          if(first.journeys.length)return first.journeys;
+          // Each further date pair is one search of the query's budget.
+          return(await carryOn(d,{...first,C},(Cx,D,carry)=>earliestWithinDays(week,Cx,{...within(Cx,maxChanges),depart:q.depart-(D-d)*1440,carry,keepState:true}),detachWithinDays,{more:spend})).journeys;};
+        // With no limit on changes, the most trains: shorter days often need
+        // more of them (Narvik → Napoli at 10 h a day takes eleven).
+        let found=spend()?await exact(auto?MAX_TRAINS-1:query.maxChanges):[];
         const seen=new Set(kept.map(rawKey));
         for(const j of found){if(!fits(j)){mismatch++;continue;}if(!seen.has(rawKey(j))){seen.add(rawKey(j));kept.push(j);}}
         kept.sort((a,b)=>a.arr-b.arr||a.trains-b.trains);}
@@ -692,7 +721,10 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     // Station offsets per delivery date, as local() reads them, computed once per date.
     const offsets=date=>{let o=byDate.get(date);if(!o){o=new Int32Array(week.N);for(let s=0;s<week.N;s++)o[s]=offsetOf(s,date);byDate.set(date,o);}return o;};
     return(s,a)=>{const A=a+shift,off=offsets(d+Math.floor(A/1440))[s],L=A+off;let b;
-      if(win){b=INF_MINUTES;for(let k=Math.floor(L/1440)-1;k<=Math.floor(L/1440)+2;k++){const end=win.end(s,d+k);if(end===null||end===undefined)continue;const t=k*1440+end;if(t>=L&&t+1<b)b=t+1;}
+      // Days without a window end at the station (null) are skipped, as splitDays skips them, up to the
+      // week's end (A2, #1079 review: a fixed few days could miss a later end).
+      if(win){b=INF_MINUTES;const lastK=index.binding.dates.length+1-d;
+        for(let k=Math.floor(L/1440)-1;k<=lastK&&!(b<INF_MINUTES&&(k-1)*1440>b);k++){const end=win.end(s,d+k);if(end===null||end===undefined)continue;const t=k*1440+end;if(t>=L&&t+1<b)b=t+1;}
         if(b>=INF_MINUTES)return INF_MINUTES;}
       else b=Math.max(L+NIGHT_WAIT,(Math.floor(L/1440)+1)*1440);
       return b-off-shift;};

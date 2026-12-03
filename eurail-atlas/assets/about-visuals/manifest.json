@@ -5,53 +5,248 @@
  "visuals": [
   {
    "id": "line",
-   "state": "held",
-   "reason": "not recorded: this run does not record (set EURAIL_ABOUT_VISUALS=build on a machine with Node.js, Playwright and Chromium)",
+   "state": "shown",
    "inputs": {
-    "ui": "f52336bd96c994be946eda547553d5783fc1470110b10ce2ddb7be3f5c6058d1",
+    "ui": "683b2ba4b9c28b38314be508b3543e7524b7a6183ef0efc79741a213fc0000b0",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
-    "generator": "b1c74d739b334774a8720cafbb4051a901b4754e6c6daa63cbff288a37aef086"
+    "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
+   },
+   "sizes": {
+    "desktop": {
+     "width": 640,
+     "height": 400,
+     "frames": 5,
+     "durationMs": 8000,
+     "quality": 0.5,
+     "clip": {
+      "path": "line-desktop-226b01fbfd35.webp",
+      "bytes": 66864,
+      "sha256": "226b01fbfd35dfae3b653546f760810fe63fa8ec224dd480dc491f6f2c0c4910"
+     },
+     "poster": {
+      "path": "line-desktop-poster-763ad940e307.webp",
+      "bytes": 20504,
+      "sha256": "763ad940e307ae557c22600dbcad92f0c4ab368e36ea7e07788cc9da18ed75d7"
+     },
+     "alt": "Clicking a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
+     "link": "?view=frequency&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
+    },
+    "phone": {
+     "width": 300,
+     "height": 510,
+     "frames": 5,
+     "durationMs": 8000,
+     "quality": 0.5,
+     "clip": {
+      "path": "line-phone-ed4bcad11f85.webp",
+      "bytes": 41236,
+      "sha256": "ed4bcad11f855b4a35646b7a2e04a15fbb9fd93e8ee934c831cc74d9f2bbf9aa"
+     },
+     "poster": {
+      "path": "line-phone-poster-9107d3b98ebf.webp",
+      "bytes": 11960,
+      "sha256": "9107d3b98ebfb05e32cc4f440a27231f9b05265b35c395095e00e19c4eacfbcd"
+     },
+     "alt": "Tapping a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
+     "link": "?view=frequency&key=0&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
+    }
    }
   },
   {
    "id": "station",
-   "state": "held",
-   "reason": "not recorded: this run does not record (set EURAIL_ABOUT_VISUALS=build on a machine with Node.js, Playwright and Chromium)",
+   "state": "shown",
    "inputs": {
-    "ui": "f52336bd96c994be946eda547553d5783fc1470110b10ce2ddb7be3f5c6058d1",
+    "ui": "683b2ba4b9c28b38314be508b3543e7524b7a6183ef0efc79741a213fc0000b0",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
-    "generator": "b1c74d739b334774a8720cafbb4051a901b4754e6c6daa63cbff288a37aef086"
+    "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
+   },
+   "sizes": {
+    "desktop": {
+     "width": 640,
+     "height": 400,
+     "frames": 2,
+     "durationMs": 4100,
+     "quality": 0.5,
+     "clip": {
+      "path": "station-desktop-3bd63228018f.webp",
+      "bytes": 40520,
+      "sha256": "3bd63228018f78d6f8d2e144712f5317a228b62f824bb421e50a8a5b1f4ed824"
+     },
+     "poster": {
+      "path": "station-desktop-poster-1e03b6f064b9.webp",
+      "bytes": 19794,
+      "sha256": "1e03b6f064b904cc7f3dd5a7a4fba39242e6ee74f9894130bb13ec41388bc653"
+     },
+     "alt": "Clicking the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map.",
+     "link": "?view=frequency&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
+    },
+    "phone": {
+     "width": 300,
+     "height": 510,
+     "frames": 4,
+     "durationMs": 6600,
+     "quality": 0.5,
+     "clip": {
+      "path": "station-phone-887b2775af6d.webp",
+      "bytes": 33634,
+      "sha256": "887b2775af6d5eb465bb0ee73ffcdbe6b1d610530a87299662cd0efa8ff2383d"
+     },
+     "poster": {
+      "path": "station-phone-poster-773fc5677ce8.webp",
+      "bytes": 11910,
+      "sha256": "773fc5677ce84f24aea5ff64ffd2393d4334d21caa8d62b60a67b6a318979c30"
+     },
+     "alt": "Tapping the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map, shown after Show on map.",
+     "link": "?view=frequency&key=0&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
+    }
    }
   },
   {
    "id": "route",
-   "state": "held",
-   "reason": "not recorded: this run does not record (set EURAIL_ABOUT_VISUALS=build on a machine with Node.js, Playwright and Chromium)",
+   "state": "shown",
    "inputs": {
-    "ui": "f52336bd96c994be946eda547553d5783fc1470110b10ce2ddb7be3f5c6058d1",
+    "ui": "683b2ba4b9c28b38314be508b3543e7524b7a6183ef0efc79741a213fc0000b0",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
-    "generator": "b1c74d739b334774a8720cafbb4051a901b4754e6c6daa63cbff288a37aef086"
+    "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
+   },
+   "sizes": {
+    "desktop": {
+     "width": 640,
+     "height": 400,
+     "frames": 3,
+     "durationMs": 5800,
+     "quality": 0.5,
+     "clip": {
+      "path": "route-desktop-5ad3a7306022.webp",
+      "bytes": 41610,
+      "sha256": "5ad3a7306022e03d8d4666f2de10d439a2a71c54e67bde6e5f84afadd374aebe"
+     },
+     "poster": {
+      "path": "route-desktop-poster-57d0dbe17a07.webp",
+      "bytes": 22444,
+      "sha256": "57d0dbe17a075fd3bcb89836d66a0dc7a4680bfdd4b3c428804953008ae58ad8"
+     },
+     "alt": "With Zürich HB selected, choosing the route Rapperswil SG → Niederweningen highlights its full path on the map and lists its train numbers; choosing train 19518 shows its scheduled departures.",
+     "link": "?view=frequency&station=26e5cfadafd9a73c63&route=15lrlfp73xe&lat=47.394&lon=8.898&z=10.00"
+    },
+    "phone": {
+     "width": 300,
+     "height": 510,
+     "frames": 3,
+     "durationMs": 5800,
+     "quality": 0.5,
+     "clip": {
+      "path": "route-phone-4a1a481ee6d2.webp",
+      "bytes": 21672,
+      "sha256": "4a1a481ee6d2404a1c0e77c0882657785df045f5003dab9345fc92d2add2dae9"
+     },
+     "poster": {
+      "path": "route-phone-poster-f70d7a9d762e.webp",
+      "bytes": 10402,
+      "sha256": "f70d7a9d762eccfc5cf8c88985fffca447ea06fc002a0210766d0280e13fbfff"
+     },
+     "alt": "With Zürich HB selected, choosing the route Rapperswil SG → Niederweningen highlights its full path on the map and lists its train numbers; choosing train 19518 shows its scheduled departures.",
+     "link": "?view=frequency&key=0&station=26e5cfadafd9a73c63&route=15lrlfp73xe&lat=47.029&lon=8.612&z=7.75"
+    }
    }
   },
   {
    "id": "transit",
-   "state": "held",
-   "reason": "not recorded: this run does not record (set EURAIL_ABOUT_VISUALS=build on a machine with Node.js, Playwright and Chromium)",
+   "state": "shown",
    "inputs": {
-    "ui": "f52336bd96c994be946eda547553d5783fc1470110b10ce2ddb7be3f5c6058d1",
+    "ui": "683b2ba4b9c28b38314be508b3543e7524b7a6183ef0efc79741a213fc0000b0",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "transit": "3d729a5e2ee4453401fa85fa1b4530881919c952a5b610ee0a6985e8a787fddd",
-    "generator": "b1c74d739b334774a8720cafbb4051a901b4754e6c6daa63cbff288a37aef086"
+    "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
+   },
+   "sizes": {
+    "desktop": {
+     "width": 640,
+     "height": 400,
+     "frames": 4,
+     "durationMs": 7000,
+     "quality": 0.5,
+     "clip": {
+      "path": "transit-desktop-bbf21bc91c6b.webp",
+      "bytes": 50954,
+      "sha256": "bbf21bc91c6b0f7f50adf38c2e1819ef6fe05768931d65488f7ca53fa2b5d738"
+     },
+     "poster": {
+      "path": "transit-desktop-poster-29f8e9bac4aa.webp",
+      "bytes": 15196,
+      "sha256": "29f8e9bac4aae62467d2614e3744c45d0f48a6a11d27cdc7b6c66e521fd5e4d3"
+     },
+     "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 217 Tram route patterns in view).",
+     "link": "?view=frequency&transit=1&lat=47.376&lon=8.540&z=12.50"
+    },
+    "phone": {
+     "width": 300,
+     "height": 510,
+     "frames": 4,
+     "durationMs": 7000,
+     "quality": 0.5,
+     "clip": {
+      "path": "transit-phone-4ab49141818f.webp",
+      "bytes": 43614,
+      "sha256": "4ab49141818f079783c08922dfc655c74d2f12072cc81a3bc6fae408b6be2198"
+     },
+     "poster": {
+      "path": "transit-phone-poster-9c1fb8253006.webp",
+      "bytes": 12914,
+      "sha256": "9c1fb8253006b1f1ce1393492ed68b2637ac633e8f657ae9f2f87cff0e174840"
+     },
+     "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 211 Tram route patterns in view).",
+     "link": "?view=frequency&key=0&transit=1&lat=47.376&lon=8.540&z=12.50"
+    }
    }
   },
   {
    "id": "explore",
-   "state": "held",
-   "reason": "not recorded: this run does not record (set EURAIL_ABOUT_VISUALS=build on a machine with Node.js, Playwright and Chromium)",
+   "state": "shown",
    "inputs": {
-    "ui": "f52336bd96c994be946eda547553d5783fc1470110b10ce2ddb7be3f5c6058d1",
-    "explore": "254259778bb266d2f588844f9a983dd16a7088fc292615e3e6ee0a80e194c055",
-    "generator": "b1c74d739b334774a8720cafbb4051a901b4754e6c6daa63cbff288a37aef086"
+    "ui": "683b2ba4b9c28b38314be508b3543e7524b7a6183ef0efc79741a213fc0000b0",
+    "explore": "239e330a9899e266bc2988ec9c99f31f87def80234fe5d8d5190fd6dafcef003",
+    "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
+   },
+   "sizes": {
+    "desktop": {
+     "width": 640,
+     "height": 400,
+     "frames": 5,
+     "durationMs": 3280,
+     "quality": 0.5,
+     "clip": {
+      "path": "explore-desktop-ec2f653b8360.webp",
+      "bytes": 123726,
+      "sha256": "ec2f653b83600d30fd582c2e6bf811cd47920edb2407af8cb32a21f0a1beec8a"
+     },
+     "poster": {
+      "path": "explore-desktop-poster-460c07a05ebb.webp",
+      "bytes": 28036,
+      "sha256": "460c07a05ebb544d60793e3b89c35d8eca0e8016473be3549ba4f1a560aca90f"
+     },
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:20 CET to 09:31 CET.",
+     "link": "assets/explore.html#motion"
+    },
+    "phone": {
+     "width": 300,
+     "height": 510,
+     "frames": 5,
+     "durationMs": 3280,
+     "quality": 0.5,
+     "clip": {
+      "path": "explore-phone-15c8d82be938.webp",
+      "bytes": 78438,
+      "sha256": "15c8d82be938ce59e4e7d6f696e7b55c17dffb8733abb002793633b7bea76412"
+     },
+     "poster": {
+      "path": "explore-phone-poster-d31e44f5665e.webp",
+      "bytes": 17632,
+      "sha256": "d31e44f5665eccae3131883346a1adc6546850a09625a831affccd592341cccd"
+     },
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:19 CET to 09:45 CET.",
+     "link": "assets/explore.html#motion"
+    }
    }
   }
  ]

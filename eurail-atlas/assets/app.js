@@ -1,5 +1,6 @@
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
+import{startBasemap}from'./basemap.js?v=773ea440d0179674';
 import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
 import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=0107ae0936ee07bd';
 import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
@@ -204,7 +205,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=f657b54885a49bda');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=9dd4b59d056f6ac7');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
@@ -1108,16 +1109,11 @@ function initMap(){
   // The compact country layer is an offline fallback beneath the detailed map.
   map.createPane('countryFallback').style.zIndex=150;
   if(state.center)map.setView(state.center.slice(0,2),state.center[2]);else if(state.mode==='italy')map.fitBounds(ITALY_BOUNDS,mapFramePadding());else{const frame=europeFrame(map.getSize(),mapFramePadding());map.fitBounds(frame.bounds,frame.padding);}
-  let loadedTiles=0;
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,maxNativeZoom:19,updateWhenIdle:true,updateWhenZooming:false,
-    keepBuffer:0,detectRetina:false,
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-  }).on('loading',()=>{loadedTiles=0;}).on('tileload',()=>{loadedTiles++;$('basemapStatus').hidden=true;map.getContainer().dataset.basemap='available';})
-    .on('tileerror',event=>{event.tile.style.visibility='hidden';})
-    .on('load',()=>{$('basemapStatus').hidden=loadedTiles>0;if(!loadedTiles){map.getContainer().dataset.basemap='fallback';loadCountryFallback();}}).addTo(map);
+  // The street basemap starts after the rail network's first paint (or after 4 s): OpenFreeMap, our own minimal
+  // background if it fails, the country outlines if MapLibre cannot load (basemap.js). Never openstreetmap.org.
+  setTimeout(()=>ensureBasemap(),4000);
   markers=L.layerGroup().addTo(map);stationMarkers=new StationMarkers(map,{getStations:()=>stationList,getState:()=>state.mode==='hubs'?{...state,stations:false}:state.mode==='countries'&&activeFocusIds()!==null?{...state,mode:'frequency'}:state,getSelected:()=>selectedStation?.isCityArea?null:selectedStation,getFocus:activeFocusStations,getFocusEndpoints:activeFocusEndpoints,onPick:(s,pick)=>stationPicked(s,{shift:!!pick?.shift},{inspect:true})});renderer=new RailRenderer(map,()=>{const focusIds=activeFocusIds();return{edges:currentEdges(),state,dates,stations:stationMap,selected:trainFocus?null:selected,highlightIds:focusIds||journeyHighlights,focusIds,supplementalFocusGroup:trainFocusGroup?.supplementalAvailability?trainFocusGroup:null,staticLayerWanted:trafficStaticWanted(),staticCoversEdges:state.mode==='traffic'&&overviewIsExact()};},(edge,stack)=>{if(!busPicked&&!trafficPickDeferred())pickAt(edge,stack);});
-  renderer.canvas.addEventListener('atlasdraw',event=>{if(event.detail.staticLayer){$('mapLoading').hidden=true;startDuplicatePacket?.();}if(state.mode==='traffic'&&physicalHeatDocument)runPendingTrafficTap();updateMapSummary(event.detail.visible);});
+  renderer.canvas.addEventListener('atlasdraw',event=>{if(event.detail.staticLayer){$('mapLoading').hidden=true;startDuplicatePacket?.();ensureBasemap();}if(state.mode==='traffic'&&physicalHeatDocument)runPendingTrafficTap();updateMapSummary(event.detail.visible);});
   map.on('zoomend moveend',()=>updateTrafficOverview());
   // A Traffic pick is exact only when every tile that could be painted under
   // the pointer has arrived. Otherwise the renderer's pick is set aside, those
@@ -1138,6 +1134,32 @@ function initMap(){
   $('zoomIn').onclick=()=>map.zoomIn();$('zoomOut').onclick=()=>map.zoomOut();$('fitMap').onclick=()=>fitRegion();
 }
 function drawCountries(geo){if(baseLayer)map.removeLayer(baseLayer);baseLayer=L.geoJSON(geo,{pane:'countryFallback',interactive:false,style:{fillColor:'#f3f3ed',fillOpacity:1,color:'#bdcbc5',weight:.8,opacity:.9}}).addTo(map);}
+var basemapStarted=false;
+function setBasemapState(state){
+  // 'openfreemap' and our own minimal background both draw a basemap; only 'unavailable' shows the country outlines.
+  const unavailable=state==='unavailable';
+  map.getContainer().dataset.basemap=unavailable?'fallback':'available';
+  $('basemapStatus').hidden=!unavailable;
+  if(unavailable)loadCountryFallback();
+}
+// The basemap credit lives in its own span inside .map-credits, so the single-source credit (#1032) and anything
+// else there stays; a page from before the span gets one in place of its static OpenStreetMap link.
+function setBasemapCredit(html){
+  const credits=document.querySelector('.map-credits');if(!credits)return;
+  let span=credits.querySelector('[data-basemap-credit]');
+  if(!span){span=document.createElement('span');span.dataset.basemapCredit='';
+    const legacy=[...credits.querySelectorAll(':scope > a')].find(a=>/openstreetmap\.org\/copyright/.test(a.href));
+    if(legacy)legacy.replaceWith(span);else credits.appendChild(span);}
+  span.innerHTML=html;
+}
+function ensureBasemap(){
+  if(basemapStarted||!map)return;basemapStarted=true;
+  // The static-assets host named by the page's own bootstrap (the installed manifest no longer carries the pointer).
+  let assets=null;try{assets=JSON.parse($('atlasBootstrap')?.textContent||'null')?.railPointer?.assets||null;}catch{assets=null;}
+  if(!assets){setBasemapState('unavailable');return;}
+  startBasemap(map,{vendorBase:assets+'/vendor/maplibre-6.18.0',fallbackTiles:assets+'/basemap',onState:setBasemapState,
+    setCredit:setBasemapCredit}).catch(()=>setBasemapState('unavailable'));
+}
 function loadCountryFallback(){if(manifest&&!baseLayer)loadCountryContext().then(drawCountries).catch(()=>{});}
 function fitRegion(){cancelCountryViewportFrame();if(state.mode==='countries'&&state.country){frameCountry(state.country,++countryChoiceSequence).catch(()=>toast('Country data could not load. Please retry.'));return;}const frame=europeFrame(map.getSize(),mapFramePadding());map.fitBounds(frame.bounds,{...frame.padding,animate:true});}
 function closeOtherContextPanels(id){for(const panel of document.querySelectorAll('.service-context-panel'))if(panel.id!==id&&!panel.hidden)panel.querySelector('.close-button')?.click();}

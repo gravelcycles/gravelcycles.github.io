@@ -1,0 +1,2515 @@
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS } from './hubs-data.js?v=1648ff0f867e8250';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export const CITY_BY_ID = Object.fromEntries(CITIES.map(c => [c.id, c]));
+export const CORRIDOR_BY_ID = Object.fromEntries(CORRIDORS.map(c => [c.id, c]));
+export const PROJECT_BY_ID = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
+
+// Geographically accurate Lambert Conformal Conic (Europe LCC: λ0=11°E, φ0=50°N, φ1=42°N, φ2=57°N)
+// Equal X/Y scale preserves true shapes, angles, and continental proportions (no Mercator or aspect distortion).
+export const PROJ = { W: 1210, H: 785, SCALE: 1650, CX: 580, CY: 460 };
+const LCC = (() => {
+  const DEG = Math.PI / 180;
+  const lon0 = 11 * DEG, lat0 = 50 * DEG, lat1 = 42 * DEG, lat2 = 57 * DEG;
+  const n = Math.log(Math.cos(lat1) / Math.cos(lat2)) /
+            Math.log(Math.tan(Math.PI / 4 + lat2 / 2) / Math.tan(Math.PI / 4 + lat1 / 2));
+  const F = (Math.cos(lat1) * Math.pow(Math.tan(Math.PI / 4 + lat1 / 2), n)) / n;
+  const rho = latRad => F / Math.pow(Math.tan(Math.PI / 4 + latRad / 2), n);
+  return { DEG, lon0, n, rho, rho0: rho(lat0) };
+})();
+
+export function project(lon, lat) {
+  const clampedLat = Math.max(24, Math.min(76, lat));
+  const r = LCC.rho(clampedLat * LCC.DEG);
+  const theta = LCC.n * (lon * LCC.DEG - LCC.lon0);
+  const x = PROJ.CX + PROJ.SCALE * r * Math.sin(theta);
+  const y = PROJ.CY - PROJ.SCALE * (LCC.rho0 - r * Math.cos(theta));
+  return [x, y];
+}
+
+export function haversineKm(a, b) {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLon = ((b.lon - a.lon) * Math.PI) / 180;
+  const s = Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+export function fmtTime(mins) {
+  const m = Math.round(mins);
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (h === 0) return `${rem}m`;
+  return `${h}h ${String(rem).padStart(2, '0')}m`;
+}
+
+export function fmtShortTime(mins) {
+  const m = Math.round(mins);
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (h === 0) return `${rem}m`;
+  return rem === 0 ? `${h}h` : `${h}h${String(rem).padStart(2, '0')}`;
+}
+
+export function scenarioYear(proj, scenario) {
+  if (scenario === 'official') return proj.officialYear;
+  if (scenario === 'p80') return proj.p80Year;
+  return proj.p50Year;
+}
+
+// Evaluate every corridor at a given year & scenario
+export function fmtYear(yr) { return yr >= 2051 ? '2050+' : String(yr); }
+
+export function evaluateNetwork(year, scenario) {
+  const effYear = year >= 2051 ? 2065 : year;
+  const activeProjects = PROJECTS.filter(p => scenarioYear(p, scenario) <= effYear);
+  const activeIds = new Set(activeProjects.map(p => p.id));
+
+  const edges = {};
+  for (const c of CORRIDORS) {
+    edges[c.id] = {
+      ...c,
+      curDistKm: c.distKm,
+      curTime: c.timeMin,
+      curMaxSpeed: c.maxSpeed,
+      curTier: c.tier,
+      curBroken: c.broken,
+      upgraded: false,
+      healed: false,
+      activeProjects: [],
+      latestOpenYear: 0,
+      allProjects: [],
+      statusNote: null,
+      curWaypoints: c.waypoints
+    };
+  }
+
+  // Track all projects touching each edge (for inspection even before opening)
+  for (const p of PROJECTS) {
+    for (const ef of p.effects) {
+      if (edges[ef.edgeId]) {
+        edges[ef.edgeId].allProjects.push({ project: p, effect: ef, openYear: scenarioYear(p, scenario) });
+      }
+    }
+  }
+
+  // Apply active projects in chronological order
+  const orderedActive = [...activeProjects].sort((a, b) => scenarioYear(a, scenario) - scenarioYear(b, scenario));
+  for (const p of orderedActive) {
+    for (const ef of p.effects) {
+      const e = edges[ef.edgeId];
+      if (!e) continue;
+      if (ef.distKm != null) e.curDistKm = Math.min(e.curDistKm, ef.distKm);
+      if (ef.timeMin != null) e.curTime = Math.min(e.curTime, ef.timeMin);
+      if (ef.deltaMin != null) e.curTime = Math.max(25, e.curTime + ef.deltaMin);
+      if (ef.maxSpeed != null) e.curMaxSpeed = Math.max(e.curMaxSpeed, ef.maxSpeed);
+      if (ef.tier != null) e.curTier = ef.tier;
+      if (ef.broken === false && e.broken) {
+        e.curBroken = false;
+        e.healed = true;
+      }
+      if (ef.statusText) e.statusNote = ef.statusText;
+      e.upgraded = true;
+      e.activeProjects.push(p);
+      e.latestOpenYear = Math.max(e.latestOpenYear, scenarioYear(p, scenario));
+      if (e.newWaypoints) e.curWaypoints = e.newWaypoints;
+    }
+  }
+
+  for (const e of Object.values(edges)) {
+    e.savedMin = Math.max(0, e.timeMin - e.curTime);
+    e.avgSpeed = Math.round(e.curDistKm / (e.curTime / 60));
+    e.baseAvgSpeed = Math.round(e.distKm / (e.timeMin / 60));
+    const straightKm = haversineKm(CITY_BY_ID[e.from], CITY_BY_ID[e.to]);
+    e.straightKm = Math.round(straightKm);
+    e.straightSpeed = Math.round(straightKm / (e.curTime / 60));
+  }
+
+  return { edges, activeProjects, activeIds };
+}
+
+// Dijkstra multi-hop shortest path across the hub graph
+export function computeShortestPaths(originId, edges) {
+  const adj = {};
+  for (const c of CITIES) adj[c.id] = [];
+  for (const e of Object.values(edges)) {
+    adj[e.from].push({ to: e.to, edge: e });
+    adj[e.to].push({ to: e.from, edge: e });
+  }
+
+  const dist = {};
+  const prev = {};
+  const visited = new Set();
+  for (const c of CITIES) dist[c.id] = Infinity;
+  dist[originId] = 0;
+
+  while (true) {
+    let u = null, best = Infinity;
+    for (const c of CITIES) {
+      if (!visited.has(c.id) && dist[c.id] < best) {
+        best = dist[c.id];
+        u = c.id;
+      }
+    }
+    if (!u) break;
+    visited.add(u);
+
+    for (const { to, edge } of adj[u]) {
+      // Add 15-min realistic interchange transfer when chaining legs (0 for first hop)
+      const transferPenalty = u === originId ? 0 : 15;
+      const alt = dist[u] + edge.curTime + transferPenalty;
+      if (alt < dist[to]) {
+        dist[to] = alt;
+        prev[to] = { from: u, edge };
+      }
+    }
+  }
+
+  function getPath(targetId) {
+    if (!Number.isFinite(dist[targetId])) return null;
+    const hops = [];
+    let cur = targetId;
+    while (cur && cur !== originId && prev[cur]) {
+      hops.unshift({ from: prev[cur].from, to: cur, edge: prev[cur].edge });
+      cur = prev[cur].from;
+    }
+    return { totalMin: dist[targetId], hops };
+  }
+
+  return { dist, getPath };
+}
+
+// Davis equation physics helper (from NOTES.md empirical 8-car electric train)
+export function davisTelemetry(speedKmh, gradePct) {
+  const v = speedKmh / 3.6; // m/s
+  const massKg = 420000;
+  const g = 9.81;
+  const fRoll = 4200 + 48 * v;          // N
+  const fAero = 4.65 * v * v;           // N (calibrated to ~14.1 kWh/km aero at 300 km/h)
+  const fGrade = massKg * g * (gradePct / 100); // N
+  const fTotal = Math.max(0, fRoll + fAero + fGrade);
+  const mechKW = (fTotal * v) / 1000;
+  const auxKW = 300;
+  const elecMW = (mechKW / 0.87 + auxKW) / 1000;
+  const kwhPerKm = (elecMW * 1000) / Math.max(speedKmh, 1);
+  const whPerSeatKm = (kwhPerKm * 1000) / 440; // ~440 seats 8-car train
+  return {
+    elecMW: elecMW.toFixed(2),
+    kwhPerKm: kwhPerKm.toFixed(1),
+    whPerSeatKm: Math.round(whPerSeatKm)
+  };
+}
+
+// Honest Effective-Speed Classification (NEVER hidden by "upgraded" flag!)
+export function speedBand(e) {
+  if (e.curBroken) return { code: 'broken', color: 'var(--c-broken)', width: 2.1, dash: '2.5 5.5', label: 'Broken / Gap' };
+  if (e.avgSpeed >= 175) return { code: 'hsr', color: 'var(--c-spd-1)', width: 3.6, dash: '', label: 'True HSR (175+ km/h)' };
+  if (e.avgSpeed >= 135) return { code: 'fast', color: 'var(--c-spd-2)', width: 2.9, dash: '', label: 'Fast HSR / Mixed (135–174)' };
+  if (e.avgSpeed >= 100) return { code: 'ic', color: 'var(--c-spd-3)', width: 2.25, dash: '', label: 'Intercity (100–134)' };
+  return { code: 'slow', color: 'var(--c-spd-4)', width: 1.9, dash: '6 4', label: 'Slow / Mountain (<100)' };
+}
+
+export function buildShareParams(state, { embed = false } = {}) {
+  const p = new URLSearchParams();
+  if (state.year !== 2026) p.set('year', String(state.year));
+  if (state.scenario !== 'p50') p.set('scenario', state.scenario);
+  if (state.depthMode !== 'deep') p.set('mode', state.depthMode);
+  if (state.theme !== 'dark') p.set('theme', state.theme);
+  if (state.pillMode !== 'time') p.set('pill', state.pillMode);
+  if (state.evolutionFocus) p.set('evo', '1');
+  if (state.selectedProjectId) p.set('project', state.selectedProjectId);
+  else if (state.projectsSpotlight) p.set('projects', '1');
+  else if (state.originId && state.destId) p.set('pair', `${state.originId},${state.destId}`);
+  else if (state.originId) p.set('origin', state.originId);
+  if (embed) p.set('embed', '1');
+  return p;
+}
+
+function bootHubsApp() {
+  let renderProjectsDialog = () => {};
+
+  // Application State
+  const state = {
+    year: 2026,
+    scenario: 'p50',       // 'official' | 'p50' | 'p80'
+    depthMode: 'deep',     // 'clean' | 'balanced' | 'deep' (Engineering Lab default!)
+    theme: 'dark',         // 'dark' | 'light' | 'blueprint'
+    pillMode: 'time',      // 'time' | 'speed' | 'off' (Zero-overlap collision-aware!)
+    animateTrains: true,
+    showUpgradeHalos: true,
+    showTerrain: true,
+    originId: null,        // selected city
+    destId: null,          // second city for route comparison
+    selectedCorridorId: null,
+    selectedProjectId: null,
+    projectsSpotlight: false,
+    evolutionFocus: false,
+    playing: false,
+    playTimer: null,
+    view: { x: -210, y: 92, w: 1320, h: 845 }, // Conformal Europe LCC framing Lisbon..Kyiv & Helsinki..Athens
+    dragging: false,
+    dragStart: null
+  };
+
+  function reachColor(mins) {
+    if (mins <= 120) return 'var(--reach-1)';
+    if (mins <= 240) return 'var(--reach-2)';
+    if (mins <= 360) return 'var(--reach-3)';
+    if (mins <= 540) return 'var(--reach-4)';
+    return 'var(--reach-5)';
+  }
+
+
+  function edgeStrokeColor(e) {
+    return speedBand(e).color;
+  }
+
+  function edgeGlowColor(e) {
+    if (e.upgraded && e.savedMin >= 10 && state.showUpgradeHalos) return 'var(--c-upgraded-glow)';
+    if (e.curBroken) return 'rgba(239, 68, 68, 0.22)';
+    if (e.avgSpeed >= 175) return 'var(--c-hsr-glow)';
+    return 'transparent';
+  }
+
+  
+  // SVG element factory
+  function el(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  function buildPathD(waypoints) {
+    return waypoints.map(([lat, lon], idx) => {
+      const [x, y] = project(lon, lat);
+      return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+  }
+
+  function polylinePoints(waypoints) {
+    return waypoints.map(([lat, lon]) => project(lon, lat));
+  }
+
+  function pointAlongPolyline(pts, t) {
+    if (pts.length < 2) return pts[0] || [0, 0];
+    let total = 0;
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      segs.push(d);
+      total += d;
+    }
+    let target = Math.max(0, Math.min(1, t)) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (target <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] ? target / segs[i] : 0;
+        return [
+          pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+          pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+        ];
+      }
+      target -= segs[i];
+    }
+    return pts[pts.length - 1];
+  }
+
+  // DOM References
+  const svg = document.getElementById('vector-map');
+  const layerLand = document.getElementById('layer-land');
+  const layerTerrain = document.getElementById('layer-terrain');
+  const layerGrid = document.getElementById('layer-grid');
+  const layerRails = document.getElementById('layer-rails');
+  const layerHighlight = document.getElementById('layer-highlight');
+  const layerTrains = document.getElementById('layer-trains');
+  const layerPills = document.getElementById('layer-pills');
+  const layerCities = document.getElementById('layer-cities');
+  const layerProjects = document.getElementById('layer-projects');
+  const tooltip = document.getElementById('map-tooltip');
+  const toastEl = document.getElementById('toast');
+  const toastTxt = document.getElementById('toast-txt');
+  const sbBody = document.getElementById('sb-body');
+  const selOrigin = document.getElementById('sel-origin');
+  const selDest = document.getElementById('sel-dest');
+  const yearSlider = document.getElementById('year-slider');
+  const yearNum = document.getElementById('year-num');
+  const yearTag = document.getElementById('year-tag');
+  const playBtn = document.getElementById('play-btn');
+
+  // Render static geographically accurate European basemap (Natural Earth 50m + Conformal LCC)
+  function renderBasemap() {
+    // True curved conic Lat/Lon Graticule
+    for (let lon = -10; lon <= 40; lon += 5) {
+      let d = '';
+      for (let lat = 32; lat <= 68; lat += 2) {
+        const [x, y] = project(lon, lat);
+        d += `${lat === 32 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)} `;
+      }
+      layerGrid.appendChild(el('path', { d, class: 'graticule-line' }));
+    }
+    for (let lat = 36; lat <= 64; lat += 4) {
+      let d = '';
+      for (let lon = -14; lon <= 42; lon += 2) {
+        const [x, y] = project(lon, lat);
+        d += `${lon === -14 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)} `;
+      }
+      layerGrid.appendChild(el('path', { d, class: 'graticule-line' }));
+    }
+
+    // High-resolution country polygons from Natural Earth 50m
+    for (const country of EUROPE_GEO) {
+      let d = '';
+      for (const ring of country.p) {
+        d += ring.map(([lon, lat], i) => {
+          const [x, y] = project(lon, lat);
+          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join('') + 'Z ';
+      }
+      layerLand.appendChild(el('path', {
+        d,
+        class: country.f ? 'land-frame' : 'land-main',
+        'data-country': country.n
+      }));
+    }
+
+    // Clean, clearly labeled mountain barrier callouts (subtle typography — no confusing grey dashed worms!)
+    const mountainLabels = [
+      { label: '▲ ALPS', lat: 46.55, lon: 10.1, rot: -10 },
+      { label: '▲ PYRENEES', lat: 42.68, lon: 0.45, rot: 14 },
+      { label: '▲ APENNINES', lat: 43.05, lon: 12.95, rot: 46 },
+      { label: '▲ CARPATHIANS', lat: 46.5, lon: 25.3, rot: 42 },
+      { label: '▲ DINARIC ALPS', lat: 43.7, lon: 17.6, rot: 36 }
+    ];
+    for (const m of mountainLabels) {
+      const [x, y] = project(m.lon, m.lat);
+      const t = el('text', {
+        x: x.toFixed(1), y: y.toFixed(1),
+        'text-anchor': 'middle',
+        transform: `rotate(${m.rot} ${x.toFixed(1)} ${y.toFixed(1)})`,
+        fill: 'var(--terrain-ridge)',
+        'font-size': '7.5',
+        'font-weight': '800',
+        'letter-spacing': '0.16em',
+        'pointer-events': 'none',
+        opacity: '0.78'
+      });
+      t.textContent = m.label;
+      layerTerrain.appendChild(t);
+    }
+  }
+
+  // Track train animation objects
+  let trainSprites = [];
+  let lastNet = null;
+  let baseNet2026 = null;
+  let prevActiveProjectIds = new Set(['koralm']);
+  let hasBooted = false;
+
+  let layoutRaf = null;
+  function scheduleCollisionLayout() {
+    if (layoutRaf) return;
+    layoutRaf = requestAnimationFrame(() => {
+      layoutRaf = null;
+      layoutLabelsAndPills();
+    });
+  }
+
+  function updateViewBox() {
+    const { x, y, w, h } = state.view;
+    svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    scheduleCollisionLayout();
+  }
+
+  const DEFAULT_VIEW = { x: -210, y: 92, w: 1320, h: 845 };
+
+  function zoomToCoords(latLonList, pad = 110) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [lat, lon] of latLonList) {
+      const [x, y] = project(lon, lat);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const spanW = Math.max(300, (maxX - minX) + pad * 2.2);
+    const spanH = Math.max(220, (maxY - minY) + pad * 2.0);
+    const ratio = PROJ.W / PROJ.H;
+    let w = spanW, h = spanH;
+    if (w / h > ratio) h = w / ratio; else w = h * ratio;
+    w = Math.min(DEFAULT_VIEW.w, w);
+    h = Math.min(DEFAULT_VIEW.h, h);
+    // Account for left sidebar when open so zoomed route sits centered in the open map pane
+    const sidebarShift = document.body.classList.contains('sidebar-closed') ? 0 : w * 0.14;
+    state.view = {
+      x: cx - w / 2 - sidebarShift,
+      y: cy - h / 2 + h * 0.03,
+      w, h
+    };
+    updateViewBox();
+  }
+
+  function resetView() {
+    state.view = document.body.classList.contains('sidebar-closed')
+      ? { x: 40, y: 95, w: 1030, h: 720 }
+      : { ...DEFAULT_VIEW };
+    updateViewBox();
+  }
+
+  // Dynamic Screen-Space Zero-Overlap Collision Engine for City Labels & Corridor Pills!
+  let renderedCityMeta = [];
+  let renderedPillMeta = [];
+
+  function svgToScreenMapper() {
+    const rect = svg.getBoundingClientRect();
+    const { x, y, w, h } = state.view;
+    const scale = Math.min(rect.width / w, rect.height / h);
+    const offX = rect.left + (rect.width - w * scale) / 2;
+    const offY = rect.top + (rect.height - h * scale) / 2;
+    return {
+      scale,
+      rect,
+      toScreen: (ux, uy) => [offX + (ux - x) * scale, offY + (uy - y) * scale]
+    };
+  }
+
+  function boxesOverlap(a, b, pad = 2) {
+    return !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
+  }
+
+  function layoutLabelsAndPills() {
+    const mapper = svgToScreenMapper();
+    const { scale, rect, toScreen } = mapper;
+    if (rect.width < 10 || scale <= 0) return;
+
+    // Keep text and pills visually consistent across zoom levels (shrink SVG-unit size as you zoom in!)
+    const invScale = Math.max(0.32, Math.min(1.08, 1.02 / scale));
+    const occupied = [];
+
+    // Reserve sidebar + top/bottom UI safe zones so map labels stay out of chrome
+    const sbOpen = !document.body.classList.contains('sidebar-closed');
+    const minVisX = sbOpen ? 352 : 12;
+    const maxVisX = rect.width - 14;
+    const minVisY = 58;
+    const maxVisY = rect.height - 102;
+
+    // Reserve floating bottom-right speed legend box so pills/labels stay cleanly clear of it
+    const legEl = document.getElementById('speed-legend');
+    if (legEl && legEl.offsetWidth > 0) {
+      const lr = legEl.getBoundingClientRect();
+      occupied.push({ x1: lr.left - 6, y1: lr.top - 6, x2: lr.right + 6, y2: lr.bottom + 6, owner: '__legend' });
+    }
+
+    // 1. Reserve every visible city dot (tagged by owner id so a city label doesn't collide with ITS OWN dot!)
+    for (const cm of renderedCityMeta) {
+      const [sx, sy] = toScreen(cm.x, cm.y);
+      cm.sx = sx; cm.sy = sy;
+      cm.dotEl.setAttribute('r', (cm.baseR * Math.max(0.5, Math.min(1.05, invScale * 1.05))).toFixed(2));
+      if (cm.capRingEl) {
+        cm.capRingEl.setAttribute('r', ((cm.baseR + 2.3) * Math.max(0.5, Math.min(1.05, invScale * 1.05))).toFixed(2));
+      }
+      if (sx >= minVisX - 8 && sx <= maxVisX + 8 && sy >= minVisY - 8 && sy <= maxVisY + 8) {
+        occupied.push({ x1: sx - 5, y1: sy - 5, x2: sx + 5, y2: sy + 5, owner: cm.city.id });
+      }
+    }
+
+    // 2. Place City Labels greedily in strict priority order (capitals & megahubs first!), trying 8 candidate offsets
+    const sortedCities = [...renderedCityMeta].sort((a, b) => a.prio - b.prio);
+    const CANDIDATE_OFFSETS = [
+      [8, 3.5, 'start'],
+      [-8, 3.5, 'end'],
+      [0, -9, 'middle'],
+      [0, 15, 'middle'],
+      [7, -7, 'start'],
+      [-7, -7, 'end'],
+      [7, 14, 'start'],
+      [-7, 14, 'end']
+    ];
+
+    for (const cm of sortedCities) {
+      const { sx, sy, lblEl, textLen, mustShow, isCap, tier, city } = cm;
+      if (sx < minVisX || sx > maxVisX || sy < minVisY || sy > maxVisY) {
+        lblEl.style.display = 'none';
+        continue;
+      }
+      const screenFontPx = mustShow ? 11.5 : (isCap || tier === 1 ? 10.6 : 9.4);
+      const svgFontPx = screenFontPx / scale;
+      lblEl.style.fontSize = `${svgFontPx.toFixed(2)}px`;
+      lblEl.style.strokeWidth = `${(3.2 / scale).toFixed(2)}px`;
+
+      const estW = textLen * (screenFontPx * 0.56) + 5;
+      const estH = screenFontPx + 2.5;
+      let placed = null;
+
+      for (const [dx, dy, anchor] of CANDIDATE_OFFSETS) {
+        let bx1;
+        if (anchor === 'start') bx1 = sx + dx;
+        else if (anchor === 'end') bx1 = sx + dx - estW;
+        else bx1 = sx + dx - estW / 2;
+        const box = { x1: bx1, y1: sy + dy - estH + 2, x2: bx1 + estW, y2: sy + dy + 2, owner: city.id };
+        if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+        if (!occupied.some(o => o.owner !== city.id && boxesOverlap(box, o, 2.5))) {
+          placed = { dx, dy, anchor, box };
+          break;
+        }
+      }
+
+      if (placed || mustShow) {
+        const use = placed || {
+          dx: 8, dy: 3.5, anchor: 'start',
+          box: { x1: sx + 8, y1: sy - estH + 5.5, x2: sx + 8 + estW, y2: sy + 5.5, owner: city.id }
+        };
+        lblEl.setAttribute('x', (use.dx / scale).toFixed(2));
+        lblEl.setAttribute('y', (use.dy / scale).toFixed(2));
+        lblEl.setAttribute('text-anchor', use.anchor);
+        lblEl.style.display = '';
+        occupied.push(use.box);
+      } else {
+        lblEl.style.display = 'none';
+      }
+    }
+
+    // 3. Place Corridor Time/Speed Pills with generous airy clearance + minimum screen-length guard!
+    const sortedPills = [...renderedPillMeta].sort((a, b) => {
+      if (a.isHL !== b.isHL) return a.isHL ? -1 : 1;
+      if (a.prio !== b.prio) return a.prio - b.prio;
+      if (a.isBroken !== b.isBroken) return a.isBroken ? -1 : 1;
+      return b.svgLen - a.svgLen;
+    });
+
+    const T_CANDIDATES = [0.50, 0.38, 0.62, 0.28, 0.72];
+
+    for (const pm of sortedPills) {
+      if (state.pillMode === 'off' && !pm.isHL) {
+        pm.pillG.style.display = 'none';
+        continue;
+      }
+      const screenLen = pm.svgLen * scale;
+      // Keep continent view airy: only drop pills on segments >= 76px on screen (zoom in to reveal shorter ones!)
+      if (!pm.isHL && screenLen < 76) {
+        pm.pillG.style.display = 'none';
+        continue;
+      }
+
+      const pillScreenW = pm.pillW;
+      const pillScreenH = 16;
+      let placedPt = null;
+      let placedBox = null;
+
+      for (const t of T_CANDIDATES) {
+        const [ux, uy] = pointAlongPolyline(pm.pts, t);
+        const [sx, sy] = toScreen(ux, uy);
+        const yShift = pm.isBroken ? -12 : 0;
+        const box = {
+          x1: sx - pillScreenW / 2,
+          y1: sy + yShift - pillScreenH / 2,
+          x2: sx + pillScreenW / 2,
+          y2: sy + yShift + pillScreenH / 2,
+          owner: '__pill'
+        };
+        if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+        if (!occupied.some(o => boxesOverlap(box, o, o.owner === '__pill' ? 6.5 : 4.0))) {
+          placedPt = [ux, uy + (yShift / scale)];
+          placedBox = box;
+          break;
+        }
+      }
+
+      if (placedPt || pm.isHL) {
+        const [ux, uy] = placedPt || pointAlongPolyline(pm.pts, 0.5);
+        const pillScale = 1 / scale;
+        pm.pillG.setAttribute('transform', `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${pillScale.toFixed(3)})`);
+        pm.pillG.style.display = '';
+        if (placedBox) occupied.push(placedBox);
+      } else {
+        pm.pillG.style.display = 'none';
+      }
+    }
+
+    // 4. Keep Project Spotlight pins crisp & constant screen size across zoom levels
+    const pinScale = (1 / Math.max(0.25, scale)).toFixed(3);
+    for (const pinG of layerProjects.children) {
+      const ux = pinG.getAttribute('data-ux');
+      const uy = pinG.getAttribute('data-uy');
+      if (ux && uy) {
+        pinG.setAttribute('transform', `translate(${ux}, ${uy}) scale(${pinScale})`);
+      }
+    }
+  }
+
+  // Render Corridors, Cities, Pills, Highlight Path & Train Sprites
+  function renderMap() {
+    const net = evaluateNetwork(state.year, state.scenario);
+    lastNet = net;
+    if (!baseNet2026) baseNet2026 = evaluateNetwork(2026, state.scenario);
+
+    // Check newly unlocked projects for subtle toast when scrubbing forward (skip initial boot render; show latest unlocks first)
+    const newlyOpened = net.activeProjects
+      .filter(p => !prevActiveProjectIds.has(p.id))
+      .sort((a, b) => scenarioYear(b, state.scenario) - scenarioYear(a, state.scenario));
+    if (hasBooted && !state.evolutionFocus && newlyOpened.length > 0 && state.year > 2026) {
+      const names = newlyOpened.slice(0, 2).map(p => p.name.split('(')[0].trim()).join(' + ');
+      showToast(`${fmtYear(state.year)} Unlocked: ${names}${newlyOpened.length > 2 ? ` (+${newlyOpened.length - 2})` : ''}`);
+    }
+    prevActiveProjectIds = new Set(net.activeIds);
+    hasBooted = true;
+
+    // Compute active route or city reach
+    let reachData = null;
+    let baseReachData = null;
+    let activeRoute = null;
+    let baseRoute = null;
+    const highlightEdgeIds = new Set();
+
+    if (state.originId) {
+      reachData = computeShortestPaths(state.originId, net.edges);
+      baseReachData = computeShortestPaths(state.originId, baseNet2026.edges);
+      if (state.destId && state.destId !== state.originId) {
+        activeRoute = reachData.getPath(state.destId);
+        baseRoute = baseReachData.getPath(state.destId);
+        if (activeRoute) {
+          for (const h of activeRoute.hops) highlightEdgeIds.add(h.edge.id);
+        }
+      }
+    }
+    if (state.selectedCorridorId) {
+      highlightEdgeIds.add(state.selectedCorridorId);
+    }
+    if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
+      for (const ef of PROJECT_BY_ID[state.selectedProjectId].effects) highlightEdgeIds.add(ef.edgeId);
+      if (state.selectedProjectId === 'koralm') highlightEdgeIds.add('graz-venice');
+    } else if (state.projectsSpotlight) {
+      for (const p of PROJECTS) {
+        for (const ef of p.effects) highlightEdgeIds.add(ef.edgeId);
+      }
+      highlightEdgeIds.add('graz-venice');
+    }
+
+    const hasFocus = highlightEdgeIds.size > 0;
+
+    // Clear dynamic layers
+    layerRails.innerHTML = '';
+    layerHighlight.innerHTML = '';
+    layerPills.innerHTML = '';
+    layerCities.innerHTML = '';
+    layerProjects.innerHTML = '';
+    layerTrains.innerHTML = '';
+    layerTerrain.style.display = state.showTerrain ? '' : 'none';
+    trainSprites = [];
+    renderedCityMeta = [];
+    renderedPillMeta = [];
+
+    // Evolution Focus mode (auto-active on Play!): quiet unchanged tracks, embolden cumulative upgrades, flash brand-new arrivals!
+    const evoMode = state.evolutionFocus && !hasFocus && state.year > 2026;
+    const effYrNow = state.year >= 2051 ? 2065 : state.year;
+    const justOpenedEdgeIds = new Set();
+
+    // Draw corridors (unchanged first, then cumulative upgraded, then JUST OPENED right on top!)
+    const sortedEdges = Object.values(net.edges).sort((a, b) => {
+      const aJust = evoMode && a.upgraded && (state.year >= 2051 ? a.latestOpenYear >= 2051 : a.latestOpenYear === state.year) ? 2 : (a.upgraded ? 1 : 0);
+      const bJust = evoMode && b.upgraded && (state.year >= 2051 ? b.latestOpenYear >= 2051 : b.latestOpenYear === state.year) ? 2 : (b.upgraded ? 1 : 0);
+      if (evoMode && aJust !== bJust) return aJust - bJust;
+      return (a.curBroken ? -1 : a.avgSpeed) - (b.curBroken ? -1 : b.avgSpeed);
+    });
+
+    for (const e of sortedEdges) {
+      const isHL = highlightEdgeIds.has(e.id);
+      const isDim = hasFocus && !isHL;
+      const isCumulativeUp = e.upgraded && (e.savedMin >= 10 || e.healed);
+      const isJustOpened = evoMode && e.upgraded && (state.year >= 2051 ? e.latestOpenYear >= 2051 : e.latestOpenYear === state.year);
+      if (isJustOpened) justOpenedEdgeIds.add(e.id);
+      const isEvoQuiet = evoMode && !isCumulativeUp && !isJustOpened;
+      const dimCls = isDim ? ' dimmed' : (isEvoQuiet ? ' evo-quiet' : '');
+
+      const d = buildPathD(e.curWaypoints);
+      const band = speedBand(e);
+      const color = band.color;
+      const glow = edgeGlowColor(e);
+      const isBroken = e.curBroken;
+      const hasUpgradeHalo = isCumulativeUp && state.showUpgradeHalos;
+
+      // If corridor switched alignment (e.g. Fehmarnbelt / Rail Baltica), draw ghost old alignment
+      if (e.upgraded && e.newWaypoints) {
+        layerRails.appendChild(el('path', {
+          d: buildPathD(e.waypoints),
+          class: `rail-ghost${dimCls}`
+        }));
+      }
+
+      // Luminous animated arrival bloom for corridors opening THIS year!
+      if (isJustOpened) {
+        layerRails.appendChild(el('path', { d, class: 'evo-just-opened-bloom' }));
+      }
+
+      // Outer emerald upgrade halo (emboldened in Evolution Focus to show cumulative build-up!)
+      if (hasUpgradeHalo || (band.code === 'hsr' && !isEvoQuiet) || isHL) {
+        layerRails.appendChild(el('path', {
+          d,
+          class: `rail-glow${dimCls}`,
+          stroke: hasUpgradeHalo ? 'var(--c-upgraded-glow)' : glow,
+          'stroke-width': isHL ? 10.5 : (isJustOpened ? band.width + 8.5 : (hasUpgradeHalo ? (evoMode ? band.width + 6.8 : band.width + 5.2) : 6.4))
+        }));
+      }
+
+      if (isHL) {
+        layerHighlight.appendChild(el('path', { d, class: 'route-highlight-glow' }));
+      }
+
+      // Core speed-encoded rail stroke (emboldened on cumulative upgrades & just-opened lines!)
+      const strokeW = isHL
+        ? Math.max(4.2, band.width + 1.1)
+        : (isJustOpened ? Math.max(4.4, band.width + 1.4) : (evoMode && isCumulativeUp ? band.width + 0.9 : band.width));
+      const lineAttrs = {
+        d,
+        class: `rail-line${dimCls}`,
+        stroke: color,
+        'stroke-width': strokeW
+      };
+      if (band.dash) lineAttrs['stroke-dasharray'] = band.dash;
+      layerRails.appendChild(el('path', lineAttrs));
+      if (isJustOpened) {
+        layerRails.appendChild(el('path', { d, class: 'evo-just-opened-core' }));
+      }
+
+      // Compute SVG polyline length for smart screen-space pill placement
+      const pts = polylinePoints(e.curWaypoints);
+      let svgLen = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        svgLen += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      }
+      const mid = pointAlongPolyline(pts, 0.5);
+
+      if (isBroken && !isDim && !isEvoQuiet) {
+        const gBreak = el('g', { transform: `translate(${mid[0].toFixed(1)}, ${mid[1].toFixed(1)})`, 'pointer-events': 'none' });
+        gBreak.appendChild(el('circle', { r: 6.2, fill: 'none', stroke: 'var(--c-broken)', 'stroke-width': 1.4, class: 'pulse-ring' }));
+        gBreak.appendChild(el('circle', { r: 3.4, fill: 'var(--c-broken)', stroke: '#fff', 'stroke-width': 0.9 }));
+        layerRails.appendChild(gBreak);
+      }
+
+      // Hit target for hover & click
+      const hit = el('path', { d, class: 'rail-hit' });
+      hit.addEventListener('mouseenter', ev => showCorridorTooltip(ev, e));
+      hit.addEventListener('mousemove', moveTooltip);
+      hit.addEventListener('mouseleave', hideTooltip);
+      hit.addEventListener('click', ev => {
+        ev.stopPropagation();
+        selectCorridor(e.id);
+      });
+      layerRails.appendChild(hit);
+
+      // Travel-Time or Effective-Speed Pill (positioned & collision-filtered in screen space!)
+      const pillG = el('g', {
+        class: `time-pill-g${isDim ? ' dimmed' : (isEvoQuiet ? ' evo-quiet-pill' : '')}`,
+        style: 'display:none'
+      });
+      let txt;
+      if (state.pillMode === 'speed') {
+        txt = isBroken ? 'GAP ✕' : `${e.avgSpeed} km/h${e.savedMin >= 10 ? ' ↑' : ''}`;
+      } else {
+        txt = isBroken
+          ? `${fmtShortTime(e.curTime)} ✕`
+          : (e.savedMin >= 10 ? `${fmtShortTime(e.curTime)} ↓` : fmtShortTime(e.curTime));
+      }
+      const padW = Math.max(30, txt.length * 5.4 + 10);
+      pillG.appendChild(el('rect', {
+        x: (-padW / 2).toFixed(1), y: -8, width: padW.toFixed(1), height: 16,
+        class: `time-pill-bg${hasUpgradeHalo ? ' upgraded' : (isBroken ? ' broken' : '')}`,
+        stroke: hasUpgradeHalo ? 'var(--c-upgraded)' : (isBroken ? 'var(--c-broken)' : color)
+      }));
+      const tNode = el('text', { x: 0, y: 0.5, class: 'time-pill-txt' });
+      tNode.textContent = txt;
+      pillG.appendChild(tNode);
+      pillG.addEventListener('mouseenter', ev => showCorridorTooltip(ev, e));
+      pillG.addEventListener('mousemove', moveTooltip);
+      pillG.addEventListener('mouseleave', hideTooltip);
+      pillG.addEventListener('click', ev => {
+        ev.stopPropagation();
+        selectCorridor(e.id);
+      });
+      layerPills.appendChild(pillG);
+
+      renderedPillMeta.push({
+        pillG, pts, svgLen, pillW: padW,
+        isHL: isHL || isJustOpened, isBroken, prio: isJustOpened ? 0 : (evoMode && isCumulativeUp ? 1 : (e.labelPriority || 2))
+      });
+
+      // Animated Train Sprite (velocity strictly proportional to real effective avgSpeed!)
+      if (state.animateTrains && !isDim && !isEvoQuiet) {
+        const dot = el('circle', {
+          r: isHL ? 3.2 : (band.code === 'hsr' ? 2.4 : 1.9),
+          fill: isBroken ? 'var(--c-broken)' : '#ffffff',
+          stroke: color,
+          'stroke-width': 1.3,
+          'pointer-events': 'none'
+        });
+        layerTrains.appendChild(dot);
+        const speedNorm = isBroken ? 0.03 : Math.max(0.035, Math.min(0.28, e.avgSpeed / 920));
+        trainSprites.push({
+          dot, pts, broken: isBroken,
+          t: (e.distKm % 100) / 100,
+          dir: 1,
+          speed: speedNorm,
+          pauseTimer: 0
+        });
+      }
+    }
+
+    // Draw Cities (capitals get a subtle crisp outer ring; labels placed by zero-overlap solver!)
+    for (const city of CITIES) {
+      const [x, y] = project(city.lon, city.lat);
+      const isOrigin = state.originId === city.id;
+      const isDest = state.destId === city.id;
+      const inRoute = activeRoute && activeRoute.hops.some(h => h.from === city.id || h.to === city.id);
+      const reachMin = reachData ? reachData.dist[city.id] : null;
+      const isCap = !!city.capital;
+
+      let dotFill = 'var(--city-dot)';
+      let dotR = isCap ? 3.8 : (city.tier === 1 ? 3.5 : (city.tier === 2 ? 2.7 : 2.2));
+      if (isOrigin || isDest) {
+        dotFill = isOrigin ? 'var(--accent)' : 'var(--c-upgraded)';
+        dotR = 5.4;
+      } else if (reachData && Number.isFinite(reachMin)) {
+        dotFill = reachColor(reachMin);
+        dotR = isCap || city.tier === 1 ? 4.4 : 3.2;
+      }
+
+      const g = el('g', { class: 'city-group', transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})` });
+      if (isOrigin || isDest) {
+        g.appendChild(el('circle', { r: 9.5, fill: 'none', stroke: dotFill, 'stroke-width': 1.7, class: 'pulse-ring' }));
+      }
+      let capRingEl = null;
+      if (isCap && !isOrigin && !isDest) {
+        capRingEl = el('circle', {
+          r: dotR + 2.3, fill: 'none', stroke: dotFill, 'stroke-width': 0.9, opacity: 0.45,
+          'vector-effect': 'non-scaling-stroke'
+        });
+        g.appendChild(capRingEl);
+      }
+      const dotEl = el('circle', {
+        r: dotR,
+        fill: dotFill,
+        stroke: 'var(--city-stroke)',
+        'stroke-width': isOrigin || isDest ? 1.8 : 1.2,
+        'vector-effect': 'non-scaling-stroke'
+      });
+      g.appendChild(dotEl);
+
+      // Easy click hit ring
+      g.appendChild(el('circle', { r: 9, fill: 'transparent' }));
+
+      const shortName = city.short || city.name;
+      const lbl = el('text', {
+        x: 7, y: 3,
+        'text-anchor': 'start',
+        class: `city-label tier-${city.tier}${isCap ? ' capital' : ''}`,
+        opacity: (hasFocus && !isOrigin && !isDest && !inRoute && !isCap && city.tier > 1) ? '0.42' : '1'
+      });
+      lbl.textContent = shortName;
+      g.appendChild(lbl);
+
+      g.addEventListener('mouseenter', ev => showCityTooltip(ev, city, reachMin, baseReachData ? baseReachData.dist[city.id] : null));
+      g.addEventListener('mousemove', moveTooltip);
+      g.addEventListener('mouseleave', hideTooltip);
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        handleCityClick(city.id);
+      });
+      layerCities.appendChild(g);
+
+      const mustShow = isOrigin || isDest || inRoute;
+      const prio = isOrigin || isDest ? 0 : (inRoute ? 1 : (isCap && city.tier === 1 ? 2 : (city.tier === 1 ? 3 : (isCap ? 4 : (city.tier === 2 ? 5 : 6)))));
+      renderedCityMeta.push({
+        city, x, y, dotEl, capRingEl, baseR: dotR, lblEl: lbl,
+        textLen: shortName.length, mustShow, isCap, tier: city.tier, prio
+      });
+    }
+
+    // Render pop-in Arrival Callout Badges for projects unlocking THIS exact year during Evolution Focus!
+    if (evoMode && !state.projectsSpotlight && !state.selectedProjectId) {
+      const openingNow = net.activeProjects.filter(p => {
+        const y = scenarioYear(p, state.scenario);
+        return state.year >= 2051 ? y >= 2051 : y === state.year;
+      });
+      const mapper = svgToScreenMapper();
+      const placedArr = [];
+      for (const p of openingNow) {
+        const ll = projectAnchorLatLon(p);
+        if (!ll) continue;
+        const [ux, uy] = project(ll[1], ll[0]);
+        const [sx, sy] = mapper.toScreen(ux, uy);
+        // Compute headline time saved or healed status for this project
+        let bestSaved = 0, anyHealed = false;
+        for (const ef of p.effects) {
+          const ed = net.edges[ef.edgeId];
+          if (!ed) continue;
+          if (ed.healed) anyHealed = true;
+          if (ed.savedMin > bestSaved) bestSaved = ed.savedMin;
+        }
+        const shortN = p.name.split('(')[0]
+          .replace(/\b(High-Speed|Railway|Upgrade|Modernization|Segregated|Underground|Standard-Gauge|Immersed|Network|Corridor|Electrification|Double-Track|Full|Bypass|Approaches|Phase 1|Phase 2|Link|Cross-Border)\b/gi, '')
+          .replace(/\s+/g, ' ').trim();
+        const namePart = shortN.length > 18 ? shortN.split(' ').slice(0, 2).join(' ') : shortN;
+        const deltaPart = anyHealed ? 'HEALED ✓' : (bestSaved >= 10 ? `−${fmtShortTime(bestSaved)}` : 'OPEN');
+        const lblTxt = `✦ ${namePart} · ${deltaPart}`;
+        const pw = Math.max(82, lblTxt.length * 5.4 + 16);
+        const box = { x1: sx - pw / 2, y1: sy - 28, x2: sx + pw / 2, y2: sy - 8 };
+        if (placedArr.some(o => boxesOverlap(box, o, 4))) continue;
+        placedArr.push(box);
+
+        const ay = uy - (18 / Math.max(0.25, mapper.scale));
+        const pinG = el('g', {
+          class: 'evo-arrival-pin',
+          'data-ux': ux.toFixed(1),
+          'data-uy': ay.toFixed(1),
+          transform: `translate(${ux.toFixed(1)}, ${ay.toFixed(1)}) scale(${(1 / Math.max(0.25, mapper.scale)).toFixed(3)})`
+        });
+        pinG.appendChild(el('rect', {
+          x: (-pw / 2).toFixed(1), y: -10, width: pw.toFixed(1), height: 20,
+          class: 'evo-arrival-bg'
+        }));
+        const pt = el('text', { x: 0, y: 0.5, class: 'evo-arrival-txt' });
+        pt.textContent = lblTxt;
+        pinG.appendChild(pt);
+        pinG.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (state.playing) togglePlay();
+          selectProject(p.id, true);
+        });
+        layerProjects.appendChild(pinG);
+      }
+    }
+
+    // Render interactive Megaproject Milestone Pins when spotlighting projects
+    if (state.projectsSpotlight || state.selectedProjectId) {
+      const pinsToShow = state.selectedProjectId
+        ? [PROJECT_BY_ID[state.selectedProjectId]]
+        : PROJECTS;
+      const mapper = svgToScreenMapper();
+      const placedPins = [];
+      for (const p of pinsToShow) {
+        const ll = projectAnchorLatLon(p);
+        if (!ll) continue;
+        const [ux, uy] = project(ll[1], ll[0]);
+        const [sx, sy] = mapper.toScreen(ux, uy);
+        const yr = scenarioYear(p, state.scenario);
+        const wCol = projectWaveColor(p);
+        const rawName = p.name.split('(')[0].replace(/\b(High-Speed|Railway|Upgrade|Modernization|Segregated|Underground|Standard-Gauge|Immersed|Network|Corridor|Electrification|Double-Track|Full|Bypass|Approaches|Phase 1|Phase 2|Link|Cross-Border)\b/gi, '').replace(/\s+/g, ' ').trim();
+        const cleanName = rawName.length > 18 ? rawName.split(' ').slice(0, 2).join(' ') : rawName;
+        const shortLbl = `⚡ ${cleanName || p.id} · ${fmtYear(yr)}`;
+        const pw = Math.max(70, shortLbl.length * 5.2 + 16);
+        const box = { x1: sx - pw / 2, y1: sy - 10, x2: sx + pw / 2, y2: sy + 10 };
+        if (!state.selectedProjectId && placedPins.some(o => boxesOverlap(box, o, 5))) continue;
+        placedPins.push(box);
+
+        const pinG = el('g', {
+          class: 'proj-pin-g',
+          'data-ux': ux.toFixed(1),
+          'data-uy': uy.toFixed(1),
+          transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${(1 / Math.max(0.25, mapper.scale)).toFixed(3)})`
+        });
+        pinG.appendChild(el('rect', {
+          x: (-pw / 2).toFixed(1), y: -9.5, width: pw.toFixed(1), height: 19,
+          class: 'proj-pin-bg', stroke: wCol
+        }));
+        const pt = el('text', { x: 0, y: 0.5, class: 'proj-pin-txt' });
+        pt.textContent = shortLbl;
+        pinG.appendChild(pt);
+        pinG.addEventListener('click', ev => {
+          ev.stopPropagation();
+          selectProject(p.id, true);
+        });
+        layerProjects.appendChild(pinG);
+      }
+    }
+
+    layoutLabelsAndPills();
+    updateClearFocusBar();
+    renderSidebar(net, reachData, baseReachData, activeRoute, baseRoute);
+  }
+
+  // Selection Handlers & Effortless Return to All Rail
+  function clearSelection(resetCam = false) {
+    const hadAny = !!(state.originId || state.destId || state.selectedCorridorId || state.selectedProjectId || state.projectsSpotlight || state.evolutionFocus);
+    state.originId = null;
+    state.destId = null;
+    state.selectedCorridorId = null;
+    state.selectedProjectId = null;
+    state.projectsSpotlight = false;
+    state.evolutionFocus = false;
+    const spBtn = document.getElementById('btn-proj-spotlight');
+    if (spBtn) spBtn.classList.remove('active');
+    syncDropdowns();
+    if (resetCam) resetView();
+    if (hadAny) renderMap();
+  }
+
+  function updateClearFocusBar() {
+    const bar = document.getElementById('clear-focus-bar');
+    const lbl = document.getElementById('cf-label');
+    if (!bar) return;
+    if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
+      lbl.textContent = `Project: ${PROJECT_BY_ID[state.selectedProjectId].name.split('(')[0].trim()}`;
+      bar.style.display = 'inline-flex';
+    } else if (state.projectsSpotlight) {
+      lbl.textContent = `Megaprojects Spotlight (${PROJECTS.length} projects)`;
+      bar.style.display = 'inline-flex';
+    } else if (state.originId && state.destId) {
+      const a = CITY_BY_ID[state.originId]?.short || CITY_BY_ID[state.originId]?.name;
+      const b = CITY_BY_ID[state.destId]?.short || CITY_BY_ID[state.destId]?.name;
+      lbl.textContent = `Route: ${a} ↔ ${b}`;
+      bar.style.display = 'inline-flex';
+    } else if (state.originId) {
+      lbl.textContent = `Reach from ${CITY_BY_ID[state.originId]?.name}`;
+      bar.style.display = 'inline-flex';
+    } else if (state.evolutionFocus && state.year > 2026) {
+      const built = lastNet ? lastNet.activeProjects.length : 0;
+      const healed = lastNet ? Object.values(lastNet.edges).filter(e => e.healed).length : 0;
+      lbl.textContent = `${state.playing ? '▶ ' : ''}Evolution ${fmtYear(state.year)} · ${built}/${PROJECTS.length} built${healed ? ` · ${healed} healed` : ''}`;
+      bar.style.display = 'inline-flex';
+    } else {
+      bar.style.display = 'none';
+    }
+  }
+
+  function handleCityClick(cityId) {
+    state.selectedCorridorId = null;
+    state.selectedProjectId = null;
+    state.projectsSpotlight = false;
+    document.getElementById('btn-proj-spotlight')?.classList.remove('active');
+    if (!state.originId || (state.originId && state.destId)) {
+      state.originId = cityId;
+      state.destId = null;
+    } else if (state.originId === cityId) {
+      state.originId = null;
+      state.destId = null;
+    } else {
+      state.destId = cityId;
+    }
+    syncDropdowns();
+    renderMap();
+  }
+
+  function selectCorridor(edgeId) {
+    const e = CORRIDOR_BY_ID[edgeId];
+    if (!e) return;
+    state.selectedProjectId = null;
+    state.projectsSpotlight = false;
+    document.getElementById('btn-proj-spotlight')?.classList.remove('active');
+    state.selectedCorridorId = edgeId;
+    state.originId = e.from;
+    state.destId = e.to;
+    syncDropdowns();
+    renderMap();
+  }
+
+  function projectWaveColor(p) {
+    const yr = scenarioYear(p, state.scenario);
+    if (yr <= 2030) return '#10b981'; // Near-term (2026-2030)
+    if (yr <= 2039) return '#22d3ee'; // Mid-term (2031-2039)
+    return '#c084fc';                 // Long-term (2040-2050+)
+  }
+
+  function renderTimelineBar(p) {
+    const minY = 2026, maxY = 2052;
+    const pct = y => Math.max(2, Math.min(98, ((Math.min(y, maxY) - minY) / (maxY - minY)) * 100));
+    const pOff = pct(p.officialYear), p50 = pct(p.p50Year), p80 = pct(p.p80Year);
+    const pNow = pct(state.year >= 2051 ? 2051 : state.year);
+    const left = Math.min(pOff, p50, p80), right = Math.max(pOff, p50, p80);
+    return `
+      <div class="tl-track" title="Timeline range (2026–2050+): Official ${fmtYear(p.officialYear)}, P50 ${fmtYear(p.p50Year)}, P80 ${fmtYear(p.p80Year)}">
+        <div class="tl-now" style="left:${pNow.toFixed(1)}%"></div>
+        <div class="tl-range" style="left:${left.toFixed(1)}%;width:${Math.max(2, right - left).toFixed(1)}%"></div>
+        <div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="Official: ${fmtYear(p.officialYear)}"></div>
+        <div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="Realistic P50: ${fmtYear(p.p50Year)}"></div>
+        <div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="Pessimistic P80: ${fmtYear(p.p80Year)}"></div>
+      </div>
+    `;
+  }
+
+  function renderLinksHtml(p) {
+    if (!p.links || !p.links.length) return '';
+    return `<div class="ext-links">${p.links.map(l => `<a class="ext-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`;
+  }
+
+  function projectAnchorLatLon(p) {
+    const coords = [];
+    for (const ef of p.effects) {
+      const c = CORRIDOR_BY_ID[ef.edgeId];
+      if (!c) continue;
+      const wps = c.newWaypoints || c.waypoints;
+      coords.push(wps[Math.floor(wps.length / 2)]);
+    }
+    if (!coords.length) {
+      // Koralm baseline proof sits between Graz & Klagenfurt
+      if (p.id === 'koralm') return [46.78, 14.95];
+      return null;
+    }
+    const avgLat = coords.reduce((s, x) => s + x[0], 0) / coords.length;
+    const avgLon = coords.reduce((s, x) => s + x[1], 0) / coords.length;
+    return [avgLat, avgLon];
+  }
+
+  function selectProject(projectId, zoom = true) {
+    const p = PROJECT_BY_ID[projectId];
+    if (!p) return;
+    state.selectedProjectId = projectId;
+    state.originId = null;
+    state.destId = null;
+    state.selectedCorridorId = null;
+    syncDropdowns();
+    document.body.classList.remove('sidebar-closed');
+    renderMap();
+    if (zoom) {
+      const pts = [];
+      for (const ef of p.effects) {
+        const c = CORRIDOR_BY_ID[ef.edgeId];
+        if (!c) continue;
+        const a = CITY_BY_ID[c.from], b = CITY_BY_ID[c.to];
+        if (a) pts.push([a.lat, a.lon]);
+        if (b) pts.push([b.lat, b.lon]);
+      }
+      if (!pts.length && p.id === 'koralm') pts.push([47.07, 15.42], [46.62, 14.31]);
+      if (pts.length) zoomToCoords(pts, 130);
+    }
+  }
+
+  function toggleProjectsSpotlight() {
+    state.projectsSpotlight = !state.projectsSpotlight;
+    if (state.projectsSpotlight) {
+      state.originId = null;
+      state.destId = null;
+      state.selectedCorridorId = null;
+      state.selectedProjectId = null;
+      syncDropdowns();
+    }
+    const btn = document.getElementById('btn-proj-spotlight');
+    if (btn) btn.classList.toggle('active', state.projectsSpotlight);
+    renderMap();
+  }
+
+  function selectPair(fromId, toId, zoom = true) {
+    state.selectedProjectId = null;
+    state.projectsSpotlight = false;
+    document.getElementById('btn-proj-spotlight')?.classList.remove('active');
+    state.originId = fromId;
+    state.destId = toId;
+    // Check if there is a direct corridor between them
+    const direct = CORRIDORS.find(c =>
+      (c.from === fromId && c.to === toId) || (c.from === toId && c.to === fromId)
+    );
+    state.selectedCorridorId = direct ? direct.id : null;
+    syncDropdowns();
+    renderMap();
+    if (zoom) {
+      const a = CITY_BY_ID[fromId], b = CITY_BY_ID[toId];
+      if (a && b) zoomToCoords([[a.lat, a.lon], [b.lat, b.lon]], 140);
+    }
+  }
+
+  function syncDropdowns() {
+    selOrigin.value = state.originId || '';
+    selDest.value = state.destId || '';
+  }
+
+  // Tooltips & Toasts
+  function showCorridorTooltip(ev, e) {
+    const a = CITY_BY_ID[e.from].name;
+    const b = CITY_BY_ID[e.to].name;
+    const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs 2026)</span>` : '';
+    const band = speedBand(e);
+    const status = e.curBroken
+      ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
+      : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> · ${e.curMaxSpeed} max (${band.label})`;
+    tooltip.innerHTML = `
+      <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
+      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${delta}</div>
+      <div style="color:var(--text-2);margin-top:2px">${status}</div>
+      <div style="color:var(--text-3);margin-top:3px;font-size:10px">Click corridor to inspect • ${e.brands}</div>
+    `;
+    tooltip.style.display = 'block';
+    moveTooltip(ev);
+  }
+
+  function showCityTooltip(ev, city, reachMin, baseMin) {
+    let reachHtml = `<div style="color:var(--text-2)">Click to see fastest reach across Europe</div>`;
+    if (state.originId && state.originId !== city.id && Number.isFinite(reachMin)) {
+      const origName = CITY_BY_ID[state.originId].name;
+      const saved = Number.isFinite(baseMin) ? Math.max(0, baseMin - reachMin) : 0;
+      reachHtml = `
+        <div class="mono" style="font-weight:700;margin-top:2px">From ${origName}: ${fmtTime(reachMin)} ${saved >= 10 ? `<span style="color:var(--c-upgraded)">(−${fmtTime(saved)})</span>` : ''}</div>
+        <div style="color:var(--text-3);font-size:10px;margin-top:2px">Click to compare full route & upgrades</div>
+      `;
+    }
+    tooltip.innerHTML = `<div style="font-weight:800;font-size:12px">${city.name} <span style="color:var(--text-3)">(${city.country})</span></div>${reachHtml}`;
+    tooltip.style.display = 'block';
+    moveTooltip(ev);
+  }
+
+  function moveTooltip(ev) {
+    const x = Math.min(window.innerWidth - 285, ev.clientX + 14);
+    const y = Math.min(window.innerHeight - 105, ev.clientY + 14);
+    tooltip.style.left = `${x}px`;
+    tooltip.style.top = `${y}px`;
+  }
+  function hideTooltip() { tooltip.style.display = 'none'; }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastTxt.textContent = msg;
+    toastEl.style.display = 'inline-flex';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3400);
+  }
+
+  // =========================================================================
+  // SIDEBAR INSPECTOR (Adapts dynamically to Depth Modes 1, 2, and 3!)
+  // =========================================================================
+  function renderSidebar(net, reachData, baseReachData, activeRoute, baseRoute) {
+    // Update global honesty pill in header
+    const hp = document.getElementById('honesty-pill');
+    if (state.year === 2026) {
+      hp.innerHTML = `<span class="honesty-dot"></span> 2026 baseline (curated)`;
+    } else {
+      const scenLabel = state.scenario === 'official' ? 'Official Targets' : (state.scenario === 'p80' ? 'Pessimistic P80' : 'Realistic P50');
+      hp.innerHTML = `<span class="honesty-dot proj"></span> ${fmtYear(state.year)} Projected Infrastructure (${scenLabel})`;
+    }
+
+    // Highlight active preset chips
+    document.querySelectorAll('.preset-chip').forEach(ch => {
+      const active = (ch.dataset.from === state.originId && ch.dataset.to === state.destId) ||
+                     (ch.dataset.from === state.destId && ch.dataset.to === state.originId);
+      ch.classList.toggle('active', active);
+    });
+
+    // CASE P: Single Megaproject Deep-Dive Inspector
+    if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
+      renderProjectInspector(net, PROJECT_BY_ID[state.selectedProjectId]);
+      return;
+    }
+
+    // CASE S: Megaprojects Spotlight Catalog
+    if (state.projectsSpotlight) {
+      renderProjectsSpotlightInspector(net);
+      return;
+    }
+
+    // CASE A: Route / Corridor Selected (Origin + Destination)
+    if (state.originId && state.destId && activeRoute) {
+      renderRouteInspector(net, activeRoute, baseRoute);
+      return;
+    }
+
+    // CASE B: Single City Selected (Reach Expansion Explorer)
+    if (state.originId && reachData) {
+      renderCityReachInspector(net, reachData, baseReachData);
+      return;
+    }
+
+    // CASE C: Europe Overview Dashboard
+    renderOverviewInspector(net);
+  }
+
+  function renderProjectInspector(net, p) {
+    const openYr = scenarioYear(p, state.scenario);
+    const effYr = state.year >= 2051 ? 2065 : state.year;
+    const isOpen = openYr <= effYr;
+    const maxPmf = Math.max(...p.pmf, 1);
+    const wCol = projectWaveColor(p);
+    const jumpYr = Math.min(2051, openYr);
+
+    sbBody.innerHTML = `
+      <div class="card" style="border-color:${wCol}">
+        <div class="card-title">
+          <span style="color:${wCol}">Megaproject Deep-Dive</span>
+          <div style="display:flex;gap:4px">
+            <button class="chip-btn" id="btn-all-projs" style="padding:3px 7px;font-size:10px">✦ All 39</button>
+            <button class="chip-btn" id="btn-proj-exit" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:800;line-height:1.25">${p.name}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">
+          <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${isOpen ? `ACTIVE (${fmtYear(openYr)})` : `OPENS ${fmtYear(openYr)} (${state.scenario.toUpperCase()})`}</span>
+          <span class="badge badge-fast">${p.region}</span>
+          <span class="mono" style="font-size:10.5px;color:var(--text-2);font-weight:700">Est. ${p.cost}</span>
+        </div>
+        <div style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${p.summary}</div>
+        <div style="font-size:10.5px;color:var(--text-2);margin-top:6px;padding:6px 8px;background:var(--ui-bg);border-radius:8px;border:1px solid var(--ui-border)">
+          <strong style="color:var(--text-1)">Late-2026 Status:</strong> ${p.status2026}
+        </div>
+        ${!isOpen ? `<button id="btn-jump-open" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">⏩ Jump Map Timeline to ${fmtYear(openYr)} to Watch Upgrade</button>` : ''}
+        ${renderLinksHtml(p)}
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Timeline &amp; Completion Odds (PMF)</span>
+          <span class="mono" style="color:var(--text-3)">2026 → 2050+</span>
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--text-2);display:flex;justify-content:space-between">
+          <span>Official: <strong style="color:var(--c-spd-1)">${fmtYear(p.officialYear)}</strong></span>
+          <span>P50: <strong style="color:var(--c-upgraded)">${fmtYear(p.p50Year)}</strong></span>
+          <span>P80: <strong style="color:#c084fc">${fmtYear(p.p80Year)}</strong></span>
+        </div>
+        ${renderTimelineBar(p)}
+        <div class="pmf-chart" style="margin-top:4px" aria-label="Completion probability distribution for ${p.name}">
+          ${p.pmf.map((pct, i) => `
+            <div class="pmf-col">
+              <span class="pmf-pct mono">${pct > 0 ? pct + '%' : ''}</span>
+              <div class="pmf-bar" style="height:${Math.max(4, Math.round((pct / maxPmf) * 44))}px;opacity:${pct > 0 ? 1 : 0.18}"></div>
+              <span class="pmf-lbl mono">${PMF_BUCKETS[i]}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      ${p.effects.length ? `
+        <div class="card">
+          <div class="card-title">Corridors Upgraded by This Project</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            ${p.effects.map(ef => {
+              const e = net.edges[ef.edgeId];
+              if (!e) return '';
+              const a = CITY_BY_ID[e.from].short || CITY_BY_ID[e.from].name;
+              const b = CITY_BY_ID[e.to].short || CITY_BY_ID[e.to].name;
+              const targetT = ef.timeMin != null ? ef.timeMin : Math.max(25, e.timeMin + (ef.deltaMin || 0));
+              return `
+                <div class="dest-row" data-edge="${e.id}">
+                  <div>
+                    <div style="font-weight:700">${a} ↔ ${b}</div>
+                    <div style="font-size:9.5px;color:var(--text-3)">${ef.statusText || 'Speed & capacity upgrade'}</div>
+                  </div>
+                  <div class="mono" style="text-align:right;flex-shrink:0">
+                    <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
+                    <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="card">
+        <div class="card-title">Learn More &amp; Primary Sources</div>
+        <div style="font-size:10.5px;color:var(--text-2)">Cited basis: ${p.source}</div>
+        ${renderLinksHtml(p)}
+      </div>
+    `;
+
+    document.getElementById('btn-proj-exit').addEventListener('click', () => clearSelection(false));
+    document.getElementById('btn-all-projs').addEventListener('click', () => {
+      state.selectedProjectId = null;
+      state.projectsSpotlight = true;
+      document.getElementById('btn-proj-spotlight')?.classList.add('active');
+      resetView();
+      renderMap();
+    });
+    document.getElementById('btn-jump-open')?.addEventListener('click', () => setYear(jumpYr));
+    sbBody.querySelectorAll('[data-edge]').forEach(row => {
+      row.addEventListener('click', () => selectCorridor(row.dataset.edge));
+    });
+    sbBody.querySelectorAll('[data-focus-proj]').forEach(btn => {
+      btn.addEventListener('click', () => selectProject(btn.dataset.focusProj, true));
+    });
+  }
+
+  function renderProjectsSpotlightInspector(net) {
+    const sorted = [...PROJECTS].sort((a, b) => scenarioYear(a, state.scenario) - scenarioYear(b, state.scenario));
+    const near = sorted.filter(p => scenarioYear(p, state.scenario) <= 2030).length;
+    const mid = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y >= 2031 && y <= 2039; }).length;
+    const late = sorted.filter(p => scenarioYear(p, state.scenario) >= 2040).length;
+
+    sbBody.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>✦ Megaprojects Spotlight</span>
+          <button class="chip-btn" id="btn-sp-exit" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-lbl">2026–30</div><div class="kpi-val mono" style="color:#10b981">${near}</div><div class="kpi-sub">Near-term</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">2031–39</div><div class="kpi-val mono" style="color:#22d3ee">${mid}</div><div class="kpi-sub">Mid-term</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">2040–50+</div><div class="kpi-val mono" style="color:#c084fc">${late}</div><div class="kpi-sub">Long-term</div></div>
+        </div>
+        <button id="btn-open-roadmap" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">Open Full Visual Timeline Roadmap (39)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Click Any Project to Inspect &amp; Zoom</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${sorted.map(p => {
+            const yr = scenarioYear(p, state.scenario);
+            const col = projectWaveColor(p);
+            return `
+              <div class="dest-row" data-proj="${p.id}">
+                <div style="min-width:0">
+                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${p.region} · ${p.cost} · Off ${fmtYear(p.officialYear)} / P80 ${fmtYear(p.p80Year)}</div>
+                </div>
+                <span class="mono badge" style="background:rgba(148,163,184,0.14);color:${col};flex-shrink:0">${fmtYear(yr)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-sp-exit').addEventListener('click', () => clearSelection(false));
+    document.getElementById('btn-open-roadmap').addEventListener('click', () => { renderProjectsDialog(); document.getElementById('projects-dialog').showModal(); });
+    sbBody.querySelectorAll('[data-proj]').forEach(row => {
+      row.addEventListener('click', () => selectProject(row.dataset.proj, true));
+    });
+  }
+
+  function renderOverviewInspector(net) {
+    const allEdges = Object.values(net.edges);
+    const brokenNow = allEdges.filter(e => e.curBroken).length;
+    const brokenBase = CORRIDORS.filter(c => c.broken).length;
+    const hsrNow = allEdges.filter(e => !e.curBroken && e.avgSpeed >= 175).length;
+    const avgSpd = Math.round(allEdges.filter(e => !e.curBroken).reduce((s, e) => s + e.avgSpeed, 0) / Math.max(1, allEdges.filter(e => !e.curBroken).length));
+    const avgBase = Math.round(CORRIDORS.filter(c => !c.broken).reduce((s, c) => s + Math.round(c.distKm / (c.timeMin / 60)), 0) / CORRIDORS.filter(c => !c.broken).length);
+
+    let html = `
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-lbl">Avg Link Speed</div>
+          <div class="kpi-val mono" style="color:var(--accent)">${avgSpd} <span style="font-size:10px">km/h</span></div>
+          <div class="kpi-sub">${avgSpd > avgBase ? `+${avgSpd - avgBase} vs 2026` : '2026 baseline'}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Broken Links</div>
+          <div class="kpi-val mono" style="color:${brokenNow === 0 ? 'var(--c-upgraded)' : 'var(--c-broken)'}">${brokenNow} / ${brokenBase}</div>
+          <div class="kpi-sub">${brokenBase - brokenNow} healed</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Projects Open</div>
+          <div class="kpi-val mono" style="color:var(--c-upgraded)">${net.activeProjects.length} / ${PROJECTS.length}</div>
+          <div class="kpi-sub">${hsrNow} HSR links</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Effective Speed Scale <span style="font-weight:600;color:var(--text-3)">Avg km/h First</span></div>
+        <div class="legend-grid">
+          <div class="leg-item"><span class="leg-swatch" style="height:3.5px;background:var(--c-spd-1)"></span>175+ km/h True HSR</div>
+          <div class="leg-item"><span class="leg-swatch" style="height:3px;background:var(--c-spd-2)"></span>135–174 Fast HSR</div>
+          <div class="leg-item"><span class="leg-swatch" style="height:2.3px;background:var(--c-spd-3)"></span>100–134 Intercity</div>
+          <div class="leg-item"><span class="leg-swatch dashed"></span>&lt;100 Slow / Pass</div>
+          <div class="leg-item"><span class="leg-swatch broken"></span>Broken / Gap</div>
+          <div class="leg-item"><span class="sleg-halo"></span>Upgraded Halo</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Key European Corridors
+          <span style="font-weight:600;color:var(--text-3)">Click to inspect</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${FEATURED_PAIRS.map(fp => {
+            const pNow = computeShortestPaths(fp.from, net.edges).getPath(fp.to);
+            const pBase = computeShortestPaths(fp.from, baseNet2026.edges).getPath(fp.to);
+            const saved = Math.max(0, pBase.totalMin - pNow.totalMin);
+            const a = CITY_BY_ID[fp.from].short || CITY_BY_ID[fp.from].name;
+            const b = CITY_BY_ID[fp.to].short || CITY_BY_ID[fp.to].name;
+            const hasBroken = pNow.hops.some(h => h.edge.curBroken);
+            return `
+              <div class="dest-row" data-pair="${fp.from}|${fp.to}">
+                <div>
+                  <div style="font-weight:700">${a} ↔ ${b}</div>
+                  <div style="font-size:10px;color:var(--text-3)">${fp.tag}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="mono" style="font-weight:800;color:${hasBroken ? 'var(--c-broken)' : (saved >= 15 ? 'var(--c-upgraded)' : 'var(--text-1)')}">${fmtTime(pNow.totalMin)}</div>
+                  ${saved >= 10
+                    ? `<div class="mono" style="font-size:9.5px;color:var(--c-upgraded)">−${fmtTime(saved)} vs 2026</div>`
+                    : `<div style="font-size:9.5px;color:var(--text-3)">${hasBroken ? 'Transfer / broken' : (pNow.hops.length === 1 ? 'Direct' : `${pNow.hops.length - 1} hub hop`)}</div>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    if (state.depthMode !== 'clean') {
+      const nextUp = PROJECTS
+        .map(p => ({ p, yr: scenarioYear(p, state.scenario) }))
+        .filter(x => x.yr > (state.year >= 2051 ? 2065 : state.year))
+        .sort((a, b) => a.yr - b.yr)
+        .slice(0, 4);
+      html += `
+        <div class="card">
+          <div class="card-title">Next Milestones (${state.scenario.toUpperCase()})</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:11px">
+            ${nextUp.length ? nextUp.map(({ p, yr }) => `
+              <div class="dest-row" data-proj="${p.id}" style="padding:5px 7px">
+                <span style="font-weight:700;color:var(--text-1)">${p.name}</span>
+                <span class="mono badge badge-up" style="flex-shrink:0">${fmtYear(yr)}</span>
+              </div>
+            `).join('') : `<div style="color:var(--c-upgraded);font-weight:700">All ${PROJECTS.length} tracked European megaprojects are active in this scenario!</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    sbBody.innerHTML = html;
+    sbBody.querySelectorAll('[data-pair]').forEach(row => {
+      row.addEventListener('click', () => {
+        const [f, t] = row.dataset.pair.split('|');
+        selectPair(f, t, true);
+      });
+    });
+    sbBody.querySelectorAll('[data-proj]').forEach(row => {
+      row.addEventListener('click', () => selectProject(row.dataset.proj, true));
+    });
+  }
+
+  function renderCityReachInspector(net, reachData, baseReachData) {
+    const origin = CITY_BY_ID[state.originId];
+    const others = CITIES
+      .filter(c => c.id !== origin.id && Number.isFinite(reachData.dist[c.id]))
+      .map(c => ({
+        city: c,
+        now: reachData.dist[c.id],
+        base: baseReachData.dist[c.id],
+        saved: Math.max(0, baseReachData.dist[c.id] - reachData.dist[c.id]),
+        path: reachData.getPath(c.id)
+      }))
+      .sort((a, b) => a.now - b.now);
+
+    const under2 = others.filter(x => x.now <= 120).length;
+    const under4 = others.filter(x => x.now <= 240).length;
+    const under4Base = others.filter(x => x.base <= 240).length;
+    const under6 = others.filter(x => x.now <= 360).length;
+    const under6Base = others.filter(x => x.base <= 360).length;
+
+    const biggestWinners = [...others].filter(x => x.saved >= 20).sort((a, b) => b.saved - a.saved).slice(0, 6);
+
+    sbBody.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>${origin.name} Reach (${fmtYear(state.year)})</span>
+          <button class="chip-btn" id="btn-clear-city" style="padding:3px 7px;font-size:10px">All Europe</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-lbl">&lt; 2h Hubs</div>
+            <div class="kpi-val mono" style="color:var(--reach-1)">${under2}</div>
+            <div class="kpi-sub">Sprint reach</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">&lt; 4h Hubs</div>
+            <div class="kpi-val mono" style="color:var(--reach-2)">${under4}</div>
+            <div class="kpi-sub">${under4 > under4Base ? `+${under4 - under4Base} vs 2026` : 'Plane-killer'}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">&lt; 6h Hubs</div>
+            <div class="kpi-val mono" style="color:var(--reach-3)">${under6}</div>
+            <div class="kpi-sub">${under6 > under6Base ? `+${under6 - under6Base} vs 2026` : 'Day-trip'}</div>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-2);margin-top:8px">
+          Click any destination below (or on the map) to inspect the route and see how megaprojects ripple across it.
+        </div>
+      </div>
+
+      ${biggestWinners.length ? `
+        <div class="card">
+          <div class="card-title">Biggest Ripple Gains from ${origin.name}</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            ${biggestWinners.map(x => `
+              <div class="dest-row" data-dest="${x.city.id}">
+                <div style="display:flex;align-items:center;gap:7px">
+                  <span class="dest-band" style="background:${reachColor(x.now)}"></span>
+                  <span style="font-weight:700">${x.city.name}</span>
+                </div>
+                <div class="mono" style="font-size:11px">
+                  <span style="color:var(--text-3);text-decoration:line-through;margin-right:4px">${fmtShortTime(x.base)}</span>
+                  <strong style="color:var(--c-upgraded)">${fmtShortTime(x.now)}</strong>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="card">
+        <div class="card-title">Fastest Connections from ${origin.name}</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${others.slice(0, 16).map(x => `
+            <div class="dest-row" data-dest="${x.city.id}">
+              <div style="display:flex;align-items:center;gap:7px">
+                <span class="dest-band" style="background:${reachColor(x.now)}"></span>
+                <div>
+                  <div style="font-weight:700">${x.city.name} <span style="color:var(--text-3);font-weight:500">${x.city.country}</span></div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${x.path.hops.length === 1 ? 'Direct corridor' : `${x.path.hops.length} legs via ${CITY_BY_ID[x.path.hops[0].to].short || CITY_BY_ID[x.path.hops[0].to].name}`}</div>
+                </div>
+              </div>
+              <div class="mono" style="text-align:right">
+                <div style="font-weight:800">${fmtTime(x.now)}</div>
+                ${x.saved >= 10 ? `<div style="font-size:9.5px;color:var(--c-upgraded)">−${fmtTime(x.saved)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-clear-city').addEventListener('click', () => {
+      state.originId = null; state.destId = null; state.selectedCorridorId = null;
+      syncDropdowns(); resetView(); renderMap();
+    });
+    sbBody.querySelectorAll('[data-dest]').forEach(row => {
+      row.addEventListener('click', () => selectPair(origin.id, row.dataset.dest, true));
+    });
+  }
+
+  function renderRouteInspector(net, route, baseRoute) {
+    const origin = CITY_BY_ID[state.originId];
+    const dest = CITY_BY_ID[state.destId];
+    const totalDist = route.hops.reduce((s, h) => s + h.edge.curDistKm, 0);
+    const straightKm = Math.round(haversineKm(origin, dest));
+    const avgSpd = Math.round(totalDist / (route.totalMin / 60));
+    const straightSpd = Math.round(straightKm / (route.totalMin / 60));
+    const saved = Math.max(0, baseRoute.totalMin - route.totalMin);
+    const isDirect = route.hops.length === 1;
+    // Pick the headline bottleneck/megaproject leg (slowest in 2026 baseline, or explicitly clicked corridor)
+    const primaryEdge = (state.selectedCorridorId && route.hops.find(h => h.edge.id === state.selectedCorridorId)?.edge)
+      || route.hops.reduce((best, h) =>
+        (!best || h.edge.baseAvgSpeed < best.baseAvgSpeed) ? h.edge : best
+      , null);
+
+    // Collect all unique megaprojects affecting ANY hop along this route!
+    const routeProjects = [];
+    const seenP = new Set();
+    for (const h of route.hops) {
+      for (const item of h.edge.allProjects) {
+        if (!seenP.has(item.project.id)) {
+          seenP.add(item.project.id);
+          routeProjects.push(item);
+        }
+      }
+    }
+    routeProjects.sort((a, b) => a.openYear - b.openYear);
+
+    const hasBroken = route.hops.some(h => h.edge.curBroken);
+    const statusBadge = hasBroken
+      ? `<span class="badge badge-broken">BROKEN / TRANSFER GAP</span>`
+      : (saved >= 15
+        ? `<span class="badge badge-up">UPGRADED (−${fmtTime(saved)})</span>`
+        : (avgSpd >= 165 ? `<span class="badge badge-hsr">TRUE HSR</span>` : `<span class="badge badge-fast">INTERCITY</span>`));
+
+    let html = `
+      <div class="card">
+        <div class="card-title">
+          <span>${origin.name} ↔ ${dest.name}</span>
+          <div style="display:flex;gap:4px">
+            <button class="chip-btn" id="btn-back-city" style="padding:3px 7px;font-size:10px">← ${origin.short || origin.name}</button>
+            <button class="chip-btn" id="btn-clear-route" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <div>
+            <div class="mono" style="font-size:22px;font-weight:900;line-height:1">${fmtTime(route.totalMin)}</div>
+            <div style="font-size:10.5px;color:var(--text-2);margin-top:3px">
+              ${saved >= 10
+                ? `2026 baseline: <strong class="mono">${fmtTime(baseRoute.totalMin)}</strong> → <strong style="color:var(--c-upgraded)">${Math.round((saved / baseRoute.totalMin) * 100)}% faster</strong>`
+                : `${isDirect ? 'Direct corridor' : `${route.hops.length} corridor segments`} · ${totalDist} km track (${straightKm} km direct)`}
+            </div>
+          </div>
+          ${statusBadge}
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-lbl">Track Speed</div>
+            <div class="kpi-val mono">${avgSpd} <span style="font-size:9.5px">km/h</span></div>
+            <div class="kpi-sub">Crow-flies: ${straightSpd}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">2026 → ${fmtYear(state.year)}</div>
+            <div class="kpi-val mono" style="color:${saved > 0 ? 'var(--c-upgraded)' : 'var(--text-2)'}">${saved > 0 ? `−${fmtShortTime(saved)}` : 'Same'}</div>
+            <div class="kpi-sub">${routeProjects.filter(x => x.openYear <= (state.year >= 2051 ? 2065 : state.year)).length}/${routeProjects.length} projects</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Directness</div>
+            <div class="kpi-val mono">${isDirect ? 'Direct' : `${route.hops.length - 1} chg`}</div>
+            <div class="kpi-sub">${isDirect ? `${primaryEdge.freqDay}/day` : 'Hub graph'}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segment Breakdown (always shown in all 3 modes!) -->
+      <div class="card">
+        <div class="card-title">Corridor Legs ${route.hops.length > 1 ? '(Graph Ripple)' : ''}</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${route.hops.map(h => {
+            const e = h.edge;
+            const fa = CITY_BY_ID[h.from].short || CITY_BY_ID[h.from].name;
+            const tb = CITY_BY_ID[h.to].short || CITY_BY_ID[h.to].name;
+            return `
+              <div class="dest-row" data-edge="${e.id}" style="${e.id === primaryEdge.id ? 'border-color:var(--ui-border)' : ''}">
+                <div>
+                  <div style="font-weight:700">${fa} → ${tb}</div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${e.avgSpeed} km/h avg · ${e.curMaxSpeed} max · ${e.curDistKm} km</div>
+                </div>
+                <div class="mono" style="text-align:right">
+                  <div style="font-weight:800;color:${edgeStrokeColor(e)}">${fmtTime(e.curTime)}</div>
+                  ${e.savedMin >= 5 ? `<div style="font-size:9.5px;color:var(--c-upgraded)">−${fmtTime(e.savedMin)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    // MODE 3 (Deep Explainer): Show Interactive Tunnel/Grade Cross-Section + Separation Meter + Davis Energy RIGHT ABOVE THE FOLD!
+    if (state.depthMode === 'deep') {
+      const eng = primaryEdge.eng;
+      const curSep = primaryEdge.upgraded ? Math.min(98, eng.sepScore + 38) : eng.sepScore;
+      const sepColor = curSep >= 80 ? 'var(--c-upgraded)' : (curSep >= 50 ? 'var(--c-fast)' : 'var(--c-slow)');
+      const physNow = davisTelemetry(Math.max(80, primaryEdge.curMaxSpeed), primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade);
+      const physFlat = davisTelemetry(120, 0);
+
+      html += `
+        <div class="card" style="border-color:var(--accent)">
+          <div class="card-title">
+            <span>Engineering Cross-Section (${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name})</span>
+            <span class="mono" style="color:var(--accent)">${eng.maxGrade}% MAX</span>
+          </div>
+          <div class="eng-canvas-wrap">
+            <canvas id="eng-profile-canvas" width="310" height="126"></canvas>
+            <div style="font-size:10.5px;color:var(--text-2);margin-top:6px;line-height:1.4">${eng.profileNote}</div>
+          </div>
+
+          <div style="margin-top:9px">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700">
+              <span>Traffic Separation Score</span>
+              <span class="mono" style="color:${sepColor}">${curSep}/100 · ${curSep >= 80 ? '~12–16 tph' : (curSep >= 50 ? 'Mixed (~6–8 tph)' : 'Choked Mixed')}</span>
+            </div>
+            <div class="sep-meter"><div class="sep-fill" style="width:${curSep}%;background:${sepColor}"></div></div>
+            <div style="font-size:10px;color:var(--text-3)">${eng.separation}</div>
+          </div>
+
+          <div class="lab-sliders">
+            <div>
+              <div class="lab-sl-lbl"><span>Test Speed</span><strong id="lab-spd-val" class="mono">${Math.max(80, primaryEdge.curMaxSpeed)} km/h</strong></div>
+              <input id="lab-spd-sl" type="range" min="80" max="350" step="10" value="${Math.max(80, primaryEdge.curMaxSpeed)}" aria-label="Simulated train speed km/h" />
+            </div>
+            <div>
+              <div class="lab-sl-lbl"><span>Ruling Grade</span><strong id="lab-grd-val" class="mono">${(primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade).toFixed(1)}%</strong></div>
+              <input id="lab-grd-sl" type="range" min="0" max="4.0" step="0.1" value="${(primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade).toFixed(1)}" aria-label="Simulated track gradient percent" />
+            </div>
+          </div>
+
+          <div class="eng-specs">
+            <div class="eng-spec"><span>Track Gauge</span><strong class="mono">${eng.gauge}</strong></div>
+            <div class="eng-spec"><span>Electrification</span><strong class="mono">${eng.voltage}</strong></div>
+            <div class="eng-spec"><span>Traction Power</span><strong id="lab-mw" class="mono">${physNow.elecMW} MW</strong></div>
+            <div class="eng-spec"><span>Davis Energy</span><strong id="lab-kwh" class="mono">${physNow.kwhPerKm} kWh/km</strong></div>
+          </div>
+          <div id="lab-note" style="font-size:9.5px;color:var(--text-3);margin-top:6px">
+            Davis physics (8-car 420t electric): ~${physNow.whPerSeatKm} Wh/seat-km on ruling grade vs ${physFlat.kwhPerKm} kWh/km flat at 120 km/h (regen recovers 60–80% downhill).
+          </div>
+        </div>
+      `;
+    }
+
+    // MODE 2 (Balanced) & MODE 3 (Deep): Bottleneck "Why It's Fast/Slow" + PMF Charts + Sources
+    if (state.depthMode === 'balanced' || state.depthMode === 'deep') {
+      const boxCls = primaryEdge.curBroken ? 'broken' : (primaryEdge.upgraded ? 'upgraded' : '');
+      html += `
+        <div class="card">
+          <div class="card-title">
+            Why It’s ${primaryEdge.curBroken ? 'Broken' : (primaryEdge.avgSpeed >= 165 ? 'Fast' : 'Slow / Constrained')}
+            <span style="color:var(--text-3)">${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name}</span>
+          </div>
+          <div class="why-box ${boxCls}">
+            ${primaryEdge.statusNote && primaryEdge.upgraded ? `<strong style="color:var(--c-upgraded)">${fmtYear(state.year)} Status:</strong> ${primaryEdge.statusNote}<br><br>` : ''}
+            ${primaryEdge.why}
+          </div>
+        </div>
+      `;
+
+      if (routeProjects.length) {
+        html += `
+          <div class="card">
+            <div class="card-title">
+              Upgrade Timeline & PMF Odds
+              <span style="color:var(--text-3)">${routeProjects.length} project${routeProjects.length > 1 ? 's' : ''}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${routeProjects.map(({ project: p, openYear }) => {
+                const effYr = state.year >= 2051 ? 2065 : state.year;
+                const isOpen = openYear <= effYr;
+                const maxPmf = Math.max(...p.pmf, 1);
+                return `
+                  <div style="background:var(--ui-bg);border:1px solid ${isOpen ? 'var(--c-upgraded)' : 'var(--ui-border)'};border-radius:10px;padding:8px 9px">
+                    <div style="display:flex;justify-content:space-between;gap:6px;align-items:baseline">
+                      <strong style="font-size:11.5px">${p.name}</strong>
+                      <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${isOpen ? `OPEN (${fmtYear(openYear)})` : `${fmtYear(openYear)} (${state.scenario.toUpperCase()})`}</span>
+                    </div>
+                    <div style="font-size:10.5px;color:var(--text-2);margin-top:4px;line-height:1.4">${p.summary}</div>
+                    <div class="mono" style="font-size:9.5px;color:var(--text-3);margin-top:5px">
+                      Official: <strong>${fmtYear(p.officialYear)}</strong> · P50: <strong>${fmtYear(p.p50Year)}</strong> · P80: <strong>${fmtYear(p.p80Year)}</strong> · Est. ${p.cost}
+                    </div>
+                    <div class="pmf-chart" aria-label="Completion probability distribution for ${p.name}">
+                      ${p.pmf.map((pct, i) => `
+                        <div class="pmf-col">
+                          <span class="pmf-pct mono">${pct > 0 ? pct + '%' : ''}</span>
+                          <div class="pmf-bar" style="height:${Math.max(4, Math.round((pct / maxPmf) * 44))}px;opacity:${pct > 0 ? 1 : 0.18}"></div>
+                          <span class="pmf-lbl mono">${PMF_BUCKETS[i]}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px">
+                      <span style="font-size:9.5px;color:var(--text-3)">Source: ${p.source}</span>
+                      <button type="button" class="proj-card-btn" data-focus-proj="${p.id}">Focus on Map</button>
+                    </div>
+                    ${renderLinksHtml(p)}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    sbBody.innerHTML = html;
+
+    document.getElementById('btn-back-city').addEventListener('click', () => {
+      state.destId = null;
+      state.selectedCorridorId = null;
+      syncDropdowns();
+      renderMap();
+    });
+    document.getElementById('btn-clear-route').addEventListener('click', () => clearSelection(false));
+    sbBody.querySelectorAll('[data-edge]').forEach(row => {
+      row.addEventListener('click', () => selectCorridor(row.dataset.edge));
+    });
+    sbBody.querySelectorAll('[data-focus-proj]').forEach(btn => {
+      btn.addEventListener('click', () => selectProject(btn.dataset.focusProj, true));
+    });
+
+    if (state.depthMode === 'deep') {
+      drawElevationCanvas(primaryEdge);
+      const slSpd = document.getElementById('lab-spd-sl');
+      const slGrd = document.getElementById('lab-grd-sl');
+      const syncLab = () => {
+        const s = Number(slSpd.value);
+        const g = Number(slGrd.value);
+        const p = davisTelemetry(s, g);
+        document.getElementById('lab-spd-val').textContent = `${s} km/h`;
+        document.getElementById('lab-grd-val').textContent = `${g.toFixed(1)}%`;
+        document.getElementById('lab-mw').textContent = `${p.elecMW} MW`;
+        document.getElementById('lab-kwh').textContent = `${p.kwhPerKm} kWh/km`;
+        document.getElementById('lab-note').textContent =
+          `Davis physics (8-car 420t @ ${s} km/h, ${g.toFixed(1)}% grade): ~${p.whPerSeatKm} Wh/seat-km (regen recovers 60–80% downhill).`;
+      };
+      if (slSpd && slGrd) {
+        slSpd.addEventListener('input', syncLab);
+        slGrd.addEventListener('input', syncLab);
+      }
+    }
+  }
+
+  // Draw Interactive Elevation & Base-Tunnel / Roller-Coaster Cross-Section Canvas
+  function drawElevationCanvas(edge) {
+    const canvas = document.getElementById('eng-profile-canvas');
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = canvas.clientWidth || 310;
+    const H = 126;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const eng = edge.eng;
+    const oldP = eng.oldProfile;
+    const newP = eng.newProfile;
+    const allY = [...oldP.map(p => p[1]), ...newP.map(p => p[1])];
+    const minElev = Math.min(0, ...allY) - 25;
+    const maxElev = Math.max(200, ...allY) + 90;
+
+    const padL = 34, padR = 12, padT = 18, padB = 22;
+    const mapX = t => padL + t * (W - padL - padR);
+    const mapY = m => padT + (1 - (m - minElev) / (maxElev - minElev)) * (H - padT - padB);
+
+    // Background grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (i / 3) * (H - padT - padB);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    }
+
+    // Sea level line if subsea tunnel
+    if (minElev < -15) {
+      const seaY = mapY(0);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fillRect(padL, seaY, W - padL - padR, H - padB - seaY);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, seaY); ctx.lineTo(W - padR, seaY); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Mountain / Terrain fill under old profile
+    ctx.beginPath();
+    ctx.moveTo(mapX(oldP[0][0]), H - padB);
+    for (const [t, elev] of oldP) ctx.lineTo(mapX(t), mapY(elev));
+    ctx.lineTo(mapX(oldP[oldP.length - 1][0]), H - padB);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.fill();
+
+    const hasNewDiff = JSON.stringify(oldP) !== JSON.stringify(newP);
+
+    // Old / Mountain alignment stroke
+    ctx.beginPath();
+    oldP.forEach(([t, elev], i) => {
+      if (i === 0) ctx.moveTo(mapX(t), mapY(elev));
+      else ctx.lineTo(mapX(t), mapY(elev));
+    });
+    ctx.strokeStyle = hasNewDiff ? '#f59e0b' : (edge.curTier === 'hsr' ? '#22d3ee' : '#f59e0b');
+    ctx.lineWidth = hasNewDiff ? 2 : 2.5;
+    if (hasNewDiff) ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Upgraded Base-Tunnel / Subsea Alignment stroke
+    if (hasNewDiff) {
+      ctx.beginPath();
+      newP.forEach(([t, elev], i) => {
+        if (i === 0) ctx.moveTo(mapX(t), mapY(elev));
+        else ctx.lineTo(mapX(t), mapY(elev));
+      });
+      ctx.strokeStyle = edge.upgraded ? '#10b981' : 'rgba(16, 185, 129, 0.65)';
+      ctx.lineWidth = edge.upgraded ? 3 : 2;
+      ctx.stroke();
+    }
+
+    // Labels
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 9px ui-monospace, Menlo, monospace';
+    ctx.fillText(`${Math.round(maxElev - 90)}m`, 3, padT + 4);
+    ctx.fillText(`${Math.round(minElev + 25)}m`, 3, H - padB);
+    ctx.fillText(CITY_BY_ID[edge.from].short || CITY_BY_ID[edge.from].name, padL, H - 6);
+    const toLbl = CITY_BY_ID[edge.to].short || CITY_BY_ID[edge.to].name;
+    ctx.fillText(toLbl, W - padR - ctx.measureText(toLbl).width, H - 6);
+
+    // Top-right mini legend
+    if (hasNewDiff) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText('--- Old Pass', W - 150, 11);
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('— Base Tunnel', W - 78, 11);
+    } else if (eng.profileType === 'roller_coaster') {
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText('⚡ Momentum Roller Coaster', W - 156, 11);
+    } else {
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Peak ${eng.peakElevM}m · ${eng.tunnelPct}% tunnels`, W - 150, 11);
+    }
+  }
+
+  // Smooth Train Animation Loop
+  let lastFrameTs = 0;
+  function animateFrame(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    if (state.animateTrains && trainSprites.length) {
+      for (const tr of trainSprites) {
+        if (tr.broken) {
+          // Pause dramatically at midpoint border transfer!
+          if (tr.pauseTimer > 0) {
+            tr.pauseTimer -= dt;
+          } else {
+            const prevT = tr.t;
+            tr.t += tr.speed * tr.dir * dt;
+            if ((prevT < 0.5 && tr.t >= 0.5) || (prevT > 0.5 && tr.t <= 0.5)) {
+              tr.t = 0.5;
+              tr.pauseTimer = 1.1;
+            }
+          }
+        } else {
+          tr.t += tr.speed * tr.dir * dt;
+        }
+        if (tr.t >= 1) { tr.t = 1; tr.dir = -1; }
+        if (tr.t <= 0) { tr.t = 0; tr.dir = 1; }
+        const [x, y] = pointAlongPolyline(tr.pts, tr.t);
+        tr.dot.setAttribute('cx', x.toFixed(1));
+        tr.dot.setAttribute('cy', y.toFixed(1));
+      }
+    }
+    requestAnimationFrame(animateFrame);
+  }
+
+  // Timeline Sync & Playback
+  function syncSliderVisual() {
+    yearSlider.value = String(state.year);
+    yearSlider.style.setProperty('--attr-min', yearSlider.min || 2026);
+    yearSlider.style.setProperty('--attr-max', yearSlider.max || 2051);
+    yearSlider.style.setProperty('--control-value', state.year);
+    yearSlider.setAttribute('aria-valuetext', `${fmtYear(state.year)} (${state.scenario})`);
+    yearNum.textContent = fmtYear(state.year);
+    yearTag.textContent = state.year === 2026
+      ? '2026 baseline'
+      : (state.scenario === 'official' ? 'Official Plan' : (state.scenario === 'p80' ? 'Pessimistic P80' : 'Realistic P50'));
+  }
+
+  function setYear(yr) {
+    state.year = Math.max(2026, Math.min(2051, Number(yr)));
+    if (state.year === 2026 && !state.playing) state.evolutionFocus = false;
+    syncSliderVisual();
+    renderMap();
+  }
+
+  function scheduleNextPlayStep() {
+    if (!state.playing) return;
+    if (state.year >= 2051) {
+      togglePlay();
+      return;
+    }
+    // Adaptive pacing: linger 1750ms on years where megaprojects unlock so the eye absorbs the new lines, breeze 580ms on quiet years!
+    const effCur = state.year >= 2051 ? 2065 : state.year;
+    const openedThisYr = PROJECTS.some(p => {
+      const y = scenarioYear(p, state.scenario);
+      return state.year > 2026 && (state.year >= 2051 ? y >= 2051 : y === effCur);
+    });
+    const delayMs = state.year === 2026 ? 700 : (openedThisYr ? 1750 : 580);
+    state.playTimer = setTimeout(() => {
+      if (!state.playing) return;
+      setYear(state.year + 1);
+      scheduleNextPlayStep();
+    }, delayMs);
+  }
+
+  function togglePlay() {
+    state.playing = !state.playing;
+    playBtn.textContent = state.playing ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', state.playing ? 'Pause timeline' : 'Play timeline');
+    clearTimeout(state.playTimer);
+    if (state.playing) {
+      // Auto-enable Evolution Focus so unchanged tracks softly recede while improvements build up vividly!
+      state.evolutionFocus = true;
+      if (state.year >= 2051) {
+        setYear(2026);
+      } else {
+        renderMap();
+      }
+      scheduleNextPlayStep();
+    } else {
+      updateClearFocusBar();
+    }
+  }
+
+  // Pan, Smooth Delta-Normalized Zoom & Click-Out Background Clear on SVG Stage
+  const stage = document.getElementById('map-stage');
+  let downMovedPx = 0;
+  let downOnEmptyMap = false;
+
+  // Two-finger pinch on touch screens: the map point under the fingers' midpoint stays under it.
+  const touches = new Map();
+  let pinch = null;
+  const meet = view => {
+    const rect = svg.getBoundingClientRect();
+    const scale = Math.min(rect.width / view.w, rect.height / view.h);
+    return { scale, offX: rect.left + (rect.width - view.w * scale) / 2, offY: rect.top + (rect.height - view.h * scale) / 2 };
+  };
+  const pair = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+  stage.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'touch') return;
+    touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (touches.size !== 2) return;
+    const p = pair(), m = meet(state.view);
+    pinch = { d0: p.d, w0: state.view.w, ax: state.view.x + (p.mx - m.offX) / m.scale, ay: state.view.y + (p.my - m.offY) / m.scale };
+    state.dragging = false;
+    state.dragStart = null;
+    downOnEmptyMap = false;
+  }, true);
+  window.addEventListener('pointermove', ev => {
+    if (!touches.has(ev.pointerId)) return;
+    touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (!pinch || touches.size < 2) return;
+    const p = pair();
+    const w = Math.max(190, Math.min(PROJ.W * 1.25, pinch.w0 * pinch.d0 / p.d));
+    const view = { x: 0, y: 0, w, h: (w / PROJ.W) * PROJ.H };
+    const m = meet(view);
+    state.view = { ...view, x: pinch.ax - (p.mx - m.offX) / m.scale, y: pinch.ay - (p.my - m.offY) / m.scale };
+    updateViewBox();
+  });
+  const endTouch = ev => {
+    if (!touches.delete(ev.pointerId)) return;
+    if (pinch && touches.size < 2) {
+      // The remaining finger does not resume panning, so the map does not jump.
+      pinch = null;
+      state.dragging = false;
+      state.dragStart = null;
+    }
+  };
+  window.addEventListener('pointerup', endTouch);
+  window.addEventListener('pointercancel', endTouch);
+
+  stage.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || pinch) return;
+    if (ev.target.closest('.city-group, .time-pill-g, .proj-pin-g')) return;
+    downOnEmptyMap = !ev.target.closest('.rail-hit');
+    downMovedPx = 0;
+    state.dragging = true;
+    state.dragStart = { x: ev.clientX, y: ev.clientY, vx: state.view.x, vy: state.view.y };
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!state.dragging || !state.dragStart || pinch) return;
+    const pxDx = ev.clientX - state.dragStart.x;
+    const pxDy = ev.clientY - state.dragStart.y;
+    downMovedPx = Math.max(downMovedPx, Math.hypot(pxDx, pxDy));
+    // The map is drawn letterboxed (preserveAspectRatio meet): one screen pixel is 1/scale map units both ways.
+    const { scale } = meet(state.view);
+    const dx = pxDx / scale;
+    const dy = pxDy / scale;
+    state.view.x = state.dragStart.vx - dx;
+    state.view.y = state.dragStart.vy - dy;
+    updateViewBox();
+  });
+  window.addEventListener('pointerup', () => {
+    if (state.dragging && downOnEmptyMap && downMovedPx < 5) {
+      // Clean click on empty map background -> return to All Rail view!
+      clearSelection(false);
+    }
+    state.dragging = false;
+    state.dragStart = null;
+    downOnEmptyMap = false;
+  });
+
+  // Smooth exponential zoom tuned for both macOS trackpads (tiny pixel deltas) & discrete mouse wheels
+  stage.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    let dy = ev.deltaY;
+    if (ev.deltaMode === 1) dy *= 18;        // line mode (Firefox/mouse)
+    else if (ev.deltaMode === 2) dy *= 120;  // page mode
+    const clamped = Math.max(-75, Math.min(75, dy));
+    // Trackpad pinch sets ctrlKey=true with smaller deltas; standard 2-finger scroll gets ultra-smooth gentle rate
+    const sensitivity = ev.ctrlKey ? 0.005 : 0.0016;
+    const factor = Math.exp(clamped * sensitivity);
+    const rect = svg.getBoundingClientRect();
+    const mx = (ev.clientX - rect.left) / rect.width;
+    const my = (ev.clientY - rect.top) / rect.height;
+    const newW = Math.max(190, Math.min(PROJ.W * 1.25, state.view.w * factor));
+    const newH = (newW / PROJ.W) * PROJ.H;
+    state.view.x += (state.view.w - newW) * mx;
+    state.view.y += (state.view.h - newH) * my;
+    state.view.w = newW;
+    state.view.h = newH;
+    updateViewBox();
+  }, { passive: false });
+
+  // Wire floating "Show All Rail" button + Escape key shortcut
+  document.getElementById('btn-clear-focus').addEventListener('click', () => clearSelection(false));
+  window.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') {
+      const dlg = document.getElementById('projects-dialog');
+      if (dlg && dlg.open) return;
+      clearSelection(false);
+    }
+  });
+
+  // Populate Dropdowns, Presets & Projects Modal
+  function initControls() {
+    const sortedCities = [...CITIES].sort((a, b) => a.name.localeCompare(b.name));
+    for (const c of sortedCities) {
+      selOrigin.add(new Option(`${c.name} (${c.country})`, c.id));
+      selDest.add(new Option(`${c.name} (${c.country})`, c.id));
+    }
+
+    selOrigin.addEventListener('change', () => {
+      state.originId = selOrigin.value || null;
+      state.selectedCorridorId = null;
+      if (!state.originId) state.destId = null;
+      syncDropdowns();
+      renderMap();
+    });
+    selDest.addEventListener('change', () => {
+      state.destId = selDest.value || null;
+      state.selectedCorridorId = null;
+      if (state.originId && state.destId) selectPair(state.originId, state.destId, true);
+      else renderMap();
+    });
+    document.getElementById('btn-swap').addEventListener('click', () => {
+      [state.originId, state.destId] = [state.destId, state.originId];
+      syncDropdowns();
+      renderMap();
+    });
+
+    // Quick preset strip (Naples-Rome, Milan-Zurich, Zurich-Berlin, Munich-Verona, Madrid-Lisbon...)
+    const strip = document.getElementById('preset-strip');
+    for (const fp of FEATURED_PAIRS.slice(0, 7)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-chip';
+      btn.dataset.from = fp.from;
+      btn.dataset.to = fp.to;
+      btn.textContent = `${CITY_BY_ID[fp.from].short || CITY_BY_ID[fp.from].name}–${CITY_BY_ID[fp.to].short || CITY_BY_ID[fp.to].name}`;
+      btn.addEventListener('click', () => selectPair(fp.from, fp.to, true));
+      strip.appendChild(btn);
+    }
+
+    // 3-Depth Mode Switcher (Accessible tablist!)
+    const modeTabs = document.querySelectorAll('[data-depth]');
+    modeTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.depthMode = tab.dataset.depth;
+        modeTabs.forEach(t => { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); t.classList.toggle('active', t === tab); });
+        renderMap();
+      });
+    });
+
+    // Scenario Toggle
+    const scenBtns = document.querySelectorAll('[data-scenario]');
+    scenBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scenario = btn.dataset.scenario;
+        scenBtns.forEach(b => b.classList.toggle('active', b === btn));
+        syncSliderVisual();
+        renderMap();
+      });
+    });
+
+    // Map Theme Toggle (updates <meta name="color-scheme"> per Modern Web Guidance)
+    const metaCS = document.querySelector('meta[name="color-scheme"]');
+    const themeBtns = document.querySelectorAll('[data-theme]');
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        document.body.classList.remove('theme-light', 'theme-blueprint');
+        if (state.theme === 'light') {
+          document.body.classList.add('theme-light');
+          if (metaCS) metaCS.content = 'light';
+        } else {
+          if (state.theme === 'blueprint') document.body.classList.add('theme-blueprint');
+          if (metaCS) metaCS.content = 'dark';
+        }
+        themeBtns.forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Display Popover Controls (Pill mode, Trains, Halos, Terrain)
+    const pillBtns = document.querySelectorAll('[data-pillmode]');
+    pillBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pillMode = btn.dataset.pillmode;
+        pillBtns.forEach(b => b.classList.toggle('active', b === btn));
+        renderMap();
+      });
+    });
+    document.getElementById('chk-trains').addEventListener('change', ev => {
+      state.animateTrains = ev.target.checked;
+      renderMap();
+    });
+    document.getElementById('chk-halos').addEventListener('change', ev => {
+      state.showUpgradeHalos = ev.target.checked;
+      renderMap();
+    });
+    document.getElementById('chk-terrain').addEventListener('change', ev => {
+      state.showTerrain = ev.target.checked;
+      layerTerrain.style.display = state.showTerrain ? '' : 'none';
+    });
+    window.addEventListener('resize', scheduleCollisionLayout);
+    // Progressive fallback for popover attribute on older browsers
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      const btnD = document.getElementById('btn-display');
+      const popD = document.getElementById('display-popover');
+      btnD.addEventListener('click', () => popD.classList.toggle(':popover-open'));
+    }
+
+    // Sidebar Collapse (re-run label/pill collision solver as the 352px left zone opens/closes)
+    const setSidebarClosed = (closed) => {
+      document.body.classList.toggle('sidebar-closed', closed);
+      scheduleCollisionLayout();
+      setTimeout(scheduleCollisionLayout, 280);
+    };
+    document.getElementById('btn-close-sb').addEventListener('click', () => setSidebarClosed(true));
+    document.getElementById('sidebar-open-btn').addEventListener('click', () => setSidebarClosed(false));
+
+    // Share current view link
+    document.getElementById('btn-share')?.addEventListener('click', async () => {
+      const url = new URL(window.location.href);
+      url.search = buildShareParams(state, { embed: document.body.classList.contains('embed-mode') }).toString();
+      const href = url.toString();
+      try {
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {}
+      try {
+        await navigator.clipboard.writeText(href);
+        showToast('View link copied');
+      } catch (_) {
+        showToast('View link updated in address bar');
+      }
+    });
+
+    // Zoom Buttons
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      const nw = Math.max(220, state.view.w * 0.78), nh = (nw / PROJ.W) * PROJ.H;
+      state.view.x += (state.view.w - nw) / 2; state.view.y += (state.view.h - nh) / 2;
+      state.view.w = nw; state.view.h = nh; updateViewBox();
+    });
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      const nw = Math.min(PROJ.W * 1.15, state.view.w * 1.28), nh = (nw / PROJ.W) * PROJ.H;
+      state.view.x += (state.view.w - nw) / 2; state.view.y += (state.view.h - nh) / 2;
+      state.view.w = nw; state.view.h = nh; updateViewBox();
+    });
+    document.getElementById('zoom-reset').addEventListener('click', resetView);
+
+    // Timeline Scrubber & Play
+    yearSlider.addEventListener('input', () => setYear(yearSlider.value));
+    playBtn.addEventListener('click', togglePlay);
+
+    // Visual Timeline Roadmap & Sources Native <dialog> Modal
+    const dlg = document.getElementById('projects-dialog');
+    const tbody = document.getElementById('proj-tbody');
+    const dlgSearch = document.getElementById('dlg-search');
+    let activeProjFilter = 'all';
+
+    renderProjectsDialog = function renderProjectsDialogImpl() {
+      const q = (dlgSearch?.value || '').trim().toLowerCase();
+      const filtered = [...PROJECTS]
+        .sort((a, b) => a.p50Year - b.p50Year || a.officialYear - b.officialYear)
+        .filter(p => {
+          if (activeProjFilter === 'near' && p.p50Year > 2030) return false;
+          if (activeProjFilter === 'mid' && (p.p50Year < 2031 || p.p50Year > 2039)) return false;
+          if (activeProjFilter === 'late' && p.p50Year < 2040) return false;
+          if (activeProjFilter === 'north-uk' && !['North & Baltics', 'West & UK', 'Nordics & UK'].includes(p.region)) return false;
+          if (!['all','near','mid','late','north-uk'].includes(activeProjFilter) && p.region !== activeProjFilter) return false;
+          if (q && !(p.name + ' ' + p.region + ' ' + p.summary + ' ' + p.status2026).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+      tbody.innerHTML = filtered.length ? filtered.map(p => `
+        <tr>
+          <td>
+            <strong style="font-size:12px">${p.name}</strong>
+            <div style="font-size:10px;color:var(--text-3);margin-top:1px">${p.region} · Est. ${p.cost}</div>
+            ${renderLinksHtml(p)}
+          </td>
+          <td>
+            <div class="mono" style="font-size:10px;display:flex;justify-content:space-between;color:var(--text-2)">
+              <span>Off <strong style="color:var(--c-spd-1)">${fmtYear(p.officialYear)}</strong></span>
+              <span>P50 <strong style="color:var(--c-upgraded)">${fmtYear(p.p50Year)}</strong></span>
+              <span>P80 <strong style="color:#c084fc">${fmtYear(p.p80Year)}</strong></span>
+            </div>
+            ${renderTimelineBar(p)}
+          </td>
+          <td style="font-size:10.5px;color:var(--text-2);line-height:1.4">
+            ${p.status2026}
+            <div style="font-size:9.5px;color:var(--text-3);margin-top:3px">${p.source}</div>
+          </td>
+          <td style="text-align:right;white-space:nowrap">
+            <button type="button" class="chip-btn active" data-dlg-map="${p.id}" style="padding:5px 8px;font-size:10px">Show on Map</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:20px">No matching projects.</td></tr>';
+
+      tbody.querySelectorAll('[data-dlg-map]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dlg.close();
+          selectProject(btn.dataset.dlgMap, true);
+        });
+      });
+    };
+
+    document.querySelectorAll('[data-pfilter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeProjFilter = btn.dataset.pfilter;
+        document.querySelectorAll('[data-pfilter]').forEach(b => b.classList.toggle('active', b === btn));
+        renderProjectsDialog();
+      });
+    });
+    dlgSearch.addEventListener('input', () => renderProjectsDialog());
+    renderProjectsDialog();
+
+    document.getElementById('btn-proj-spotlight').addEventListener('click', toggleProjectsSpotlight);
+    document.getElementById('btn-sources').addEventListener('click', () => { renderProjectsDialog(); dlg.showModal(); });
+    // Light-dismiss fallback for browsers lacking closedby="any" (Modern Web Guidance)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dlg.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
+      dlg.addEventListener('pointerup', e => { if (pressedOutside && outside(e)) dlg.close(); });
+    }
+  }
+
+  // Boot (plus optional deep-link query params: ?year=2045&pair=munich,verona&origin=paris&mode=deep&theme=light&embed=1)
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    state.animateTrains = false;
+    const chkT = document.getElementById('chk-trains');
+    if (chkT) chkT.checked = false;
+  }
+  const qp = new URLSearchParams(window.location.search);
+  if (qp.get('embed') === '1') {
+    document.body.classList.add('embed-mode');
+  }
+  const hasDeepFocus = Boolean(qp.get('pair') || qp.get('origin') || qp.get('project'));
+  // Phones start with the map: portrait up to 720 px wide, or landscape up to 500 px tall (as hubs.css).
+  const phoneLayout = window.matchMedia ? window.matchMedia('(max-width: 720px), (max-height: 500px)').matches : window.innerWidth <= 720;
+  if (!hasDeepFocus && phoneLayout) {
+    document.body.classList.add('sidebar-closed');
+  }
+  renderBasemap();
+  initControls();
+  updateViewBox();
+  if (qp.get('theme')) {
+    const tb = document.querySelector(`[data-theme="${qp.get('theme')}"]`);
+    if (tb) tb.click();
+  }
+  if (qp.get('mode')) {
+    const mt = document.querySelector(`[data-depth="${qp.get('mode')}"]`);
+    if (mt) mt.click();
+  }
+  if (qp.get('scenario')) {
+    const sb = document.querySelector(`[data-scenario="${qp.get('scenario')}"]`);
+    if (sb) sb.click();
+  }
+  if (qp.get('evo') === '1') { state.evolutionFocus = true; }
+  if (qp.get('year')) {
+    state.year = Math.max(2026, Math.min(2051, Number(qp.get('year')) || 2026));
+  }
+  syncSliderVisual();
+  if (qp.get('pill') && ['time','speed','off'].includes(qp.get('pill'))) {
+    state.pillMode = qp.get('pill');
+    document.querySelectorAll('[data-pillmode]').forEach(b => b.classList.toggle('active', b.dataset.pillmode === state.pillMode));
+  }
+  if (qp.get('pair')) {
+    const [f, t] = qp.get('pair').split(',');
+    if (CITY_BY_ID[f] && CITY_BY_ID[t]) selectPair(f, t, true);
+    else renderMap();
+  } else if (qp.get('origin') && CITY_BY_ID[qp.get('origin')]) {
+    state.originId = qp.get('origin');
+    syncDropdowns();
+    renderMap();
+  } else if (qp.get('project') && PROJECT_BY_ID[qp.get('project')]) {
+    selectProject(qp.get('project'), true);
+  } else if (qp.get('projects') === '1') {
+    toggleProjectsSpotlight();
+  } else if (qp.get('zoom') === 'alps') {
+    zoomToCoords([[43.2, -0.8], [48.3, 16.5]], 55);
+    renderMap();
+  } else {
+    updateViewBox();
+    renderMap();
+  }
+  if (qp.get('dialog') === '1') {
+    renderProjectsDialog();
+    document.getElementById('projects-dialog').showModal();
+  }
+  requestAnimationFrame(animateFrame);
+}
+
+if (typeof document !== 'undefined' && document.getElementById('vector-map')) {
+  bootHubsApp();
+}
