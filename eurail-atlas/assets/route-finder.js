@@ -10,7 +10,7 @@ import{tripSummary}from'./trip-days.js?v=61e8863009f37e09';
 import{weekLabel,weekNotice,dateInWeek,nowInWeek}from'./timetable-week.js?v=622724e7ce05dc5f';
 import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
 
-import{activeRailR2}from'./rail-r2.js?v=85b95aca53f89a9d';
+import{activeRailR2}from'./rail-r2.js?v=bd68a7b265bc0093';
 
 // Day-by-day trips (docs/RAIL_ROUTE_FINDER_DAY_TRIPS.md): the colour of each
 // travel day, in order, on the cards and the map's night markers.
@@ -34,7 +34,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=f752ef04b34acc8d',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=0a5483589299a4a1',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};

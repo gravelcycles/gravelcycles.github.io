@@ -1,6 +1,6 @@
 // Bounded retry for static asset fetches: a dropped connection or a 5xx answer
 // is retried with a growing delay; 4xx answers and cancellation are final.
-import{railFetch}from'./rail-r2.js?v=85b95aca53f89a9d';
+import{railFetch}from'./rail-r2.js?v=bd68a7b265bc0093';
 // The default fetcher is railFetch: unchanged network fetches on an in-tree
 // site; Worker-or-lite, hash-checked answers once a rail pointer is installed.
 // The returned body is metered (net-meter.js) for the loading screens.

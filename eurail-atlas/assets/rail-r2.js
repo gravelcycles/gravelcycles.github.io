@@ -25,11 +25,19 @@ export function noticeFor(reason){return reason==='worker_refusing'?NOTICES.work
 export class DetailUnavailable extends Error{constructor(path,reason){super(noticeFor(reason));this.name='DetailUnavailable';this.path=path;this.reason=reason;}}
 export class HashMismatch extends Error{constructor(path,where){super('hash mismatch: '+path+' from '+where);this.name='HashMismatch';this.path=path;this.where=where;}}
 
+// The static-assets host (launch readiness, F0 3 Dec): when the pointer names `assets`, every read
+// goes there (same keys as the Worker: o/<sha>, m/rail/<sha>.json, d/rail/..., current.json) at no
+// Worker invocation; an object above the per-file limit of static assets stays on the Worker.
+export const HOST=/^https:\/\/[a-z0-9.-]+\.workers\.dev$/;
+export const ASSET_MAX_BYTES=25*1024*1024;
+const validAssets=pointer=>pointer.assets===undefined||(typeof pointer.assets==='string'&&HOST.test(pointer.assets));
+export const readBase=pointer=>pointer.assets||pointer.worker;
+
 // The pointer as published beside the manifest: Worker base, the delivery's
 // manifest hash, its inventory (site path -> {sha256, bytes}) and the lite list.
 export function validPointer(pointer){
   if(!pointer||typeof pointer!=='object'||pointer.kind!=='rail_r2_pointer')return false;
-  if(typeof pointer.worker!=='string'||!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(pointer.worker))return false;
+  if(typeof pointer.worker!=='string'||!HOST.test(pointer.worker)||!validAssets(pointer))return false;
   if(!SHA.test(pointer.manifestSha256||''))return false;
   if(!pointer.objects||typeof pointer.objects!=='object')return false;
   for(const info of Object.values(pointer.objects))if(!info||!SHA.test(info.sha256||'')||!Number.isInteger(info.bytes))return false;
@@ -88,8 +96,11 @@ export class RailR2{
   markRefusing(){this.refusingUntil=this.now()+REFUSAL_MS;}
   info(path){const info=this.pointer.objects[path];if(!info)throw new Error('not in the rail inventory: '+path);return info;}
   // The manifest is stored as m/rail/<sha>.json; every other object as o/<sha>.
-  workerURL(path){const info=this.info(path);return path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256?this.manifestURL():this.pointer.worker+'/o/'+info.sha256;}
-  manifestURL(){return this.pointer.worker+'/m/rail/'+this.pointer.manifestSha256+'.json';}
+  workerURL(path){const info=this.info(path);if(path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256)return this.manifestURL();return(info.bytes>ASSET_MAX_BYTES?this.pointer.worker:readBase(this.pointer))+'/o/'+info.sha256;}
+  manifestURL(){return readBase(this.pointer)+'/m/rail/'+this.pointer.manifestSha256+'.json';}
+  // The same object on the data Worker (the static host's backstop for an object it does not hold yet).
+  workerFallbackURL(path){const info=this.info(path);return path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256
+    ?this.pointer.worker+'/m/rail/'+this.pointer.manifestSha256+'.json':this.pointer.worker+'/o/'+info.sha256;}
   // The lite set sits under assets/rail-lite/ with each object's full site path
   // (rail_data/r2_site.py), outside data/, which stays the manifest inventory.
   liteURL(path){return new URL('assets/rail-lite/'+path,this.pagesBase).href;}
@@ -130,6 +141,12 @@ export class RailR2{
         if(signal?.aborted)throw error;
         // A 404 is a missing object (an incomplete upload), not a refusal: the
         // Worker stays in use, but an object with a lite copy still loads.
+        // On the static-assets host a 404 is an object not staged yet (a week released before a restage): the data
+        // Worker serves every object of the served set, so it answers instead.
+        if(error.status===404&&this.pointer.assets&&this.workerURL(path).startsWith(this.pointer.assets+'/')){
+          try{return await this.limit(()=>this._verified(this.workerFallbackURL(path),info.sha256,path,'worker',{signal}));}
+          catch(again){if(signal?.aborted)throw again;}
+        }
         if(error.status===404){if(!this.hasLite(path)){this._degrade('unavailable',path,'missing');throw error;}why='missing';}
         // A bad body is a failure of that answer, as in range(): try the lite
         // copy, but do not stop asking the Worker for other objects.
@@ -211,7 +228,7 @@ export function activeRailR2(){return active;}
 export function uninstallRailR2(){active=null;}
 
 export function validBootstrapPointer(pointer){
-  return !!pointer&&pointer.kind==='rail_r2_bootstrap'&&typeof pointer.worker==='string'&&/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(pointer.worker)
+  return !!pointer&&pointer.kind==='rail_r2_bootstrap'&&typeof pointer.worker==='string'&&HOST.test(pointer.worker)&&validAssets(pointer)
     &&SHA.test(pointer.manifestSha256||'')&&SHA.test(pointer.inventory?.sha256||'')&&Number.isInteger(pointer.inventory?.bytes)
     &&Array.isArray(pointer.fallback)&&pointer.fallback.every(row=>row&&typeof row.path==='string'&&SHA.test(row.sha256||'')&&Number.isInteger(row.bytes));
 }
@@ -230,20 +247,21 @@ async function verifiedFrom(urls,expected,fetchImpl,subtle){
 // Worker, then from Pages (assets/rail-lite/inventory.json.gz), both checked.
 export async function railR2FromBootstrap(pointer,{pagesBase,fetchImpl=globalThis.fetch?.bind(globalThis),subtle=globalThis.crypto?.subtle,now,limit}={}){
   if(!validBootstrapPointer(pointer))throw new Error('invalid rail bootstrap pointer');
-  const workerInventory=`${pointer.worker}/d/rail/${pointer.manifestSha256}/assets-${pointer.inventory.sha256}.json.gz`;
+  const inventoryKey=`/d/rail/${pointer.manifestSha256}/assets-${pointer.inventory.sha256}.json.gz`;
   const liteInventory=new URL('assets/rail-lite/inventory.json.gz',pagesBase).href;
-  return sourceFromInventory(pointer.worker,pointer.manifestSha256,pointer.inventory.sha256,[workerInventory,liteInventory],
+  const urls=[readBase(pointer)+inventoryKey,...(pointer.assets?[pointer.worker+inventoryKey]:[]),liteInventory];
+  return sourceFromInventory(pointer,pointer.manifestSha256,pointer.inventory.sha256,urls,
     pointer.fallback,{pagesBase,fetchImpl,subtle,now,limit});
 }
 
-async function sourceFromInventory(worker,manifestSha256,inventorySha256,urls,fallback,{pagesBase,fetchImpl,subtle,now,limit,keepLite=row=>true}){
+async function sourceFromInventory({worker,assets},manifestSha256,inventorySha256,urls,fallback,{pagesBase,fetchImpl,subtle,now,limit,keepLite=row=>true}){
   const bytes=await verifiedFrom(urls,inventorySha256,fetchImpl,subtle);
   const inventory=JSON.parse(new TextDecoder().decode(await gunzip(bytes)));
   if(inventory?.kind!=='rail_r2_inventory'||inventory.manifestSha256!==manifestSha256||!Array.isArray(inventory.objects))throw new Error('invalid rail inventory');
   const objects={};
   for(const row of inventory.objects)objects[row.path]={sha256:row.sha256,bytes:row.bytes};
   if(objects['data/manifest.json']?.sha256!==manifestSha256)throw new Error('inventory names another manifest');
-  return new RailR2({kind:'rail_r2_pointer',worker,manifestSha256,objects,
+  return new RailR2({kind:'rail_r2_pointer',worker,...(assets?{assets}:{}),manifestSha256,objects,
     fallback:fallback.filter(row=>keepLite(row,objects)).map(row=>({path:row.path,sha256:row.sha256}))},{pagesBase,fetchImpl,subtle,...(now?{now}:{}),...(limit?{limit}:{})});
 }
 
@@ -291,12 +309,15 @@ export async function railR2Live(pointer,options={}){
   if(!validBootstrapPointer(pointer))throw new Error('invalid rail bootstrap pointer');
   const fetchImpl=options.fetchImpl||globalThis.fetch?.bind(globalThis);
   const own=railR2FromBootstrap(pointer,{...options,fetchImpl});own.catch(()=>{});
+  // The live week always from the data Worker (one request per visit): a static copy would hold viewers on the old
+  // week after a release made without a restage. Objects, by hash, still come from the read base.
   const live=await liveCurrent(pointer.worker,{fetchImpl,...(options.currentTimeout?{timeout:options.currentTimeout}:{})});
-  const prefetch=live?startupPrefetch(pointer.worker,live.startup,fetchImpl):null;
+  const prefetch=live?startupPrefetch(readBase(pointer),live.startup,fetchImpl):null;
   if(live&&(live.railManifest!==pointer.manifestSha256||live.revision!==pointer.inventory.sha256)){
     try{
-      return (await sourceFromInventory(pointer.worker,live.railManifest,live.revision,
-        [`${pointer.worker}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`],pointer.fallback,
+      return (await sourceFromInventory(pointer,live.railManifest,live.revision,
+        [`${readBase(pointer)}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`,
+          ...(pointer.assets?[`${pointer.worker}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`]:[])],pointer.fallback,
         {...options,fetchImpl,subtle:options.subtle||globalThis.crypto?.subtle,keepLite:(row,objects)=>objects[row.path]?.sha256===row.sha256}))
         .adoptPrefetch(prefetch);
     }catch{/* keep the page's week */}

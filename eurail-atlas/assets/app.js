@@ -14,15 +14,15 @@ import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa2
 import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=bc343f345420ac87';
 import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=12939cbe454e4c1a';
-import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=85b95aca53f89a9d';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=143c29ff850b0e0b';
+import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=bd68a7b265bc0093';
 import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
 import{showWeekEnded}from'./week-ended.js?v=5bc355bbc7cba01e';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
 import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
 import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=d9a49f593f8592a1';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=ce6b8da31bc1a6f7';
 import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
@@ -38,7 +38,7 @@ import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route
 import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=b74a932187930f75';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
 import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=974d1575fbbaf010';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=eff5329a887c867d';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=b5b3fb96e957b366';
 import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,describeEmptyView,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=27740d4d0baddf8e';
 import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=c27cc308221c6c19';
 import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6d673e7f1253387a';
@@ -48,7 +48,7 @@ import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?
 import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=8af4db9c687b74df';
 import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=a0c31b20d71c7b93';
 import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=6ef7194572b5086b';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=e6a250bc30e9e090';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=75f887f5096283de';
 import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
@@ -204,7 +204,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=e3241a97180d8248');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=f657b54885a49bda');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
