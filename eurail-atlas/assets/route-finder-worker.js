@@ -1,7 +1,7 @@
 // Route finder worker: owns the route-finder timetable for the session and
 // answers {id, method, args} messages with {id, result} or {id, error}.
 // Created only when the route finder opens (assets/route-finder.js).
-import{createService}from'./route-finder-service.js?v=0914b2f6ebb1c2a4';
+import{createService}from'./route-finder-service.js?v=4db887d10bfea394';
 import{RailR2,installRailR2,railFetch}from'./rail-r2.js?v=85b95aca53f89a9d';
 
 let service=null,base='';

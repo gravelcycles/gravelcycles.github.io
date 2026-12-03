@@ -7,6 +7,7 @@ import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
 // See docs/RAIL_ROUTE_FINDER.md.
 import{dayPasses}from'./route-finder-passes.js?v=019f6a9ddd7ffb95';
 import{tripSummary}from'./trip-days.js?v=61e8863009f37e09';
+import{weekLabel,weekNotice,dateInWeek,nowInWeek}from'./timetable-week.js?v=622724e7ce05dc5f';
 import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
 
 import{activeRailR2}from'./rail-r2.js?v=85b95aca53f89a9d';
@@ -33,7 +34,7 @@ const SUPPLEMENT={required_on_named_corridor:'supplement on some routes',conditi
 let worker=null,sequence=0,progressListener=null;const waiting=new Map();
 function call(method,...args){
   if(!worker){
-    const url=new URL(uiAssetURL('./route-finder-worker.js?v=a0f59971b5596eba',import.meta.url));
+    const url=new URL(uiAssetURL('./route-finder-worker.js?v=f752ef04b34acc8d',import.meta.url));
     worker=new Worker(url,{type:'module',name:'route-finder'});
     worker.onmessage=({data})=>{if(data.progress){progressListener?.(data.progress);return;}const job=waiting.get(data.id);if(!job)return;waiting.delete(data.id);data.error?job.reject(new Error(data.error)):job.resolve(data.result);};
     worker.onerror=event=>{for(const job of waiting.values())job.reject(new Error(event.message||'route_finder_worker_failed'));waiting.clear();worker=null;};
@@ -185,9 +186,12 @@ export function createTripPlanner(api){
       opening=call('open').finally(done).then(result=>{
       summary=result;const dates=result.dates||[];
       if(result.state!=='built'){$('tripWeek').textContent='The route finder is not available for this timetable week'+(result.reason?': '+result.reason:'.');$('tripSearch').disabled=true;return summary;}
-      $('tripWeek').textContent='Timetable week '+dayLabel(dates[0])+' – '+dayLabel(dates[dates.length-1])+'. Times are local to each station.';
+      // The week comes from the delivery (owner, 3 Dec 2026: the public site stays on its served week):
+      // the date list holds only its dates, and today outside it maps to the same weekday inside it.
+      const now=sharedNow();
+      $('tripWeek').textContent=weekNotice(dates,now);
       $('tripDate').innerHTML=dates.map((iso,i)=>`<option value="${i}">${esc(dayLabel(iso))}</option>`).join('');
-      const now=sharedNow();if(now.index>=0)$('tripDate').value=String(now.index);
+      if(now.index>=0)$('tripDate').value=String(now.index);
       // Load the likely date while the form is filled in, and again when the date changes.
       call('prepare',now.index).catch(()=>{});
       $('tripDate').addEventListener('change',()=>call('prepare',Number($('tripDate').value)).catch(()=>{}));
@@ -195,13 +199,8 @@ export function createTripPlanner(api){
       return summary;}).catch(error=>{opening=null;status(error);throw error;});}
     return opening;
   }
-  // Now on the shared clock; outside the week, the same weekday in the published week.
-  function sharedNow(){
-    const dates=summary.dates,minutes=Date.now()/60000+summary.clock.offsetMinutes,iso=new Date(minutes*60000).toISOString().slice(0,10);
-    const exact=dates.indexOf(iso),weekday=new Date(iso+'T12:00:00Z').getUTCDay();
-    const index=exact>=0?exact:dates.findIndex(d=>new Date(d+'T12:00:00Z').getUTCDay()===weekday);
-    return{index,minute:Math.floor(minutes%1440),mapped:exact<0};
-  }
+  // Now on the shared clock; outside the week, the same weekday in the published week (timetable-week.js).
+  function sharedNow(){return nowInWeek(summary.dates,summary.clock.offsetMinutes,Date.now());}
 
   function query(){
     const when=$('tripWhen').value,f={eurailOnly:$('tripEurail').checked,noReservation:$('tripNoReservation').checked,noSupplement:$('tripNoSupplement').checked};
@@ -338,7 +337,7 @@ export function createTripPlanner(api){
     notices(result);
     // So choosing a journey draws at once: coordinates and ids now, and the first journey's legs looked up ahead.
     if(shown.length&&!result.warmed&&(result.warmed=true))call('warmDrawing').then(()=>call('legIdentities',shown[0].legs)).then(legs=>api.warmTrip?.(legs)).catch(()=>{});
-    if(q._mapped&&q._when==='now')$('tripWeek').textContent='Timetable week '+dayLabel(summary.dates[0])+' – '+dayLabel(summary.dates[summary.dates.length-1])+'; showing '+base+' at the current time.';
+    if(q._mapped&&q._when==='now')$('tripWeek').textContent='Timetable week '+weekLabel(summary.dates)+'; showing '+base+' at the current time.';
   }
   function scrollParent(el){for(let e=el.parentElement;e;e=e.parentElement){const y=getComputedStyle(e).overflowY;if((y==='auto'||y==='scroll')&&e.scrollHeight>e.clientHeight)return e;}return document.scrollingElement;}
   function card(j,cities,corridors){
@@ -554,7 +553,10 @@ export function createTripPlanner(api){
       if(trip.from)setStation('from',by.get(trip.from));if(trip.to)setStation('to',by.get(trip.to));
       // The link's stops on the way replace any typed before (unknown ids are dropped).
       for(const id of[...vias])removeVia(id);(trip.via||[]).forEach((id,n)=>{if(by.get(id))addVia(by.get(id),(trip.viaStay||[])[n]||0);});
-      if(trip.at){const[date,time]=trip.at.split('T'),d=summary.dates.indexOf(date);if(d>=0){$('tripWhen').value=trip.arriveBy?'arrive':'depart';$('tripDate').value=String(d);$('tripTime').value=time;$('tripWhen').onchange();}}
+      // A link's date outside the week opens on the same weekday inside it (the week line says so).
+      if(trip.at){const[date,time]=trip.at.split('T'),inWeek=dateInWeek(summary.dates,date),d=inWeek.index;
+        if(inWeek.mapped&&d>=0)$('tripWeek').textContent=weekNotice(summary.dates,sharedNow())+` The link's date, ${dayLabel(date)}, is outside this week: it opens on ${dayLabel(summary.dates[d])}.`;
+        if(d>=0){$('tripWhen').value=trip.arriveBy?'arrive':'depart';$('tripDate').value=String(d);$('tripTime').value=time;$('tripWhen').onchange();}}
       if(trip.direct)$('tripDirect').checked=true;if(Number.isInteger(trip.maxChanges))$('tripMax').value=String(trip.maxChanges);if(trip.minChange)$('tripChange').value=String(trip.minChange);
       const f=trip.filters||{};if(trip.filters){$('tripEurail').checked=!!f.eurailOnly;$('tripNoReservation').checked=!!f.noReservation;$('tripNoSupplement').checked=!!f.noSupplement;}
       if(trip.dayWindow){const w=trip.dayWindow;if(w.daylight){$('tripHours').value='daylight';$('tripMargin').value=String(w.margin||0);}

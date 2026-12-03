@@ -5,11 +5,11 @@ import{setMeterSink}from'./net-meter.js?v=bc343f345420ac87';
 export{fetchWithTransientRetry};
 import{queryStationPanelJourneys}from'./station-panel.js?v=eff5329a887c867d';
 import{setUiAssetMap}from'./ui-assets.js?v=0df7139e1d582466';
-import{decodeDisplay}from'./display-codec.js?v=6d30a6744cd1b551';
-import{prepareEdge,normalize,journeyMatchesEdge,worldPoint}from'./atlas-core.js?v=f4fb0a853b0cc052';
-import{PHYSICAL_HEAT_FORMAT,decodePhysicalHeat}from'./physical-heat.js?v=f4fb0a853b0cc052';
+import{decodeDisplay}from'./display-codec.js?v=48c851b8b14c840c';
+import{prepareEdge,normalize,journeyMatchesEdge,worldPoint}from'./atlas-core.js?v=8af4db9c687b74df';
+import{PHYSICAL_HEAT_FORMAT,decodePhysicalHeat}from'./physical-heat.js?v=8af4db9c687b74df';
 import{packPhysicalTransfer,isPhysicalTransfer}from'./physical-transfer.js?v=6fb8cdb72e48d964';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=0a81f8bbb3c43235';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=e6a250bc30e9e090';
 
 // Keep geometry as transferable numeric buffers. Sending the original nested
 // coordinate arrays as well would make structured cloning stall the UI thread.
@@ -18,21 +18,35 @@ import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=0a81f8bbb3c43235';
 // 240-460 ms there at 4x CPU. Each part carries only its own rows' geometry buffers; the last message carries the
 // rest of the document with `parts` naming the list it completes (data-loader.js reassembles it in order).
 export const LOAD_PART_ROWS=1000;
+// Plain row lists that also travel in parts (TODO 16 / item 7): the full station list (about 36,000 stations and
+// canonical stations) was one 420-540 ms structured-clone task at 4x CPU on a phone's first zoom past detail.
+export const LOAD_PART_LISTS=['stations','canonicalStations'];
 export function loadReplyMessages(id,{data,transfer},rows=LOAD_PART_ROWS){
-  const edges=Array.isArray(data?.edges)?data.edges:null;
-  if(!edges||edges.length<=rows||isPhysicalTransfer(data))return[{message:{id,result:data},transfer}];
+  if(!data||typeof data!=='object'||Array.isArray(data)||isPhysicalTransfer(data))return[{message:{id,result:data},transfer}];
+  const messages=[],parts={},result={...data},owned=new Set(transfer);
+  const edges=Array.isArray(data.edges)&&data.edges.length>rows?data.edges:null;
   // Only rows that each own their geometry buffer can travel apart. A compact display shares one buffer between
   // all its rows (display-codec.js): moving it with the first part would detach it under every later part, and
-  // copying it per part would multiply it, so such a document stays one message.
-  const seen=new Set();
-  for(const edge of edges){const buffer=edge?._world?.buffer;if(!buffer)continue;if(seen.has(buffer))return[{message:{id,result:data},transfer}];seen.add(buffer);}
-  const owned=new Set(transfer),messages=[];
-  for(let start=0;start<edges.length;start+=rows){
-    const slice=edges.slice(start,start+rows),buffers=[];
-    for(const edge of slice){const buffer=edge?._world?.buffer;if(buffer&&owned.has(buffer)){owned.delete(buffer);buffers.push(buffer);}}
-    messages.push({message:{id,part:{key:'edges',rows:slice}},transfer:buffers});
+  // copying it per part would multiply it, so such an edge list stays in the last message.
+  let splitEdges=!!edges;
+  if(edges){const seen=new Set();for(const edge of edges){const buffer=edge?._world?.buffer;if(!buffer)continue;if(seen.has(buffer)){splitEdges=false;break;}seen.add(buffer);}}
+  if(splitEdges){
+    for(let start=0;start<edges.length;start+=rows){
+      const slice=edges.slice(start,start+rows),buffers=[];
+      for(const edge of slice){const buffer=edge?._world?.buffer;if(buffer&&owned.has(buffer)){owned.delete(buffer);buffers.push(buffer);}}
+      messages.push({message:{id,part:{key:'edges',rows:slice}},transfer:buffers});
+    }
+    parts.edges=edges.length;result.edges=[];
   }
-  messages.push({message:{id,result:{...data,edges:[]},parts:{edges:edges.length}},transfer:[...owned]});
+  // Plain rows (no buffers) split freely.
+  for(const key of LOAD_PART_LISTS){
+    const list=data[key];
+    if(!Array.isArray(list)||list.length<=rows)continue;
+    for(let start=0;start<list.length;start+=rows)messages.push({message:{id,part:{key,rows:list.slice(start,start+rows)}},transfer:[]});
+    parts[key]=list.length;result[key]=[];
+  }
+  if(!messages.length)return[{message:{id,result:data},transfer}];
+  messages.push({message:{id,result,parts},transfer:[...owned]});
   return messages;
 }
 

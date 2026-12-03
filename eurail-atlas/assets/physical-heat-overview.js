@@ -10,7 +10,7 @@
  * RailRenderer.setStaticLayer), beneath the sections, in the same frame as
  * them (docs/design/traffic-convergence.md, option A): there is no separate
  * overview canvas, worker or handoff any more. */
-import{FREQUENCY_COLORS}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{FREQUENCY_COLORS}from'./atlas-core.js?v=8af4db9c687b74df';
 import{rgb}from'./rail-gpu.js?v=2d741c97dcff71de';
 
 export const PHYSICAL_OVERVIEW_FORMAT='rail-atlas-physical-heat-overview-v1';
@@ -62,7 +62,10 @@ export function overviewIsExactFor({state,index,zoom,focused=false,error=false,f
   return bucket!==null&&!failed(bucket);
 }
 
-export function decodeOverview(input){
+// One decoder, written as a generator that yields every few thousand values: decodeOverview runs it to completion,
+// decodeOverviewSliced pauses at those points when its time slice is spent (TODO 16: a phone's first Traffic zoom).
+// Both return the same overview, value for value.
+function* overviewDecoder(input){
   const bytes=input instanceof Uint8Array?input:new Uint8Array(input),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(bytes.length<12||bytes[0]!==82||bytes[1]!==80||bytes[2]!==72||bytes[3]!==79||view.getUint32(4,true)!==1)invalid('header');
   const headLength=view.getUint32(8,true);if(12+headLength>bytes.length)invalid('header length');
@@ -70,17 +73,20 @@ export function decodeOverview(input){
   if(head?.format!==PHYSICAL_OVERVIEW_FORMAT||head.schemaVersion!==1||!Number.isInteger(head.bucket)||!Array.isArray(head.groups)||!Array.isArray(head.sources))invalid('metadata');
   const step=.25/2**head.bucket;let cursor=0,read=0;
   const next=()=>{let result=0,shift=0,byte;do{if(cursor>=body.length)invalid('stream');byte=body[cursor++];result+=(byte&127)*2**shift;shift+=7;}while(byte&128);read++;return result%2?-(result+1)/2:result/2;};
-  const groups=head.groups.map(row=>{
+  const groups=[];
+  for(const row of head.groups){
     if(!Array.isArray(row)||row.length!==7||row.some(n=>!Number.isSafeInteger(n)||n<0)||row[0]>=FREQUENCY_COLORS.length||row[1]>255||row[2]>255)invalid('group');
     const[band,w95,w100,priority,rank,lineCount,dotCount]=row,lines=new Float64Array(lineCount*4),dots=new Float64Array(dotCount*2);
     let x=0,y=0;
-    for(let i=0;i<lineCount;i++){x+=next();y+=next();const bx=x+next(),by=y+next();lines[i*4]=x*step;lines[i*4+1]=y*step;lines[i*4+2]=bx*step;lines[i*4+3]=by*step;}
-    x=0;y=0;for(let i=0;i<dotCount;i++){x+=next();y+=next();dots[i*2]=x*step;dots[i*2+1]=y*step;}
-    return{band,w95,w100,priority,rank,lines,dots};
-  });
+    for(let i=0;i<lineCount;i++){x+=next();y+=next();const bx=x+next(),by=y+next();lines[i*4]=x*step;lines[i*4+1]=y*step;lines[i*4+2]=bx*step;lines[i*4+3]=by*step;if((i&1023)===1023)yield;}
+    x=0;y=0;for(let i=0;i<dotCount;i++){x+=next();y+=next();dots[i*2]=x*step;dots[i*2+1]=y*step;if((i&2047)===2047)yield;}
+    groups.push({band,w95,w100,priority,rank,lines,dots});yield;
+  }
   if(cursor!==body.length||read!==head.values)invalid('stream length');
   return{bucket:head.bucket,pass:head.pass===true,sources:head.sources,dates:head.dates,visibleSections:head.visibleSections,groups};
 }
+export function decodeOverview(input){const steps=overviewDecoder(input);for(;;){const step=steps.next();if(step.done)return step.value;}}
+export async function decodeOverviewSliced(input,slicer){const steps=overviewDecoder(input);for(;;){const step=steps.next();if(step.done)return step.value;if(slicer.due())await slicer.pause();}}
 
 const colorStrings=new Map();
 function colorString(band){

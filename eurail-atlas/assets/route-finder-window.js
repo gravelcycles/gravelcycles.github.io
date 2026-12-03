@@ -9,7 +9,7 @@
 // date `date` (the delivery's countryOffsets, indexed by delivery date, not by
 // the day relative to a search). The offset is taken on the shared-clock date
 // of the time; the local date follows from the local minutes.
-import{maskConnections}from'./route-finder-engine.js?v=486174b43093ccf5';
+import{maskConnections}from'./route-finder-engine.js?v=8b8db225c3c7c9f1';
 
 // {date, minute}: the local delivery date and minute of the day of shared
 // minute m on the clock of date d at station s.

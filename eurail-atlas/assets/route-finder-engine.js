@@ -124,7 +124,7 @@ const canBoard=(week,C,c)=>(C.flags[c]&1)!==0;
 
 // A hop mask belongs to one connection set: a mask of another set (another
 // date, or rebuilt) is refused rather than misread.
-function checkedMask(C,usable){
+export function checkedMask(C,usable){
   if(!usable)return null;
   if(!(usable instanceof Uint8Array)||usable.length!==C.count)throw new Error('route_finder_mask_does_not_match');
   return usable;
@@ -262,7 +262,7 @@ export function earliest(week,C,query){
   return query.keepState?{journeys:results,state}:results;
 }
 
-function segment(week,C,trip,boardConn,alightConn,stayIn,offset=0){
+export function segment(week,C,trip,boardConn,alightConn,stayIn,offset=0){
   const f=C.tripProfile[trip],p=week.profilePattern[f],ps=week.patternStart[p];
   return{trip,day:C.tripDay[trip],index:C.tripIndex[trip],pattern:p,board:C.call[boardConn],alight:C.call[alightConn]+1,
     from:week.patternStation[ps+C.call[boardConn]],to:week.patternStation[ps+C.call[alightConn]+1],dep:C.dep[boardConn]+offset,arr:C.arr[alightConn]+offset,stayOnBoard:!!stayIn};
@@ -310,7 +310,7 @@ function rides(week,C,state,p,k,s,finalWalk=null){
 }
 
 // Times of the walks (from the rides beside them) and the journey's totals.
-function finish(groups){
+export function finish(groups){
   const flat=groups.flat();
   for(let n=0;n<flat.length;n++){const leg=flat[n];if(!leg.walk)continue;
     if(n>0){leg.dep=flat[n-1].arr;leg.arr=leg.dep+leg.minutes;}else{leg.arr=flat[1].dep;leg.dep=leg.arr-leg.minutes;}}
@@ -319,7 +319,7 @@ function finish(groups){
 }
 
 // The connection of trip t that departs from the station where hop cs arrives (the handoff).
-function firstCallAfter(C,t,cs){
+export function firstCallAfter(C,t,cs){
   // Connections are sorted by departure; scan forward from the handoff time.
   let lo=0,hi=C.count;while(lo<hi){const m=lo+hi>>1;if(C.dep[m]<C.arr[cs])lo=m+1;else hi=m;}
   for(let c=lo;c<C.count;c++)if(C.trip[c]===t&&C.from[c]===C.to[cs])return c;
@@ -474,15 +474,18 @@ export function tighten(week,C,query,result,latestDep=Infinity){
 // its answer), so a caller shows journeys as they come and a new search waits
 // for one half step at most; `pending` carries a search answer not yet
 // tightened from one call to the next (returned, and passed back unchanged).
-export function daySweep(week,C,query,from,until,max=Infinity,pending=null){
-  const journeys=[];let t=from,work=0;
+// limited (optional): {search(week, C, query), keep(refined)}: the search for
+// each departure (a daily limit: route-finder-daylimit.js) and whether a
+// refined journey may replace the one found (else the found one is kept).
+export function daySweep(week,C,query,from,until,max=Infinity,pending=null,limited=null){
+  const journeys=[];let t=from,work=0;const search=limited?limited.search:earliest;
   while(t<until&&work<max){
     if(!pending){
-      const r=earliest(week,C,{...query,depart:t,horizon:until-1-t,slack:query.slack??360});work++;
+      const r=search(week,C,{...query,depart:t,horizon:until-1-t,slack:query.slack??360});work++;
       if(!r.length){t=until;break;}
       pending=r[r.length-1];if(work>=max)break;
     }
-    const fastest=pending,tight=tighten(week,C,{...query,depart:fastest.dep},fastest,until-1);pending=null;work++;
+    const fastest=pending,refined=tighten(week,C,{...query,depart:fastest.dep},fastest,until-1),tight=!limited||limited.keep(refined)?refined:fastest;pending=null;work++;
     // A later departure inside the window with the same arrival replaces the earlier one.
     const last=journeys[journeys.length-1];
     if(last&&last.arr===tight.arr&&last.trains>=tight.trains)journeys.pop();

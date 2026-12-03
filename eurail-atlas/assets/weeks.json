@@ -1,7 +1,7 @@
 {
  "boundTo": {
   "layer": "rail",
-  "manifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795"
+  "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085"
  },
  "contractVersions": [
   1
@@ -324,12 +324,59 @@
      },
      "releaseId": "context-replacements-89971eb9676c8241a4",
      "visibility": "public"
+    },
+    {
+     "archive": {
+      "bases": [],
+      "bytes": 530638336,
+      "format": "euro-rail-week-archive/1",
+      "inventorySha256": "374c4f1f6936c20064b5e4e9ac69e62fb45210be09dcf7b7bdd8d9c48607a3a9",
+      "location": {
+       "baseUrl": "https://raw.githubusercontent.com/gravelcycles/eurail-rail-data-3/488688e0da695d3bc067e704e1eef5dd0c190d59/archives/rail/dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795/",
+       "commit": "488688e0da695d3bc067e704e1eef5dd0c190d59",
+       "host": "raw.githubusercontent.com",
+       "kind": "github-raw",
+       "path": "archives/rail/dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795/",
+       "repository": "gravelcycles/eurail-rail-data-3"
+      },
+      "manifest": {
+       "bytes": 1130398,
+       "name": "archive-manifest.json",
+       "sha256": "c834c5612afcc93a3d808aa50aa9ffebbe11a33fe91dbf393aaec915df693e1c"
+      },
+      "parts": 32
+     },
+     "bytes": 522560161,
+     "contractVersions": [
+      1
+     ],
+     "dates": {
+      "first": "2026-12-06",
+      "last": "2026-12-12"
+     },
+     "layer": "rail",
+     "manifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
+     "notKeptPublicly": [],
+     "objects": 4280,
+     "publishedFrom": {
+      "commit": "623064fe8067b8165e7a7f604696abf50a5751a9",
+      "prefix": "eurail-atlas",
+      "repository": "gravelcycles/gravelcycles.github.io",
+      "uiRevision": "fc2fd7fa0a62f5f4"
+     },
+     "releaseId": "context-replacements-3c178ebcbcd70b7201",
+     "visibility": "public"
     }
    ],
    "current": {
     "contractVersions": [
      1
     ],
+    "correction": {
+     "correctionRecordSha256": "bfd4c0ed752c1545297994cc04517cc9e0256ab41222b176e2c87d229e540ab7",
+     "correctsManifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
+     "product": "pass-policy"
+    },
     "dates": {
      "first": "2026-12-06",
      "last": "2026-12-12"
@@ -338,7 +385,7 @@
      "kind": "pages-tree",
      "path": "data/"
     },
-    "manifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
+    "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "releaseId": "context-replacements-3c178ebcbcd70b7201"
    }
   },

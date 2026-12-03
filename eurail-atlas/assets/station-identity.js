@@ -1,4 +1,4 @@
-import{normalize}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{normalize}from'./atlas-core.js?v=8af4db9c687b74df';
 import{latinSpellings}from'./transliterate.js?v=5357c340306338b6';
 
 // Canonical places are a display/lookup layer. Journey calls and rail geometry
@@ -29,7 +29,7 @@ export function stationBoardingAreas(station){
 }
 
 export class StationCatalog{
-  constructor(){this.sourceStations=new Map();this.canonicalStations=new Map();this.memberStations=new Map();this.displayPositions=new Map();this.originalPositions=new Map();}
+  constructor(){this.version=0;this.sourceStations=new Map();this.canonicalStations=new Map();this.memberStations=new Map();this.displayPositions=new Map();this.originalPositions=new Map();}
   restorePosition(row){
     const original=this.originalPositions.get(row);if(!original)return;
     row.lon=original.lon;row.lat=original.lat;
@@ -63,10 +63,17 @@ export class StationCatalog{
     // omitted by that smaller packet, including its canonical correspondence.
     // Keep selected/search objects alive when reviewed positions or late rows
     // arrive; the immutable packet's source point remains separately retained.
-    const row=this.sourceStations.get(station.id)||{};this.restorePosition(row);Object.assign(row,station);if(typeof station._name!=='string')row._name=normalize(row.name);delete row._search;this.sourceStations.set(row.id,row);this.sourcePosition(row);
+    this.version++;const row=this.sourceStations.get(station.id)||{};this.restorePosition(row);Object.assign(row,station);if(typeof station._name!=='string')row._name=normalize(row.name);delete row._search;this.sourceStations.set(row.id,row);this.sourcePosition(row);
     const canonical=this.canonicalStations.get(this.memberStations.get(row.id));if(canonical){this.restorePosition(canonical);this.canonicalPosition(canonical);}return row;
   }
-  addCanonical(station){const row=this.canonicalStations.get(station.id)||{};this.restorePosition(row);const previous=stationMemberIds(row);Object.assign(row,station);if(typeof station._name!=='string')row._name=normalize(row.name);delete row._search;this.canonicalStations.set(row.id,row);for(const id of previous)if(this.memberStations.get(id)===row.id)this.memberStations.delete(id);for(const id of stationMemberIds(row))this.memberStations.set(id,row.id);this.canonicalPosition(row);return row;}
+  addCanonical(station){this.version++;const row=this.canonicalStations.get(station.id)||{};this.restorePosition(row);const previous=stationMemberIds(row);Object.assign(row,station);if(typeof station._name!=='string')row._name=normalize(row.name);delete row._search;this.canonicalStations.set(row.id,row);for(const id of previous)if(this.memberStations.get(id)===row.id)this.memberStations.delete(id);for(const id of stationMemberIds(row))this.memberStations.set(id,row.id);this.canonicalPosition(row);return row;}
   resolve(id){const row=this.sourceStations.get(id);return this.canonicalStations.get(id)||this.canonicalStations.get(row?.canonicalId)||this.canonicalStations.get(this.memberStations.get(id))||row;}
   values(){return[...this.canonicalStations.values(),...[...this.sourceStations.values()].filter(row=>!this.canonicalStations.has(row.canonicalId)&&!this.canonicalStations.has(row.id))];}
+  // values(), built in time slices (TODO 16: the first detail load on a phone). The same rows in the same order; if a
+  // station arrives while it yields, the list is rebuilt at once, so the result always equals values() at return.
+  async valuesSliced(slicer){
+    const version=this.version,canonical=[...this.canonicalStations.values()],sources=[...this.sourceStations.values()],rest=[];
+    for(const row of sources){if(!this.canonicalStations.has(row.canonicalId)&&!this.canonicalStations.has(row.id))rest.push(row);if(slicer.due())await slicer.pause();}
+    return version===this.version?[...canonical,...rest]:this.values();
+  }
 }

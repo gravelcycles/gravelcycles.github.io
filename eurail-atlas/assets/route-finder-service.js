@@ -3,13 +3,15 @@
 // tests drive it directly with a file reader. Every answer says what was not
 // searched (held week, sources without times, replacement buses without
 // times) so the panel never presents a partial answer as complete.
-import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=486174b43093ccf5';
+import{decodeWeek,decodeDay,buildConnections,earliest,arriveBy,tighten,daySweep,reach,crossings,MAX_TRAINS}from'./route-finder-engine.js?v=8b8db225c3c7c9f1';
 import{latinSpellings}from'./transliterate.js?v=5357c340306338b6';
-import{fixedWindow,hopMask}from'./route-finder-window.js?v=1b0be592e7b39650';
+import{fixedWindow,hopMask}from'./route-finder-window.js?v=555c6cdbfffda57a';
 import{daylightWindow}from'./route-finder-sun.js?v=d66fb4335e9a5663';
-import{splitDays}from'./trip-days.js?v=61e8863009f37e09';
+import{splitDays,NIGHT_WAIT}from'./trip-days.js?v=61e8863009f37e09';
+import{earliestWithinDays}from'./route-finder-daylimit.js?v=a2e0c9fce6e8dbfd';
 
 export const KIND='route_finder_timetable';
+const INF_MINUTES=0x3fffffff;
 // Extra searches one query may add for travel hours and a daily limit (AR3 I7).
 export const SEARCH_BUDGET={searches:8,ms:8000};
 // Corridors (owner, 1 Dec 2026: "mestre -> bern doesn't figure out routes via
@@ -409,21 +411,35 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
       const open=await route({...q,travelWindow:null,maxDay:null});
       noJourney=open.journeys.length?{reason:'outside_travel_hours',withoutHours:open.journeys.length,firstWithoutHours:{depLocal:open.journeys[0].depLocal,arrLocal:open.journeys[0].arrLocal,trains:open.journeys[0].trains},
         arriveBy:!forward,lastSearchedDate:index.binding.dates[forward?last:back?d:Math.min(d+1,index.binding.dates.length-1)]}:(open.noJourney||noJourney);}
-    // The daily limit (AR3 I3): every journey shown has no day longer than it.
-    // Journeys over it are hidden; forward searches also try sub-windows of the
-    // limit's length inside the travel hours (early, middle, late), each an exact
-    // search whose journeys mostly meet the limit by construction, then checked.
+    // The daily limit (audit 2026-12, bug 3) is a search constraint: every
+    // journey shown has no day longer than it, and none that keeps it on the
+    // searched dates is missed. The plain search's journeys over the limit are
+    // counted (the panel says how many the limit hid); when there are any, the
+    // exact search (route-finder-daylimit.js: each day measured from its own
+    // first departure, nights by the rule of trip-days.js) runs on dates d and
+    // d + 1, carried on through d + 2 and d + 3 when those find nothing. Each
+    // journey is checked again with the panel's own day split; one that fails
+    // it is never shown (and counted in dailyLimit.mismatch). Arrive-by
+    // searches keep the check alone (dates d - 1 and d).
     if(q.maxDay&&journeys.length){
       const viaStops=viaStays(q),longest=j=>Math.max(...rawDays(j,d,win,viaStops).map(x=>x.minutes));
       const fits=j=>longest(j)<=q.maxDay,hidden=journeys.filter(j=>!fits(j));overLimit=hidden;
-      let kept=journeys.filter(fits);
-      // Inside a day-by-day plan (q._depth) the plan itself replaces the sub-windows.
-      if(hidden.length&&forward&&!q._depth){const seen=new Set(kept.map(rawKey));
-        for(const w of subWindows(win,q.maxDay)){if(!spend())break;
-          const found=await longSearch(query.maxChanges,undefined,false,w);
-          for(const j of found)if(fits(j)&&!seen.has(rawKey(j))){seen.add(rawKey(j));kept.push(j);}}
+      const kept=journeys.filter(fits);let mismatch=0;
+      if(hidden.length&&forward){
+        const within=(Cx,maxChanges)=>({...queryFor(Cx,maxChanges),maxDay:q.maxDay,stays:viaStops,nightFrom:nightThreshold(d,Cx,win)});
+        const exact=async maxChanges=>{
+          const first=earliestWithinDays(week,C,{...within(C,maxChanges),depart:q.depart,keepState:true});
+          if(first.journeys.length||d+2>=index.binding.dates.length||!spend())return first.journeys;
+          const C2=await connectionsFor(d+2);
+          return earliestWithinDays(week,C2,{...within(C2,maxChanges),depart:q.depart-2880,carry:{state:first.state,C,shift:2880}});};
+        const maxChanges=longer?longer.maxChanges:query.maxChanges;
+        let found=spend()?await exact(maxChanges):[];
+        // More trains only when the visitor set no limit on changes.
+        if(!found.length&&auto&&maxChanges<MAX_TRAINS-1&&spend())found=await exact(MAX_TRAINS-1);
+        const seen=new Set(kept.map(rawKey));
+        for(const j of found){if(!fits(j)){mismatch++;continue;}if(!seen.has(rawKey(j))){seen.add(rawKey(j));kept.push(j);}}
         kept.sort((a,b)=>a.arr-b.arr||a.trains-b.trains);}
-      dailyLimit={limit:q.maxDay,hidden:hidden.length,shortestHiddenLongestDay:hidden.length?Math.min(...hidden.map(longest)):null};
+      dailyLimit={limit:q.maxDay,hidden:hidden.length,shortestHiddenLongestDay:hidden.length?Math.min(...hidden.map(longest)):null,...(mismatch?{mismatch}:{})};
       journeys=kept;}
     // Corridors: the fastest journey over each other border crossing (owner,
     // 1 Dec 2026), each found by the same exact search with the crossings
@@ -566,13 +582,18 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
     // q.avoid (with q.corridors): the day of one corridor, the others left out.
     const avoid=await avoidUsable(C,q,q.avoid,win);if(avoid)query.usable=avoid;
     const at=JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,q.corridors||null,q.avoid||null,from,until]);
-    const part=daySweep(week,C,query,from,until,max,sweepPending&&sweepPending.at===at?sweepPending.pending:null);
+    // A daily limit: each departure's journey comes from the exact search
+    // (route-finder-daylimit.js), and a refined one is kept only if it still
+    // keeps the limit (refining can move a day's start).
+    const viaStops=viaStays(q),fit=j=>!q.maxDay||Math.max(...rawDays(j,q.date,win,viaStops).map(x=>x.minutes))<=q.maxDay;
+    const limited=q.maxDay&&(q.arriveBy===undefined||q.arriveBy===null)?{search:(week,C,x)=>earliestWithinDays(week,C,{...x,maxDay:q.maxDay,stays:viaStops,nightFrom:nightThreshold(q.date,C,win)}),keep:fit}:null;
+    const part=daySweep(week,C,query,from,until,max,sweepPending&&sweepPending.at===at?sweepPending.pending:null,limited);
     sweepPending=part.pending?{at:JSON.stringify([q.date,q.from,q.to,q.via||[],q.direct,q.maxChanges,q.minChange,q.filters||{},q.travelWindow||null,q.maxDay||null,q.corridors||null,q.avoid||null,part.next,until]),pending:part.pending}:null;
     // The daily limit applies to swept journeys too (hidden, and counted).
-    const viaStops=viaStays(q),fit=q.maxDay?part.journeys.filter(j=>Math.max(...rawDays(j,q.date,win,viaStops).map(x=>x.minutes))<=q.maxDay):part.journeys;
-    const described=await Promise.all(fit.map(j=>describe(avoid?{...j,avoid:q.avoid}:j,q.date)));await attachDays(described,q.date,win,viaStops);
+    const fitting=q.maxDay?part.journeys.filter(fit):part.journeys;
+    const described=await Promise.all(fitting.map(j=>describe(avoid?{...j,avoid:q.avoid}:j,q.date)));await attachDays(described,q.date,win,viaStops);
     await tagCorridors(described,q.corridors);
-    return{journeys:described,hiddenByDailyLimit:part.journeys.length-fit.length,next:part.next,done:part.next>=until&&!part.pending};
+    return{journeys:described,hiddenByDailyLimit:part.journeys.length-fitting.length,next:part.next,done:part.next>=until&&!part.pending};
   }
   // Every call of a described leg, boarding to alighting (owner, 27 Nov:
   // "intermediate stops for each leg"): station, local arrival and departure,
@@ -658,15 +679,23 @@ export function createService({fetchBytes,gunzip,onTotal,sha256}){
   const rawKey=j=>j.dep+'|'+j.arr+'|'+j.legs.flat().map(l=>l.walk?'w':l.day+':'+l.index).join(',');
   // Stays at the visitor's vias (station -> minutes), left out of daily travel time.
   const viaStays=q=>{const m=new Map();for(const v of q.via||[])if(v.stopover>0)for(const s of v.stations||[])m.set(s,Math.max(m.get(s)||0,v.stopover));return m;};
-  // Sub-windows of length H inside a window (or, with no window, inside
-  // 05:00-23:00, for candidates only): early, middle and late. Each has the
-  // base window's id plus its own, so its masks are cached apart.
-  function subWindows(win,H){
-    const base=win||{id:'day',start:()=>300,end:()=>1380},out=[];
-    for(const kind of['early','middle','late']){
-      const lo=(s,x)=>{const a=base.start(s,x),b=base.end(s,x);if(a>b)return a;return kind==='early'?a:kind==='late'?Math.max(a,b-H):Math.max(a,Math.round((a+b-H)/2));};
-      out.push({id:base.id+':'+kind+':'+H,start:lo,end:(s,x)=>{const a=base.start(s,x),b=base.end(s,x);return a>b?b:Math.min(b,lo(s,x)+H);},slack:base.slack??H});}
-    return out;
+  // The night rule of trip-days.js splitDays() as a threshold, for the daily
+  // limit search (route-finder-daylimit.js): for a passenger at station s from
+  // minute a (on the clock of connection set C, date C.d; search date d), the
+  // earliest departure from s that follows a night. With travel hours: the
+  // first window end at or after the arrival has passed (the window closed
+  // during the wait). Without: a wait of NIGHT_WAIT or more across local
+  // midnight. Weeks with a clock change have no finder, so the station's
+  // offset is the same at both ends of the wait.
+  function nightThreshold(d,C,win){
+    const shift=(C.d-d)*1440,byDate=new Map();
+    // Station offsets per delivery date, as local() reads them, computed once per date.
+    const offsets=date=>{let o=byDate.get(date);if(!o){o=new Int32Array(week.N);for(let s=0;s<week.N;s++)o[s]=offsetOf(s,date);byDate.set(date,o);}return o;};
+    return(s,a)=>{const A=a+shift,off=offsets(d+Math.floor(A/1440))[s],L=A+off;let b;
+      if(win){b=INF_MINUTES;for(let k=Math.floor(L/1440)-1;k<=Math.floor(L/1440)+2;k++){const end=win.end(s,d+k);if(end===null||end===undefined)continue;const t=k*1440+end;if(t>=L&&t+1<b)b=t+1;}
+        if(b>=INF_MINUTES)return INF_MINUTES;}
+      else b=Math.max(L+NIGHT_WAIT,(Math.floor(L/1440)+1)*1440);
+      return b-off-shift;};
   }
   // Travel days on described journeys: the legs of each day (first and last
   // index), its travel time, and the night after it: the station where the

@@ -1,5 +1,5 @@
-import{normalize,validMapLocation}from'./atlas-core.js?v=f4fb0a853b0cc052';
-import{countryMatches}from'./explorer-core.js?v=cd706b51820dd3f0';
+import{normalize,validMapLocation}from'./atlas-core.js?v=8af4db9c687b74df';
+import{countryMatches}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 import{latinSpellings}from'./transliterate.js?v=5357c340306338b6';
 
 const searchIndex=new WeakMap();

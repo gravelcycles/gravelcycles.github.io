@@ -54,6 +54,26 @@ export function describeTraffic({active,error,overviewVisible,documentReady,tile
   return null;
 }
 
+// The map is empty by design, not by a fault (owner, 27 November: "the lines disappear and i have no ui indication
+// as to what's happening"). Once everything for the view has loaded and nothing is drawn, the footer names why:
+// the minimum-frequency filter, other filters that narrow the services, or no recorded line here at all.
+//   unit      'connections' or 'railway sections'
+//   minimum   the active "at least N / day" threshold (0 when off)
+//   filters   labels of the other active filters that narrow what is drawn (day, pass, fees, sources …)
+// Returns {text, title} for the footer, or null when lines are drawn or the view is still loading.
+export function describeEmptyView({visible,ready,unit='connections',minimum=0,filters=[],failed=false}){
+  if(visible>0)return null;
+  // A failed load is said as a failure, never as an endless "Loading…" nor as an empty network (#829, F0 2 Dec).
+  if(failed)return{text:`No ${unit} drawn · the complete network could not load · pan or zoom to retry`,
+    title:`The ${unit} for this map could not be downloaded, so this view is not known to be empty. Pan or zoom to retry; check the connection if it keeps failing.`};
+  if(!ready)return null;
+  if(minimum>0)return{text:`No ${unit} with at least ${minimum} / day in this view · lower the minimum in Filters`,
+    title:`The Filters minimum hides ${unit} with fewer than ${minimum} services a day. Lower it, or zoom out, to see more.`};
+  if(filters.length)return{text:`No ${unit} match the filters in this view · ${filters.join(' · ')}`,
+    title:`Active filters hide every ${unit.replace(/s$/,'')} here: ${filters.join(', ')}. Clear one in Filters, or zoom out.`};
+  return{text:`No recorded ${unit} in this view · zoom out or move the map`,title:`No ${unit} in the selected timetable data cross this part of the map. Coverage varies; this does not establish that no services operate here.`};
+}
+
 // Hubs: the city index, then the connection parts for the chosen city limit.
 export function describeHubs({active,loading,error,done=0,total=null}){
   if(!active)return null;

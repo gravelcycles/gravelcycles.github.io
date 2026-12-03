@@ -1,5 +1,5 @@
-import{escapeHTML as esc,formatNumber as fmt,selectedDays,dateLabel,effectivePass,worldPoint,validMapLocation}from'./atlas-core.js?v=f4fb0a853b0cc052';
-import{sectionCount,sectionDaily,sectionSourceBreakdown,sectionCohortBreakdown,sectionDateCoverage}from'./physical-heat.js?v=f4fb0a853b0cc052';
+import{escapeHTML as esc,formatNumber as fmt,selectedDays,dateLabel,effectivePass,worldPoint,validMapLocation}from'./atlas-core.js?v=8af4db9c687b74df';
+import{sectionCount,sectionDaily,sectionSourceBreakdown,sectionCohortBreakdown,sectionDateCoverage}from'./physical-heat.js?v=8af4db9c687b74df';
 import{edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{trafficDuplicateNote}from'./rail-duplicates.js?v=aa4926a6f24093f0';
 

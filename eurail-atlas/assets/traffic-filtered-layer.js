@@ -7,7 +7,7 @@
  * segments are de-duplicated per style group. Only the groups are kept: the
  * result has the size of an overview packet, not of the section objects, and
  * it is a static layer in the renderer's format (RailRenderer.setStaticLayer). */
-import{renderWorld}from'./rail-lod.js?v=4a24ceddb0e6055d';
+import{renderWorld}from'./rail-lod.js?v=b649573e6cbe7052';
 
 // An open-addressing set of integer pairs (each below 2^40), in typed arrays:
 // a string key per segment would cost several times the memory on a phone.

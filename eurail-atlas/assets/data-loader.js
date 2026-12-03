@@ -11,11 +11,11 @@ export function relayRailDegraded(detail){
   relayedLite??=detail;
   try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch{}
 }
-import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=b79354cfdf1eaebf';
+import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=8afe23fa53e4b313';
 import{decodeJSONBytes}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{queryStationPanelJourneys}from'./station-panel.js?v=eff5329a887c867d';
 import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=6fb8cdb72e48d964';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=0a81f8bbb3c43235';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=e6a250bc30e9e090';
 import{applyRemoteMeter}from'./net-meter.js?v=bc343f345420ac87';
 
 function aborted(){return new DOMException('Data request cancelled','AbortError');}
@@ -36,7 +36,7 @@ export function createPageHydrator(load,process){
 export class AtlasDataLoader{
   constructor({workerFactory}={}){
     this.workerFactory=workerFactory||(()=>{
-      const url=new URL(uiAssetURL('./data-worker.js?v=b79354cfdf1eaebf',import.meta.url));
+      const url=new URL(uiAssetURL('./data-worker.js?v=8afe23fa53e4b313',import.meta.url));
       return new Worker(url,{type:'module',name:'rail-atlas-data'});
     });
     this.pending=new Map();this.sequence=0;this.loaderId=++loaderSequence;this.started=false;this.worker=null;

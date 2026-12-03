@@ -1,9 +1,10 @@
-import{validMapLocation,isItaly,worldPoint,stationDisplayMode}from'./atlas-core.js?v=f4fb0a853b0cc052';
-import{stationMemberIds,stationSourceSelected}from'./station-identity.js?v=949d440e203adc5b';
+import{validMapLocation,isItaly,worldPoint,stationDisplayMode}from'./atlas-core.js?v=8af4db9c687b74df';
+import{stationMemberIds,stationSourceSelected}from'./station-identity.js?v=850f89bd273fed61';
 import{stationInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
-import{countryMatches}from'./explorer-core.js?v=cd706b51820dd3f0';
+import{countryMatches}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 
 export const STATION_ZOOM=9;
+export const STATION_CANVAS_WARM_LEVELS=1;
 function viewportSize(viewport){return{width:Number(viewport?.width??viewport?.x)||0,height:Number(viewport?.height??viewport?.y)||0};}
 export function stationZoomForViewport(viewport){
   const{width,height}=viewportSize(viewport),area=width*height;
@@ -34,6 +35,25 @@ export function visibleStations(stations,bounds,state,zoom,selected=null,viewpor
   if(stationInScope(selected,state)&&validMapLocation(selected.lon,selected.lat)&&!rows.some(s=>s.id===selected.id))rows.push(selected);
   return rows.sort((a,b)=>Number(a.id===selected?.id)-Number(b.id===selected?.id)||(a.weekly||0)-(b.weekly||0)||a.id.localeCompare(b.id));
 }
+const byLongitude=(a,b)=>a.lon-b.lon;
+// The stations with a valid location in stable longitude order, built in time slices (TODO 16): runs sorted with the
+// same comparator, then merged taking the earlier run on ties, which is exactly the stable sort candidates() makes.
+export async function longitudeIndexSliced(stations,slicer,run=2048){
+  const rows=[];for(const s of stations){if(validMapLocation(s.lon,s.lat))rows.push(s);if(slicer.due())await slicer.pause();}
+  let runs=[];for(let i=0;i<rows.length;i+=run){runs.push(rows.slice(i,i+run).sort(byLongitude));if(slicer.due())await slicer.pause();}
+  while(runs.length>1){
+    const next=[];
+    for(let r=0;r<runs.length;r+=2){
+      const a=runs[r],b=runs[r+1];if(!b){next.push(a);continue;}
+      const out=new Array(a.length+b.length);let i=0,j=0,k=0;
+      while(i<a.length&&j<b.length){out[k++]=byLongitude(a[i],b[j])<=0?a[i++]:b[j++];if((k&1023)===0&&slicer.due())await slicer.pause();}
+      while(i<a.length)out[k++]=a[i++];while(j<b.length)out[k++]=b[j++];next.push(out);
+    }
+    runs=next;
+  }
+  return runs[0]||[];
+}
+
 export class StationMarkers{
   constructor(map,{getStations,getState,getSelected,getFocus=()=>null,getFocusEndpoints=()=>null,onPick}){
     this.map=map;this.getStations=getStations;this.getState=getState;this.getSelected=getSelected;this.getFocus=getFocus;this.getFocusEndpoints=getFocusEndpoints;this.onPick=onPick;this.key='';
@@ -44,6 +64,15 @@ export class StationMarkers{
     const pane=map.createPane('stationNodes',map.getContainer());pane.style.zIndex=490;pane.style.pointerEvents='none';
     const sync=()=>{pane.style.transform=map.getPane('mapPane').style.transform;};map.on('move zoomanim zoomend resize',sync);sync();
     this.renderer=L.canvas({pane:'stationNodes',tolerance:5,padding:.15});this.layer=L.layerGroup().addTo(map);
+    // Leaflet creates this canvas when the first stop is drawn, and its set-up (a context at the device pixel ratio)
+    // was one 70-160 ms task on a phone's first zoom past station level (TODO 16). Create the empty canvas while the
+    // page is idle once the map is within STATION_CANVAS_WARM_LEVELS of station level, or on the first zoom gesture;
+    // a visit that never zooms never allocates it (about 9 MB on a phone, F0 2 Dec: phone memory crashed Traffic on
+    // iOS before). Nothing is drawn on it until stops are, as before.
+    const warm=()=>{if(this.map&&!map.hasLayer(this.renderer))map.addLayer(this.renderer);};
+    const start=()=>{map.off('zoomend',approach);map.off('zoomstart',start);if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:5000});else setTimeout(warm,2000);};
+    const approach=()=>{if(map.getZoom()>=stationZoomForViewport(map.getSize())-STATION_CANVAS_WARM_LEVELS)start();};
+    map.on('zoomend',approach);map.on('zoomstart',start);approach();
     // A transparent Canvas still intercepts DOM events across its entire
     // rectangle. Keep it out of DOM hit testing and forward only actual stop
     // hits into Leaflet's existing Canvas event dispatcher. This also covers
@@ -96,11 +125,18 @@ export class StationMarkers{
     container.addEventListener('mousemove',move,true);container.addEventListener('mouseleave',leave,true);
     map.on('unload',()=>{for(const type of['click','dblclick','contextmenu'])container.removeEventListener(type,click,true);for(const type of['pointerdown','pointerup','pointercancel'])container.removeEventListener(type,pointer,true);for(const type of['touchstart','touchend','touchcancel'])container.removeEventListener(type,touch,true);container.removeEventListener('mousemove',move,true);container.removeEventListener('mouseleave',leave,true);});
   }
+  // Builds candidates()'s longitude index ahead, in time slices; adopted only if the station list is still the one
+  // it was built from (otherwise candidates() rebuilds it at once, as before).
+  async prepare(slicer){
+    const stations=this.getStations(),count=stations.length;if(this.stationReference===stations&&this.stationCount===count)return;
+    const index=await longitudeIndexSliced(stations,slicer);
+    if(this.getStations()===stations&&stations.length===count){this.stationReference=stations;this.stationCount=stations.length;this.longitudeStations=index;}
+  }
   candidates(bounds){
     const stations=this.getStations();
     if(this.stationReference!==stations||this.stationCount!==stations.length){
       this.stationReference=stations;this.stationCount=stations.length;
-      this.longitudeStations=stations.filter(s=>validMapLocation(s.lon,s.lat)).sort((a,b)=>a.lon-b.lon);
+      this.longitudeStations=stations.filter(s=>validMapLocation(s.lon,s.lat)).sort(byLongitude);
     }
     const rows=this.longitudeStations,west=bounds.getWest(),east=bounds.getEast(),south=bounds.getSouth(),north=bounds.getNorth();
     let low=0,high=rows.length;while(low<high){const mid=(low+high)>>>1;if(rows[mid].lon<west)low=mid+1;else high=mid;}

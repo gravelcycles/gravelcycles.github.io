@@ -1,4 +1,4 @@
-import{escapeHTML as esc}from'./atlas-core.js?v=f4fb0a853b0cc052';
+import{escapeHTML as esc}from'./atlas-core.js?v=8af4db9c687b74df';
 import{uiAssetURLIfPresent}from'./ui-assets.js?v=0df7139e1d582466';
 
 // Explains withheld clock times for a source whose reviewed publication scope

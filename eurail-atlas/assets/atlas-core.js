@@ -1,4 +1,4 @@
-import{isPhysicalSection,sectionCount}from'./physical-heat.js?v=f4fb0a853b0cc052';
+import{isPhysicalSection,sectionCount}from'./physical-heat.js?v=8af4db9c687b74df';
 import{edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{continuationMetrics}from'./through-continuations.js?v=41eac11a0eaff5fb';
 import{readTrip,writeTrip}from'./trip-state.js?v=12f1e5057eef8ba3';
@@ -296,3 +296,10 @@ export const NO_LICENCE_STATED_TEXT='No licence stated by the publisher. Shown w
 // A source whose publisher states no licence: {kind:'no_licence_stated'}, or the older
 // {class:'SILENT',...} form. The viewer shows only its own fixed text, never text from the data.
 export function noLicenceNotice(notice){if(!notice||typeof notice!=='object'||Array.isArray(notice))return null;return notice.kind==='no_licence_stated'||notice.class==='SILENT'?NO_LICENCE_STATED_TEXT:null;}
+// A delivery with exactly one source (the private edition) names it once, in the
+// header and About, instead of on every item; multi-source deliveries keep the
+// per-item source line unchanged.
+export function singleSource(sources){return Array.isArray(sources)&&sources.length===1?sources[0]:null;}
+export function itemSourceLabel(sources,name){return singleSource(sources)?'':name;}
+// One source: its name, shown once in the header tag (wide screens) and in the map credits (every width).
+export function singleSourceCredit(sources){const only=singleSource(sources);return only?String(only.name||only.publisher||only.id||''):'';}

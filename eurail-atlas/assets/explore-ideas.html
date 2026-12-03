@@ -156,10 +156,10 @@ td .m{color:var(--muted)}
 <header class="top">
   <div class="eyebrow">Explore the data</div>
   <h1>Ideas lab</h1>
-  <p class="lede">Twelve more ways into the same week of timetables, each with a working figure and a first look at what the numbers say. Station, city and train views use Wednesday 4 November 2026.</p>
+  <p class="lede">Twelve more ways into the same week of timetables, each with a working figure and a first look at what the numbers say. Station, city and train views use <span id="f-day-lede">the week's Wednesday</span>.</p>
   <div class="x-error" id="ideasError" role="alert" hidden><strong>The ideas data could not be loaded.</strong> Check your connection and reload the page.</div>
   <div class="facts">
-    <span><b id="f-runs"></b> timed runs</span><span><b id="f-trips"></b> trains on Wednesday</span><span><b id="f-conn"></b> stop-to-stop connections</span><span>service week <b>1–7 November 2026</b></span><span>single-day views use <b>Wednesday 4 November</b></span>
+    <span><b id="f-runs"></b> timed train schedules</span><span><b id="f-week-trains"></b> trains in the week</span><span><b id="f-trips"></b> trains on Wednesday</span><span><b id="f-conn"></b> stop-to-stop connections</span><span>service week <b id="f-week"></b></span><span>single-day views use <b id="f-day"></b></span>
   </div>
 </header>
 <nav class="toc" aria-label="Ideas">
@@ -180,7 +180,7 @@ td .m{color:var(--muted)}
     <p class="count" id="sc-reach"></p>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>München Hbf is a pure terminus in this data: every one of its 1,186 Wednesday calls starts or ends there. Köln Hbf (86%) and København H (89%) are almost all through traffic.</li>
       <li>Genève is the most international big station: 57% of its calls are on trains that also run in France, almost all of them Léman Express.</li>
       <li>București Nord never closes: its longest quiet spell is 27 minutes. Lyon Part-Dieu and Barcelona Sants are silent for about five hours.</li>
@@ -202,7 +202,7 @@ td .m{color:var(--muted)}
     <div class="legend" id="lt-legend"></div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Bratislava to Vienna and Rotterdam to Amsterdam both still work after midnight: the last useful trains leave at 00:03 and 00:11.</li>
       <li>From Barcelona, the last train that gets you to Madrid the same night leaves at 20:00. From Copenhagen to Stockholm it is 18:30.</li>
       <li>To be home in Paris by 01:00 you must leave Brussels by 21:16 and London by 20:01 London time.</li>
@@ -224,7 +224,7 @@ td .m{color:var(--muted)}
     <div class="legend" id="dt-legend"></div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>London and Lyon, 737 km apart, are a day trip from each other: four to four and a half hours on the ground either way, changing in Lille or Paris.</li>
       <li>Paris has the widest day-trip range: 3,919 stations at least 300 km away still give you four hours, as far as Irun on the Spanish border (695 km).</li>
       <li>Madrid reaches only 593 stations this way, but 417 of them are 300 km or more away. High-speed lines make it all or nothing.</li>
@@ -252,7 +252,7 @@ td .m{color:var(--muted)}
     </div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>The most timed stations are small and mid-sized junctions, not big hubs. Gera Süd, Turnov, Česká Lípa and Aulendorf give a quick change about three times as often as chance.</li>
       <li>Big stations score about 1.0. Zürich HB is 0.96: with so many trains in every direction, a quick connection does not need planning.</li>
       <li>By country, the median Dutch station scores 1.4 and the median Slovak, Swiss and Czech station about 1.2. Britain (0.93), France (0.94) and Spain (0.95) are below chance.</li>
@@ -272,7 +272,7 @@ td .m{color:var(--muted)}
   </div>
   <div class="fig"><h3 class="sub">Longest overnight runs</h3><div class="scroll"><table id="sl-table"></table></div></div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>180 distinct overnight trains, 130 to 146 on any one night. Saturday is the quietest night.</li>
       <li>Italy's Intercity Notte owns the long end: Lecce to Turin is 1,074 km in a straight line from first boarding to last stop.</li>
       <li>Paris Austerlitz and Roma Termini are the busiest evening departure points, with seven overnight trains each, ahead of București Nord (6).</li>
@@ -293,7 +293,7 @@ td .m{color:var(--muted)}
     <div class="legend" id="ct-legend"></div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Salzburg Hbf leads with 11 countries, from the Netherlands and Belgium to Croatia and Hungary.</li>
       <li>Wien Hbf, Bruxelles-Midi and Dresden Hbf follow with 10 each. Dresden's reach comes from trains between Scandinavia, Prague and Budapest.</li>
       <li id="ct-f3"></li>
@@ -312,7 +312,7 @@ td .m{color:var(--muted)}
     <p class="note">Wednesday timed runs. Average speed is straight-line distance over scheduled time between stops inside the country. Stop spacing is the median hop. Trip length is the median straight-line run of trains based in the country. Late and early is the share of departures between 22:00 and 06:00. Cross-border is the share of departures on trains that also call abroad. Clock-face is the share of departures in frequent groups whose minutes past the hour repeat. Denmark and Hungary are left out because only part of their clock data is public.</p>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Switzerland is the most regular network (90% clock-face) and among the slowest (52 km/h). France and Sweden are fastest at about 80 km/h.</li>
       <li>Luxembourg is the only country where most departures (54%) are on trains that also run abroad.</li>
       <li>Romania is the slowest (49 km/h) and has no clock-face pattern at all.</li>
@@ -330,7 +330,7 @@ td .m{color:var(--muted)}
     <div class="legend"><span><i class="sw" style="background:var(--s4);border-radius:50%"></i>4 hours</span><span><i class="sw" style="background:var(--s2);border-radius:50%"></i>8 hours</span><span><i class="sw" style="background:var(--accent);border-radius:50%"></i>12 hours</span><span><span class="hov">Hover</span><span class="tap">Tap</span> a dot for the station</span></div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Lyon reaches farthest in 12 hours: 1,314 km, to the west of Scotland via Paris and London. Amsterdam is next with 1,253 km, to the Barcelona suburbs.</li>
       <li>London goes 1,037 km in 8 hours, to the Toulon coast via Paris. Eight hours from Vienna reaches only 617 km.</li>
       <li>Bucharest gets 380 km in 12 hours. Its trains average under 50 km/h, and Hungary's domestic times are missing.</li>
@@ -365,7 +365,7 @@ td .m{color:var(--muted)}
     </div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Frankfurt lies on 19% of all fastest hub-to-hub routes, more than any other city, but riders change there on only half of them.</li>
       <li>London (19%) and Paris (15%) are pure change points: every route through them changes trains, because the lines meet at separate terminals.</li>
       <li>Paris pulls 54% of fastest routes between other French hub cities. Berlin pulls under 6% of German ones, London 5% of British ones.</li>
@@ -386,7 +386,7 @@ td .m{color:var(--muted)}
     <div class="scroll"><table id="bi-table"></table></div>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>The Frecciarossa from Turin to Reggio Calabria covers 1,244 km in 11 h 35 and touches 240 km/h, yet spends 83 minutes standing at its 21 intermediate stops.</li>
       <li>The Bernina Express averages 26 km/h over 120 km. The Podhalanin from Zakopane to Świnoujście stands for two hours in total across 41 stops.</li>
       <li>LNER's London to Edinburgh run waits five minutes in total. The Eurostar to Amsterdam waits fourteen.</li>
@@ -401,10 +401,10 @@ td .m{color:var(--muted)}
   <p>Scheduled trains on each day of the week as a share of the Tuesday–Thursday average, plus the share of train patterns that run every day.</p>
   <div class="fig">
     <div class="scroll"><div class="week" id="wk-grid"></div></div>
-    <p class="note">All journeys including countries without clock times. Sunday 1 November was All Saints' Day in much of Europe. Patterns in Britain and Hungary are filed per day of the week, so their every-day share reads near zero.</p>
+    <p class="note">All journeys including countries without clock times.<span data-written-for="2026-11-01"> Sunday 1 November was All Saints' Day in much of Europe.</span> Patterns in Britain and Hungary are filed per day of the week, so their every-day share reads near zero.</p>
   </div>
   <div class="two">
-    <div><h3>First findings</h3><ul>
+    <div data-written-for="2026-11-01"><h3>First findings, week of 1–7 November 2026</h3><ul>
       <li>Ireland, Slovenia and Croatia run less than half their midweek service on the Sunday holiday. Bulgaria, Lithuania and Romania barely change.</li>
       <li>Romania runs fewer trains on Thursday and Friday (91%) than on Sunday (103%), which points to a calendar change in the feed that week.</li>
       <li>Hungary shows almost no trains on Sunday and Estonia shows 29% more than midweek. Both are worth checking at source before shipping.</li>
@@ -432,10 +432,19 @@ td .m{color:var(--muted)}
 </div>
 <div id="tip" hidden></div>
 
-<script id="atlasUiAssets" type="application/json">{"files":{"assets/LEAFLET-LICENSE.txt":"53e8dc25862014e4","assets/about-guide.js":"0cf590e79d42e41a","assets/app.css":"992e357b8446563f","assets/app.js":"14cdf7fdda1496d4","assets/atlas-core.js":"f4fb0a853b0cc052","assets/border-links.js":"c37bcc929747e36e","assets/border-links.json":"33f1792babe1a789","assets/bounded-caches.js":"0ac2bbdcaa254538","assets/bus-aggregate.js":"e957acb4e6386b9a","assets/bus-app.js":"a9085f32a752cb5a","assets/bus-canvas.js":"ba6e921a0ae908b4","assets/bus-core.js":"f8ee7ad568982a08","assets/bus-data-client.js":"fb2c72da39a1647b","assets/bus-data-worker.js":"15bc1f55b9fc527a","assets/bus-delivery.js":"8d3a72cd22288fc3","assets/bus-detail-packs.js":"fc36968d036f1582","assets/bus-duplicates.js":"230bcb703211b01d","assets/bus-focus.js":"a9e35809af94c85f","assets/bus-geography.js":"f1da2f5bd8716678","assets/bus-geometry.js":"2643b713a803ea2b","assets/bus-layer.css":"41557049168dc31e","assets/bus-layer.js":"6a1e7bf064b3d9e5","assets/bus-network.js":"bbaa15e28d980cce","assets/bus-overview.js":"a55fd0a7c2c94902","assets/bus-page.css":"e1e3cbae20ae5540","assets/bus-search.js":"86552a8597a80401","assets/bus-spatial-routing.js":"6887dad5fdea7c7a","assets/canvas-budget.js":"4651c3870ca78129","assets/city-areas.js":"f7eb4e0faa8758ee","assets/city-hubs-loader.js":"a7fadd336a6a6848","assets/clock-coverage.js":"a101445c4f67abda","assets/clock-notice.js":"d1704aa3f4409f90","assets/clock-notices.json":"2ae7cafea4b3b70a","assets/context-panels.css":"470b28e80bb25da3","assets/context-scope.js":"dc04c8778f7aa72e","assets/countries.geojson":"6866c877d39cba9c","assets/coverage-panel.js":"c7ec107dd9a05368","assets/data-codec.js":"190f1ebfe7c130e8","assets/data-loader.js":"8c156cda1c207cfe","assets/data-worker.js":"b79354cfdf1eaebf","assets/detail-loading.js":"3e375e5d17bc704e","assets/display-codec.js":"6d30a6744cd1b551","assets/explore-app.js":"fc45678f54c5bbb3","assets/explore-city.js":"aedcb5615db81601","assets/explore-data.js":"396d3ad16073d4d2","assets/explore-labels.js":"d57cc5a4912e8ea8","assets/explore-more.js":"75a0efc11e407c00","assets/explore-motion.js":"5f1f2e2533893157","assets/explore-reach.js":"d99fbcff907387da","assets/explore-scan.js":"520bc5817c719c45","assets/explore-speed.js":"c0b5502716829cdd","assets/explore-sun.js":"de5449da152bf291","assets/explore-ui.js":"130745e056564dd0","assets/explore.css":"b97d9709b8a22182","assets/explorer-core.js":"cd706b51820dd3f0","assets/frame-padding.js":"6a488201ceec4256","assets/frequency-filter.css":"cafe5027da53fb9f","assets/frequency-filter.js":"8a298992b716081a","assets/gunzip.js":"6a4f1fbbd4c7023a","assets/hub-stations.js":"da1d533713e6eda4","assets/infrastructure-context.js":"636fea2dd7fd03c4","assets/leaflet.css":"a783710282418482","assets/leaflet.js":"db49d009c841f5ca","assets/line-information.js":"ea06f93301a8ed06","assets/lite-notice.js":"b6478ebc9c1d9beb","assets/load-status.js":"2e6e17a72b7efda6","assets/logical-common-od.js":"f5066b7b1719c391","assets/manifest-parts.js":"757b70a5a2ccb669","assets/map-renderer.js":"bff5c69d88303377","assets/mobile-sheets.js":"798431a8be11532c","assets/mobile-ui.css":"e17234c908a1d14f","assets/native-public-numbers.js":"14d15b0f7fa61736","assets/net-meter.js":"bc343f345420ac87","assets/network-view.js":"1864f106e15edfad","assets/operating-transfers.js":"5f62dd6bdb96b426","assets/pass-policies.js":"4516ff38ccfcd426","assets/physical-count-cache.js":"be89edb0a481a945","assets/physical-heat-display.js":"0a81f8bbb3c43235","assets/physical-heat-inspector.js":"e507be07014b630a","assets/physical-heat-overview.js":"a3397f456fa06352","assets/physical-heat.js":"f4fb0a853b0cc052","assets/physical-transfer.js":"6fb8cdb72e48d964","assets/polish.css":"227d4a0a483ec13b","assets/project-scope.js":"8c7b2615d6ad6c45","assets/rail-city-areas.json.gz":"8bca2b847f37463b","assets/rail-duplicates.js":"aa4926a6f24093f0","assets/rail-duplicates.json":"ee0a40a6cb4f7a7e","assets/rail-gpu.js":"2d741c97dcff71de","assets/rail-lod.js":"4a24ceddb0e6055d","assets/rail-picking.js":"4b0ea549ca780ef1","assets/rail-primitives.js":"8fbbf728587adb0a","assets/rail-r2.js":"85b95aca53f89a9d","assets/raster-bitmap-cache.js":"710ff48655516023","assets/raster-client.js":"b692c1f47602db66","assets/raster-worker.js":"1b57726c404d005e","assets/replacement-service.js":"b2241eb7d4e2c0e4","assets/reviewed-station-positions.js":"683c862133b72db7","assets/route-finder-engine.js":"486174b43093ccf5","assets/route-finder-passes.js":"019f6a9ddd7ffb95","assets/route-finder-service.js":"0914b2f6ebb1c2a4","assets/route-finder-sun.js":"d66fb4335e9a5663","assets/route-finder-window.js":"1b0be592e7b39650","assets/route-finder-worker.js":"a0f59971b5596eba","assets/route-finder.css":"25437b2e7d4d3159","assets/route-finder.js":"2a9641157c61a5d9","assets/route-focus.js":"d9104e8037fb29cb","assets/service-context.js":"48b47a5978ec3313","assets/sleep-service.js":"bece06f5b536fed4","assets/source-default-cohorts.js":"811dc0f89a75a557","assets/source-selection.js":"73c71ac8c1b9e56f","assets/station-identity.js":"949d440e203adc5b","assets/station-markers.js":"6f6911ae372499c3","assets/station-panel.bin":"82b60b623e1bfa74","assets/station-panel.js":"eff5329a887c867d","assets/station-panel.json":"a6d100cab9312154","assets/station-route-pick.js":"71be72a471649967","assets/station-search.js":"bd3ca8785e48e319","assets/supplemental-availability.js":"dc0b75ffacc69444","assets/through-continuations.js":"41eac11a0eaff5fb","assets/through-services.js":"3375195fb82a06be","assets/traffic-filtered-layer.js":"51fefd98e874247f","assets/traffic-prefetch.js":"adffa5aa90725ac9","assets/train-inspector.js":"652943ccc34445c8","assets/train-services.js":"e5daccb5b3662974","assets/transient-fetch.js":"12939cbe454e4c1a","assets/transit-layer.js":"ed2579b5ad0f9117","assets/transliterate.js":"5357c340306338b6","assets/trip-days.js":"61e8863009f37e09","assets/trip-state.js":"12f1e5057eef8ba3","assets/ui-assets.js":"0df7139e1d582466","assets/viewport-refresh.js":"fc7b4b0f92e9c37f","assets/week-ended.js":"0e81aeed16acf242","assets/weeks.js":"f617d234439fd526","assets/weeks.json":"1ed87d1c89ab2c3f","assets/whats-new.js":"25be06c0b48624b2","assets/whats-new.json":"2709aba33b295811","assets/wheel-zoom.js":"82a72b31dfdf9254"},"format":"rail-atlas-ui-assets-v1"}</script>
+<script id="atlasUiAssets" type="application/json">{"files":{"assets/LEAFLET-LICENSE.txt":"53e8dc25862014e4","assets/about-guide.js":"d3528fa9365973cd","assets/app.css":"992e357b8446563f","assets/app.js":"3a5aa159e811d6fc","assets/atlas-core.js":"8af4db9c687b74df","assets/border-links.js":"d412127ad53f1e8d","assets/border-links.json":"33f1792babe1a789","assets/bounded-caches.js":"0ac2bbdcaa254538","assets/bus-aggregate.js":"96c902ae7fc013ea","assets/bus-app.js":"40f404b056c5b7ba","assets/bus-canvas.js":"0ed750ab3b6ffc2e","assets/bus-core.js":"f8ee7ad568982a08","assets/bus-data-client.js":"c0a5c4d369f57072","assets/bus-data-worker.js":"b73dfd36d8ae01ad","assets/bus-delivery.js":"8d3a72cd22288fc3","assets/bus-detail-packs.js":"fc36968d036f1582","assets/bus-duplicates.js":"230bcb703211b01d","assets/bus-focus.js":"a9e35809af94c85f","assets/bus-geography.js":"0d07df6e4ea9f10a","assets/bus-geometry.js":"2643b713a803ea2b","assets/bus-layer.css":"41557049168dc31e","assets/bus-layer.js":"2573ea0eb946b2d2","assets/bus-network.js":"862907397e88ad45","assets/bus-overview.js":"a55fd0a7c2c94902","assets/bus-page.css":"e1e3cbae20ae5540","assets/bus-search.js":"86552a8597a80401","assets/bus-spatial-routing.js":"6887dad5fdea7c7a","assets/canvas-budget.js":"4651c3870ca78129","assets/city-areas.js":"c27cc308221c6c19","assets/city-hubs-loader.js":"a7fadd336a6a6848","assets/clock-coverage.js":"4b57c256b9e0501a","assets/clock-notice.js":"8fcfea3d99c98ce4","assets/clock-notices.json":"7788f9fcc8715053","assets/context-panels.css":"470b28e80bb25da3","assets/context-scope.js":"9e31bda52b40a8e6","assets/countries.geojson":"6866c877d39cba9c","assets/coverage-panel.js":"c7ec107dd9a05368","assets/data-codec.js":"190f1ebfe7c130e8","assets/data-loader.js":"d9a49f593f8592a1","assets/data-worker.js":"8afe23fa53e4b313","assets/detail-loading.js":"3e375e5d17bc704e","assets/display-codec.js":"48c851b8b14c840c","assets/explore-app.js":"fc45678f54c5bbb3","assets/explore-city.js":"aedcb5615db81601","assets/explore-data.js":"396d3ad16073d4d2","assets/explore-labels.js":"d57cc5a4912e8ea8","assets/explore-more.js":"75a0efc11e407c00","assets/explore-motion.js":"5f1f2e2533893157","assets/explore-reach.js":"d99fbcff907387da","assets/explore-scan.js":"520bc5817c719c45","assets/explore-speed.js":"c0b5502716829cdd","assets/explore-sun.js":"de5449da152bf291","assets/explore-ui.js":"130745e056564dd0","assets/explore.css":"b97d9709b8a22182","assets/explorer-core.js":"2a30b67e0d8f22cc","assets/frame-padding.js":"6a488201ceec4256","assets/frequency-filter.css":"cafe5027da53fb9f","assets/frequency-filter.js":"888bd97818254c77","assets/gunzip.js":"6a4f1fbbd4c7023a","assets/hub-stations.js":"47dc00d93ee98e16","assets/infrastructure-context.js":"29a7f2b4c11e9d80","assets/leaflet.css":"a783710282418482","assets/leaflet.js":"db49d009c841f5ca","assets/line-information.js":"0107ae0936ee07bd","assets/lite-notice.js":"b6478ebc9c1d9beb","assets/load-status.js":"27740d4d0baddf8e","assets/logical-common-od.js":"f5066b7b1719c391","assets/manifest-parts.js":"757b70a5a2ccb669","assets/map-renderer.js":"e609ecb26d8351d8","assets/mobile-sheets.js":"798431a8be11532c","assets/mobile-ui.css":"e17234c908a1d14f","assets/native-public-numbers.js":"14d15b0f7fa61736","assets/net-meter.js":"bc343f345420ac87","assets/network-view.js":"1864f106e15edfad","assets/operating-transfers.js":"fadc599614cb1756","assets/pass-policies.js":"4516ff38ccfcd426","assets/physical-count-cache.js":"efd580b798fe7f7e","assets/physical-heat-display.js":"e6a250bc30e9e090","assets/physical-heat-inspector.js":"a0c31b20d71c7b93","assets/physical-heat-overview.js":"6ef7194572b5086b","assets/physical-heat.js":"8af4db9c687b74df","assets/physical-transfer.js":"6fb8cdb72e48d964","assets/polish.css":"227d4a0a483ec13b","assets/project-scope.js":"8c7b2615d6ad6c45","assets/rail-city-areas.json.gz":"8bca2b847f37463b","assets/rail-duplicates.js":"aa4926a6f24093f0","assets/rail-duplicates.json":"8ceac2b4569cb326","assets/rail-gpu.js":"2d741c97dcff71de","assets/rail-lod.js":"b649573e6cbe7052","assets/rail-picking.js":"b4d0a455b62bc25e","assets/rail-primitives.js":"8fbbf728587adb0a","assets/rail-r2.js":"85b95aca53f89a9d","assets/raster-bitmap-cache.js":"710ff48655516023","assets/raster-client.js":"b692c1f47602db66","assets/raster-worker.js":"1b57726c404d005e","assets/replacement-service.js":"f412953400f9aa28","assets/reviewed-station-positions.js":"683c862133b72db7","assets/route-finder-daylimit.js":"a2e0c9fce6e8dbfd","assets/route-finder-engine.js":"8b8db225c3c7c9f1","assets/route-finder-passes.js":"019f6a9ddd7ffb95","assets/route-finder-service.js":"4db887d10bfea394","assets/route-finder-sun.js":"d66fb4335e9a5663","assets/route-finder-window.js":"555c6cdbfffda57a","assets/route-finder-worker.js":"f752ef04b34acc8d","assets/route-finder.css":"25437b2e7d4d3159","assets/route-finder.js":"e3241a97180d8248","assets/route-focus.js":"d9104e8037fb29cb","assets/service-context.js":"bddd6b8c259aae3f","assets/sleep-service.js":"8a65912ea6fb3c6f","assets/source-default-cohorts.js":"811dc0f89a75a557","assets/source-selection.js":"73c71ac8c1b9e56f","assets/station-identity.js":"850f89bd273fed61","assets/station-markers.js":"6d673e7f1253387a","assets/station-panel.bin":"ad8255807b05113e","assets/station-panel.js":"eff5329a887c867d","assets/station-panel.json":"cb71f32b57e962bf","assets/station-route-pick.js":"71be72a471649967","assets/station-search.js":"974d1575fbbaf010","assets/supplemental-availability.js":"a1c757989a4c2200","assets/through-continuations.js":"41eac11a0eaff5fb","assets/through-services.js":"3375195fb82a06be","assets/timetable-week.js":"622724e7ce05dc5f","assets/traffic-filtered-layer.js":"3ed85206862ce430","assets/traffic-prefetch.js":"adffa5aa90725ac9","assets/train-inspector.js":"e6e50e5024eacf2d","assets/train-services.js":"b74a932187930f75","assets/transient-fetch.js":"12939cbe454e4c1a","assets/transit-layer.js":"ed2579b5ad0f9117","assets/transliterate.js":"5357c340306338b6","assets/trip-days.js":"61e8863009f37e09","assets/trip-state.js":"12f1e5057eef8ba3","assets/ui-assets.js":"0df7139e1d582466","assets/viewport-refresh.js":"fc7b4b0f92e9c37f","assets/week-ended.js":"5bc355bbc7cba01e","assets/weeks.js":"becf1f89032142d1","assets/weeks.json":"ca10eef8f6938912","assets/whats-new.js":"8c394846dab8aee1","assets/whats-new.json":"ddd3d24028cee1be","assets/wheel-zoom.js":"82a72b31dfdf9254"},"format":"rail-atlas-ui-assets-v1"}</script>
 <script>
 window.startIdeas=function(){
 const D=window.MORE,$=id=>document.getElementById(id);
+// The week comes from the data (scripts/explore_ideas/week.py), never from this page.
+const WEEK_START=String(D.meta.dates||'').slice(0,10);
+const WEEK_DAYS=Array.from({length:7},(_,i)=>{const t=new Date(WEEK_START+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+i);
+  const o=k=>t.toLocaleDateString('en-GB',{timeZone:'UTC',...k});
+  return{long:o({weekday:'long'})+' '+t.getUTCDate()+' '+o({month:'long'}),short:o({weekday:'short'})+' '+t.getUTCDate()+' '+o({month:'short'})};});
+$('f-week').textContent=D.meta.weekLabel||D.meta.dates;$('f-day').textContent=D.meta.dayLabel||D.meta.day;
+$('f-day-lede').textContent=(D.meta.dayLabel||D.meta.day)+(WEEK_START?' '+WEEK_START.slice(0,4):'');
+// Findings quoted from another week's numbers are not shown beside this week's data.
+document.querySelectorAll('[data-written-for]').forEach(e=>{if(e.getAttribute('data-written-for')!==WEEK_START)e.hidden=true;});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt=n=>Math.round(n).toLocaleString('en-GB');
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -445,7 +454,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // and only the tip's own <b>, </b> and <br> tags are restored: no other markup from the data reaches innerHTML.
 const tipHTML=raw=>esc(raw).replace(/&lt;(\/?b|br)&gt;/g,'<$1>');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-$('f-runs').textContent=fmt(D.info.runs);$('f-trips').textContent=fmt(D.info.wedTrips);$('f-conn').textContent=fmt(D.info.wedConn);
+$('f-runs').textContent=fmt(D.info.runs);$('f-week-trains').textContent=fmt(D.info.weekTrains);$('f-trips').textContent=fmt(D.info.wedTrips);$('f-conn').textContent=fmt(D.info.wedConn);
 $('n-dup').textContent=`${fmt(D.info.dups)} trips this week were copies of the same train published by two national feeds, most of them the Geneva Léman Express and French trains in the Swiss feed. They are removed here and everywhere else in Explore, including partial copies that list only one country's stops.`;
 
 /* tooltip */
@@ -570,8 +579,8 @@ function dot(c,x,y,r){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}
 
 /* ---------- Sleep map ---------- */
 (function(){
-  const cv=$('sl-canvas'),sel=$('sl-sel'),A=D.sleep.arcs,DN=['Sunday 1','Monday 2','Tuesday 3','Wednesday 4','Thursday 5','Friday 6','Saturday 7'];
-  fill(sel,DN.map((d,i)=>[i,'Evening of '+d+' Nov']));
+  const cv=$('sl-canvas'),sel=$('sl-sel'),A=D.sleep.arcs,DN=WEEK_DAYS.map(d=>d.long);
+  fill(sel,DN.map((d,i)=>[i,'Evening of '+d]));
   const ctl=a=>{const x1=px(a[0]),y1=py(a[1]),x2=px(a[2]),y2=py(a[3]),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return [x1,y1,mx-dy*.18,my+dx*.18,x2,y2]};
   const on=a=>{const d=+sel.value;return d<0||a[17][d]==='1'};
   function draw(){const {c,u}=prep(cv);land(c,u);c.lineCap='round';let n=0;
@@ -660,7 +669,10 @@ function dot(c,x,y,r){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}
 
 /* ---------- Train biography ---------- */
 (function(){
-  const Bi=D.bio,sel=$('bi-sel');fill(sel,Bi.map((b,i)=>[i,b.title]));
+  const Bi=D.bio||[],sel=$('bi-sel');
+  // None of the chosen trains runs in this week's data: say so instead of drawing an empty card.
+  if(!Bi.length){$('bi-tiles').innerHTML='<p class="note">None of the chosen trains could be matched in this week\'s timetables.</p>';sel.hidden=true;return;}
+  fill(sel,Bi.map((b,i)=>[i,b.title]));
   const pal=['--c-reg','--c-fast','--c-night','--s3','--accent'];
   function draw(){const b=Bi[+sel.value],s=b.stops,n=s.length,tot=s[n-1][4],T=s[n-1][5]-s[0][6];
     const ctry=[];s.forEach(x=>{if(x[1]&&!ctry.includes(x[1]))ctry.push(x[1])});const cc=c=>pal[Math.max(0,ctry.indexOf(c))%pal.length];
@@ -685,11 +697,11 @@ function dot(c,x,y,r){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}
 
 /* ---------- Week in the life ---------- */
 (function(){
-  const R=D.week,DN=['Sun 1','Mon 2','Tue 3','Wed 4','Thu 5','Fri 6','Sat 7'];
+  const R=D.week,DN=WEEK_DAYS.map(d=>d.short);
   const ramp=v=>v<.5?['--s6','--ink']:v<.7?['--s5','--ink']:v<.85?['--s4','--ink']:v<.95?['--s3','--panel']:v<=1.05?['--s2','--panel']:['--s1','--panel'];
   let h='<span></span>'+DN.map(d=>`<span class="hd">${d}</span>`).join('')+'<span class="hd">every day</span>';
   for(const r of R){const mid=(r.d[2]+r.d[3]+r.d[4])/3;h+=`<span class="nm" title="${esc(r.c)}">${esc(r.c)}</span>`;
-    r.d.forEach((v,i)=>{const f=v/mid,c=ramp(f);h+=`<span class="c" style="background:var(${c[0]});color:var(${c[1]})" data-tip="${esc(r.c)}, ${DN[i]} Nov<br>${fmt(v)} trains · ${Math.round(f*100)}% of midweek">${Math.round(f*100)}</span>`});
+    r.d.forEach((v,i)=>{const f=v/mid,c=ramp(f);h+=`<span class="c" style="background:var(${c[0]});color:var(${c[1]})" data-tip="${esc(r.c)}, ${DN[i]}<br>${fmt(v)} trains · ${Math.round(f*100)}% of midweek">${Math.round(f*100)}</span>`});
     h+=`<span class="x">${Math.round(r.all*100)}%</span>`}
   $('wk-grid').innerHTML=h;
 })();
@@ -704,7 +716,7 @@ function parseIdeasData(text){
   const base=new URL('../explore-data/',location.href),fail=()=>{document.getElementById('ideasError').hidden=false;};
   fetch(new URL('manifest.json',base)).then(r=>{if(!r.ok)throw new Error('manifest');return r.json();}).then(m=>{
     // A delivery without Ideas data is for a week this page was not written for.
-    const name=m.files&&m.files.ideas;if(!name){const box=document.getElementById('ideasError');box.textContent='These views were written for the week of 1 to 7 November 2026 and have not been rebuilt for the timetable now published. The Explore views use the current week.';box.hidden=false;return;}
+    const name=m.files&&m.files.ideas;if(!name){const box=document.getElementById('ideasError');box.textContent='The Ideas lab is held for the timetable now published (it needs a week that starts on a Sunday with no clock change). The Explore views use the current week.';box.hidden=false;return;}
     const url=new URL(name,base),sha=m.assets&&m.assets[name]&&m.assets[name].sha256;if(sha)url.searchParams.set('v',sha.slice(0,16));
     // Read as data, never run as a script: the file is "window.MORE=<JSON>;" (scripts/build_explore_ideas.py),
     // or plain JSON, and only the JSON is parsed.
