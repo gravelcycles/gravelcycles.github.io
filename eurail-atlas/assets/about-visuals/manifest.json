@@ -7,7 +7,7 @@
    "id": "line",
    "state": "shown",
    "inputs": {
-    "ui": "6bcb7bccdb5d161868e3c75f9a9ec47fda5616742a990388349b4fa738725a67",
+    "ui": "e0e76bf2c83e98069fcde8423119bbdea1efc39cb6971b7ccb2c8dea6b4858d4",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
    },
@@ -19,14 +19,14 @@
      "durationMs": 8000,
      "quality": 0.5,
      "clip": {
-      "path": "line-desktop-63768da8dd94.webp",
-      "bytes": 54074,
-      "sha256": "63768da8dd94a97d99540cc5cda8776941bdf7818f091bf2d2276e86205046dc"
+      "path": "line-desktop-74cd37f3bf77.webp",
+      "bytes": 43444,
+      "sha256": "74cd37f3bf7788abd94178515dd8a0c60123923f6e2ed76bd65d0df22d24e7d3"
      },
      "poster": {
-      "path": "line-desktop-poster-ceaf73a86c74.webp",
-      "bytes": 18990,
-      "sha256": "ceaf73a86c741f8f1ccbfffbc4c96e432f249acbdaeab33d95b60a983b464545"
+      "path": "line-desktop-poster-3e57f31dcdf9.webp",
+      "bytes": 19372,
+      "sha256": "3e57f31dcdf9e3a179a4904cbb22cade002df37dce389c2e99e237df8d4eb2d9"
      },
      "alt": "Clicking a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
      "link": "?view=frequency&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
@@ -38,14 +38,14 @@
      "durationMs": 8000,
      "quality": 0.5,
      "clip": {
-      "path": "line-phone-ed4bcad11f85.webp",
-      "bytes": 41236,
-      "sha256": "ed4bcad11f855b4a35646b7a2e04a15fbb9fd93e8ee934c831cc74d9f2bbf9aa"
+      "path": "line-phone-ee9acc1751cd.webp",
+      "bytes": 41754,
+      "sha256": "ee9acc1751cd83b4f148c556f42e043dac3b5794765ed770620e1e6fb4f3e0ba"
      },
      "poster": {
-      "path": "line-phone-poster-9107d3b98ebf.webp",
-      "bytes": 11960,
-      "sha256": "9107d3b98ebfb05e32cc4f440a27231f9b05265b35c395095e00e19c4eacfbcd"
+      "path": "line-phone-poster-e1571ad70bf7.webp",
+      "bytes": 12478,
+      "sha256": "e1571ad70bf7568588b80265e61f70b0bb2b07f720f0558a77f14741b50f3930"
      },
      "alt": "Tapping a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
      "link": "?view=frequency&key=0&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
@@ -56,7 +56,7 @@
    "id": "station",
    "state": "shown",
    "inputs": {
-    "ui": "6bcb7bccdb5d161868e3c75f9a9ec47fda5616742a990388349b4fa738725a67",
+    "ui": "e0e76bf2c83e98069fcde8423119bbdea1efc39cb6971b7ccb2c8dea6b4858d4",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
    },
@@ -68,14 +68,14 @@
      "durationMs": 4100,
      "quality": 0.5,
      "clip": {
-      "path": "station-desktop-3dcf90a3eb19.webp",
-      "bytes": 39682,
-      "sha256": "3dcf90a3eb196093ac587dcc923a2902eec5ced15f50deed0db8e2a7d3a9363d"
+      "path": "station-desktop-c9f462ea8a96.webp",
+      "bytes": 40096,
+      "sha256": "c9f462ea8a96e53bbefd9eef6dc4ddcf9cb36a7b9528697d80bd0fc8ae27c5f0"
      },
      "poster": {
-      "path": "station-desktop-poster-6c36bf622ea6.webp",
-      "bytes": 18956,
-      "sha256": "6c36bf622ea6f874dd35299651cc45d2f08afa6e1e68d59ebcebc7b13cddefc6"
+      "path": "station-desktop-poster-326689fc3b4e.webp",
+      "bytes": 19370,
+      "sha256": "326689fc3b4eed7d86f26eded01db47ba6f5f9d0148aa5ee3b1a6ef8e624f86e"
      },
      "alt": "Clicking the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map.",
      "link": "?view=frequency&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
@@ -87,14 +87,14 @@
      "durationMs": 6600,
      "quality": 0.5,
      "clip": {
-      "path": "station-phone-887b2775af6d.webp",
-      "bytes": 33634,
-      "sha256": "887b2775af6d5eb465bb0ee73ffcdbe6b1d610530a87299662cd0efa8ff2383d"
+      "path": "station-phone-cc377a320976.webp",
+      "bytes": 34202,
+      "sha256": "cc377a320976245002e52739ec20d4d766fd2c60a62a4fc136b5a1ea12162605"
      },
      "poster": {
-      "path": "station-phone-poster-773fc5677ce8.webp",
-      "bytes": 11910,
-      "sha256": "773fc5677ce84f24aea5ff64ffd2393d4334d21caa8d62b60a67b6a318979c30"
+      "path": "station-phone-poster-3c8334ae5c2b.webp",
+      "bytes": 12478,
+      "sha256": "3c8334ae5c2b3b857ffe0fd98c1540dba14699f4bd8c6b581c0d760c5acc25c2"
      },
      "alt": "Tapping the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map, shown after Show on map.",
      "link": "?view=frequency&key=0&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
@@ -105,7 +105,7 @@
    "id": "route",
    "state": "shown",
    "inputs": {
-    "ui": "6bcb7bccdb5d161868e3c75f9a9ec47fda5616742a990388349b4fa738725a67",
+    "ui": "e0e76bf2c83e98069fcde8423119bbdea1efc39cb6971b7ccb2c8dea6b4858d4",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
    },
@@ -117,9 +117,9 @@
      "durationMs": 5800,
      "quality": 0.5,
      "clip": {
-      "path": "route-desktop-5ad3a7306022.webp",
-      "bytes": 41610,
-      "sha256": "5ad3a7306022e03d8d4666f2de10d439a2a71c54e67bde6e5f84afadd374aebe"
+      "path": "route-desktop-a41abc41e0a6.webp",
+      "bytes": 45598,
+      "sha256": "a41abc41e0a6c9d226d9eb347b712cabae5bad1ad6dca21bc4e3ffcbd28768df"
      },
      "poster": {
       "path": "route-desktop-poster-57d0dbe17a07.webp",
@@ -154,7 +154,7 @@
    "id": "transit",
    "state": "shown",
    "inputs": {
-    "ui": "6bcb7bccdb5d161868e3c75f9a9ec47fda5616742a990388349b4fa738725a67",
+    "ui": "e0e76bf2c83e98069fcde8423119bbdea1efc39cb6971b7ccb2c8dea6b4858d4",
     "rail": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
     "transit": "3d729a5e2ee4453401fa85fa1b4530881919c952a5b610ee0a6985e8a787fddd",
     "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
@@ -167,14 +167,14 @@
      "durationMs": 7000,
      "quality": 0.5,
      "clip": {
-      "path": "transit-desktop-d374b25e5a12.webp",
-      "bytes": 55370,
-      "sha256": "d374b25e5a1294567d994a176034b58b42de63d4ae8b958346aca125934f3515"
+      "path": "transit-desktop-44f8f2939b94.webp",
+      "bytes": 43776,
+      "sha256": "44f8f2939b945e42d1b221373e10bf2c70d014eb43408c3ba788562ce25376f4"
      },
      "poster": {
-      "path": "transit-desktop-poster-29f8e9bac4aa.webp",
-      "bytes": 15196,
-      "sha256": "29f8e9bac4aae62467d2614e3744c45d0f48a6a11d27cdc7b6c66e521fd5e4d3"
+      "path": "transit-desktop-poster-133981efd1e0.webp",
+      "bytes": 15522,
+      "sha256": "133981efd1e0adf0c0550da29acdc41726783014576deefb72d9dfa6bcc5125b"
      },
      "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 217 Tram route patterns in view).",
      "link": "?view=frequency&transit=1&lat=47.376&lon=8.540&z=12.50"
@@ -186,14 +186,14 @@
      "durationMs": 7000,
      "quality": 0.5,
      "clip": {
-      "path": "transit-phone-63a2d9ae7e23.webp",
-      "bytes": 41056,
-      "sha256": "63a2d9ae7e237f9358338ac11e24467cfeb622d4cab7324cf31caab1186eb85e"
+      "path": "transit-phone-757933ffd361.webp",
+      "bytes": 41574,
+      "sha256": "757933ffd36186b11c1cd5a4a0d5fd2f69b21c821246addba0771bffb5b7c409"
      },
      "poster": {
-      "path": "transit-phone-poster-7d9f198cd1e0.webp",
-      "bytes": 10356,
-      "sha256": "7d9f198cd1e0aa08741ed458f6bebef305ad12145f52478e24744e2e58e5e886"
+      "path": "transit-phone-poster-a21c2a29a0f7.webp",
+      "bytes": 10874,
+      "sha256": "a21c2a29a0f7ab1a1ef4bc57b19c3f9009540e32a60c211100f4d76fb23c6377"
      },
      "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 211 Tram route patterns in view).",
      "link": "?view=frequency&key=0&transit=1&lat=47.376&lon=8.540&z=12.50"
@@ -204,7 +204,7 @@
    "id": "explore",
    "state": "shown",
    "inputs": {
-    "ui": "6bcb7bccdb5d161868e3c75f9a9ec47fda5616742a990388349b4fa738725a67",
+    "ui": "e0e76bf2c83e98069fcde8423119bbdea1efc39cb6971b7ccb2c8dea6b4858d4",
     "explore": "239e330a9899e266bc2988ec9c99f31f87def80234fe5d8d5190fd6dafcef003",
     "generator": "010414d63bb4cff91c02838b9017c3d59ba83161284637dc20d6df648ddd5207"
    },
@@ -216,16 +216,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-desktop-6745b9081191.webp",
-      "bytes": 124054,
-      "sha256": "6745b9081191c280793afd44f41e2bf2fe01f59711ed7cd2c862da00bbd04e90"
+      "path": "explore-desktop-7abada6b0789.webp",
+      "bytes": 123864,
+      "sha256": "7abada6b078991735beff8019ba0bebb010cf980ff09bb5dde361b3709536824"
      },
      "poster": {
       "path": "explore-desktop-poster-89ea1a002d7a.webp",
       "bytes": 28230,
       "sha256": "89ea1a002d7adf080a58bc3331755ac5ad757751f9183e3d0b8f0475e65c3066"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:19 CET to 09:29 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:18 CET to 09:29 CET.",
      "link": "assets/explore.html#motion"
     },
     "phone": {
@@ -235,16 +235,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-phone-7616eb3609c2.webp",
-      "bytes": 77432,
-      "sha256": "7616eb3609c25ddc425bb89f0a73bd2523a9230554a9e1817a12e03539684c9f"
+      "path": "explore-phone-8d99dbfc5393.webp",
+      "bytes": 78436,
+      "sha256": "8d99dbfc5393edaf6a028105d8d6e607c6bef4d562a41c8d2d49edef8120f118"
      },
      "poster": {
-      "path": "explore-phone-poster-438578853835.webp",
-      "bytes": 17158,
-      "sha256": "438578853835ddfeba11d3a86885c3daf28b67228822245e28bbc2ce14f30707"
+      "path": "explore-phone-poster-3c005d70796a.webp",
+      "bytes": 17584,
+      "sha256": "3c005d70796aa1ebfc66bc1733b01ea73307acc415e8086df47c9882535f8b2f"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:46 CET to 12:25 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:19 CET to 09:49 CET.",
      "link": "assets/explore.html#motion"
     }
    }

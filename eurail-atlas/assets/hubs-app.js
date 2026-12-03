@@ -210,6 +210,64 @@ export function speedBand(e) {
   return { code: 'slow', color: 'var(--c-spd-4)', width: 1.9, dash: '6 4', label: 'Slow / Mountain (<100)' };
 }
 
+// Hover/tap tooltips are built from the network of the year on screen. A tooltip stays open across a re-render
+// (a tap on a phone, or a year change while hovering), so it is rebuilt from its subject, never kept as text.
+export function corridorTooltipHtml(e) {
+  const a = CITY_BY_ID[e.from].name;
+  const b = CITY_BY_ID[e.to].name;
+  const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs 2026)</span>` : '';
+  const band = speedBand(e);
+  const status = e.curBroken
+    ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
+    : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> · ${e.curMaxSpeed} max (${band.label})`;
+  return `
+      <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
+      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${delta}</div>
+      <div style="color:var(--text-2);margin-top:2px">${status}</div>
+      <div style="color:var(--text-3);margin-top:3px;font-size:10px">Click corridor to inspect • ${e.brands}</div>
+    `;
+}
+
+export function cityTooltipHtml(city, originId, reachMin, baseMin) {
+  let reachHtml = `<div style="color:var(--text-2)">Click to see fastest reach across Europe</div>`;
+  if (originId && originId !== city.id && Number.isFinite(reachMin)) {
+    const origName = CITY_BY_ID[originId].name;
+    const saved = Number.isFinite(baseMin) ? Math.max(0, baseMin - reachMin) : 0;
+    reachHtml = `
+        <div class="mono" style="font-weight:700;margin-top:2px">From ${origName}: ${fmtTime(reachMin)} ${saved >= 10 ? `<span style="color:var(--c-upgraded)">(−${fmtTime(saved)})</span>` : ''}</div>
+        <div style="color:var(--text-3);font-size:10px;margin-top:2px">Click to compare full route & upgrades</div>
+      `;
+  }
+  return `<div style="font-weight:800;font-size:12px">${city.name} <span style="color:var(--text-3)">(${city.country})</span></div>${reachHtml}`;
+}
+
+// The tooltip for a subject ({ kind: 'corridor' | 'city', id }) in a given network: what renderMap shows again
+// after every year, scenario or selection change. Null when the subject is not in the network.
+export function tooltipHtmlFor(subject, net, { originId = null, reachData = null, baseReachData = null } = {}) {
+  if (!subject || !net) return null;
+  if (subject.kind === 'corridor') {
+    const e = net.edges[subject.id];
+    return e ? corridorTooltipHtml(e) : null;
+  }
+  if (subject.kind === 'city') {
+    const city = CITY_BY_ID[subject.id];
+    if (!city) return null;
+    const reachMin = reachData ? reachData.dist[city.id] : undefined;
+    const baseMin = baseReachData ? baseReachData.dist[city.id] : null;
+    return cityTooltipHtml(city, originId, reachMin, baseMin);
+  }
+  return null;
+}
+
+// Timeline milestones: tappable year chips under the slider (2051 is shown as 2050+).
+export const YEAR_MIN = 2026;
+export const YEAR_MAX = 2051;
+export const YEAR_MILESTONES = [2026, 2030, 2035, 2040, 2045, 2051];
+export function clampYear(yr) {
+  const n = Math.round(Number(yr));
+  return Number.isFinite(n) ? Math.max(YEAR_MIN, Math.min(YEAR_MAX, n)) : YEAR_MIN;
+}
+
 export function buildShareParams(state, { embed = false } = {}) {
   const p = new URLSearchParams();
   if (state.year !== 2026) p.set('year', String(state.year));
@@ -335,6 +393,9 @@ function bootHubsApp() {
   const yearNum = document.getElementById('year-num');
   const yearTag = document.getElementById('year-tag');
   const playBtn = document.getElementById('play-btn');
+  const yearPrev = document.getElementById('year-prev');
+  const yearNext = document.getElementById('year-next');
+  const yearTicks = [...document.querySelectorAll('.year-tick[data-year]')];
 
   // Render static geographically accurate European basemap (Natural Earth 50m + Conformal LCC)
   function renderBasemap() {
@@ -490,13 +551,20 @@ function bootHubsApp() {
     const minVisX = sbOpen ? 352 : 12;
     const maxVisX = rect.width - 14;
     const minVisY = 58;
-    const maxVisY = rect.height - 102;
+    const dockEl = document.getElementById('timeline-dock');
+    const dockTop = dockEl && dockEl.offsetHeight > 0 ? dockEl.getBoundingClientRect().top - rect.top - 6 : Infinity;
+    const maxVisY = Math.min(rect.height - 102, dockTop);
 
     // Reserve floating bottom-right speed legend box so pills/labels stay cleanly clear of it
     const legEl = document.getElementById('speed-legend');
     if (legEl && legEl.offsetWidth > 0) {
       const lr = legEl.getBoundingClientRect();
       occupied.push({ x1: lr.left - 6, y1: lr.top - 6, x2: lr.right + 6, y2: lr.bottom + 6, owner: '__legend' });
+    }
+    const keyEl = document.getElementById('map-key-btn');
+    if (keyEl && keyEl.offsetWidth > 0) {
+      const kr = keyEl.getBoundingClientRect();
+      occupied.push({ x1: kr.left - 6, y1: kr.top - 6, x2: kr.right + 6, y2: kr.bottom + 6, owner: '__legend' });
     }
 
     // 1. Reserve every visible city dot (tagged by owner id so a city label doesn't collide with ITS OWN dot!)
@@ -786,7 +854,7 @@ function bootHubsApp() {
       }
 
       // Hit target for hover & click
-      const hit = el('path', { d, class: 'rail-hit' });
+      const hit = el('path', { d, class: 'rail-hit', 'data-edge': e.id });
       hit.addEventListener('mouseenter', ev => showCorridorTooltip(ev, e));
       hit.addEventListener('mousemove', moveTooltip);
       hit.addEventListener('mouseleave', hideTooltip);
@@ -799,6 +867,7 @@ function bootHubsApp() {
       // Travel-Time or Effective-Speed Pill (positioned & collision-filtered in screen space!)
       const pillG = el('g', {
         class: `time-pill-g${isDim ? ' dimmed' : (isEvoQuiet ? ' evo-quiet-pill' : '')}`,
+        'data-edge': e.id,
         style: 'display:none'
       });
       let txt;
@@ -1024,6 +1093,7 @@ function bootHubsApp() {
     layoutLabelsAndPills();
     updateClearFocusBar();
     renderSidebar(net, reachData, baseReachData, activeRoute, baseRoute);
+    refreshTooltip(net, reachData, baseReachData);
   }
 
   // Selection Handlers & Effortless Return to All Rail
@@ -1211,37 +1281,29 @@ function bootHubsApp() {
   }
 
   // Tooltips & Toasts
+  // The subject of the open tooltip, so renderMap can rebuild it for the year on screen.
+  let tooltipSubject = null;
   function showCorridorTooltip(ev, e) {
-    const a = CITY_BY_ID[e.from].name;
-    const b = CITY_BY_ID[e.to].name;
-    const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs 2026)</span>` : '';
-    const band = speedBand(e);
-    const status = e.curBroken
-      ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
-      : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> · ${e.curMaxSpeed} max (${band.label})`;
-    tooltip.innerHTML = `
-      <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
-      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${delta}</div>
-      <div style="color:var(--text-2);margin-top:2px">${status}</div>
-      <div style="color:var(--text-3);margin-top:3px;font-size:10px">Click corridor to inspect • ${e.brands}</div>
-    `;
+    tooltipSubject = { kind: 'corridor', id: e.id };
+    tooltip.innerHTML = corridorTooltipHtml(e);
     tooltip.style.display = 'block';
     moveTooltip(ev);
   }
 
   function showCityTooltip(ev, city, reachMin, baseMin) {
-    let reachHtml = `<div style="color:var(--text-2)">Click to see fastest reach across Europe</div>`;
-    if (state.originId && state.originId !== city.id && Number.isFinite(reachMin)) {
-      const origName = CITY_BY_ID[state.originId].name;
-      const saved = Number.isFinite(baseMin) ? Math.max(0, baseMin - reachMin) : 0;
-      reachHtml = `
-        <div class="mono" style="font-weight:700;margin-top:2px">From ${origName}: ${fmtTime(reachMin)} ${saved >= 10 ? `<span style="color:var(--c-upgraded)">(−${fmtTime(saved)})</span>` : ''}</div>
-        <div style="color:var(--text-3);font-size:10px;margin-top:2px">Click to compare full route & upgrades</div>
-      `;
-    }
-    tooltip.innerHTML = `<div style="font-weight:800;font-size:12px">${city.name} <span style="color:var(--text-3)">(${city.country})</span></div>${reachHtml}`;
+    tooltipSubject = { kind: 'city', id: city.id };
+    tooltip.innerHTML = cityTooltipHtml(city, state.originId, reachMin, baseMin);
     tooltip.style.display = 'block';
     moveTooltip(ev);
+  }
+
+  // After a re-render the hovered or tapped element is gone, so its mouseleave never fires: rebuild the open
+  // tooltip from the new network (new year, scenario or origin), or close it when its subject is gone.
+  function refreshTooltip(net, reachData, baseReachData) {
+    if (!tooltipSubject || tooltip.style.display !== 'block') return;
+    const html = tooltipHtmlFor(tooltipSubject, net, { originId: state.originId, reachData, baseReachData });
+    if (html == null) { hideTooltip(); return; }
+    tooltip.innerHTML = html;
   }
 
   function moveTooltip(ev) {
@@ -1250,7 +1312,7 @@ function bootHubsApp() {
     tooltip.style.left = `${x}px`;
     tooltip.style.top = `${y}px`;
   }
-  function hideTooltip() { tooltip.style.display = 'none'; }
+  function hideTooltip() { tooltip.style.display = 'none'; tooltipSubject = null; }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -2059,10 +2121,18 @@ function bootHubsApp() {
     yearTag.textContent = state.year === 2026
       ? '2026 baseline'
       : (state.scenario === 'official' ? 'Official Plan' : (state.scenario === 'p80' ? 'Pessimistic P80' : 'Realistic P50'));
+    if (yearPrev) yearPrev.disabled = state.year <= YEAR_MIN;
+    if (yearNext) yearNext.disabled = state.year >= YEAR_MAX;
+    for (const t of yearTicks) {
+      const on = Number(t.dataset.year) === state.year;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
 
+  // The one year-change path: slider, ‹ › steps, milestone chips, play and deep links all come through here.
   function setYear(yr) {
-    state.year = Math.max(2026, Math.min(2051, Number(yr)));
+    state.year = clampYear(yr);
     if (state.year === 2026 && !state.playing) state.evolutionFocus = false;
     syncSliderVisual();
     renderMap();
@@ -2365,7 +2435,28 @@ function bootHubsApp() {
 
     // Timeline Scrubber & Play
     yearSlider.addEventListener('input', () => setYear(yearSlider.value));
+    yearPrev?.addEventListener('click', () => setYear(state.year - 1));
+    yearNext?.addEventListener('click', () => setYear(state.year + 1));
+    for (const t of yearTicks) t.addEventListener('click', () => setYear(t.dataset.year));
     playBtn.addEventListener('click', togglePlay);
+
+    // Map key on phones: the Key chip opens and closes the speed bands (the desktop key is always shown).
+    const keyBtn = document.getElementById('map-key-btn');
+    keyBtn?.addEventListener('click', () => {
+      const open = !document.body.classList.contains('key-open');
+      document.body.classList.toggle('key-open', open);
+      keyBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      keyBtn.classList.toggle('active', open);
+      scheduleCollisionLayout();
+    });
+
+    // The dock grows to two or three rows on phones: publish its height so the Key sits just above it.
+    const dock = document.getElementById('timeline-dock');
+    const publishDockHeight = () => {
+      if (dock) document.documentElement.style.setProperty('--dock-h', `${Math.ceil(dock.getBoundingClientRect().height)}px`);
+    };
+    publishDockHeight();
+    if (dock && typeof ResizeObserver !== 'undefined') new ResizeObserver(publishDockHeight).observe(dock);
 
     // Visual Timeline Roadmap & Sources Native <dialog> Modal
     const dlg = document.getElementById('projects-dialog');
