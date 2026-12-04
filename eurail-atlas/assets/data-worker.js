@@ -1,15 +1,15 @@
-import{RailR2,installRailR2,weekCacheKey}from'./rail-r2.js?v=2a19b3826f6bbb21';
+import{RailR2,installRailR2,weekCacheKey}from'./rail-r2.js?v=7e9bfba3bda868a0';
 import{decodeJSONResponse,decodeJSONBytes}from'./data-codec.js?v=190f1ebfe7c130e8';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=6bb29e9855cf8f5e';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=63e51bdd1380a4a0';
 import{setMeterSink}from'./net-meter.js?v=bc343f345420ac87';
 export{fetchWithTransientRetry};
-import{queryStationPanelJourneys}from'./station-panel.js?v=e98aa6b7cdcc7d7e';
+import{queryStationPanelJourneys}from'./station-panel.js?v=a8e36630b0e6bbf1';
 import{setUiAssetMap}from'./ui-assets.js?v=0df7139e1d582466';
 import{decodeDisplay}from'./display-codec.js?v=48c851b8b14c840c';
 import{prepareEdge,normalize,journeyMatchesEdge,worldPoint}from'./atlas-core.js?v=8af4db9c687b74df';
 import{PHYSICAL_HEAT_FORMAT,decodePhysicalHeat}from'./physical-heat.js?v=8af4db9c687b74df';
 import{packPhysicalTransfer,isPhysicalTransfer}from'./physical-transfer.js?v=6fb8cdb72e48d964';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=e736f7816233bd42';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=ea6419a80cc9152a';
 
 // Keep geometry as transferable numeric buffers. Sending the original nested
 // coordinate arrays as well would make structured cloning stall the UI thread.

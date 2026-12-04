@@ -88,7 +88,7 @@ export class RailR2{
     this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;
     this.lite=new Map(pointer.fallback.map(row=>[row.path,row]));
     this.decoded=new Map((pointer.decoded||[]).map(row=>[row.path,row]));
-    this.refusingUntil=0;
+    this.refusingUntil=0;this.inflight=new Map();
     this.degraded={lite:new Map(),unavailable:new Map()};this.listeners=new Set();
   }
   onDegraded(listener){this.listeners.add(listener);return()=>this.listeners.delete(listener);}
@@ -147,7 +147,33 @@ export class RailR2{
     if(prefetch&&this.pointer.objects[prefetch.path]?.sha256===prefetch.sha256)this.prefetched=prefetch;
     return this;
   }
+  // Concurrent reads of one object share one request (planning, 4 Dec: a degraded visit asked the Worker for the same
+  // o/<sha> three times). The shared read is aborted only when every waiting caller has aborted; with more than one
+  // caller each gets its own copy, so a buffer one caller transfers to a Worker never detaches another's.
   async bytes(path,{signal}={}){
+    if(signal?.aborted)throw signal.reason??new DOMException('Aborted','AbortError');
+    const key=path+'\n'+this.info(path).sha256;
+    let entry=this.inflight.get(key);
+    if(!entry){
+      const controller=new AbortController();
+      entry={controller,waiting:0,callers:0};
+      entry.promise=this._bytes(path,{signal:controller.signal}).finally(()=>{if(this.inflight.get(key)===entry)this.inflight.delete(key);});
+      entry.promise.catch(()=>{});
+      this.inflight.set(key,entry);
+    }
+    entry.waiting++;entry.callers++;
+    let onAbort=null;
+    const aborted=signal?new Promise((_,reject)=>{onAbort=()=>reject(signal.reason??new DOMException('Aborted','AbortError'));signal.addEventListener?.('abort',onAbort,{once:true});}):null;
+    try{
+      const bytes=await(aborted?Promise.race([entry.promise,aborted]):entry.promise);
+      return entry.callers>1?bytes.slice(0):bytes;
+    }finally{
+      if(onAbort)signal.removeEventListener?.('abort',onAbort);
+      entry.waiting--;
+      if(signal?.aborted&&entry.waiting===0){entry.controller.abort();if(this.inflight.get(key)===entry)this.inflight.delete(key);}
+    }
+  }
+  async _bytes(path,{signal}={}){
     const info=this.info(path);
     if(this.prefetched?.path===path&&this.prefetched.sha256===info.sha256){
       const early=await this.prefetched.promise;
