@@ -16,8 +16,10 @@ export const BASEMAP_PIXEL_RATIO=2;
 export const MAPLIBRE_FILES={module:'maplibre-gl.mjs',binding:'leaflet-maplibre-gl.js',css:'maplibre-gl.css'};
 
 // The minimal background: our z0-6 land, water and border tiles, overzoomed above z6. No labels, so no glyphs.
+// Its bounds are the committed extent (static-host/README.md), so no tile outside it is asked for (each was a 404).
+export const FALLBACK_BOUNDS=[-32,27,48,72];
 export function fallbackStyle(tilesBase){
-  return{version:8,sources:{base:{type:'vector',tiles:[tilesBase.replace(/\/$/,'')+'/{z}/{x}/{y}.mvt'],minzoom:0,maxzoom:6}},
+  return{version:8,sources:{base:{type:'vector',tiles:[tilesBase.replace(/\/$/,'')+'/{z}/{x}/{y}.mvt'],minzoom:0,maxzoom:6,bounds:FALLBACK_BOUNDS}},
     layers:[
       {id:'background',type:'background',paint:{'background-color':'#dfe6ec'}},
       {id:'earth',type:'fill',source:'base','source-layer':'earth',paint:{'fill-color':'#f4f2ee'}},

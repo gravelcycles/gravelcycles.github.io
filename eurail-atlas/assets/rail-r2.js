@@ -32,6 +32,8 @@ export const HOST=/^https:\/\/[a-z0-9.-]+\.workers\.dev$/;
 export const ASSET_MAX_BYTES=25*1024*1024;
 const validAssets=pointer=>pointer.assets===undefined||(typeof pointer.assets==='string'&&HOST.test(pointer.assets));
 export const readBase=pointer=>pointer.assets||pointer.worker;
+// Site paths the static host also holds under the typed key o/<sha>.json (plain JSON; .json.gz is compressed already).
+export const typedJSON=path=>path.endsWith('.json');
 
 // The pointer as published beside the manifest: Worker base, the delivery's
 // manifest hash, its inventory (site path -> {sha256, bytes}) and the lite list.
@@ -98,6 +100,9 @@ export class RailR2{
   // The manifest is stored as m/rail/<sha>.json; every other object as o/<sha>.
   workerURL(path){const info=this.info(path);if(path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256)return this.manifestURL();return(info.bytes>ASSET_MAX_BYTES?this.pointer.worker:readBase(this.pointer))+'/o/'+info.sha256;}
   manifestURL(){return readBase(this.pointer)+'/m/rail/'+this.pointer.manifestSha256+'.json';}
+  // A plain JSON object on the static host by its typed key o/<sha>.json: the host types a file by its extension and
+  // compresses typed text, so this copy is sent compressed while the bare o/<sha> is not (rail_data/static_assets.py).
+  typedURL(path){const url=this.workerURL(path);return typedJSON(path)&&this.pointer.assets&&url===this.pointer.assets+'/o/'+this.info(path).sha256?url+'.json':url;}
   // The same object on the data Worker (the static host's backstop for an object it does not hold yet).
   workerFallbackURL(path){const info=this.info(path);return path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256
     ?this.pointer.worker+'/m/rail/'+this.pointer.manifestSha256+'.json':this.pointer.worker+'/o/'+info.sha256;}
@@ -136,9 +141,15 @@ export class RailR2{
     }
     let why=this.refusing()?'worker_refusing':null;
     if(!this.refusing()){
-      try{return await this.limit(()=>this._verified(this.workerURL(path),info.sha256,path,'worker',{signal}));}
+      const url=this.typedURL(path);
+      try{return await this.limit(()=>this._verified(url,info.sha256,path,'worker',{signal}));}
       catch(error){
         if(signal?.aborted)throw error;
+        // A host staged before typed keys answers 404 for o/<sha>.json: its bare key, before the Worker.
+        if(error.status===404&&url!==this.workerURL(path)){
+          try{return await this.limit(()=>this._verified(this.workerURL(path),info.sha256,path,'worker',{signal}));}
+          catch(again){if(signal?.aborted)throw again;error=again;}
+        }
         // A 404 is a missing object (an incomplete upload), not a refusal: the
         // Worker stays in use, but an object with a lite copy still loads.
         // On the static-assets host a 404 is an object not staged yet (a week released before a restage): the data
@@ -318,9 +329,10 @@ export const STARTUP_PATH='assets/startup/manifest.json';
 // The start-up projection /current.json names (DC contract, section 3), fetched by hash at once,
 // so first paint costs no round trip after the inventory. Null when absent or malformed; a
 // failed read is null too, and the normal read then runs.
-export function startupPrefetch(worker,startup,fetchImpl){
+// From the static host (``typed``) it asks for the typed key, which is sent compressed; a 404 there is null too.
+export function startupPrefetch(worker,startup,fetchImpl,{typed=false}={}){
   if(!startup||startup.path!==STARTUP_PATH||!SHA.test(startup.sha256||'')||!Number.isInteger(startup.bytes))return null;
-  const promise=fetchImpl(`${worker}/o/${startup.sha256}`,{mode:'cors',credentials:'omit'})
+  const promise=fetchImpl(`${worker}/o/${startup.sha256}${typed&&startup.bytes<=ASSET_MAX_BYTES?'.json':''}`,{mode:'cors',credentials:'omit'})
     .then(response=>response.ok?response.arrayBuffer():null).catch(()=>null);
   return{path:STARTUP_PATH,sha256:startup.sha256,promise};
 }
@@ -334,7 +346,7 @@ export async function railR2Live(pointer,options={}){
   const timing=options.currentTimeout?{timeout:options.currentTimeout}:{};
   const live=(pointer.assets&&await staticCurrent(pointer.assets,{fetchImpl,...timing,...(options.clock?{now:options.clock}:{})}))
     ||await liveCurrent(pointer.worker,{fetchImpl,...timing});
-  const prefetch=live?startupPrefetch(readBase(pointer),live.startup,fetchImpl):null;
+  const prefetch=live?startupPrefetch(readBase(pointer),live.startup,fetchImpl,{typed:Boolean(pointer.assets)}):null;
   if(live&&(live.railManifest!==pointer.manifestSha256||live.revision!==pointer.inventory.sha256)){
     try{
       return (await sourceFromInventory(pointer,live.railManifest,live.revision,
@@ -347,7 +359,10 @@ export async function railR2Live(pointer,options={}){
   return (await own).adoptPrefetch(prefetch);
 }
 
-export function installRailR2(source){active=source;return source;}
+let installed;const installedPromise=new Promise(resolve=>{installed=resolve;});
+export function installRailR2(source){active=source;installed(source);return source;}
+// Resolves with the first installed source (a page that names a rail pointer reads its week objects through it).
+export function railR2Installed(){return active?Promise.resolve(active):installedPromise;}
 
 // A cache key that names the week: decoded caches are keyed by the installed
 // delivery's manifest SHA-256 plus the URL, because some paths (the station-panel

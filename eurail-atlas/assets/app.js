@@ -1,6 +1,6 @@
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
-import{startBasemap}from'./basemap.js?v=773ea440d0179674';
+import{startBasemap}from'./basemap.js?v=d4122d7926c26373';
 import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
 import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=0107ae0936ee07bd';
 import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
@@ -15,15 +15,15 @@ import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa2
 import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=bc343f345420ac87';
 import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=be8099ca0dbc1a4d';
-import{railFetch,railR2Live,activeRailR2,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=d69d7ef4ed70ba14';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=b088b6811b568983';
+import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=666fce74f106c5f6';
 import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
 import{showWeekEnded}from'./week-ended.js?v=5bc355bbc7cba01e';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
 import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
 import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=27ba09535f11794d';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=fc503f7d035f575c';
 import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
@@ -39,7 +39,7 @@ import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route
 import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=b74a932187930f75';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
 import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=974d1575fbbaf010';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=7ad77b951b2a032d';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=714e595cb4f3cd41';
 import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,describeEmptyView,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=27740d4d0baddf8e';
 import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=c27cc308221c6c19';
 import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6d673e7f1253387a';
@@ -49,7 +49,7 @@ import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?
 import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=8af4db9c687b74df';
 import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=a0c31b20d71c7b93';
 import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=6ef7194572b5086b';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=46b14762132e9c36';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=946493a43a7672f5';
 import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
@@ -78,7 +78,12 @@ let duplicatePacket=null,duplicateIndex=null;
 // details), so a Traffic start-up fetches it after the first frame: on a slow
 // phone it would otherwise share the link with the overview.
 let startDuplicatePacket;
-const duplicatePacketReady=window.busPageRedirect||window.atlasUnsupportedBrowser?Promise.resolve():new Promise(resolve=>{startDuplicatePacket=()=>{startDuplicatePacket=()=>{};(url=>url?fetch(url).then(response=>response.ok?response.json():null):Promise.resolve(null))(shippedDuplicatesURL()).then(value=>{duplicatePacket=validDuplicates(value)?value:null;}).catch(()=>{duplicatePacket=null;}).finally(resolve);};});
+// On an R2 pointer page the packet is a week object served from the static host by hash (r2_site.REMOVED_PRODUCTS),
+// so it is read through railFetch once the rail source is installed; an in-tree page reads its own copy.
+// Whether this page's bootstrap names a rail pointer (a text test: the full parse waits for boot).
+const pointerPage=()=>/"railPointer"\s*:\s*\{/.test(document.getElementById('atlasBootstrap')?.textContent||'');
+const duplicatePacketSource=url=>!url?Promise.resolve(null):(pointerPage()?railR2Installed():Promise.resolve()).then(()=>railFetch(url)).then(response=>response.ok?response.json():null);
+const duplicatePacketReady=window.busPageRedirect||window.atlasUnsupportedBrowser?Promise.resolve():new Promise(resolve=>{startDuplicatePacket=()=>{startDuplicatePacket=()=>{};duplicatePacketSource(shippedDuplicatesURL()).then(value=>{duplicatePacket=validDuplicates(value)?value:null;}).catch(()=>{duplicatePacket=null;}).finally(resolve);};});
 if(startDuplicatePacket){if(new URLSearchParams(location.search).get('view')==='traffic')setTimeout(()=>startDuplicatePacket(),10000);else startDuplicatePacket();}
 function syncDuplicates(){
   let next=null;
@@ -205,7 +210,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=352d8ea4af128602');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=89ce1eff597cc758');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
