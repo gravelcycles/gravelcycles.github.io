@@ -1,7 +1,7 @@
 import{stitchThrough,stitchKey}from'./through-stitch.js?v=dd73c12af2eb1e17';
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
-import{startBasemap,staticBasemapOptions}from'./basemap.js?v=a3f233ac257e7c5c';
+import{startBasemap,staticBasemapOptions}from'./basemap.js?v=b565af73895bca83';
 import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
 import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=bd4747613e6802b8';
 import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
