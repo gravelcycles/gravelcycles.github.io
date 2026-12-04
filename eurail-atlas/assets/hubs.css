@@ -315,9 +315,10 @@ html, body {
 }
 body.sidebar-closed #top-bar { left: 132px; }
 #top-bar > * { pointer-events: auto; }
-#top-bar > .pill-bar { margin-right: auto; }
+/* The action chips; on phones only this part scrolls sideways, so it never slides under the Atlas chip */
+.top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 
-/* Always-visible way back to the main atlas map (the panel's link is hidden while the panel is closed) */
+/* Always-visible way back to the main atlas map, panel open or closed (the panel has no back link) */
 #top-bar .atlas-home-btn {
   color: var(--accent);
   border-color: rgba(34, 211, 238, 0.3);
@@ -326,8 +327,7 @@ body.sidebar-closed #top-bar { left: 132px; }
   white-space: nowrap;
 }
 #top-bar .atlas-home-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-/* While the panel is open its own "← Euro Rail Atlas" link is at the top left, so the strip stays as it was */
-body:not(.sidebar-closed) .atlas-home-btn, body.embed-mode .atlas-home-btn { display: none; }
+body.embed-mode .atlas-home-btn { display: none; }
 
 .pill-bar {
   display: inline-flex;
@@ -457,6 +457,18 @@ body.sidebar-closed #sidebar {
   flex-shrink: 0;
 }
 .icon-btn:hover { background: var(--ui-subtle); color: var(--text-1); }
+/* The panel's close button: 44 px on every screen, outlined so it reads as a button */
+#btn-close-sb {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-1);
+  background: var(--ui-subtle);
+  border: 1px solid var(--ui-border);
+  border-radius: 11px;
+}
+#btn-close-sb:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
 /* Sidebar Search / Pair Selector */
 .sb-controls {
@@ -897,6 +909,29 @@ input[type="range"].year-slider:focus-visible {
   line-height: 1.42;
   display: none;
 }
+/* A tapped corridor's time card: the whole card is the button that opens the Hubs panel on that corridor */
+#map-tooltip.pinned {
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 35;
+  border-color: rgba(34, 211, 238, 0.45);
+}
+#map-tooltip.pinned:hover { border-color: var(--accent); }
+#map-tooltip .tc-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+#map-tooltip .tc-chev { font-size: 17px; line-height: 1; }
 
 /* Native Modal Dialog (Modern Web Guidance) */
 dialog#projects-dialog {
@@ -1264,28 +1299,6 @@ dialog#projects-dialog { width: min(980px, calc(100vw - 28px)); max-height: min(
   pointer-events: none;
 }
 
-/* Euro Rail Atlas back-link & embed mode */
-.atlas-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--accent);
-  text-decoration: none;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  background: var(--ui-hover);
-  margin-bottom: 5px;
-  transition: background 0.14s, color 0.14s, border-color 0.14s;
-}
-.atlas-back-link:hover {
-  background: var(--accent);
-  color: var(--accent-text);
-  border-color: var(--accent);
-}
-body.embed-mode .atlas-back-link { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .pulse-ring,
@@ -1293,7 +1306,7 @@ body.embed-mode .atlas-back-link { display: none; }
   .evo-arrival-pin {
     animation: none !important;
   }
-  #sidebar, .land-main, .chip-btn, .ext-link, .atlas-back-link {
+  #sidebar, .land-main, .chip-btn, .ext-link {
     transition: none !important;
   }
 }
@@ -1306,7 +1319,7 @@ body.embed-mode .atlas-back-link { display: none; }
    never scrolls sideways. */
 @media (max-width: 720px), (max-height: 500px) {
   .mode-tab, .chip-btn, .preset-chip, .city-select, .pop-seg button, .proj-card-btn, .cf-btn, .dlg-search,
-  .atlas-back-link, .pop-toggle, #sidebar-open-btn, .dlg-filters button { min-height: 44px; }
+  .pop-toggle, #sidebar-open-btn, .dlg-filters button { min-height: 44px; }
   .icon-btn, .map-ctl-btn, .play-btn { width: 44px; height: 44px; }
   .mode-tab, .dlg-filters button { min-width: 44px; justify-content: center; }
   input[type="range"].year-slider { block-size: 44px; }
@@ -1332,8 +1345,7 @@ body.embed-mode .atlas-back-link { display: none; }
     position: static; transform: none; padding: 0 4px;
   }
 
-  /* Back to the atlas: first in the top strip and pinned there while the strip scrolls sideways */
-  .atlas-home-btn { position: sticky; left: 0; z-index: 2; }
+  /* Back to the atlas: first in the top strip and fixed there; only the action chips after it scroll */
 
   /* Map key: a Key chip just above the timeline dock opens the speed bands as a column above it */
   .map-key-btn {
@@ -1360,19 +1372,28 @@ body.embed-mode .atlas-back-link { display: none; }
   }
   body.key-open .sleg-line { width: 22px; }
   .pop-toggle input { width: 20px; height: 20px; }
+  /* Phones: no backdrop blur. The surfaces are 86-95% opaque already, and re-blurring the map under every glass
+     surface on each pan or pinch frame is the costliest paint on a slow phone. */
+  .glass, .glass-strong, #display-popover { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: var(--ui-bg-strong); }
   .sc-long { display: none; }
   .sc-short { display: inline; }
 
   #sidebar-open-btn { top: calc(8px + env(safe-area-inset-top)); left: 8px; padding: 0 12px; }
 
-  /* One command strip along the top, scrolling sideways when it does not fit */
+  /* One command strip along the top: the Atlas chip, then the action chips scrolling sideways in their own
+     clipped box when they do not fit, so nothing ever slides under or over the Atlas chip */
   #top-bar, body.sidebar-closed #top-bar {
     top: calc(8px + env(safe-area-inset-top)); left: 128px; right: 8px; bottom: auto;
-    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
-    pointer-events: auto; scrollbar-width: none;
+    flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; pointer-events: none;
   }
-  #top-bar::-webkit-scrollbar { display: none; }
-  #top-bar > * { flex-shrink: 0; }
+  #top-bar > .atlas-home-btn { flex-shrink: 0; }
+  #top-bar > .top-actions {
+    flex: 1 1 auto; min-width: 0; margin-left: 0; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; border-radius: 12px;
+  }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .top-actions > * { flex-shrink: 0; }
 
   /* Zoom buttons on the right edge, under the strip */
   #map-controls { top: calc(62px + env(safe-area-inset-top)); bottom: auto; right: 8px; }

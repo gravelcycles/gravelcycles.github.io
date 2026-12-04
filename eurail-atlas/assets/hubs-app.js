@@ -224,9 +224,12 @@ export function corridorTooltipHtml(e) {
       <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
       <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${delta}</div>
       <div style="color:var(--text-2);margin-top:2px">${status}</div>
-      <div style="color:var(--text-3);margin-top:3px;font-size:10px">Click corridor to inspect • ${e.brands}</div>
+      <div style="color:var(--text-3);margin-top:3px;font-size:10px">${e.brands}</div>
     `;
 }
+
+// The cue on a tapped (pinned) corridor time card: the whole card opens the Hubs panel on that corridor.
+export const TIME_CARD_CUE_HTML = '<span class="tc-details" aria-hidden="true">Details <span class="tc-chev">›</span></span>';
 
 export function cityTooltipHtml(city, originId, reachMin, baseMin) {
   let reachHtml = `<div style="color:var(--text-2)">Click to see fastest reach across Europe</div>`;
@@ -268,11 +271,39 @@ export function clampYear(yr) {
   return Number.isFinite(n) ? Math.max(YEAR_MIN, Math.min(YEAR_MAX, n)) : YEAR_MIN;
 }
 
+// The core of the hub network: tier-1 hubs inside the 10th–90th percentile of their projected x and y, so the
+// outliers (Lisbon, Dublin, Athens, Istanbul, Helsinki, Kyiv...) do not set the zoom. Derived from the data.
+export function coreHubBounds(cities = CITIES, trim = 0.1) {
+  const pts = cities.filter(c => c.tier === 1).map(c => project(c.lon, c.lat));
+  const q = (vals, f) => { const s = [...vals].sort((a, b) => a - b); return s[Math.floor(f * (s.length - 1))]; };
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return { minX: q(xs, trim), maxX: q(xs, 1 - trim), minY: q(ys, trim), maxY: q(ys, 1 - trim) };
+}
+
+// The view (viewBox) that fits box (map units) inside the free screen area avail ({ left, top, right, bottom } px)
+// of an svg drawn at rect ({ left, top, width, height } px) with preserveAspectRatio meet and the PROJ aspect.
+// The zoom never goes further out than maxW (map units wide) nor further in than minW.
+export function fitViewToArea(box, rect, avail, { padPx = 18, minW = 190, maxW = 1320 } = {}) {
+  const availW = Math.max(40, avail.right - avail.left - padPx * 2);
+  const availH = Math.max(40, avail.bottom - avail.top - padPx * 2);
+  const bw = Math.max(1, box.maxX - box.minX), bh = Math.max(1, box.maxY - box.minY);
+  // meet: scale = min(rect.width / w, rect.height / h) with h = w * PROJ.H / PROJ.W
+  const fit = Math.min(rect.width, rect.height * PROJ.W / PROJ.H);
+  let s = Math.min(availW / bw, availH / bh);
+  let w = Math.max(minW, Math.min(maxW, fit / s));
+  s = fit / w;
+  const h = w * PROJ.H / PROJ.W;
+  const offX = rect.left + (rect.width - w * s) / 2;
+  const offY = rect.top + (rect.height - h * s) / 2;
+  const acx = (avail.left + avail.right) / 2, acy = (avail.top + avail.bottom) / 2;
+  const bcx = (box.minX + box.maxX) / 2, bcy = (box.minY + box.maxY) / 2;
+  return { x: bcx - (acx - offX) / s, y: bcy - (acy - offY) / s, w, h };
+}
+
 export function buildShareParams(state, { embed = false } = {}) {
   const p = new URLSearchParams();
   if (state.year !== 2026) p.set('year', String(state.year));
   if (state.scenario !== 'p50') p.set('scenario', state.scenario);
-  if (state.depthMode !== 'deep') p.set('mode', state.depthMode);
   if (state.theme !== 'dark') p.set('theme', state.theme);
   if (state.pillMode !== 'time') p.set('pill', state.pillMode);
   if (state.evolutionFocus) p.set('evo', '1');
@@ -291,7 +322,6 @@ function bootHubsApp() {
   const state = {
     year: 2026,
     scenario: 'p50',       // 'official' | 'p50' | 'p80'
-    depthMode: 'deep',     // 'clean' | 'balanced' | 'deep' (Engineering Lab default!)
     theme: 'dark',         // 'dark' | 'light' | 'blueprint'
     pillMode: 'time',      // 'time' | 'speed' | 'off' (Zero-overlap collision-aware!)
     animateTrains: true,
@@ -467,7 +497,17 @@ function bootHubsApp() {
   let hasBooted = false;
 
   let layoutRaf = null;
+  // While a finger or the mouse moves the map (drag or pinch), the labels and pills move with it as SVG and the
+  // collision layout (DOM reads and writes for every label) waits for the gesture to end. Trains pause too.
+  let mapGesture = false;
+  let layoutPending = false;
+  function setMapGesture(on) {
+    if (mapGesture === on) return;
+    mapGesture = on;
+    if (!on && layoutPending) { layoutPending = false; scheduleCollisionLayout(); }
+  }
   function scheduleCollisionLayout() {
+    if (mapGesture) { layoutPending = true; return; }
     if (layoutRaf) return;
     layoutRaf = requestAnimationFrame(() => {
       layoutRaf = null;
@@ -509,8 +549,24 @@ function bootHubsApp() {
     updateViewBox();
   }
 
+  // Phones: portrait up to 720 px wide, or landscape up to 500 px tall (as hubs.css).
+  const PHONE_QUERY = '(max-width: 720px), (max-height: 500px)';
+  const isPhoneLayout = () => (window.matchMedia ? window.matchMedia(PHONE_QUERY).matches : window.innerWidth <= 720);
+
+  // Phones frame the core hubs in the map area left free between the top strip and the timeline dock.
+  function phoneHomeView() {
+    const rect = svg.getBoundingClientRect();
+    const bottomOf = id => { const n = document.getElementById(id); if (!n) return 0; const r = n.getBoundingClientRect(); return r.height ? r.bottom : 0; };
+    const topOf = id => { const n = document.getElementById(id); if (!n) return rect.bottom; const r = n.getBoundingClientRect(); return r.height ? r.top : rect.bottom; };
+    const top = Math.max(rect.top, bottomOf('top-bar'), bottomOf('sidebar-open-btn'));
+    const bottom = Math.min(rect.bottom, topOf('timeline-dock'), topOf('map-key-btn'));
+    const avail = { left: rect.left, right: rect.right - 52, top, bottom }; // the zoom buttons sit on the right edge
+    return fitViewToArea(coreHubBounds(), rect, avail, { padPx: 36, maxW: DEFAULT_VIEW.w });
+  }
+
   function resetView() {
-    state.view = document.body.classList.contains('sidebar-closed')
+    if (isPhoneLayout() && document.body.classList.contains('sidebar-closed')) state.view = phoneHomeView();
+    else state.view = document.body.classList.contains('sidebar-closed')
       ? { x: 40, y: 95, w: 1030, h: 720 }
       : { ...DEFAULT_VIEW };
     updateViewBox();
@@ -861,6 +917,7 @@ function bootHubsApp() {
       hit.addEventListener('click', ev => {
         ev.stopPropagation();
         selectCorridor(e.id);
+        pinCorridorCard(ev, e.id);
       });
       layerRails.appendChild(hit);
 
@@ -893,6 +950,7 @@ function bootHubsApp() {
       pillG.addEventListener('click', ev => {
         ev.stopPropagation();
         selectCorridor(e.id);
+        pinCorridorCard(ev, e.id);
       });
       layerPills.appendChild(pillG);
 
@@ -1141,6 +1199,7 @@ function bootHubsApp() {
   }
 
   function handleCityClick(cityId) {
+    if (cardPinned) dismissCard();
     state.selectedCorridorId = null;
     state.selectedProjectId = null;
     state.projectsSpotlight = false;
@@ -1226,6 +1285,7 @@ function bootHubsApp() {
     state.destId = null;
     state.selectedCorridorId = null;
     syncDropdowns();
+    dismissCard();
     document.body.classList.remove('sidebar-closed');
     renderMap();
     if (zoom) {
@@ -1283,14 +1343,35 @@ function bootHubsApp() {
   // Tooltips & Toasts
   // The subject of the open tooltip, so renderMap can rebuild it for the year on screen.
   let tooltipSubject = null;
+  // A tapped or clicked corridor pins its time card (while the panel is closed): it stays put, ignores hover, and a
+  // tap on it opens the Hubs panel on that corridor. It goes away when the panel opens, on a tap or click on the
+  // empty map, and on Escape.
+  let cardPinned = false;
   function showCorridorTooltip(ev, e) {
+    if (cardPinned) return;
     tooltipSubject = { kind: 'corridor', id: e.id };
     tooltip.innerHTML = corridorTooltipHtml(e);
     tooltip.style.display = 'block';
     moveTooltip(ev);
   }
 
+  function pinCorridorCard(ev, edgeId) {
+    if (!document.body.classList.contains('sidebar-closed')) { cardPinned = false; return; }
+    const e = lastNet && lastNet.edges[edgeId];
+    if (!e) return;
+    cardPinned = true;
+    tooltipSubject = { kind: 'corridor', id: edgeId };
+    tooltip.innerHTML = corridorTooltipHtml(e) + TIME_CARD_CUE_HTML;
+    tooltip.classList.add('pinned');
+    tooltip.setAttribute('role', 'button');
+    tooltip.setAttribute('tabindex', '0');
+    tooltip.setAttribute('aria-label', `Open the Hubs panel on ${CITY_BY_ID[e.from].name} – ${CITY_BY_ID[e.to].name}`);
+    tooltip.style.display = 'block';
+    placeTooltip(ev.clientX, ev.clientY);
+  }
+
   function showCityTooltip(ev, city, reachMin, baseMin) {
+    if (cardPinned) return;
     tooltipSubject = { kind: 'city', id: city.id };
     tooltip.innerHTML = cityTooltipHtml(city, state.originId, reachMin, baseMin);
     tooltip.style.display = 'block';
@@ -1302,17 +1383,33 @@ function bootHubsApp() {
   function refreshTooltip(net, reachData, baseReachData) {
     if (!tooltipSubject || tooltip.style.display !== 'block') return;
     const html = tooltipHtmlFor(tooltipSubject, net, { originId: state.originId, reachData, baseReachData });
-    if (html == null) { hideTooltip(); return; }
-    tooltip.innerHTML = html;
+    if (html == null) { dismissCard(); return; }
+    tooltip.innerHTML = cardPinned ? html + TIME_CARD_CUE_HTML : html;
   }
 
-  function moveTooltip(ev) {
-    const x = Math.min(window.innerWidth - 285, ev.clientX + 14);
-    const y = Math.min(window.innerHeight - 105, ev.clientY + 14);
-    tooltip.style.left = `${x}px`;
+  // Beside the pointer, kept inside the window and above the timeline dock (measured, so a taller card fits too).
+  function placeTooltip(cx, cy) {
+    const w = tooltip.offsetWidth || 270, h = tooltip.offsetHeight || 100;
+    const dock = document.getElementById('timeline-dock');
+    const dockTop = dock && dock.getBoundingClientRect().height ? dock.getBoundingClientRect().top : window.innerHeight;
+    const maxY = Math.max(8, Math.min(window.innerHeight, dockTop) - h - 8);
+    let x = Math.min(window.innerWidth - w - 8, cx + 14);
+    let y = cy + 14;
+    if (y > maxY) y = Math.max(8, Math.min(maxY, cy - h - 14));
+    tooltip.style.left = `${Math.max(8, x)}px`;
     tooltip.style.top = `${y}px`;
   }
-  function hideTooltip() { tooltip.style.display = 'none'; tooltipSubject = null; }
+  function moveTooltip(ev) { if (!cardPinned) placeTooltip(ev.clientX, ev.clientY); }
+  function hideTooltip() { if (!cardPinned) dismissCard(); }
+  function dismissCard() {
+    cardPinned = false;
+    tooltip.classList.remove('pinned');
+    tooltip.removeAttribute('role');
+    tooltip.removeAttribute('tabindex');
+    tooltip.removeAttribute('aria-label');
+    tooltip.style.display = 'none';
+    tooltipSubject = null;
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -1323,7 +1420,7 @@ function bootHubsApp() {
   }
 
   // =========================================================================
-  // SIDEBAR INSPECTOR (Adapts dynamically to Depth Modes 1, 2, and 3!)
+  // SIDEBAR INSPECTOR (Engineering Lab: the one view, with every card)
   // =========================================================================
   function renderSidebar(net, reachData, baseReachData, activeRoute, baseRoute) {
     // Update global honesty pill in header
@@ -1592,7 +1689,7 @@ function bootHubsApp() {
       </div>
     `;
 
-    if (state.depthMode !== 'clean') {
+    {
       const nextUp = PROJECTS
         .map(p => ({ p, yr: scenarioYear(p, state.scenario) }))
         .filter(x => x.yr > (state.year >= 2051 ? 2065 : state.year))
@@ -1824,8 +1921,8 @@ function bootHubsApp() {
       </div>
     `;
 
-    // MODE 3 (Deep Explainer): Show Interactive Tunnel/Grade Cross-Section + Separation Meter + Davis Energy RIGHT ABOVE THE FOLD!
-    if (state.depthMode === 'deep') {
+    // Engineering Lab: Show Interactive Tunnel/Grade Cross-Section + Separation Meter + Davis Energy RIGHT ABOVE THE FOLD!
+    {
       const eng = primaryEdge.eng;
       const curSep = primaryEdge.upgraded ? Math.min(98, eng.sepScore + 38) : eng.sepScore;
       const sepColor = curSep >= 80 ? 'var(--c-upgraded)' : (curSep >= 50 ? 'var(--c-fast)' : 'var(--c-slow)');
@@ -1876,8 +1973,8 @@ function bootHubsApp() {
       `;
     }
 
-    // MODE 2 (Balanced) & MODE 3 (Deep): Bottleneck "Why It's Fast/Slow" + PMF Charts + Sources
-    if (state.depthMode === 'balanced' || state.depthMode === 'deep') {
+    // Bottleneck "Why It's Fast/Slow" + PMF Charts + Sources
+    {
       const boxCls = primaryEdge.curBroken ? 'broken' : (primaryEdge.upgraded ? 'upgraded' : '');
       html += `
         <div class="card">
@@ -1953,7 +2050,7 @@ function bootHubsApp() {
       btn.addEventListener('click', () => selectProject(btn.dataset.focusProj, true));
     });
 
-    if (state.depthMode === 'deep') {
+    {
       drawElevationCanvas(primaryEdge);
       const slSpd = document.getElementById('lab-spd-sl');
       const slGrd = document.getElementById('lab-grd-sl');
@@ -2083,7 +2180,7 @@ function bootHubsApp() {
     const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
     lastFrameTs = ts;
 
-    if (state.animateTrains && trainSprites.length) {
+    if (state.animateTrains && trainSprites.length && !mapGesture) {
       for (const tr of trainSprites) {
         if (tr.broken) {
           // Pause dramatically at midpoint border transfer!
@@ -2197,6 +2294,7 @@ function bootHubsApp() {
     if (touches.size !== 2) return;
     const p = pair(), m = meet(state.view);
     pinch = { d0: p.d, w0: state.view.w, ax: state.view.x + (p.mx - m.offX) / m.scale, ay: state.view.y + (p.my - m.offY) / m.scale };
+    setMapGesture(true);
     state.dragging = false;
     state.dragStart = null;
     downOnEmptyMap = false;
@@ -2217,6 +2315,7 @@ function bootHubsApp() {
     if (pinch && touches.size < 2) {
       // The remaining finger does not resume panning, so the map does not jump.
       pinch = null;
+      setMapGesture(false);
       state.dragging = false;
       state.dragStart = null;
     }
@@ -2237,6 +2336,7 @@ function bootHubsApp() {
     const pxDx = ev.clientX - state.dragStart.x;
     const pxDy = ev.clientY - state.dragStart.y;
     downMovedPx = Math.max(downMovedPx, Math.hypot(pxDx, pxDy));
+    if (downMovedPx >= 5) setMapGesture(true);
     // The map is drawn letterboxed (preserveAspectRatio meet): one screen pixel is 1/scale map units both ways.
     const { scale } = meet(state.view);
     const dx = pxDx / scale;
@@ -2247,12 +2347,22 @@ function bootHubsApp() {
   });
   window.addEventListener('pointerup', () => {
     if (state.dragging && downOnEmptyMap && downMovedPx < 5) {
-      // Clean click on empty map background -> return to All Rail view!
+      // Clean click on empty map background -> return to All Rail view, and the time card goes away
+      dismissCard();
       clearSelection(false);
     }
     state.dragging = false;
     state.dragStart = null;
     downOnEmptyMap = false;
+    if (!pinch) setMapGesture(false);
+  });
+  // A cancelled touch (the browser took it over) ends the drag too, so labels and trains never stay paused.
+  window.addEventListener('pointercancel', () => {
+    if (pinch) return;
+    state.dragging = false;
+    state.dragStart = null;
+    downOnEmptyMap = false;
+    setMapGesture(false);
   });
 
   // Smooth exponential zoom tuned for both macOS trackpads (tiny pixel deltas) & discrete mouse wheels
@@ -2283,6 +2393,7 @@ function bootHubsApp() {
     if (ev.key === 'Escape') {
       const dlg = document.getElementById('projects-dialog');
       if (dlg && dlg.open) return;
+      dismissCard();
       clearSelection(false);
     }
   });
@@ -2326,16 +2437,6 @@ function bootHubsApp() {
       btn.addEventListener('click', () => selectPair(fp.from, fp.to, true));
       strip.appendChild(btn);
     }
-
-    // 3-Depth Mode Switcher (Accessible tablist!)
-    const modeTabs = document.querySelectorAll('[data-depth]');
-    modeTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        state.depthMode = tab.dataset.depth;
-        modeTabs.forEach(t => { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); t.classList.toggle('active', t === tab); });
-        renderMap();
-      });
-    });
 
     // Scenario Toggle
     const scenBtns = document.querySelectorAll('[data-scenario]');
@@ -2397,12 +2498,23 @@ function bootHubsApp() {
 
     // Sidebar Collapse (re-run label/pill collision solver as the 352px left zone opens/closes)
     const setSidebarClosed = (closed) => {
+      if (!closed) dismissCard();
       document.body.classList.toggle('sidebar-closed', closed);
       scheduleCollisionLayout();
       setTimeout(scheduleCollisionLayout, 280);
     };
     document.getElementById('btn-close-sb').addEventListener('click', () => setSidebarClosed(true));
     document.getElementById('sidebar-open-btn').addEventListener('click', () => setSidebarClosed(false));
+    // The pinned time card opens the panel on its corridor (the corridor is already selected by the tap).
+    const openFromCard = () => {
+      if (!cardPinned || !tooltipSubject || tooltipSubject.kind !== 'corridor') return;
+      const id = tooltipSubject.id;
+      if (state.selectedCorridorId !== id) selectCorridor(id);
+      setSidebarClosed(false);
+      sbBody.scrollTop = 0;
+    };
+    tooltip.addEventListener('click', ev => { ev.stopPropagation(); openFromCard(); });
+    tooltip.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFromCard(); } });
 
     // Share current view link
     document.getElementById('btn-share')?.addEventListener('click', async () => {
@@ -2535,7 +2647,7 @@ function bootHubsApp() {
     }
   }
 
-  // Boot (plus optional deep-link query params: ?year=2045&pair=munich,verona&origin=paris&mode=deep&theme=light&embed=1)
+  // Boot (plus optional deep-link query params: ?year=2045&pair=munich,verona&origin=paris&theme=light&embed=1)
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     state.animateTrains = false;
     const chkT = document.getElementById('chk-trains');
@@ -2546,7 +2658,7 @@ function bootHubsApp() {
     document.body.classList.add('embed-mode');
   }
   const hasDeepFocus = Boolean(qp.get('pair') || qp.get('origin') || qp.get('project'));
-  // Phones start with the map: portrait up to 720 px wide, or landscape up to 500 px tall (as hubs.css).
+  // Phones start with the map, framed on the core hubs (phoneHomeView).
   const phoneLayout = window.matchMedia ? window.matchMedia('(max-width: 720px), (max-height: 500px)').matches : window.innerWidth <= 720;
   if (!hasDeepFocus && phoneLayout) {
     document.body.classList.add('sidebar-closed');
@@ -2558,10 +2670,7 @@ function bootHubsApp() {
     const tb = document.querySelector(`[data-theme="${qp.get('theme')}"]`);
     if (tb) tb.click();
   }
-  if (qp.get('mode')) {
-    const mt = document.querySelector(`[data-depth="${qp.get('mode')}"]`);
-    if (mt) mt.click();
-  }
+  // ?mode=clean|balanced|deep (old share links) is ignored: Engineering Lab is the one view and holds every card.
   if (qp.get('scenario')) {
     const sb = document.querySelector(`[data-scenario="${qp.get('scenario')}"]`);
     if (sb) sb.click();
@@ -2591,7 +2700,7 @@ function bootHubsApp() {
     zoomToCoords([[43.2, -0.8], [48.3, 16.5]], 55);
     renderMap();
   } else {
-    updateViewBox();
+    if (phoneLayout) resetView(); else updateViewBox();
     renderMap();
   }
   if (qp.get('dialog') === '1') {
