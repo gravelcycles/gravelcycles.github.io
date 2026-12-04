@@ -1,6 +1,6 @@
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
-import{startBasemap}from'./basemap.js?v=d4122d7926c26373';
+import{startBasemap,staticBasemapOptions}from'./basemap.js?v=a3f233ac257e7c5c';
 import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
 import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=0107ae0936ee07bd';
 import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
@@ -15,15 +15,15 @@ import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa2
 import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=bc343f345420ac87';
 import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=b088b6811b568983';
-import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=666fce74f106c5f6';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=6bb29e9855cf8f5e';
+import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=2a19b3826f6bbb21';
 import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
 import{showWeekEnded}from'./week-ended.js?v=5bc355bbc7cba01e';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
 import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
 import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=fc503f7d035f575c';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=195823421b90fd42';
 import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
@@ -39,7 +39,7 @@ import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route
 import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=b74a932187930f75';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
 import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=974d1575fbbaf010';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=714e595cb4f3cd41';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=e98aa6b7cdcc7d7e';
 import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,describeEmptyView,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=27740d4d0baddf8e';
 import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=c27cc308221c6c19';
 import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6d673e7f1253387a';
@@ -49,7 +49,7 @@ import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?
 import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=8af4db9c687b74df';
 import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=a0c31b20d71c7b93';
 import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=6ef7194572b5086b';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=946493a43a7672f5';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=e736f7816233bd42';
 import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
@@ -210,7 +210,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=89ce1eff597cc758');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=2c5bd3ea6e52f358');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
@@ -1114,8 +1114,10 @@ function initMap(){
   // The compact country layer is an offline fallback beneath the detailed map.
   map.createPane('countryFallback').style.zIndex=150;
   if(state.center)map.setView(state.center.slice(0,2),state.center[2]);else if(state.mode==='italy')map.fitBounds(ITALY_BOUNDS,mapFramePadding());else{const frame=europeFrame(map.getSize(),mapFramePadding());map.fitBounds(frame.bounds,frame.padding);}
-  // The street basemap starts after the rail network's first paint (or after 4 s): OpenFreeMap, our own minimal
-  // background if it fails, the country outlines if MapLibre cannot load (basemap.js). Never openstreetmap.org.
+  // The street basemap starts once the first rail data is in (boot, before the complete network and the reviewed
+  // continuations are requested, so a phone gets its background without waiting behind them: planning, 4 Dec, item
+  // C), or at a Traffic static paint, or after 4 s at the latest: OpenFreeMap, our own minimal background if it
+  // fails, the country outlines if MapLibre cannot load (basemap.js). Never openstreetmap.org.
   setTimeout(()=>ensureBasemap(),4000);
   markers=L.layerGroup().addTo(map);stationMarkers=new StationMarkers(map,{getStations:()=>stationList,getState:()=>state.mode==='hubs'?{...state,stations:false}:state.mode==='countries'&&activeFocusIds()!==null?{...state,mode:'frequency'}:state,getSelected:()=>selectedStation?.isCityArea?null:selectedStation,getFocus:activeFocusStations,getFocusEndpoints:activeFocusEndpoints,onPick:(s,pick)=>stationPicked(s,{shift:!!pick?.shift},{inspect:true})});renderer=new RailRenderer(map,()=>{const focusIds=activeFocusIds();return{edges:currentEdges(),state,dates,stations:stationMap,selected:trainFocus?null:selected,highlightIds:focusIds||journeyHighlights,focusIds,supplementalFocusGroup:trainFocusGroup?.supplementalAvailability?trainFocusGroup:null,staticLayerWanted:trafficStaticWanted(),staticCoversEdges:state.mode==='traffic'&&overviewIsExact()};},(edge,stack)=>{if(!busPicked&&!trafficPickDeferred())pickAt(edge,stack);});
   renderer.canvas.addEventListener('atlasdraw',event=>{if(event.detail.staticLayer){$('mapLoading').hidden=true;startDuplicatePacket?.();ensureBasemap();}if(state.mode==='traffic'&&physicalHeatDocument)runPendingTrafficTap();updateMapSummary(event.detail.visible);});
@@ -1161,9 +1163,9 @@ function ensureBasemap(){
   if(basemapStarted||!map)return;basemapStarted=true;
   // The static-assets host named by the page's own bootstrap (the installed manifest no longer carries the pointer).
   let assets=null;try{assets=JSON.parse($('atlasBootstrap')?.textContent||'null')?.railPointer?.assets||null;}catch{assets=null;}
-  if(!assets){setBasemapState('unavailable');return;}
-  startBasemap(map,{vendorBase:assets+'/vendor/maplibre-6.18.0',fallbackTiles:assets+'/basemap',onState:setBasemapState,
-    setCredit:setBasemapCredit}).catch(()=>setBasemapState('unavailable'));
+  const where=staticBasemapOptions(assets);
+  if(!where){setBasemapState('unavailable');return;}
+  startBasemap(map,{...where,onState:setBasemapState,setCredit:setBasemapCredit}).catch(()=>setBasemapState('unavailable'));
 }
 function loadCountryFallback(){if(manifest&&!baseLayer)loadCountryContext().then(drawCountries).catch(()=>{});}
 function fitRegion(){cancelCountryViewportFrame();if(state.mode==='countries'&&state.country){frameCountry(state.country,++countryChoiceSequence).catch(()=>toast('Country data could not load. Please retry.'));return;}const frame=europeFrame(map.getSize(),mapFramePadding());map.fitBounds(frame.bounds,{...frame.padding,animate:true});}
@@ -1998,7 +2000,7 @@ async function boot(){
     if(map.getContainer().dataset.basemap==='fallback')loadCountryFallback();
     if(state.mode==='traffic')await ensurePhysicalHeat();else{const overview=window.atlasDisplayPromise&&manifest.files.displayOverview?await dataLoader.decode(await window.atlasDisplayPromise):await json(dataURL(manifest.files.displayOverview||manifest.files.overview));if(overview.edges?.[0]?._displayOnly){displayPairs=overview.edges;rememberThroughDisplay(displayPairs);edgeVersion++;}else await addEdges(overview.edges||overview);}
     if(state.mode==='countries'){if(state.country&&!state.center)frameCountry(state.country,++countryChoiceSequence).catch(()=>toast('Country data could not load. Please retry.'));ensureCountryContextStations();}
-    $('mapLoading').hidden=true;renderer.schedule();ensurePassPolicies().catch(()=>{});ensureContinuationGeometry().catch(()=>toast('Some reviewed international services could not load. Reopen this map to retry.'));
+    $('mapLoading').hidden=true;ensureBasemap();renderer.schedule();ensurePassPolicies().catch(()=>{});ensureContinuationGeometry().catch(()=>toast('Some reviewed international services could not load. Reopen this map to retry.'));
     if(!manifest.files.displayOverview||state.mode==='leg')loadBootstrapStations().then(async()=>{if(state.mode==='leg'){await ensureStations();if(resolvedStation(state.from)&&resolvedStation(state.to))compareStations();}}).catch(()=>toast('Station search could not load. Reload to retry.'));
     if(usesHubConnections(state))loadCityHubs().catch(()=>{});else if(state.hubs)loadHubCities();if(state.mode==='countries'&&!state.country)openCountryPicker().catch(()=>{});scheduleChunks();
     if(state.edge&&findDisplayedEdge(state.edge))pickEdge(findDisplayedEdge(state.edge),false);

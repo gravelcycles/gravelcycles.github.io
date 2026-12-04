@@ -7,7 +7,7 @@
 import{worldPoint}from'./atlas-core.js?v=8af4db9c687b74df';
 import{PHYSICAL_HEAT_FORMAT,validateCohorts}from'./physical-heat.js?v=8af4db9c687b74df';
 import{PHYSICAL_TRANSFER_FORMAT}from'./physical-transfer.js?v=6fb8cdb72e48d964';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=b088b6811b568983';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=6bb29e9855cf8f5e';
 
 export const PHYSICAL_DISPLAY_FORMAT='rail-atlas-physical-heat-display-v2';
 export const PHYSICAL_DISPLAY_INDEX='assets/physical-heat/manifest.json';

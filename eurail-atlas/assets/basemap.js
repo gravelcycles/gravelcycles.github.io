@@ -14,6 +14,15 @@ export const FALLBACK_CREDIT=`${link('https://protomaps.com','Protomaps')} ${lin
 export const STYLE_TIMEOUT_MS=8000;
 export const BASEMAP_PIXEL_RATIO=2;
 export const MAPLIBRE_FILES={module:'maplibre-gl.mjs',binding:'leaflet-maplibre-gl.js',css:'maplibre-gl.css'};
+// The static-assets host's MapLibre and fallback tiles (static-host/), one place for every page that draws a basemap.
+export const MAPLIBRE_VENDOR_DIR='vendor/maplibre-6.18.0';
+export const STATIC_HOST=/^https:\/\/[a-z0-9.-]+\.workers\.dev$/;
+export function staticBasemapOptions(assets){
+  return STATIC_HOST.test(assets||'')?{vendorBase:assets+'/'+MAPLIBRE_VENDOR_DIR,fallbackTiles:assets+'/basemap'}:null;
+}
+// A page without the rail bootstrap (the Bus atlas) names the static host in <meta name="atlas-static-assets">,
+// checked against config public.staticAssetsUrl by tests/test_public_tile_hosts.py.
+export function metaStaticAssets(doc=document){return doc.querySelector('meta[name="atlas-static-assets"]')?.content||null;}
 
 // The minimal background: our z0-6 land, water and border tiles, overzoomed above z6. No labels, so no glyphs.
 // Its bounds are the committed extent (static-host/README.md), so no tile outside it is asked for (each was a 404).

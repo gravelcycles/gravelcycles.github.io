@@ -45,8 +45,15 @@ export function validPointer(pointer){
   for(const info of Object.values(pointer.objects))if(!info||!SHA.test(info.sha256||'')||!Number.isInteger(info.bytes))return false;
   if(!Array.isArray(pointer.fallback))return false;
   for(const row of pointer.fallback)if(!row||typeof row.path!=='string'||pointer.objects[row.path]?.sha256!==row.sha256)return false;
+  if(pointer.decoded!==undefined&&!validDecoded(pointer.decoded))return false;
+  for(const row of pointer.decoded||[])if(pointer.objects[row.path]?.sha256!==row.sha256)return false;
   return true;
 }
+// railPointer.decoded (rail_data/r2_site.py decoded_rows): stored-gzip products the static host also holds gunzipped
+// under the typed key o/<decodedSha256>.json, which it sends compressed better than the stored gzip (planning, 4 Dec,
+// item A). Optional: a page composed before it has none.
+const validDecoded=rows=>Array.isArray(rows)&&rows.every(row=>row&&typeof row.path==='string'&&SHA.test(row.sha256||'')
+  &&SHA.test(row.decodedSha256||'')&&Number.isInteger(row.decodedBytes)&&row.decodedBytes>0);
 
 
 export async function sha256Hex(bytes,subtle=globalThis.crypto?.subtle){
@@ -80,6 +87,7 @@ export class RailR2{
     if(!validPointer(pointer))throw new Error('invalid rail pointer');
     this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;
     this.lite=new Map(pointer.fallback.map(row=>[row.path,row]));
+    this.decoded=new Map((pointer.decoded||[]).map(row=>[row.path,row]));
     this.refusingUntil=0;
     this.degraded={lite:new Map(),unavailable:new Map()};this.listeners=new Set();
   }
@@ -103,6 +111,12 @@ export class RailR2{
   // A plain JSON object on the static host by its typed key o/<sha>.json: the host types a file by its extension and
   // compresses typed text, so this copy is sent compressed while the bare o/<sha> is not (rail_data/static_assets.py).
   typedURL(path){const url=this.workerURL(path);return typedJSON(path)&&this.pointer.assets&&url===this.pointer.assets+'/o/'+this.info(path).sha256?url+'.json':url;}
+  // The decoded copy of a stored-gzip product the page names (railPointer.decoded) for exactly this object, on the
+  // static host only: {url, sha256} or null. The bytes are the gunzipped JSON; every reader decodes by content
+  // (data-codec.js decodeJSONBytes), so a plain body reads as the stored gzip did.
+  decodedURL(path){const row=this.decoded.get(path);
+    return row&&this.pointer.assets&&this.info(path).sha256===row.sha256&&row.decodedBytes<=ASSET_MAX_BYTES
+      ?{url:this.pointer.assets+'/o/'+row.decodedSha256+'.json',sha256:row.decodedSha256}:null;}
   // The same object on the data Worker (the static host's backstop for an object it does not hold yet).
   workerFallbackURL(path){const info=this.info(path);return path==='data/manifest.json'&&info.sha256===this.pointer.manifestSha256
     ?this.pointer.worker+'/m/rail/'+this.pointer.manifestSha256+'.json':this.pointer.worker+'/o/'+info.sha256;}
@@ -138,6 +152,13 @@ export class RailR2{
     if(this.prefetched?.path===path&&this.prefetched.sha256===info.sha256){
       const early=await this.prefetched.promise;
       if(early&&await sha256Hex(early,this.subtle)===info.sha256)return early;
+    }
+    // The decoded copy on the static host, verified by the hash the page names for it; any miss (a host staged
+    // before decoded copies, a 404, a bad body) reads the stored object exactly as before, unreported.
+    const decoded=this.decodedURL(path);
+    if(decoded&&!this.refusing()){
+      try{return await this.limit(()=>this._verified(decoded.url,decoded.sha256,path,'worker',{signal}));}
+      catch(error){if(signal?.aborted)throw error;}
     }
     let why=this.refusing()?'worker_refusing':null;
     if(!this.refusing()){
@@ -241,7 +262,8 @@ export function uninstallRailR2(){active=null;}
 export function validBootstrapPointer(pointer){
   return !!pointer&&pointer.kind==='rail_r2_bootstrap'&&typeof pointer.worker==='string'&&HOST.test(pointer.worker)&&validAssets(pointer)
     &&SHA.test(pointer.manifestSha256||'')&&SHA.test(pointer.inventory?.sha256||'')&&Number.isInteger(pointer.inventory?.bytes)
-    &&Array.isArray(pointer.fallback)&&pointer.fallback.every(row=>row&&typeof row.path==='string'&&SHA.test(row.sha256||'')&&Number.isInteger(row.bytes));
+    &&Array.isArray(pointer.fallback)&&pointer.fallback.every(row=>row&&typeof row.path==='string'&&SHA.test(row.sha256||'')&&Number.isInteger(row.bytes))
+    &&(pointer.decoded===undefined||validDecoded(pointer.decoded));
 }
 
 async function verifiedFrom(urls,expected,fetchImpl,subtle){
@@ -262,10 +284,10 @@ export async function railR2FromBootstrap(pointer,{pagesBase,fetchImpl=globalThi
   const liteInventory=new URL('assets/rail-lite/inventory.json.gz',pagesBase).href;
   const urls=[readBase(pointer)+inventoryKey,...(pointer.assets?[pointer.worker+inventoryKey]:[]),liteInventory];
   return sourceFromInventory(pointer,pointer.manifestSha256,pointer.inventory.sha256,urls,
-    pointer.fallback,{pagesBase,fetchImpl,subtle,now,limit});
+    pointer.fallback,{pagesBase,fetchImpl,subtle,now,limit,decoded:pointer.decoded});
 }
 
-async function sourceFromInventory({worker,assets},manifestSha256,inventorySha256,urls,fallback,{pagesBase,fetchImpl,subtle,now,limit,keepLite=row=>true}){
+async function sourceFromInventory({worker,assets},manifestSha256,inventorySha256,urls,fallback,{pagesBase,fetchImpl,subtle,now,limit,keepLite=row=>true,decoded=[]}){
   const bytes=await verifiedFrom(urls,inventorySha256,fetchImpl,subtle);
   const inventory=JSON.parse(new TextDecoder().decode(await gunzip(bytes)));
   if(inventory?.kind!=='rail_r2_inventory'||inventory.manifestSha256!==manifestSha256||!Array.isArray(inventory.objects))throw new Error('invalid rail inventory');
@@ -273,7 +295,9 @@ async function sourceFromInventory({worker,assets},manifestSha256,inventorySha25
   for(const row of inventory.objects)objects[row.path]={sha256:row.sha256,bytes:row.bytes};
   if(objects['data/manifest.json']?.sha256!==manifestSha256)throw new Error('inventory names another manifest');
   return new RailR2({kind:'rail_r2_pointer',worker,...(assets?{assets}:{}),manifestSha256,objects,
-    fallback:fallback.filter(row=>keepLite(row,objects)).map(row=>({path:row.path,sha256:row.sha256}))},{pagesBase,fetchImpl,subtle,...(now?{now}:{}),...(limit?{limit}:{})});
+    fallback:fallback.filter(row=>keepLite(row,objects)).map(row=>({path:row.path,sha256:row.sha256})),
+    // Only rows for an object this inventory names with the same stored hash (another week's row is dropped).
+    decoded:(decoded||[]).filter(row=>objects[row.path]?.sha256===row.sha256)},{pagesBase,fetchImpl,subtle,...(now?{now}:{}),...(limit?{limit}:{})});
 }
 
 // The live week from the Worker (fast-release plan, step 3): /current.json names
@@ -352,7 +376,8 @@ export async function railR2Live(pointer,options={}){
       return (await sourceFromInventory(pointer,live.railManifest,live.revision,
         [`${readBase(pointer)}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`,
           ...(pointer.assets?[`${pointer.worker}/d/rail/${live.railManifest}/assets-${live.revision}.json.gz`]:[])],pointer.fallback,
-        {...options,fetchImpl,subtle:options.subtle||globalThis.crypto?.subtle,keepLite:(row,objects)=>objects[row.path]?.sha256===row.sha256}))
+        {...options,fetchImpl,subtle:options.subtle||globalThis.crypto?.subtle,keepLite:(row,objects)=>objects[row.path]?.sha256===row.sha256,
+          decoded:pointer.decoded}))
         .adoptPrefetch(prefetch);
     }catch{/* keep the page's week */}
   }

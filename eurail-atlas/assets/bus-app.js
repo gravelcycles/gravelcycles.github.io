@@ -1,11 +1,17 @@
 import{createBusLayer}from'./bus-layer.js?v=2573ea0eb946b2d2';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{bindBusDisplay,busExplorerProducts}from'./bus-delivery.js?v=8d3a72cd22288fc3';
+import{startBasemap,staticBasemapOptions,metaStaticAssets}from'./basemap.js?v=a3f233ac257e7c5c';
 
 const params=new URLSearchParams(location.search),initial={busDay:'all',...Object.fromEntries(params)},$=id=>document.getElementById(id);
 const map=L.map('map',{zoomControl:false,zoomSnap:.25,minZoom:3,maxZoom:19,preferCanvas:true});
 L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:0,detectRetina:false,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+// The main map's basemap path (basemap.js): OpenFreeMap through MapLibre, our own low-zoom tiles from the static host
+// if it fails. Never openstreetmap.org's tile servers (OSM tile policy; planning, 4 Dec).
+{const where=staticBasemapOptions(metaStaticAssets());let credit=null;
+  const setCredit=html=>{if(credit)map.attributionControl.removeAttribution(credit);credit=html;map.attributionControl.addAttribution(html);};
+  const onState=state=>{map.getContainer().dataset.basemap=state==='unavailable'?'fallback':'available';};
+  if(where)startBasemap(map,{...where,onState,setCredit}).catch(()=>onState('unavailable'));else onState('unavailable');}
 installSmoothWheelZoom(map);
 const europe=[[35.1,-11.5],[64.5,35.5]],lat=Number(params.get('lat')),lon=Number(params.get('lon')),z=Number(params.get('z'));
 if(params.has('lat')&&Number.isFinite(lat+lon+z)&&Math.abs(lat)<=85&&Math.abs(lon)<=180&&z>=3&&z<=19)map.setView([lat,lon],z);else map.fitBounds(europe,{padding:[30,30]});
