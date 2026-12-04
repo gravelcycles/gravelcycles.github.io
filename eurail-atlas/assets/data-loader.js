@@ -1,4 +1,4 @@
-import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=bd68a7b265bc0093';
+import{installRailR2,DEGRADED_EVENT}from'./rail-r2.js?v=d69d7ef4ed70ba14';
 import{uiAssetURL,uiAssetMap}from'./ui-assets.js?v=0df7139e1d582466';
 
 // The data worker's rail source reports lite reads here: kept as a page-side
@@ -11,11 +11,11 @@ export function relayRailDegraded(detail){
   relayedLite??=detail;
   try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch{}
 }
-import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=d8dad820f6f6ceeb';
+import{prepareLoadedData,readJSON,queryJourneys,queryEdgeJourneys,queryStationJourneys}from'./data-worker.js?v=eb918881264fba76';
 import{decodeJSONBytes}from'./data-codec.js?v=190f1ebfe7c130e8';
-import{queryStationPanelJourneys}from'./station-panel.js?v=b5b3fb96e957b366';
+import{queryStationPanelJourneys}from'./station-panel.js?v=7ad77b951b2a032d';
 import{isPhysicalTransfer,unpackPhysicalTransfer}from'./physical-transfer.js?v=6fb8cdb72e48d964';
-import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=75f887f5096283de';
+import{fetchPhysicalDisplay}from'./physical-heat-display.js?v=46b14762132e9c36';
 import{applyRemoteMeter}from'./net-meter.js?v=bc343f345420ac87';
 
 function aborted(){return new DOMException('Data request cancelled','AbortError');}
@@ -36,7 +36,7 @@ export function createPageHydrator(load,process){
 export class AtlasDataLoader{
   constructor({workerFactory}={}){
     this.workerFactory=workerFactory||(()=>{
-      const url=new URL(uiAssetURL('./data-worker.js?v=d8dad820f6f6ceeb',import.meta.url));
+      const url=new URL(uiAssetURL('./data-worker.js?v=eb918881264fba76',import.meta.url));
       return new Worker(url,{type:'module',name:'rail-atlas-data'});
     });
     this.pending=new Map();this.sequence=0;this.loaderId=++loaderSequence;this.started=false;this.worker=null;

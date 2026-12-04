@@ -289,6 +289,26 @@ export async function liveCurrent(worker,{fetchImpl=globalThis.fetch?.bind(globa
   finally{if(timer)clearTimeout(timer);}
 }
 
+// The static host's copy of the live week (planning, 3 Dec: a visit makes no Worker request). The stager writes
+// the Worker's /current.json there with staticCopy.notAfter, derived from the week's own dates
+// (rail_data/static_assets.py). Used only before notAfter, so a missed restage never holds a viewer past the
+// week it names; after it, or on any miss, refusal or malformed copy, the viewer asks the Worker as before.
+export async function staticCurrent(assets,{fetchImpl=globalThis.fetch?.bind(globalThis),timeout=CURRENT_TIMEOUT_MS,now=Date.now}={}){
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),timeout):null;
+  try{
+    const response=await fetchImpl(`${assets}/current.json`,{mode:'cors',credentials:'omit',cache:'no-cache',signal:controller?.signal});
+    if(!response.ok)return null;
+    const current=await response.json();
+    if(current?.kind!=='rail_r2_current'||!SHA.test(current.railManifest||'')||!SHA.test(current.revision||''))return null;
+    if(!SUPPORTED_CONTRACTS.includes(current.contract))return null;
+    const notAfter=Date.parse(current.staticCopy?.notAfter||'');
+    if(!Number.isFinite(notAfter)||now()>=notAfter)return null;
+    return current;
+  }catch{return null;}
+  finally{if(timer)clearTimeout(timer);}
+}
+
 // The source to install: the Worker's live revision when it differs from the
 // page's bootstrap pointer and its inventory loads and verifies, else the
 // page's own week (fetched in parallel, so an unchanged week costs no extra
@@ -309,9 +329,11 @@ export async function railR2Live(pointer,options={}){
   if(!validBootstrapPointer(pointer))throw new Error('invalid rail bootstrap pointer');
   const fetchImpl=options.fetchImpl||globalThis.fetch?.bind(globalThis);
   const own=railR2FromBootstrap(pointer,{...options,fetchImpl});own.catch(()=>{});
-  // The live week always from the data Worker (one request per visit): a static copy would hold viewers on the old
-  // week after a release made without a restage. Objects, by hash, still come from the read base.
-  const live=await liveCurrent(pointer.worker,{fetchImpl,...(options.currentTimeout?{timeout:options.currentTimeout}:{})});
+  // The live week from the static host's bounded copy when it has a valid one (no Worker request), else from the
+  // data Worker (one request). Objects, by hash, come from the read base either way.
+  const timing=options.currentTimeout?{timeout:options.currentTimeout}:{};
+  const live=(pointer.assets&&await staticCurrent(pointer.assets,{fetchImpl,...timing,...(options.clock?{now:options.clock}:{})}))
+    ||await liveCurrent(pointer.worker,{fetchImpl,...timing});
   const prefetch=live?startupPrefetch(readBase(pointer),live.startup,fetchImpl):null;
   if(live&&(live.railManifest!==pointer.manifestSha256||live.revision!==pointer.inventory.sha256)){
     try{

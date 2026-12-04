@@ -2,7 +2,7 @@
 // answers {id, method, args} messages with {id, result} or {id, error}.
 // Created only when the route finder opens (assets/route-finder.js).
 import{createService}from'./route-finder-service.js?v=f44b309730360f32';
-import{RailR2,installRailR2,railFetch}from'./rail-r2.js?v=bd68a7b265bc0093';
+import{RailR2,installRailR2,railFetch}from'./rail-r2.js?v=d69d7ef4ed70ba14';
 
 let service=null,base='';
 const gunzip=async bytes=>{
