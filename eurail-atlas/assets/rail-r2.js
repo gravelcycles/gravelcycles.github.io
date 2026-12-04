@@ -13,6 +13,12 @@
 export const REFUSAL_MS=10*60*1000;
 export const TIMEOUT_MS=20000;
 export const MAX_CONCURRENT=8;
+// A static-host answer that never arrived (a dropped connection, a timeout) or a 429/5xx from the host is transient:
+// it is retried quietly after these pauses. Then an object with a Pages lite copy reads that copy (never the Worker,
+// so a host outage does not move the cold visit onto the Worker's daily cap); one without asks the data Worker once
+// (planning, 4 Dec). A host failure never marks the Worker refusing (owner, 4 Dec: on an iPhone over LTE one dropped
+// request stopped every detail read for 10 minutes).
+export const HOST_RETRY_MS=[400,1500];
 const SHA=/^[0-9a-f]{64}$/;
 
 // The notice text depends on why: a refusal the daily limit explains, or a copy
@@ -83,9 +89,9 @@ export function createLimiter(max=MAX_CONCURRENT){
 // answer at any time (also from the console: activeRailR2()?.degradedState()).
 export const DEGRADED_EVENT='rail-r2-degraded';
 export class RailR2{
-  constructor(pointer,{pagesBase,fetchImpl=globalThis.fetch?.bind(globalThis),now=()=>Date.now(),subtle=globalThis.crypto?.subtle,limit=createLimiter()}={}){
+  constructor(pointer,{pagesBase,fetchImpl=globalThis.fetch?.bind(globalThis),now=()=>Date.now(),subtle=globalThis.crypto?.subtle,limit=createLimiter(),hostRetryMs=HOST_RETRY_MS}={}){
     if(!validPointer(pointer))throw new Error('invalid rail pointer');
-    this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;
+    this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;this.hostRetryMs=hostRetryMs;
     this.lite=new Map(pointer.fallback.map(row=>[row.path,row]));
     this.decoded=new Map((pointer.decoded||[]).map(row=>[row.path,row]));
     this.refusingUntil=0;this.inflight=new Map();
@@ -102,7 +108,24 @@ export class RailR2{
     try{if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent==='function')globalThis.dispatchEvent(new CustomEvent(DEGRADED_EVENT,{detail}));}catch(error){/* no event target */}
   }
   _unavailable(path,reason){this._degrade('unavailable',path,reason);return new DetailUnavailable(path,reason);}
+  // The refusing window gates the data Worker only; the static host is always tried.
   refusing(){return this.now()<this.refusingUntil;}
+  onHost(url){return!!this.pointer.assets&&url.startsWith(this.pointer.assets+'/');}
+  // A failure worth asking again: no answer at all, or a 429/5xx. Never a 404, a bad body or a refusal already decided.
+  transient(error){return!(error instanceof HashMismatch)&&!(error instanceof DetailUnavailable)&&(error?.status===undefined||error.status===429||error.status>=500);}
+  async _pause(ms,signal){
+    if(signal?.aborted)throw signal.reason??new DOMException('Aborted','AbortError');
+    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{signal?.removeEventListener?.('abort',stop);resolve();},ms);
+      const stop=()=>{clearTimeout(timer);reject(signal.reason??new DOMException('Aborted','AbortError'));};signal?.addEventListener?.('abort',stop,{once:true});});
+  }
+  // ``run`` once, and again after each HOST_RETRY_MS pause while its failure is transient (static-host reads only).
+  async _hostRetry(run,signal){
+    for(let attempt=0;;attempt++){
+      try{return await run();}
+      catch(error){if(signal?.aborted||!this.transient(error)||attempt>=this.hostRetryMs.length)throw error;}
+      await this._pause(this.hostRetryMs[attempt],signal);
+    }
+  }
   markRefusing(){this.refusingUntil=this.now()+REFUSAL_MS;}
   info(path){const info=this.pointer.objects[path];if(!info)throw new Error('not in the rail inventory: '+path);return info;}
   // The manifest is stored as m/rail/<sha>.json; every other object as o/<sha>.
@@ -182,36 +205,43 @@ export class RailR2{
     // The decoded copy on the static host, verified by the hash the page names for it; any miss (a host staged
     // before decoded copies, a 404, a bad body) reads the stored object exactly as before, unreported.
     const decoded=this.decodedURL(path);
-    if(decoded&&!this.refusing()){
+    if(decoded){
       try{return await this.limit(()=>this._verified(decoded.url,decoded.sha256,path,'worker',{signal}));}
       catch(error){if(signal?.aborted)throw error;}
     }
-    let why=this.refusing()?'worker_refusing':null;
-    if(!this.refusing()){
-      const url=this.typedURL(path);
-      try{return await this.limit(()=>this._verified(url,info.sha256,path,'worker',{signal}));}
+    let why=null;
+    const url=this.typedURL(path),hosted=this.onHost(url);
+    const read=target=>this.limit(()=>this._verified(target,info.sha256,path,'worker',{signal}));
+    if(hosted||!this.refusing()){
+      try{return await(hosted?this._hostRetry(()=>read(url),signal):read(url));}
       catch(error){
         if(signal?.aborted)throw error;
         // A host staged before typed keys answers 404 for o/<sha>.json: its bare key, before the Worker.
         if(error.status===404&&url!==this.workerURL(path)){
-          try{return await this.limit(()=>this._verified(this.workerURL(path),info.sha256,path,'worker',{signal}));}
+          try{return await this._hostRetry(()=>read(this.workerURL(path)),signal);}
           catch(again){if(signal?.aborted)throw again;error=again;}
+        }
+        let failed=error,fromWorker=!hosted;
+        // On the static-assets host a 404 is an object not staged yet (a week released before a restage), and a host
+        // still unreachable after its retries cannot serve an object that has no lite copy: the data Worker serves
+        // every object of the served set, so it is asked once, unless it is refusing.
+        const unreachable=hosted&&this.transient(error)&&!this.hasLite(path);
+        if(hosted&&(error.status===404||unreachable)&&!this.refusing()){
+          try{return await read(this.workerFallbackURL(path));}
+          catch(again){if(signal?.aborted)throw again;if(unreachable){failed=again;fromWorker=true;}}
         }
         // A 404 is a missing object (an incomplete upload), not a refusal: the
         // Worker stays in use, but an object with a lite copy still loads.
-        // On the static-assets host a 404 is an object not staged yet (a week released before a restage): the data
-        // Worker serves every object of the served set, so it answers instead.
-        if(error.status===404&&this.pointer.assets&&this.workerURL(path).startsWith(this.pointer.assets+'/')){
-          try{return await this.limit(()=>this._verified(this.workerFallbackURL(path),info.sha256,path,'worker',{signal}));}
-          catch(again){if(signal?.aborted)throw again;}
-        }
-        if(error.status===404){if(!this.hasLite(path)){this._degrade('unavailable',path,'missing');throw error;}why='missing';}
+        if(failed.status===404){if(!this.hasLite(path)){this._degrade('unavailable',path,'missing');throw failed;}why='missing';}
         // A bad body is a failure of that answer, as in range(): try the lite
         // copy, but do not stop asking the Worker for other objects.
-        else if(error instanceof HashMismatch)why='hash_mismatch';
-        else{this.markRefusing();why='worker_refusing';}
+        else if(failed instanceof HashMismatch)why='hash_mismatch';
+        // Only the data Worker's own failure (a 429/5xx, or no answer: its daily-limit page carries no CORS header)
+        // marks it refusing. A static host that stays unreachable after its retries marks nothing.
+        else if(fromWorker){this.markRefusing();why='worker_refusing';}
+        else why='host_unreachable';
       }
-    }
+    }else why='worker_refusing';
     if(this.hasLite(path)){
       let bytes;
       try{bytes=await this._verified(this.liteURL(path),info.sha256,path,'pages',{signal});}
@@ -231,7 +261,29 @@ export class RailR2{
         return bytes;
       }catch(error){if(signal?.aborted)throw error;}
     }
-    throw this._unavailable(path,this.refusing()?'worker_refusing':'failed');
+    throw this._unavailable(path,why==='worker_refusing'?'worker_refusing':why==='missing'?'missing':'failed');
+  }
+
+  // One raw byte range of an object, with the same host and Worker rules as bytes(): the static host is retried
+  // quietly, then backed by the Worker once; only the Worker's own failure marks it refusing. Returns the
+  // Response (any status below 500 other than 429) or raises DetailUnavailable.
+  async _rangeGet(path,headers,signal){
+    const url=this.workerURL(path),hosted=this.onHost(url);
+    if(!hosted&&this.refusing())throw this._unavailable(path,'worker_refusing');
+    const once=target=>this.limit(async()=>{const response=await this._get(target,{signal,headers});
+      if(response.status>=500||response.status===429){const error=new Error('status '+response.status);error.status=response.status;throw error;}
+      return response;});
+    try{return await(hosted?this._hostRetry(()=>once(url),signal):once(url));}
+    catch(error){
+      if(signal?.aborted)throw error;
+      // Ranges have no lite copy: a host still unreachable after its retries is backed by the Worker once.
+      if(hosted&&this.transient(error)&&!this.refusing()){
+        try{return await once(this.workerFallbackURL(path));}
+        catch(again){if(signal?.aborted)throw again;this.markRefusing();throw this._unavailable(path,'worker_refusing');}
+      }
+      if(!hosted){this.markRefusing();throw this._unavailable(path,'worker_refusing');}
+      throw this._unavailable(path,'range_failed');
+    }
   }
 
   // One byte range of an object, decoded and checked against its per-chunk
@@ -241,21 +293,18 @@ export class RailR2{
   // Worker raises DetailUnavailable. Returns the decoded bytes.
   async range(path,start,end,chunkSha256,{signal,decode=gunzip}={}){
     if(!SHA.test(chunkSha256||''))throw new Error('no chunk hash');
-    if(this.refusing())throw this._unavailable(path,'worker_refusing');
     try{
-      return await this.limit(async()=>{
-        const response=await this._get(this.workerURL(path),{signal,headers:{Range:`bytes=${start}-${end}`}});
-        if(response.status!==206){const error=new Error('status '+response.status);error.status=response.status;throw error;}
-        const bytes=await response.arrayBuffer();
-        if(bytes.byteLength!==end-start+1)throw new HashMismatch(path+'#'+start,'worker');
-        const decoded=await decode(bytes);
-        if(await sha256Hex(decoded,this.subtle)!==chunkSha256)throw new HashMismatch(path+'#'+start,'worker');
-        return decoded;});
+      const response=await this._rangeGet(path,{Range:`bytes=${start}-${end}`},signal);
+      if(response.status!==206){const error=new Error('status '+response.status);error.status=response.status;throw error;}
+      const bytes=await response.arrayBuffer();
+      if(bytes.byteLength!==end-start+1)throw new HashMismatch(path+'#'+start,'worker');
+      const decoded=await decode(bytes);
+      if(await sha256Hex(decoded,this.subtle)!==chunkSha256)throw new HashMismatch(path+'#'+start,'worker');
+      return decoded;
     }catch(error){
-      if(signal?.aborted)throw error;
-      // Aligned with bytes(): a 404 is a missing object, a bad chunk is an
-      // integrity failure of that answer; only a refusal marks the Worker.
-      if(error.status!==404&&!(error instanceof HashMismatch))this.markRefusing();
+      if(signal?.aborted||error instanceof DetailUnavailable)throw error;
+      // Aligned with bytes(): a 404 is a missing object, a bad chunk is an integrity failure of that answer; the
+      // refusal rule lives in _rangeGet.
       throw this._unavailable(path,error.status===404?'missing':error instanceof HashMismatch?'hash_mismatch':'range_failed');
     }
   }
@@ -443,12 +492,7 @@ export async function railFetch(url,init={},{source=active,network=globalThis.fe
   if(range){
     // Station-panel ranges: the caller checks each gzip member against its
     // chunk hash after decoding (station-panel.js), so the raw run is passed on.
-    if(source.refusing())throw source._unavailable(path,'worker_refusing');
-    try{
-      const response=await source.limit(()=>source._get(source.workerURL(path),{signal:init.signal,headers:{Range:`bytes=${range.start}-${range.end}`}}));
-      if(response.status>=500||response.status===429){source.markRefusing();throw source._unavailable(path,'worker_refusing');}
-      return response;
-    }catch(error){if(init.signal?.aborted||error instanceof DetailUnavailable)throw error;source.markRefusing();throw source._unavailable(path,'worker_refusing');}
+    return source._rangeGet(path,{Range:`bytes=${range.start}-${range.end}`},init.signal);
   }
   const bytes=await source.bytes(path,{signal:init.signal});
   return new Response(bytes,{status:200,headers:{'Content-Type':path.endsWith('.json')?'application/json':'application/octet-stream'}});
