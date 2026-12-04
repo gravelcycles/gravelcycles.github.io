@@ -504,7 +504,8 @@ function bootHubsApp() {
   function setMapGesture(on) {
     if (mapGesture === on) return;
     mapGesture = on;
-    if (!on && layoutPending) { layoutPending = false; scheduleCollisionLayout(); }
+    svg.classList.toggle('in-gesture', on);
+    if (!on) { updateViewBox(); if (layoutPending) { layoutPending = false; scheduleCollisionLayout(); } }
   }
   function scheduleCollisionLayout() {
     if (mapGesture) { layoutPending = true; return; }
@@ -515,9 +516,33 @@ function bootHubsApp() {
     });
   }
 
+  // The svg's box before any gesture transform (the svg fills the stage), for every screen <-> map conversion.
+  function svgBox() { return (document.getElementById('map-stage') || svg).getBoundingClientRect(); }
+
+  // During a gesture the drawn map is moved and scaled as one composited layer (a CSS transform from the view last
+  // drawn to the view under the fingers), so no frame redraws the SVG; the viewBox is written once when it ends.
+  let drawnView = null;
+  function gestureTransform(from, to) {
+    const rect = svgBox();
+    const fit = Math.min(rect.width, rect.height * PROJ.W / PROJ.H);
+    const s0 = fit / from.w, s1 = fit / to.w, k = s1 / s0;
+    const off = (v, s) => [(rect.width - v.w * s) / 2, (rect.height - v.h * s) / 2];
+    const [o0x, o0y] = off(from, s0), [o1x, o1y] = off(to, s1);
+    // a map point u is at o0 + (u - from.x) * s0 before and at o1 + (u - to.x) * s1 after
+    const tx = o1x + (from.x - to.x) * s1 - o0x * k;
+    const ty = o1y + (from.y - to.y) * s1 - o0y * k;
+    return { k, tx, ty };
+  }
   function updateViewBox() {
+    if (mapGesture && drawnView) {
+      const { k, tx, ty } = gestureTransform(drawnView, state.view);
+      svg.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${k.toFixed(5)})`;
+      return;
+    }
     const { x, y, w, h } = state.view;
     svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    svg.style.transform = '';
+    drawnView = { x, y, w, h };
     scheduleCollisionLayout();
   }
 
@@ -555,7 +580,7 @@ function bootHubsApp() {
 
   // Phones frame the core hubs in the map area left free between the top strip and the timeline dock.
   function phoneHomeView() {
-    const rect = svg.getBoundingClientRect();
+    const rect = svgBox();
     const bottomOf = id => { const n = document.getElementById(id); if (!n) return 0; const r = n.getBoundingClientRect(); return r.height ? r.bottom : 0; };
     const topOf = id => { const n = document.getElementById(id); if (!n) return rect.bottom; const r = n.getBoundingClientRect(); return r.height ? r.top : rect.bottom; };
     const top = Math.max(rect.top, bottomOf('top-bar'), bottomOf('sidebar-open-btn'));
@@ -577,7 +602,7 @@ function bootHubsApp() {
   let renderedPillMeta = [];
 
   function svgToScreenMapper() {
-    const rect = svg.getBoundingClientRect();
+    const rect = svgBox();
     const { x, y, w, h } = state.view;
     const scale = Math.min(rect.width / w, rect.height / h);
     const offX = rect.left + (rect.width - w * scale) / 2;
@@ -1348,7 +1373,7 @@ function bootHubsApp() {
   // empty map, and on Escape.
   let cardPinned = false;
   function showCorridorTooltip(ev, e) {
-    if (cardPinned) return;
+    if (cardPinned || mapGesture) return; // no hover cards while a finger or the mouse moves the map
     tooltipSubject = { kind: 'corridor', id: e.id };
     tooltip.innerHTML = corridorTooltipHtml(e);
     tooltip.style.display = 'block';
@@ -1371,7 +1396,7 @@ function bootHubsApp() {
   }
 
   function showCityTooltip(ev, city, reachMin, baseMin) {
-    if (cardPinned) return;
+    if (cardPinned || mapGesture) return;
     tooltipSubject = { kind: 'city', id: city.id };
     tooltip.innerHTML = cityTooltipHtml(city, state.originId, reachMin, baseMin);
     tooltip.style.display = 'block';
@@ -2283,7 +2308,7 @@ function bootHubsApp() {
   const touches = new Map();
   let pinch = null;
   const meet = view => {
-    const rect = svg.getBoundingClientRect();
+    const rect = svgBox();
     const scale = Math.min(rect.width / view.w, rect.height / view.h);
     return { scale, offX: rect.left + (rect.width - view.w * scale) / 2, offY: rect.top + (rect.height - view.h * scale) / 2 };
   };
@@ -2375,7 +2400,7 @@ function bootHubsApp() {
     // Trackpad pinch sets ctrlKey=true with smaller deltas; standard 2-finger scroll gets ultra-smooth gentle rate
     const sensitivity = ev.ctrlKey ? 0.005 : 0.0016;
     const factor = Math.exp(clamped * sensitivity);
-    const rect = svg.getBoundingClientRect();
+    const rect = svgBox();
     const mx = (ev.clientX - rect.left) / rect.width;
     const my = (ev.clientY - rect.top) / rect.height;
     const newW = Math.max(190, Math.min(PROJ.W * 1.25, state.view.w * factor));

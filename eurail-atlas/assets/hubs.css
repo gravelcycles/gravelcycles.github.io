@@ -162,7 +162,10 @@ html, body {
   user-select: none;
 }
 #map-stage:active { cursor: grabbing; }
-#vector-map { width: 100%; height: 100%; display: block; }
+#vector-map { width: 100%; height: 100%; display: block; transform-origin: 0 0; will-change: transform; }
+/* During a pan or pinch the drawn map is scaled as one layer: draw past the svg's box so a pinch-out shows the
+   surrounding map, not a shrinking rectangle */
+#vector-map.in-gesture { overflow: visible; }
 
 .land-main {
   fill: var(--land-main);
