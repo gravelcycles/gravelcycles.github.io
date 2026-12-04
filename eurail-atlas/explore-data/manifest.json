@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "kind": "rail_explore_delivery",
- "sourceManifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
+ "sourceManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
  "sourceReleaseId": "context-replacements-3c178ebcbcd70b7201",
  "dates": [
   "2026-12-06",
@@ -174,8 +174,8 @@
    "encoding": "gzip"
   },
   "journeys.json.gz": {
-   "sha256": "461d5bc0208c3ed750e365bb12a1fce1eb8b59ace667e293ee2ea54ab16de3af",
-   "bytes": 379555,
+   "sha256": "558e6ff54160a7928186445de2ed763c0fd368095a33fed83367e04222f17e16",
+   "bytes": 379306,
    "contentBytes": 2683496,
    "encoding": "gzip"
   },
@@ -192,8 +192,8 @@
    "encoding": "gzip"
   },
   "ideas.js": {
-   "sha256": "13846cde0bc6ea9d694298d2f69a3d2c9f1544fc4e65def5f98f0c787ec4fb72",
-   "bytes": 2392902
+   "sha256": "184c11521152d25b9389904f091ec0574dad3584bae52bd791742ecfd6521cf8",
+   "bytes": 2392917
   }
  },
  "methodology": {

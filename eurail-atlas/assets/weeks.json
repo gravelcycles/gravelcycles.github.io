@@ -1,7 +1,7 @@
 {
  "boundTo": {
   "layer": "rail",
-  "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085"
+  "manifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16"
  },
  "contractVersions": [
   1
@@ -366,6 +366,56 @@
      },
      "releaseId": "context-replacements-3c178ebcbcd70b7201",
      "visibility": "public"
+    },
+    {
+     "archive": {
+      "bases": [],
+      "bytes": 534549504,
+      "format": "euro-rail-week-archive/1",
+      "inventorySha256": "4d2a0f45857e5c20f26c3a6c1b00057e9a6ca4ca1461a1117f95aba69b91fc64",
+      "location": {
+       "baseUrl": "https://raw.githubusercontent.com/gravelcycles/eurail-rail-data-4/0c4b2ec7f60726fd3a334f9a51016f2dc03eed65/archives/rail/c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085/",
+       "commit": "0c4b2ec7f60726fd3a334f9a51016f2dc03eed65",
+       "host": "raw.githubusercontent.com",
+       "kind": "github-raw",
+       "path": "archives/rail/c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085/",
+       "repository": "gravelcycles/eurail-rail-data-4"
+      },
+      "manifest": {
+       "bytes": 1131425,
+       "name": "archive-manifest.json",
+       "sha256": "2e751c3f74d1a4fa579c7739b7508c23bce8734858e864aa21771ed34ab1e781"
+      },
+      "parts": 32
+     },
+     "bytes": 526465201,
+     "contractVersions": [
+      1
+     ],
+     "correction": {
+      "correctionRecordSha256": "bfd4c0ed752c1545297994cc04517cc9e0256ab41222b176e2c87d229e540ab7",
+      "correctsManifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
+      "decision": "F0 approval with 8 amendments (DECISIONS.md, 1 Dec ~23:20); option A through rebind (2 Dec)",
+      "patchReportSha256": "20892784bd7ea638cb3b123fb223037236c033574432d7c40d55984a0e47c2d9",
+      "product": "pass-policy",
+      "reason": "Pass-policy fixes merged after the 6-12 Dec build (#887/#953, #926, #927, #928/#954)"
+     },
+     "dates": {
+      "first": "2026-12-06",
+      "last": "2026-12-12"
+     },
+     "layer": "rail",
+     "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
+     "notKeptPublicly": [],
+     "objects": 4282,
+     "publishedFrom": {
+      "commit": "1308a7a95b0114fb5d8b6a4784a2e34c42ad2062",
+      "prefix": "eurail-atlas",
+      "repository": "gravelcycles/gravelcycles.github.io",
+      "uiRevision": "249e77653dde664b"
+     },
+     "releaseId": "context-replacements-3c178ebcbcd70b7201",
+     "visibility": "public"
     }
    ],
    "current": {
@@ -373,7 +423,7 @@
      1
     ],
     "correction": {
-     "correctionRecordSha256": "bfd4c0ed752c1545297994cc04517cc9e0256ab41222b176e2c87d229e540ab7",
+     "correctionRecordSha256": "8026cff353f326740bf72fc333b96881393378a034ff27e337072d93bef2a939",
      "correctsManifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
      "product": "pass-policy"
     },
@@ -385,7 +435,7 @@
      "kind": "pages-tree",
      "path": "data/"
     },
-    "manifestSha256": "c1002a9c1d2f9de6a75e934c12135145ab06b497db63a0d42a4713e9511ee085",
+    "manifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "releaseId": "context-replacements-3c178ebcbcd70b7201"
    }
   },
