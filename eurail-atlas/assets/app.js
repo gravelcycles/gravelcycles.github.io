@@ -1,8 +1,9 @@
+import{stitchThrough,stitchKey}from'./through-stitch.js?v=dd73c12af2eb1e17';
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
 import{startBasemap,staticBasemapOptions}from'./basemap.js?v=a3f233ac257e7c5c';
 import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
-import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=0107ae0936ee07bd';
+import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=bd4747613e6802b8';
 import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
 import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=73c71ac8c1b9e56f';
 import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=4516ff38ccfcd426';
@@ -15,15 +16,15 @@ import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa2
 import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{meterKey,meterBytes,meterBytesSince,meterPageBytes,meterResponse}from'./net-meter.js?v=bc343f345420ac87';
 import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=efc13e6a5b8e4d4f';
-import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=e1aabe230195bca6';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=9d23a925010a53c8';
+import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=970e2e82b6bc93a9';
 import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
 import{showWeekEnded}from'./week-ended.js?v=5bc355bbc7cba01e';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
 import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
 import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=d4c3bf12d96a0096';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=47adb8fae5710b12';
 import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
@@ -39,7 +40,7 @@ import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route
 import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=b74a932187930f75';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
 import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=974d1575fbbaf010';
-import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=d7cb94b97155914e';
+import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=89ff574697bc0598';
 import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,describeEmptyView,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=27740d4d0baddf8e';
 import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=c27cc308221c6c19';
 import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6d673e7f1253387a';
@@ -49,7 +50,7 @@ import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?
 import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=8af4db9c687b74df';
 import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=a0c31b20d71c7b93';
 import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=6ef7194572b5086b';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=aea770def1643ca4';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=0a4c488bd22ae83c';
 import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
 import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=2a30b67e0d8f22cc';
 import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
@@ -112,6 +113,52 @@ let completeNetworkPromise=null,completeNetworkLoaded=false,completeNetworkGener
 let passPolicies=null,passPoliciesPromise=null,passPoliciesFailed=false;
 let throughServices=null,throughServicesPromise=null;
 let continuationEdges=[],continuationGeometryPromise=null,continuationGeometryAsset=null;
+// Source edge ids whose detailed rows came from the spatial chunks (through-stitch.js): at detail zoom a through line
+// is drawn from them; elsewhere, and below detail zoom, it keeps its published coarse coords and says so.
+const spatialEdgeIds=new Set(),stitchedThrough=new Map();let throughView={key:'',edges:[]};
+const stitchLookup=id=>{const row=edges.get(id);return row?{row,detailed:spatialEdgeIds.has(id)}:null;};
+const stitchStation=id=>{const s=stationMap.get(id)||stationCatalog.resolve(id);return s&&Number.isFinite(s.lon)&&Number.isFinite(s.lat)?[s.lon,s.lat]:null;};
+// Stitching is time-sliced (4x CPU, Innsbruck z9: 350 ms in one go): the view uses each line's last stitched result
+// (or its published coords) and a sliced job stitches the rest, then repaints. A stale result is still a railway path
+// drawn from rows loaded earlier, and its panel wording describes exactly that geometry.
+let throughRevision=0,throughJob=null,throughAgain=false;
+function stitchedEdge(edge,pending){
+  if(!edge.geometryLineage)return edge;
+  const stamp=stitchKey(edge,stitchLookup);if(!stamp.includes('D'))return edge;
+  const cached=stitchedThrough.get(edge.id),current=cached?.source===edge?cached:null;
+  if(current?.stamp===stamp)return current.edge;
+  pending?.push(edge);return current?current.edge:edge;
+}
+function stitchNow(edge){
+  const stamp=stitchKey(edge,stitchLookup),cached=stitchedThrough.get(edge.id);
+  if(cached?.source===edge&&cached.stamp===stamp)return;
+  const stitched=stamp.includes('D')?stitchThrough(edge,stitchLookup,stitchStation):null;let next=edge;
+  if(stitched){const{_world,_pointCount,_bbox,straightJumpKm,...rest}=edge;next=prepareEdge({...rest,coords:stitched.coords,_throughGeometry:stitched.detail==='all'?'detail':'partial'})||edge;}
+  stitchedThrough.set(edge.id,{stamp,source:edge,edge:next});
+}
+function scheduleThroughStitch(){
+  if(throughJob){throughAgain=true;return;}
+  // Start after a short pause so a burst of chunk loads is stitched once, not once per chunk.
+  throughJob=(async()=>{
+    await new Promise(resolve=>setTimeout(resolve,250));
+    let list=[];for(const edge of continuationEdges)stitchedEdge(edge,list);
+    while(list.length){
+      throughAgain=false;const slice=workSlicer(6),source=continuationEdges;
+      for(const edge of list){if(source!==continuationEdges)break;stitchNow(edge);if(slice.due())await slice.pause();}
+      if(!throughAgain)break;
+      list=[];for(const edge of continuationEdges)stitchedEdge(edge,list);
+    }
+  })().catch(error=>console.warn('Euro Rail through-line stitch failed:',error)).finally(()=>{throughJob=null;throughRevision++;renderer?.schedule();});
+}
+function throughEdgesForView(){
+  const detail=!!map&&map.getZoom()>=detailZoomThreshold()&&spatialEdgeIds.size>0,key=detail?'d'+edgeVersion+':'+throughRevision:'o';
+  if(throughView.key!==key||throughView.source!==continuationEdges){
+    const pending=[];
+    throughView={key,source:continuationEdges,edges:detail?continuationEdges.map(edge=>stitchedEdge(edge,pending)):continuationEdges};
+    if(pending.length)scheduleThroughStitch();
+  }
+  return throughView.edges;
+}
 const mergeContinuationEdges=createContinuationEdgeMerger(),continuationStationSources=new Map();
 const reviewedStationPositions=createReviewedStationPositionLoader({getDescriptor:()=>manifest?.files?.reviewedGeometrySupport?dataURL(manifest.files.reviewedGeometrySupport):null,load:path=>json(path),catalog:stationCatalog,onChange:()=>{stationList=stationCatalog.values();searchList=[...hubCities,...stationList];countryPairsKey='';renderHubs();renderer?.schedule();}});
 async function ensureContinuationGeometry(){
@@ -210,7 +257,7 @@ async function focusTrainRoute(group){
 let between=null,betweenFocus=null,betweenGeneration=0,compareArmed=false;
 let tripPlanner=null,tripFocus=null,tripFocusGeneration=0,tripSchematic=null,tripPreview=null,tripWalks=null,tripGap=null,tripNights=null,tripPoints=[];
 async function tripPlannerModule(){
-  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=cfb4d1b989fd1a2e');
+  if(!tripPlanner){const{createTripPlanner}=await import('./route-finder.js?v=05ea7af9aafb800b');
     tripPlanner=createTripPlanner({panel:$('tripPanel'),body:$('tripBody'),drawTrip,previewTrip,drawGap:drawTripGap,warmTrip:legs=>{for(const leg of legs)if(!leg.walk)tripLegJourney(leg).catch(()=>{});},clearTrip:()=>{clearTrip();$('tripReturn').hidden=true;},toast,coverage:()=>openCoverage(),
       // Phones: hide the sheet, keep the journey drawn, and offer the way back.
       showMap:label=>{$('tripPanel').hidden=true;fitTrip(false);$('tripReturn').textContent='';$('tripReturn').append(label+' · ',Object.assign(document.createElement('span'),{textContent:'Back to the trip ↗'}));$('tripReturn').hidden=false;},
@@ -350,7 +397,7 @@ function stationSourceText(s){return stationSourceLabel(s,sourceName);}
 function shortName(s){return String(s?.name||'Recorded station').replace(/^(?:S\+U|S|U)\s+(?=\S.*\sHauptbahnhof$)/,'').replace(/\s+(Hauptbahnhof|Central Station|railway station)$/i,'');}
 function sourceName(id){const s=sourceById(id);return s.name||s.publisher||id;}
 function itemSource(id){return itemSourceLabel(manifest?.sources,sourceName(id));}
-async function addEdges(rows){let count=0,started=performance.now();for(const row of rows||[]){const previous=edges.get(row.id),points=row._pointCount||row.coords?.length||0;if(!previous||points>(previous._pointCount||previous.coords?.length||0)){const edge=prepareEdge(row);if(edge){edges.set(edge.id,edge);mapPairIndex.set(edge);edgeVersion++;}}if(++count%24===0&&performance.now()-started>=4){await pauseWork();started=performance.now();}}}
+async function addEdges(rows,stored=null){let count=0,started=performance.now();for(const row of rows||[]){const previous=edges.get(row.id),points=row._pointCount||row.coords?.length||0;if(!previous||points>(previous._pointCount||previous.coords?.length||0)){const edge=prepareEdge(row);if(edge){edges.set(edge.id,edge);mapPairIndex.set(edge);edgeVersion++;if(stored)stored.add(edge.id);else spatialEdgeIds.delete(edge.id);}}if(++count%24===0&&performance.now()-started>=4){await pauseWork();started=performance.now();}}}
 function selectedDayCount(){return Math.max(1,selectedDays(state.day,dates).length);}
 function lineCount(line,boarding=usesHubConnections(state)){if(!serviceVisible(line,state))return 0;const pass=effectivePass(state),field=boarding?(pass?'eurailBoardableDaily':'boardableDaily'):(pass?'eurailDaily':'daily'),weekly=boarding?(pass?'eurailBoardableWeekly':'boardableWeekly'):(pass?'eurailWeekly':'weekly');return sumDays(line,state.day,dates,field,weekly)+(pass?reviewedCount(line,state,dates,boarding):0);}
 function bothDirections(edge){const rows=edge._directionEdges||[edge];return rows.some(a=>rows.some(b=>a.a===b.b&&a.b===b.a));}
@@ -372,7 +419,7 @@ function currentEdges(){
     return cityEdges;
   }
   if(pairVersion!==edgeVersion){const real=mapPairIndex.values();if(completeNetworkLoaded)pairEdges=mergeCompletePairs(displayPairs,real,hydratedNetworkPairs);else{const ids=new Set(real.map(e=>e.id));pairEdges=[...displayPairs.filter(e=>!ids.has(e.id)),...real];}pairEdges=pairEdges.map(attachPassPolicy);pairVersion=edgeVersion;}
-  const available=mergeContinuationEdges(pairEdges,state.duplicates?state.duplicates.logicalEdges(continuationEdges):continuationEdges);
+  const through=throughEdgesForView(),available=mergeContinuationEdges(pairEdges,state.duplicates?state.duplicates.logicalEdges(through):through);
   if(state.mode!=='countries'||trainFocus||selectedStation)return available;
   const key=JSON.stringify([pairVersion,state.duplicateRevision||0,state.country,stationList.length,continuationEdges.length]);
   if(countryPairsKey!==key){countryPairsKey=key;countryPairs=state.country?available.filter(edge=>countryEdge(edge,state.country,stationMap)):[];}
@@ -443,7 +490,7 @@ async function ensureManifest(){
     if(!sameManifestAsset(previous,value,'displayOverview'))window.atlasDisplayPromise=null;
     if(networkChanged){window.atlasCompletePromise=null;completeNetworkPromise=null;completeNetworkLoaded=false;completeNetworkFailed=false;completeNetworkGeneration++;}
     if(physicalChanged){physicalHeatDocument=null;physicalHeatEdges=[];physicalDisplayIndex=null;physicalByDisplay=[];physicalIdShards=new Map();physicalIndexPromise=null;physicalIndexValue=null;overviewPackets=new Map();if(physicalTiles)clearTimeout(physicalTiles.mergeTimer);physicalTiles=null;trafficStatic=null;renderer?.setStaticLayer(null);physicalHeatPromise=null;physicalHeatError=null;physicalHeatGeneration++;physicalDetailStates.clear();if(isPhysicalSection(selected)){const id=selected.id;closeInspector();state.edge=id;}}
-    manifest=value;syncDuplicates();if(continuationChanged){continuationEdges=[];continuationGeometryAsset=null;continuationGeometryPromise=null;}if(positionsChanged)reviewedStationPositions.reset();applyProjectScope(state,manifest.projectScope);
+    manifest=value;syncDuplicates();if(continuationChanged){continuationEdges=[];continuationGeometryAsset=null;continuationGeometryPromise=null;stitchedThrough.clear();}if(positionsChanged)reviewedStationPositions.reset();applyProjectScope(state,manifest.projectScope);
     if(state.defaultSources){reconcileSources();setupSources();refresh({details:false});}
     coverage.refresh();serviceContext.refresh();infrastructureContext.refresh();operatingTransfers.refresh();borderLinks.refresh();
     if((continuationChanged||positionsChanged)&&!booting)ensureContinuationGeometry().catch(()=>toast('Some reviewed international services could not load. Reopen this map to retry.'));if(networkChanged&&!booting)loadCompleteNetwork().catch(()=>{});if(physicalChanged&&!booting&&state.mode==='traffic')ensurePhysicalHeat().catch(()=>{});
@@ -1359,7 +1406,7 @@ async function loadVisibleChunks(){
   const run=++chunkRun,view=map.getBounds().pad(.15),candidates=(manifest.chunks||[]).filter(chunk=>(!busesOnly()||chunk.serviceMode==='temporary_replacement_bus')&&boundsIntersect(chunk.bounds,view)),queue=boundedDetailQueue(candidates,chunkLoaded,localDetailPolicy());
   if(!queue.length)return;
   if(!manifest.provenance?.spatialProjection)ensureStations().catch(()=>{});let failed=false;
-  async function worker(){while(queue.length){if(run!==chunkRun)return;const chunk=queue.shift(),request={chunk,controller:new AbortController()};chunkLoaded.add(chunk.id);chunkRequests.set(chunk.id,request);try{const url=dataURL(chunk.url),data=await json(url,{signal:request.controller.signal});if(request.controller.signal.aborted)throw new DOMException('Data request cancelled','AbortError');if(data.stations)await mergeStations(data,{paint:false});await addEdges(data.edges||data);jsonCache.delete(url);paintChunks();}catch(error){if(chunkRequests.get(chunk.id)===request)chunkLoaded.delete(chunk.id);if(error.name!=='AbortError'){failed=true;console.warn('Euro Rail chunk unavailable:',chunk.id);}}finally{if(chunkRequests.get(chunk.id)===request)chunkRequests.delete(chunk.id);}}}
+  async function worker(){while(queue.length){if(run!==chunkRun)return;const chunk=queue.shift(),request={chunk,controller:new AbortController()};chunkLoaded.add(chunk.id);chunkRequests.set(chunk.id,request);try{const url=dataURL(chunk.url),data=await json(url,{signal:request.controller.signal});if(request.controller.signal.aborted)throw new DOMException('Data request cancelled','AbortError');if(data.stations)await mergeStations(data,{paint:false});await addEdges(data.edges||data,spatialEdgeIds);jsonCache.delete(url);paintChunks();}catch(error){if(chunkRequests.get(chunk.id)===request)chunkLoaded.delete(chunk.id);if(error.name!=='AbortError'){failed=true;console.warn('Euro Rail chunk unavailable:',chunk.id);}}finally{if(chunkRequests.get(chunk.id)===request)chunkRequests.delete(chunk.id);}}}
   await Promise.all(Array.from({length:Math.min(3,queue.length)},worker));
   if(run===chunkRun)paintChunks(true);
   if(failed)toast('Some local lines could not load. Pan or zoom to retry.');

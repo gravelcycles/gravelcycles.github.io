@@ -4,8 +4,8 @@
 // beside the delivery it names; anything else falls back to the journey parts.
 import{decodeJSONBytes}from'./data-codec.js?v=190f1ebfe7c130e8';
 import{uiAssetURL,uiAssetURLIfPresent}from'./ui-assets.js?v=0df7139e1d582466';
-import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=e1aabe230195bca6';
-import{fetchWithTransientRetry}from'./transient-fetch.js?v=efc13e6a5b8e4d4f';
+import{gunzip,sha256Hex,weekCacheKey,activeRailR2}from'./rail-r2.js?v=970e2e82b6bc93a9';
+import{fetchWithTransientRetry}from'./transient-fetch.js?v=9d23a925010a53c8';
 
 export const STATION_PANEL_KIND='station_panel_journey_index';
 // The index: null when the page's map names none. The blob is required once an index names it.

@@ -19,6 +19,10 @@ export const MAX_CONCURRENT=8;
 // (planning, 4 Dec). A host failure never marks the Worker refusing (owner, 4 Dec: on an iPhone over LTE one dropped
 // request stopped every detail read for 10 minutes).
 export const HOST_RETRY_MS=[400,1500];
+// The time to an answer's headers on the static host (the body is not timed: a slow LTE download is never cut). A
+// host that hangs costs three of these plus the pauses (about 20 s) before the lite copy or the Worker, not three
+// full TIMEOUT_MS (lane A on #1147: about 62 s per object). The Worker and Pages keep TIMEOUT_MS.
+export const HOST_TIMEOUT_MS=6000;
 const SHA=/^[0-9a-f]{64}$/;
 
 // The notice text depends on why: a refusal the daily limit explains, or a copy
@@ -89,9 +93,9 @@ export function createLimiter(max=MAX_CONCURRENT){
 // answer at any time (also from the console: activeRailR2()?.degradedState()).
 export const DEGRADED_EVENT='rail-r2-degraded';
 export class RailR2{
-  constructor(pointer,{pagesBase,fetchImpl=globalThis.fetch?.bind(globalThis),now=()=>Date.now(),subtle=globalThis.crypto?.subtle,limit=createLimiter(),hostRetryMs=HOST_RETRY_MS}={}){
+  constructor(pointer,{pagesBase,fetchImpl=globalThis.fetch?.bind(globalThis),now=()=>Date.now(),subtle=globalThis.crypto?.subtle,limit=createLimiter(),hostRetryMs=HOST_RETRY_MS,hostTimeoutMs=HOST_TIMEOUT_MS}={}){
     if(!validPointer(pointer))throw new Error('invalid rail pointer');
-    this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;this.hostRetryMs=hostRetryMs;
+    this.pointer=pointer;this.pagesBase=pagesBase;this.fetch=fetchImpl;this.now=now;this.subtle=subtle;this.limit=limit;this.hostRetryMs=hostRetryMs;this.hostTimeoutMs=hostTimeoutMs;
     this.lite=new Map(pointer.fallback.map(row=>[row.path,row]));
     this.decoded=new Map((pointer.decoded||[]).map(row=>[row.path,row]));
     this.refusingUntil=0;this.inflight=new Map();
@@ -149,7 +153,7 @@ export class RailR2{
   hasLite(path){return this.lite.has(path);}
 
   async _get(url,{signal,headers}={}){
-    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),TIMEOUT_MS);
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),this.onHost(url)?this.hostTimeoutMs:TIMEOUT_MS);
     const abort=()=>controller.abort();signal?.addEventListener?.('abort',abort,{once:true});
     try{return await this.fetch(url,{signal:controller.signal,headers,mode:'cors',credentials:'omit'});}
     finally{clearTimeout(timer);signal?.removeEventListener?.('abort',abort);}

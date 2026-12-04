@@ -20,9 +20,23 @@ export function connectionFrequencyInformation(edge,{day='all',dates=[],detail=n
   };
 }
 
+// A through service is drawn from its detailed railway rows only at detail zoom, where those rows are loaded
+// (through-stitch.js sets _throughGeometry 'detail'); otherwise its line is the simplified coarse path between its
+// calls, and the panel says so instead of claiming a railway path (owner bug, 4 Dec: the Venice lagoon chord).
+export const THROUGH_SIMPLIFIED={
+  title:'Simplified at this zoom',
+  text:'The timetable confirms these services. At this zoom the line is a simplified path between the recorded stops, so it can cut corners, or across land or water. Zoom in to see it follow the railway path. Its color still shows scheduled frequency.'
+};
+// Partly stitched (through-stitch.js 'partial'): the legs in the loaded area follow the railway, the rest do not.
+export const THROUGH_PARTIAL={
+  title:'Railway path only in the detailed area',
+  text:'The timetable confirms these services. Where this view has the detailed railway loaded, the line follows the railway path; beyond it the line is a simplified path between the recorded stops, so it can cut corners, or across land or water. Pan along the route at this zoom to see more of it on the railway. Its color still shows scheduled frequency.'
+};
+export function throughSimplified(edge){return!!edge?.throughConnection&&edge._throughGeometry!=='detail'&&!approximateAlignment(edge)&&!/schematic|unresolved/.test(edge.geometryStatus||'');}
 export function lineInformation(edge,{uncertain=false}={}){
   const notes=[];
-  if(inferredRailPath(edge))notes.push({
+  if(throughSimplified(edge))notes.push({...(edge._throughGeometry==='partial'?THROUGH_PARTIAL:THROUGH_SIMPLIFIED)});
+  else if(inferredRailPath(edge))notes.push({
     title:'Inferred railway path',
     text:'The timetable confirms these services. This solid line follows a connected railway path inferred between the recorded stops, using known rail alignments or OpenStreetMap infrastructure. The shortest available rail path may differ from the route used by an individual train. Its color still shows scheduled frequency. To hide just these paths, turn off “Inferred rail paths” in Filters.'
   });
