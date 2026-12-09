@@ -37,14 +37,14 @@
    }
   },
   "hubsSpeed": {
-   "builderSha256": "a004e4ae861f74811abba2ed9c4cdc277a748fe8a4f26af82ace2a8d95a7f248",
+   "builderSha256": "6ef26debd8f1b9de1432ae4f5d74af38f2ad58c61dda6d521edbeeb7fa4ed03f",
    "cached": true,
    "files": {
     "assets/hubs-speed.json": "6403533c9ebcfd82717c4081e571c612390f250cba07872d48743d198c4e1ca1"
    },
    "inputManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
    "receipt": {
-    "builderSha256": "a004e4ae861f74811abba2ed9c4cdc277a748fe8a4f26af82ace2a8d95a7f248",
+    "builderSha256": "6ef26debd8f1b9de1432ae4f5d74af38f2ad58c61dda6d521edbeeb7fa4ed03f",
     "bytes": 86918,
     "corridors": 76,
     "directions": 146,

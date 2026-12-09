@@ -7,7 +7,7 @@
    "id": "line",
    "state": "shown",
    "inputs": {
-    "ui": "552a4839fe913ba512239136711984888b858db3cd650f36d9995faaeba881e3",
+    "ui": "19c1179f80cc0094e989afcb24986b9fc4d947e880f7614e15b2e5c76b61f028",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -38,9 +38,9 @@
      "durationMs": 8000,
      "quality": 0.5,
      "clip": {
-      "path": "line-phone-7703df60a291.webp",
+      "path": "line-phone-95de95bbdaea.webp",
       "bytes": 41690,
-      "sha256": "7703df60a291dd1c59adc36bac0edee1f9f61891c68a1706092768c7a1f109a0"
+      "sha256": "95de95bbdaea18f96b62b5075f788aa4c43499c51fe7407f6619583b5ebe7123"
      },
      "poster": {
       "path": "line-phone-poster-455e76e0cf76.webp",
@@ -56,7 +56,7 @@
    "id": "station",
    "state": "shown",
    "inputs": {
-    "ui": "552a4839fe913ba512239136711984888b858db3cd650f36d9995faaeba881e3",
+    "ui": "19c1179f80cc0094e989afcb24986b9fc4d947e880f7614e15b2e5c76b61f028",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -105,7 +105,7 @@
    "id": "route",
    "state": "shown",
    "inputs": {
-    "ui": "552a4839fe913ba512239136711984888b858db3cd650f36d9995faaeba881e3",
+    "ui": "19c1179f80cc0094e989afcb24986b9fc4d947e880f7614e15b2e5c76b61f028",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -154,7 +154,7 @@
    "id": "transit",
    "state": "shown",
    "inputs": {
-    "ui": "552a4839fe913ba512239136711984888b858db3cd650f36d9995faaeba881e3",
+    "ui": "19c1179f80cc0094e989afcb24986b9fc4d947e880f7614e15b2e5c76b61f028",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "transit": "3d729a5e2ee4453401fa85fa1b4530881919c952a5b610ee0a6985e8a787fddd",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
@@ -204,7 +204,7 @@
    "id": "explore",
    "state": "shown",
    "inputs": {
-    "ui": "552a4839fe913ba512239136711984888b858db3cd650f36d9995faaeba881e3",
+    "ui": "19c1179f80cc0094e989afcb24986b9fc4d947e880f7614e15b2e5c76b61f028",
     "explore": "74917aeab3f5bdf87e784d3dc70c27193970724026a94b5f9b62e6ff37ddaaf5",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -216,14 +216,14 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-desktop-67aa227783e6.webp",
-      "bytes": 123930,
-      "sha256": "67aa227783e6d75e640fb2b1aea7f9e1c907eec1c2a0644a8263cc58afea7f1e"
+      "path": "explore-desktop-7210c1c2f003.webp",
+      "bytes": 123988,
+      "sha256": "7210c1c2f0039bb29b8008efc1ad75d59f10da781b2c867f582df77ddc847b94"
      },
      "poster": {
-      "path": "explore-desktop-poster-99988046deb5.webp",
-      "bytes": 28212,
-      "sha256": "99988046deb5fa4477467ba70d5c02e68e2a6a4c00faef1e21ef660d3ac13224"
+      "path": "explore-desktop-poster-4aa5d2347b4d.webp",
+      "bytes": 28192,
+      "sha256": "4aa5d2347b4d3727e85374718bbbd166e69297684eda4fb621583e671586b457"
      },
      "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:18 CET to 09:31 CET.",
      "link": "assets/explore.html#motion"
@@ -235,16 +235,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-phone-31eb7c4e9679.webp",
-      "bytes": 78428,
-      "sha256": "31eb7c4e96796af1a22a37e1437d1b4cc429f1ea5b62964b57121679a6aaa9b6"
+      "path": "explore-phone-e16e355d81cb.webp",
+      "bytes": 76352,
+      "sha256": "e16e355d81cbe8882b1be3cedb67563eaeca03734596792595344e209e75000f"
      },
      "poster": {
-      "path": "explore-phone-poster-7326c8a859ae.webp",
-      "bytes": 17452,
-      "sha256": "7326c8a859aedd24406f82878855b4339cc74fcbc3c0dcb76da8fb404d09ab62"
+      "path": "explore-phone-poster-034c817f8ca5.webp",
+      "bytes": 16922,
+      "sha256": "034c817f8ca5cb575d0b75a538125e369c090239013ab24029a6925d86c4de26"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:22 CET to 09:49 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:47 CET to 12:37 CET.",
      "link": "assets/explore.html#motion"
     }
    }

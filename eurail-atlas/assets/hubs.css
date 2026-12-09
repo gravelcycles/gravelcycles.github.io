@@ -640,7 +640,6 @@ body.sidebar-closed #sidebar {
 .est-title { font-size: 11px; font-weight: 800; color: var(--text-1); }
 .est-note { font-size: 10px; color: var(--text-3); margin-top: 1px; }
 .est-none { font-size: 10.5px; color: var(--text-2); margin-top: 4px; font-style: italic; }
-.est-code { font-size: 8.5px; color: var(--text-3); font-weight: 600; }
 .est-method { font-size: 10px; color: var(--text-3); margin-top: 4px; }
 .est-method summary { cursor: pointer; min-height: 24px; line-height: 24px; }
 .est-method div { line-height: 1.4; overflow-wrap: anywhere; }
@@ -1689,3 +1688,11 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
 .speed-step-g { pointer-events: none; }
 .speed-step-bg { fill: var(--ui-solid, rgba(10,14,26,0.92)); stroke: var(--c-upgraded); stroke-width: 1; }
 .speed-step-txt { fill: var(--text-1); font-size: 8.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+
+/* Project-level source conflicts (planning, 9 Dec): every value with its source; none picked. */
+.cf-card .cf-note { font-size: 10px; color: var(--text-3); margin-bottom: 4px; }
+.cf-row { font-size: 10.5px; line-height: 1.45; color: var(--text-2); margin-top: 3px; overflow-wrap: anywhere; }
+.cf-row .cf-k { color: var(--text-1); font-weight: 700; }
+.cf-row .cf-src a { color: var(--c-spd-1); }
+/* The value's line-keeping spans are part of the value, not the label (.eng-spec span is the label style). */
+.eng-spec strong .nw { display: inline; white-space: nowrap; font-size: inherit; color: inherit; text-transform: none; font-weight: inherit; }

@@ -1,5 +1,5 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS } from './hubs-data.js?v=b41fe14d38a8f6fc';
-import * as HUBS_DATA from './hubs-data.js?v=b41fe14d38a8f6fc';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=92dd4b935b831a55';
+import * as HUBS_DATA from './hubs-data.js?v=92dd4b935b831a55';
 import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -111,20 +111,96 @@ export function factLabel(p, field, facts = PROJECT_FACTS) {
   const l = facts && p && facts[p.id] && facts[p.id].labels ? facts[p.id].labels[field] : null;
   return typeof l === 'string' && l.trim() ? l.trim() : '';
 }
+// A project fact whose sources disagree is null in PROJECTS and listed in PROJECT_FACTS[id].conflicts[field] (FC2;
+// 11 projects, 17 fields). Planning, 9 Dec: conflicts are shown, never picked silently. Wherever a conflicting field
+// is displayed, every sourced value shows, each with its source; an opening-date conflict reads "sources disagree
+// (2032 / 2027)" instead of "opening date not known", and the project stays never-active with no estimate.
+// Distinct values in source order, each with the sources that give it.
+export function projectConflict(p, field, facts = PROJECT_FACTS, sources = PROJECT_FACT_SOURCES) {
+  const list = facts && p && facts[p.id] && facts[p.id].conflicts ? facts[p.id].conflicts[field] : null;
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const x of list) {
+    if (!x || x.value === null || x.value === undefined || x.value === '') continue;
+    const src = sources && sources[x.sourceId] ? sources[x.sourceId] : null;
+    let row = out.find(o => o.value === x.value);
+    if (!row) { row = { value: x.value, sources: [] }; out.push(row); }
+    if (src && !row.sources.some(s => s.url === src.url)) row.sources.push(src);
+  }
+  return out.length >= 2 ? out : [];
+}
+export function projectConflictFields(p, facts = PROJECT_FACTS) {
+  const c = facts && p && facts[p.id] && facts[p.id].conflicts ? facts[p.id].conflicts : {};
+  return Object.keys(c).filter(f => projectConflict(p, f, facts).length);
+}
+// "2032 / 2027": the values only, for tight places; units added by the caller.
+export function conflictValuesText(rows, fmt = v => String(v)) {
+  return rows.map(r => fmt(r.value)).join(' / ');
+}
+const escHtml = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+// Each value with its source links: "2032 (Wikipedia (es)) / 2027 (Wikipedia (en))".
+export function conflictSourcesHtml(rows, fmt = v => String(v)) {
+  return rows.map(r => `<span class="cf-val"><strong>${escHtml(fmt(r.value))}</strong>${r.sources.length ? ` <span class="cf-src">(${r.sources.map(s => `<a href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(s.publisher || s.title || 'source')}</a>`).join(', ')})</span>` : ''}</span>`).join(' / ');
+}
+const fmtConflictYear = v => (Number.isFinite(v) ? fmtYear(v) : String(v));
+// What a conflicting field is, in words, for the "Sources disagree" card.
+export function conflictFieldLabel(p, field, edgeName = id => id) {
+  if (field === 'officialYear') return 'Opening date';
+  if (field === 'cost') return 'Cost';
+  if (field === 'name') return 'Length';
+  const m = /^effects\.(\d+)\.(maxSpeed|timeMin|deltaMin)$/.exec(field);
+  if (m) {
+    const ef = p.effects && p.effects[+m[1]];
+    const where = ef ? edgeName(ef.edgeId) : 'a line';
+    return m[2] === 'maxSpeed' ? `Top speed, ${where}` : m[2] === 'timeMin' ? `New time, ${where}` : `Time saved, ${where}`;
+  }
+  return field;
+}
+export function fmtConflictValue(field, v) {
+  if (!Number.isFinite(v)) return String(v);
+  if (field === 'officialYear') return fmtYear(v);
+  if (/\.maxSpeed$/.test(field)) return `${v} km/h`;
+  if (/\.timeMin$/.test(field)) return `${v} min`;
+  if (/\.deltaMin$/.test(field)) return `${Math.abs(v)} min`;
+  return String(v);
+}
+export const SOURCES_DISAGREE = 'sources disagree';
+export function officialConflictText(p) {
+  const rows = Number.isFinite(p && p.officialYear) ? [] : projectConflict(p, 'officialYear');
+  return rows.length ? `${SOURCES_DISAGREE} (${conflictValuesText(rows, fmtConflictYear)})` : '';
+}
+// The "Sources disagree" card: every conflicting field of a project, each value with its source links. '' for none.
+export function projectConflictsCardHtml(p, edgeName = corridorNameOf) {
+  const rows = projectConflictFields(p).map(f => {
+    const cf = projectConflict(p, f);
+    return `<div class="cf-row" data-conflict="${escHtml(f)}"><span class="cf-k">${escHtml(conflictFieldLabel(p, f, edgeName))}:</span> ${f === 'officialYear' ? `${SOURCES_DISAGREE} (${conflictValuesText(cf, fmtConflictYear)}): ` : ''}${conflictSourcesHtml(cf, v => fmtConflictValue(f, v))}</div>`;
+  });
+  return rows.length ? `<div class="card cf-card" data-conflicts="${rows.length}"><div class="card-title">Sources disagree</div><div class="cf-note">Our sources give different values; we show each one and pick none.</div>${rows.join('')}</div>` : '';
+}
+function corridorNameOf(id) {
+  const c = CORRIDOR_BY_ID[id];
+  if (!c) return id;
+  const a = CITY_BY_ID[c.from], b = CITY_BY_ID[c.to];
+  return `${(a && (a.short || a.name)) || c.from}–${(b && (b.short || b.name)) || c.to}`;
+}
 export function officialIsDerived(p) {
   return Number.isFinite(p && p.officialYear) && factIsDerived(p, 'officialYear');
 }
 // The official date as shown: "2034 (derived)" for a derived date, "opening date not known" for none.
 export function fmtOfficial(p) {
   const t = fmtYear(p.officialYear);
-  if (!Number.isFinite(p.officialYear)) return t;
+  if (!Number.isFinite(p.officialYear)) return officialConflictText(p) || t;
   const marks = [officialIsDerived(p) ? DERIVED : '', factLabel(p, 'officialYear')].filter(Boolean);
   return marks.length ? `${t} (${marks.join('; ')})` : t;
 }
 // The year a scenario shows for a project, marked when the official scenario shows a derived date.
 export function fmtScenarioYear(p, scenario) {
   // Short form for pins and badges: the year and the derived mark only (the F1 label shows on the cards).
-  const t = fmtYear(scenarioYear(p, scenario));
+  const y = scenarioYear(p, scenario);
+  // A disputed opening date reads "sources disagree" here; the values (which can be long source wording, e.g.
+  // "2032 (Oiã–Soure construction end)") show on the row line, the inspector badge and the Sources disagree card.
+  if (!Number.isFinite(y) && officialConflictText(p)) return SOURCES_DISAGREE;
+  const t = fmtYear(y);
   return scenario === 'official' && officialIsDerived(p) ? `${t} (${DERIVED})` : t;
 }
 
@@ -190,12 +266,13 @@ export function fmtEstimate(p, scenario) {
   if (openedBeforeBaseline(p)) return `opened ${fmtOfficial(p)}`;
   return fmtForecast(scenario === 'p80' ? p.p80Year : p.p50Year);
 }
-// "Official target 2031 · Likely 2032 (P50) · Cautious 2034 (P80)" pieces for the cards and the table.
+// "Official target 2031 · Likely 2032 · Cautious 2034" pieces for the cards and the table. HL20, 9 Dec: no "P50" /
+// "P80" codes beside "not a statistical forecast" (they read as statistical percentiles).
 export function estimateLineHtml(p, sep = ' · ') {
   return [
     `${SCENARIO_SHORT.official}: <strong style="color:var(--c-spd-1)">${fmtOfficial(p)}</strong>`,
-    `${SCENARIO_SHORT.p50}: <strong style="color:var(--c-upgraded)">${fmtEstimate(p, 'p50')}</strong> <span class="est-code">P50</span>`,
-    `${SCENARIO_SHORT.p80}: <strong style="color:#c084fc">${fmtEstimate(p, 'p80')}</strong> <span class="est-code">P80</span>`
+    `${SCENARIO_SHORT.p50}: <strong style="color:var(--c-upgraded)">${fmtEstimate(p, 'p50')}</strong>`,
+    `${SCENARIO_SHORT.p80}: <strong style="color:#c084fc">${fmtEstimate(p, 'p80')}</strong>`
   ].map(x => `<span>${x}</span>`).join(sep);
 }
 // The estimate panel: the chart of our hand-set judgement, or a plain "no estimate" line, never an empty chart,
@@ -231,6 +308,8 @@ export function fmtCost(cost) {
 }
 // A project's cost line with its F1 qualifier, or '' (left out).
 export function fmtProjectCost(p) {
+  const cf = p && !hasText(p.cost) ? projectConflict(p, 'cost') : [];
+  if (cf.length) return `Est. ${fmtConflict(cf.map(r => r.value))}`;
   const t = fmtCost(p && p.cost);
   const l = t ? factLabel(p, 'cost') : '';
   return l ? `${t} (${l})` : t;
@@ -287,6 +366,7 @@ export function projectYearBadge(yr, isOpen, openWord, pendingWord, scenario, de
   if (!Number.isFinite(yr)) {
     if (proj && scenario !== 'official' && Number.isFinite(proj.officialYear))
       return `${NO_ESTIMATE.toUpperCase()} (${SCENARIO_SHORT.official.toUpperCase()} ${fmtOfficial(proj).toUpperCase()})`;
+    if (proj && officialConflictText(proj)) return `OPENING DATE: ${officialConflictText(proj).toUpperCase()}`;
     return OPENING_DATE_UNKNOWN.toUpperCase();
   }
   const mark = derived ? `, ${DERIVED.toUpperCase()}` : '';
@@ -1689,8 +1769,8 @@ function bootHubsApp() {
         <div class="tl-now" style="left:${pNow.toFixed(1)}%"></div>
         <div class="tl-range" style="left:${left.toFixed(1)}%;width:${Math.max(2, right - left).toFixed(1)}%"></div>
         ${hasOff ? `<div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="${SCENARIO_SHORT.official}: ${fmtOfficial(p)}"></div>` : ''}
-        ${has50 ? `<div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="${SCENARIO_LABELS.p50} (P50): ${fmtForecast(p.p50Year)}"></div>` : ''}
-        ${has80 ? `<div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="${SCENARIO_LABELS.p80} (P80): ${fmtForecast(p.p80Year)}"></div>` : ''}
+        ${has50 ? `<div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="${SCENARIO_LABELS.p50}: ${fmtForecast(p.p50Year)}"></div>` : ''}
+        ${has80 ? `<div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="${SCENARIO_LABELS.p80}: ${fmtForecast(p.p80Year)}"></div>` : ''}
       </div>
     `;
   }
@@ -2316,7 +2396,7 @@ function bootHubsApp() {
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">
           <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${projectYearBadge(openYr, isOpen, 'ACTIVE', 'OPENS', state.scenario, state.scenario === 'official' && officialIsDerived(p), p)}</span>
           <span class="badge badge-fast">${p.region}</span>
-          ${hasText(p.cost) ? `<span class="mono" style="font-size:10.5px;color:var(--text-2);font-weight:700">${fmtProjectCost(p)}</span>` : ''}
+          ${fmtProjectCost(p) ? `<span class="mono" data-cost style="font-size:10.5px;color:var(--text-2);font-weight:700">${fmtProjectCost(p)}</span>` : ''}
         </div>
         ${hasText(p.summary) ? `<div style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${p.summary}</div>` : ''}
         ${hasText(p.status2026) ? `<div style="font-size:10.5px;color:var(--text-2);margin-top:6px;padding:6px 8px;background:var(--ui-bg);border-radius:8px;border:1px solid var(--ui-border)">
@@ -2350,13 +2430,22 @@ function bootHubsApp() {
               const b = CITY_BY_ID[e.to].short || CITY_BY_ID[e.to].name;
               // A sourced time (or time cut) only; with neither, the new time is not known (never the old time again).
               const targetT = ef.timeMin != null ? ef.timeMin : (ef.deltaMin != null ? Math.max(25, e.timeMin + ef.deltaMin) : null);
+              const cfTime = targetT === null ? projectConflict(p, `effects.${ei}.timeMin`) : [];
+              const cfDelta = targetT === null && !cfTime.length ? projectConflict(p, `effects.${ei}.deltaMin`) : [];
+              const cfSpeed = ef.maxSpeed == null ? projectConflict(p, `effects.${ei}.maxSpeed`) : [];
+              const cfTimeText = cfTime.length ? fmtConflict(cfTime.map(r => fmtShortTime(r.value)))
+                : cfDelta.length ? fmtConflict(cfDelta.map(r => fmtShortTime(Math.max(25, e.timeMin + r.value)))) : '';
               return `
                 <div class="dest-row" data-edge="${e.id}">
                   <div>
                     <div style="font-weight:700">${a} ↔ ${b}</div>
                     ${hasText(ef.statusText) ? `<div style="font-size:9.5px;color:var(--text-3)">${ef.statusText}</div>` : ''}
+                    ${cfSpeed.length ? `<div class="cf-line" data-conflict="effects.${ei}.maxSpeed" style="font-size:9.5px;color:var(--text-2)">Top speed ${fmtConflict(cfSpeed.map(r => r.value), 'km/h')}</div>` : ''}
                   </div>
-                  ${targetT === null ? '' : `<div class="mono" style="text-align:right;flex-shrink:0">
+                  ${targetT === null ? (cfTimeText ? `<div class="mono cf-line" data-conflict="effects.${ei}.${cfTime.length ? 'timeMin' : 'deltaMin'}" style="text-align:right;flex-shrink:1;font-size:10px">
+                    <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
+                    <div style="font-weight:800;color:var(--c-upgraded)">${cfTimeText}</div>
+                  </div>` : '') : `<div class="mono" style="text-align:right;flex-shrink:0">
                     <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
                     <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}${factIsDerived(p, `effects.${ei}.timeMin`) || (ef.timeMin == null && factIsDerived(p, `effects.${ei}.deltaMin`)) ? ` (${DERIVED})` : ''}</div>
                   </div>`}
@@ -2366,6 +2455,8 @@ function bootHubsApp() {
           </div>
         </div>
       ` : ''}
+
+      ${projectConflictsCardHtml(p)}
 
       <div class="card">
         <div class="card-title">Learn More &amp; Primary Sources</div>
@@ -2399,7 +2490,8 @@ function bootHubsApp() {
     const near = sorted.filter(p => isOpenBy(scenarioYear(p, state.scenario), 2030)).length;
     const mid = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y !== null && y >= 2031 && y <= 2039; }).length;
     const late = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y !== null && y >= 2040; }).length;
-    const undated = sorted.filter(p => scenarioYear(p, state.scenario) === null).length;
+    const disputed = sorted.filter(p => scenarioYear(p, state.scenario) === null && officialConflictText(p)).length;
+    const undated = sorted.filter(p => scenarioYear(p, state.scenario) === null).length - disputed;
 
     sbBody.innerHTML = `
       <div class="card">
@@ -2412,6 +2504,7 @@ function bootHubsApp() {
           <div class="kpi-box"><div class="kpi-lbl">2040–50+</div><div class="kpi-val mono" style="color:#c084fc">${late}</div><div class="kpi-sub">Long-term</div></div>
         </div>
         ${undated ? `<div class="mono" data-undated-count="${undated}" style="font-size:10px;color:var(--text-3);margin-top:6px">${undated} with ${OPENING_DATE_UNKNOWN}</div>` : ''}
+        ${disputed ? `<div class="mono" data-disputed-count="${disputed}" style="font-size:10px;color:var(--text-3);margin-top:2px">${disputed} where sources disagree on the opening date</div>` : ''}
         <button id="btn-open-roadmap" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">Open Full Visual Timeline Roadmap (39)</button>
       </div>
 
@@ -2753,7 +2846,7 @@ function bootHubsApp() {
       if (fmtEdgeTopSpeed(primaryEdge)) specs.push(`<div class="eng-spec" data-top-speed="1"><span>Top Speed</span><strong class="mono">${fmtEdgeTopSpeed(primaryEdge)}</strong></div>`);
       if (hasGrade) specs.push(`<div class="eng-spec"><span>Ruling Grade</span><strong class="mono">${eng.maxGrade}%</strong></div>`);
       if (hasText(eng.gauge)) specs.push(`<div class="eng-spec"><span>Track Gauge</span><strong class="mono">${eng.gauge}</strong></div>`);
-      if (hasText(eng.voltage)) specs.push(`<div class="eng-spec"><span>Electrification</span><strong class="mono">${eng.voltage}</strong></div>`);
+      if (hasText(eng.voltage)) specs.push(`<div class="eng-spec"><span>Electrification</span><strong class="mono">${String(eng.voltage).split(' / ').map((v, i, a) => `<span class="nw">${v}${i < a.length - 1 ? ' /' : ''}</span>`).join(' ')}</strong></div>`);
       if (hasText(eng.separation)) specs.push(`<div class="eng-spec"><span>Traffic Separation</span><strong>${eng.separation}</strong></div>`);
       if (Number.isFinite(eng.peakElevM)) specs.push(`<div class="eng-spec"><span>Highest point</span><strong class="mono">${eng.peakElevM} m</strong></div>`);
       if (Number.isFinite(eng.tunnelPct)) specs.push(`<div class="eng-spec"><span>In tunnel</span><strong class="mono">${eng.tunnelPct}%</strong></div>`);
@@ -2828,7 +2921,7 @@ function bootHubsApp() {
                     </div>
                     ${hasText(p.summary) ? `<div style="font-size:10.5px;color:var(--text-2);margin-top:4px;line-height:1.4">${p.summary}</div>` : ''}
                     <div class="mono" style="font-size:9.5px;color:var(--text-3);margin-top:5px">
-                      ${estimateLineHtml(p)}${hasText(p.cost) ? ` · ${fmtProjectCost(p)}` : ''}
+                      ${estimateLineHtml(p)}${fmtProjectCost(p) ? ` · ${fmtProjectCost(p)}` : ''}
                     </div>
                     <div class="est-panel">${estimatePanelHtml(p)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px">
