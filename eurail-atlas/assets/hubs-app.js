@@ -1,4 +1,6 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS } from './hubs-data.js?v=0a567e334179f42b';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS } from './hubs-data.js?v=b41fe14d38a8f6fc';
+import * as HUBS_DATA from './hubs-data.js?v=b41fe14d38a8f6fc';
+import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const CITY_BY_ID = Object.fromEntries(CITIES.map(c => [c.id, c]));
@@ -52,10 +54,190 @@ export function fmtShortTime(mins) {
   return rem === 0 ? `${h}h` : `${h}h${String(rem).padStart(2, '0')}`;
 }
 
+// Present and future projects carry the same "Country · Name" prefix as completed ones (owner, 9 Dec: "prefix each
+// project with country/ies involved"), from PROJECTS countries[] and the one shared table (hubs-countries.js).
+export function projectDisplayName(p) { return displayName(p); }
+
+// The short name used in toasts and map labels: the name before any bracket, prefixed.
+export function projectShortDisplayName(p) {
+  const c = countriesLabel(p && p.countries);
+  const n = String(p.name).split('(')[0].trim();
+  return c ? `${c} · ${n}` : n;
+}
+
+// Map labels: the full country names when the label stays short, else the codes ("HU/RS").
+export const MAP_LABEL_PREFIX_MAX = 30;
+export function projectMapPrefix(p, rest) {
+  const full = countriesLabel(p && p.countries);
+  if (!full) return '';
+  return full.length + 3 + String(rest).length <= MAP_LABEL_PREFIX_MAX ? full : countryCodesLabel(p.countries);
+}
+
+// A project's opening year in a scenario, or null when the data has no sourced year (FC2's P1: 21 projects have no
+// official opening date). A null year is never active on the timeline and is shown as "opening date not known".
+// A project whose sourced official date is before the 2026 baseline (Koralm, Vienna–Bratislava: both opened in 2025)
+// is open in every scenario: an opening that happened is a fact, not an estimate.
+export function openedBeforeBaseline(proj) {
+  return Number.isFinite(proj && proj.officialYear) && proj.officialYear < YEAR_MIN;
+}
 export function scenarioYear(proj, scenario) {
-  if (scenario === 'official') return proj.officialYear;
-  if (scenario === 'p80') return proj.p80Year;
-  return proj.p50Year;
+  if (openedBeforeBaseline(proj)) return proj.officialYear;
+  const y = scenario === 'official' ? proj.officialYear : (scenario === 'p80' ? proj.p80Year : proj.p50Year);
+  return Number.isFinite(y) ? y : null;
+}
+
+export const OPENING_DATE_UNKNOWN = 'opening date not known';
+
+// True only for a sourced year at or before effYear; a null year is never open.
+export function isOpenBy(yr, effYear) {
+  return Number.isFinite(yr) && yr <= effYear;
+}
+
+// A project value FC2 derived from its sources (status "corrected-derived": e.g. brenner_south_p1's 2034, finished
+// together with the Brenner Base Tunnel) is marked "derived" wherever it is shown; it never passes as an official date.
+export const DERIVED = 'derived';
+export function factIsDerived(p, field, facts = PROJECT_FACTS) {
+  const st = facts && p && facts[p.id] && facts[p.id].status ? facts[p.id].status[field] : null;
+  return st === 'corrected-derived';
+}
+export function factMethod(p, field, facts = PROJECT_FACTS) {
+  const m = facts && p && facts[p.id] && facts[p.id].method ? facts[p.id].method[field] : null;
+  return typeof m === 'string' && m.trim() ? m : null;
+}
+// FC2's F1 qualifier for a sourced value (PROJECT_FACTS[id].labels[field]): rail_baltica's 2030 is "phase 1, single
+// track", fehmarnbelt's cost is "estimate including €1 billion reserves". Shown in brackets after the value wherever
+// the value is shown; '' when there is none.
+export function factLabel(p, field, facts = PROJECT_FACTS) {
+  const l = facts && p && facts[p.id] && facts[p.id].labels ? facts[p.id].labels[field] : null;
+  return typeof l === 'string' && l.trim() ? l.trim() : '';
+}
+export function officialIsDerived(p) {
+  return Number.isFinite(p && p.officialYear) && factIsDerived(p, 'officialYear');
+}
+// The official date as shown: "2034 (derived)" for a derived date, "opening date not known" for none.
+export function fmtOfficial(p) {
+  const t = fmtYear(p.officialYear);
+  if (!Number.isFinite(p.officialYear)) return t;
+  const marks = [officialIsDerived(p) ? DERIVED : '', factLabel(p, 'officialYear')].filter(Boolean);
+  return marks.length ? `${t} (${marks.join('; ')})` : t;
+}
+// The year a scenario shows for a project, marked when the official scenario shows a derived date.
+export function fmtScenarioYear(p, scenario) {
+  // Short form for pins and badges: the year and the derived mark only (the F1 label shows on the cards).
+  const t = fmtYear(scenarioYear(p, scenario));
+  return scenario === 'official' && officialIsDerived(p) ? `${t} (${DERIVED})` : t;
+}
+
+// Ascending by year; projects with no known year sort last (never as year 0).
+export function compareYears(a, b) {
+  const fa = Number.isFinite(a), fb = Number.isFinite(b);
+  if (fa && fb) return a - b;
+  if (fa) return -1;
+  if (fb) return 1;
+  return 0;
+}
+
+// P50/P80 and the PMF are our own judgement, set by hand at the Hubs v2 import with no documented method (FC2), so the
+// page calls them "our estimate", never statistical chances (planning, 9 Dec, wording only). A project with none
+// (30 of 39 after P1d/P1e) reads "no estimate" and is never active in that scenario unless it opened before 2026.
+export const NO_ESTIMATE = 'no estimate';
+export const SCENARIO_LABELS = { official: 'Official target', p50: 'Our estimate: likely', p80: 'Our estimate: cautious' };
+// Short forms for tight rows; P50/P80 stay only as small secondary text.
+export const SCENARIO_SHORT = { official: 'Official target', p50: 'Likely', p80: 'Cautious' };
+export const ESTIMATE_TITLE = 'Our estimate of when it opens';
+export const ESTIMATE_NOTE = 'Judgement set by hand, not a statistical forecast.';
+// FC2 adds a visitor sentence, PROJECT_FORECAST_METHOD_PUBLIC, in C2; until then the full method text is used when it
+// reads as prose (METHOD_CODE_WORDS below).
+const METHOD_SRC = typeof HUBS_DATA.PROJECT_FORECAST_METHOD_PUBLIC === 'string' && HUBS_DATA.PROJECT_FORECAST_METHOD_PUBLIC.trim()
+  ? HUBS_DATA.PROJECT_FORECAST_METHOD_PUBLIC : PROJECT_FORECAST_METHOD;
+export const FORECAST_METHOD_TEXT = typeof METHOD_SRC === 'string' ? METHOD_SRC.trim() : '';
+// The method text is shown only when it reads as prose for visitors: field names or "null" (data documentation) are
+// never shown on the page; FC2 owns the wording.
+export const METHOD_CODE_WORDS = /\b(null|undefined|NaN|p50Year|p80Year|pmf|officialYear)\b/;
+// A corridor fact whose sources disagree (FC2 PR1b: lyon-marseille top speed, 300 on frwiki, 320 on enwiki) is null in
+// CORRIDORS and listed in CORRIDOR_FACTS[id].conflicts[field]. The page shows every sourced value, never picks one.
+export function corridorConflictValues(id, field, facts = CORRIDOR_FACTS) {
+  const list = facts && facts[id] && facts[id].conflicts ? facts[id].conflicts[field] : null;
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const x of list) if (x && Number.isFinite(x.value) && !out.includes(x.value)) out.push(x.value);
+  return out.length >= 2 ? out : [];
+}
+// "300 or 320 km/h (sources differ)", or '' when there is no conflict.
+export function fmtConflict(values, unit) {
+  if (!values || values.length < 2) return '';
+  return `${values.slice(0, -1).join(', ')} or ${values[values.length - 1]}${unit ? ' ' + unit : ''} (sources differ)`;
+}
+// A line's top speed as shown: the value, or both sides of a source conflict, or '' (left out).
+export function fmtEdgeTopSpeed(e, unit = 'km/h') {
+  if (Number.isFinite(e && e.curMaxSpeed)) return `${e.curMaxSpeed}${unit ? ' ' + unit : ''}`;
+  return fmtConflict(corridorConflictValues(e && e.id, 'maxSpeed'), unit);
+}
+// The short form in tooltips and lists: "160 max", "300 or 320 max (sources differ)", or ''.
+export function fmtEdgeMaxShort(e) {
+  if (Number.isFinite(e && e.curMaxSpeed)) return `${e.curMaxSpeed} max`;
+  const v = corridorConflictValues(e && e.id, 'maxSpeed');
+  return v.length ? `${v.slice(0, -1).join(', ')} or ${v[v.length - 1]} max (sources differ)` : '';
+}
+export function scenarioLabel(scenario) {
+  return SCENARIO_LABELS[scenario] || SCENARIO_LABELS.p50;
+}
+export function fmtForecast(yr) {
+  return Number.isFinite(yr) ? fmtYear(yr) : NO_ESTIMATE;
+}
+// An estimate slot for a project: its year, "opened 2025" for one already open, or "no estimate".
+export function fmtEstimate(p, scenario) {
+  if (openedBeforeBaseline(p)) return `opened ${fmtOfficial(p)}`;
+  return fmtForecast(scenario === 'p80' ? p.p80Year : p.p50Year);
+}
+// "Official target 2031 · Likely 2032 (P50) · Cautious 2034 (P80)" pieces for the cards and the table.
+export function estimateLineHtml(p, sep = ' · ') {
+  return [
+    `${SCENARIO_SHORT.official}: <strong style="color:var(--c-spd-1)">${fmtOfficial(p)}</strong>`,
+    `${SCENARIO_SHORT.p50}: <strong style="color:var(--c-upgraded)">${fmtEstimate(p, 'p50')}</strong> <span class="est-code">P50</span>`,
+    `${SCENARIO_SHORT.p80}: <strong style="color:#c084fc">${fmtEstimate(p, 'p80')}</strong> <span class="est-code">P80</span>`
+  ].map(x => `<span>${x}</span>`).join(sep);
+}
+// The estimate panel: the chart of our hand-set judgement, or a plain "no estimate" line, never an empty chart,
+// 0% bars or NaN. The method text is FC2's PROJECT_FORECAST_METHOD, read from the data.
+export function estimatePanelHtml(p, { title = true } = {}) {
+  const head = title ? `<div class="est-title">${ESTIMATE_TITLE}</div><div class="est-note">${ESTIMATE_NOTE}</div>` : '';
+  const method = FORECAST_METHOD_TEXT && !METHOD_CODE_WORDS.test(FORECAST_METHOD_TEXT) ? `<details class="est-method"><summary>How we set it</summary><div>${FORECAST_METHOD_TEXT}</div></details>` : '';
+  if (!hasPmf(p)) return `${head}<div class="est-none" data-est-none="1">${NO_ESTIMATE}</div>`;
+  const maxPmf = Math.max(...p.pmf, 1);
+  return `${head}<div class="pmf-chart" style="margin-top:4px" aria-label="${ESTIMATE_TITLE}: ${p.name}, by year">
+    ${p.pmf.map((pct, i) => `
+      <div class="pmf-col">
+        <span class="pmf-pct mono">${pct > 0 ? pct + '%' : ''}</span>
+        <div class="pmf-bar" style="height:${Math.max(4, Math.round((pct / maxPmf) * 44))}px;opacity:${pct > 0 ? 1 : 0.18}"></div>
+        <span class="pmf-lbl mono">${PMF_BUCKETS[i]}</span>
+      </div>
+    `).join('')}
+  </div>${method}`;
+}
+export function hasPmf(p) {
+  return Array.isArray(p && p.pmf) && p.pmf.length === PMF_BUCKETS.length && p.pmf.every(Number.isFinite);
+}
+
+// Display rule for null facts (HUB10, 9 Dec, with HL19): the opening date says "opening date not known" (planning);
+// every other null fact is left out, the same as completed-project cards since batch 32 (owner: "no junk"). Nothing
+// reads "null", "Est. null", 0 or NaN.
+export function hasText(v) {
+  return typeof v === 'string' && v.trim() !== '';
+}
+// Cost line: the sourced estimate, or '' (left out).
+export function fmtCost(cost) {
+  return hasText(cost) ? `Est. ${cost}` : '';
+}
+// A project's cost line with its F1 qualifier, or '' (left out).
+export function fmtProjectCost(p) {
+  const t = fmtCost(p && p.cost);
+  const l = t ? factLabel(p, 'cost') : '';
+  return l ? `${t} (${l})` : t;
+}
+// " · "-joined parts, skipping the empty ones.
+export function joinParts(...parts) {
+  return parts.filter(x => x != null && x !== '').join(' · ');
 }
 
 // A future project's speed change on each line it touches (owner, 9 Dec: "the speed change: let's show it
@@ -73,21 +255,48 @@ export function projectSpeedSteps(proj, scenario = 'p50', projects = PROJECTS, c
     const c = corridorById[ef.edgeId];
     if (!c || !Number.isFinite(c.maxSpeed) || !Number.isFinite(ef.maxSpeed)) continue;
     let prev = c.maxSpeed;
+    let unordered = false;
     for (const o of order) {
-      if (o.p === proj || !(o.y < me.y || (o.y === me.y && o.i < me.i))) continue;
+      if (o.p === proj) continue;
+      const touches = (o.p.effects || []).some(f => f.edgeId === ef.edgeId && Number.isFinite(f.maxSpeed));
+      if (!touches) continue;
+      // A project with no known year never opens, so it never raises the before speed. When this project's own
+      // year is not known, another project on the same line makes the before speed unknown: no step, never a guess.
+      if (me.y === null) { unordered = true; break; }
+      if (o.y === null || !(o.y < me.y || (o.y === me.y && o.i < me.i))) continue;
       for (const f of o.p.effects || []) if (f.edgeId === ef.edgeId && Number.isFinite(f.maxSpeed)) prev = Math.max(prev, f.maxSpeed);
     }
+    if (unordered) continue;
     if (ef.maxSpeed > prev) steps.push({ edgeId: ef.edgeId, from: prev, to: ef.maxSpeed });
   }
   return steps;
 }
 
 // Evaluate every corridor at a given year & scenario
-export function fmtYear(yr) { return yr >= 2051 ? '2050+' : String(yr); }
+export function fmtYear(yr) {
+  if (!Number.isFinite(yr)) return OPENING_DATE_UNKNOWN;
+  return yr >= 2051 ? '2050+' : String(yr);
+}
+
+// The open/opens badge on a project card; a project with no known year says so instead of a year.
+// Badge scenario words: the estimate scenarios read LIKELY / CAUTIOUS (our estimate), never a bare P50/P80.
+export const BADGE_SCENARIO = { official: 'OFFICIAL', p50: 'LIKELY', p80: 'CAUTIOUS' };
+// With the project passed, a dated project with no estimate reads "NO ESTIMATE (OFFICIAL TARGET 2032)" in an estimate
+// scenario: its opening date is known, only our estimate is missing.
+export function projectYearBadge(yr, isOpen, openWord, pendingWord, scenario, derived = false, proj = null) {
+  if (!Number.isFinite(yr)) {
+    if (proj && scenario !== 'official' && Number.isFinite(proj.officialYear))
+      return `${NO_ESTIMATE.toUpperCase()} (${SCENARIO_SHORT.official.toUpperCase()} ${fmtOfficial(proj).toUpperCase()})`;
+    return OPENING_DATE_UNKNOWN.toUpperCase();
+  }
+  const mark = derived ? `, ${DERIVED.toUpperCase()}` : '';
+  if (isOpen) return `${openWord} (${fmtYear(yr)}${mark})`;
+  return `${pendingWord ? pendingWord + ' ' : ''}${fmtYear(yr)} (${BADGE_SCENARIO[scenario] || String(scenario).toUpperCase()}${mark})`;
+}
 
 export function evaluateNetwork(year, scenario) {
   const effYear = year >= 2051 ? 2065 : year;
-  const activeProjects = PROJECTS.filter(p => scenarioYear(p, scenario) <= effYear);
+  const activeProjects = PROJECTS.filter(p => isOpenBy(scenarioYear(p, scenario), effYear));
   const activeIds = new Set(activeProjects.map(p => p.id));
 
   const edges = {};
@@ -121,12 +330,15 @@ export function evaluateNetwork(year, scenario) {
   // Apply active projects in chronological order
   const orderedActive = [...activeProjects].sort((a, b) => scenarioYear(a, scenario) - scenarioYear(b, scenario));
   for (const p of orderedActive) {
-    for (const ef of p.effects) {
+    p.effects.forEach((ef, ei) => {
       const e = edges[ef.edgeId];
-      if (!e) continue;
+      if (!e) return;
       if (ef.distKm != null) e.curDistKm = Math.min(e.curDistKm, ef.distKm);
-      if (ef.timeMin != null) e.curTime = Math.min(e.curTime, ef.timeMin);
-      if (ef.deltaMin != null) e.curTime = Math.max(25, e.curTime + ef.deltaMin);
+      if (ef.timeMin != null && ef.timeMin < e.curTime) { e.curTime = ef.timeMin; e.timeDerived = factIsDerived(p, `effects.${ei}.timeMin`); }
+      if (ef.deltaMin != null) {
+        e.curTime = Math.max(25, e.curTime + ef.deltaMin);
+        if (factIsDerived(p, `effects.${ei}.deltaMin`)) e.timeDerived = true;
+      }
       if (ef.maxSpeed != null) e.curMaxSpeed = Math.max(e.curMaxSpeed, ef.maxSpeed);
       if (ef.tier != null) e.curTier = ef.tier;
       if (ef.broken === false && e.broken) {
@@ -138,7 +350,7 @@ export function evaluateNetwork(year, scenario) {
       e.activeProjects.push(p);
       e.latestOpenYear = Math.max(e.latestOpenYear, scenarioYear(p, scenario));
       if (e.newWaypoints) e.curWaypoints = e.newWaypoints;
-    }
+    });
   }
 
   for (const e of Object.values(edges)) {
@@ -243,10 +455,10 @@ export function corridorTooltipHtml(e, extraHtml = '') {
   const band = speedBand(e);
   const status = e.curBroken
     ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
-    : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> · ${e.curMaxSpeed} max (${band.label})`;
+    : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> ${fmtEdgeMaxShort(e) ? ` · ${fmtEdgeMaxShort(e)}` : ''} (${band.label})`;
   return `
       <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
-      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${delta}</div>
+      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${e.timeDerived ? ` (${DERIVED})` : ''}${delta}</div>
       <div style="color:var(--text-2);margin-top:2px">${status}</div>
       ${extraHtml}
       <div style="color:var(--text-3);margin-top:3px;font-size:10px">${e.brands}</div>
@@ -892,7 +1104,7 @@ function bootHubsApp() {
       .filter(p => !prevActiveProjectIds.has(p.id))
       .sort((a, b) => scenarioYear(b, state.scenario) - scenarioYear(a, state.scenario));
     if (hasBooted && !state.evolutionFocus && newlyOpened.length > 0 && state.year > 2026) {
-      const names = newlyOpened.slice(0, 2).map(p => p.name.split('(')[0].trim()).join(' + ');
+      const names = newlyOpened.slice(0, 2).map(p => projectShortDisplayName(p)).join(' + ');
       showToast(`${fmtYear(state.year)} Unlocked: ${names}${newlyOpened.length > 2 ? ` (+${newlyOpened.length - 2})` : ''}`);
     }
     prevActiveProjectIds = new Set(net.activeIds);
@@ -1212,7 +1424,7 @@ function bootHubsApp() {
           .replace(/\s+/g, ' ').trim();
         const namePart = shortN.length > 18 ? shortN.split(' ').slice(0, 2).join(' ') : shortN;
         const deltaPart = anyHealed ? 'HEALED ✓' : (bestSaved >= 10 ? `−${fmtShortTime(bestSaved)}` : 'OPEN');
-        const lblTxt = `✦ ${namePart} · ${deltaPart}`;
+        const lblTxt = `✦ ${projectMapPrefix(p, namePart)} · ${namePart} · ${deltaPart}`;
         const pw = Math.max(82, lblTxt.length * 5.4 + 16);
         const box = { x1: sx - pw / 2, y1: sy - 28, x2: sx + pw / 2, y2: sy - 8 };
         if (placedArr.some(o => boxesOverlap(box, o, 4))) continue;
@@ -1257,7 +1469,9 @@ function bootHubsApp() {
         const wCol = projectWaveColor(p);
         const rawName = p.name.split('(')[0].replace(/\b(High-Speed|Railway|Upgrade|Modernization|Segregated|Underground|Standard-Gauge|Immersed|Network|Corridor|Electrification|Double-Track|Full|Bypass|Approaches|Phase 1|Phase 2|Link|Cross-Border)\b/gi, '').replace(/\s+/g, ' ').trim();
         const cleanName = rawName.length > 18 ? rawName.split(' ').slice(0, 2).join(' ') : rawName;
-        const shortLbl = `⚡ ${cleanName || p.id} · ${fmtYear(yr)}`;
+        const pinName = cleanName || p.id;
+        const pinPre = projectMapPrefix(p, pinName);
+        const shortLbl = `⚡ ${pinPre} · ${pinName}${Number.isFinite(yr) ? ` · ${fmtScenarioYear(p, state.scenario)}` : ''}`;
         const pw = Math.max(70, shortLbl.length * 5.2 + 16);
         const box = { x1: sx - pw / 2, y1: sy - 10, x2: sx + pw / 2, y2: sy + 10 };
         if (!state.selectedProjectId && placedPins.some(o => boxesOverlap(box, o, 5))) continue;
@@ -1346,7 +1560,7 @@ function bootHubsApp() {
     if (backStack.length) {
       const v = backStack[backStack.length - 1];
       if (v.selectedHistoryId && hist && hist.byId.has(v.selectedHistoryId)) return hist.mod.displayName(hist.byId.get(v.selectedHistoryId));
-      if (v.selectedProjectId && PROJECT_BY_ID[v.selectedProjectId]) return PROJECT_BY_ID[v.selectedProjectId].name.split('(')[0].trim();
+      if (v.selectedProjectId && PROJECT_BY_ID[v.selectedProjectId]) return projectShortDisplayName(PROJECT_BY_ID[v.selectedProjectId]);
       if (v.projectsSpotlight) return 'all projects';
       if (v.originId && v.destId) return `${CITY_BY_ID[v.originId]?.short || CITY_BY_ID[v.originId]?.name} ↔ ${CITY_BY_ID[v.destId]?.short || CITY_BY_ID[v.destId]?.name}`;
       if (v.originId) return CITY_BY_ID[v.originId]?.name || v.originId;
@@ -1388,7 +1602,7 @@ function bootHubsApp() {
     const lbl = document.getElementById('cf-label');
     if (!bar) return;
     if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
-      lbl.textContent = `Project: ${PROJECT_BY_ID[state.selectedProjectId].name.split('(')[0].trim()}`;
+      lbl.textContent = `Project: ${projectShortDisplayName(PROJECT_BY_ID[state.selectedProjectId])}`;
       bar.style.display = 'inline-flex';
     } else if (hist && state.selectedHistoryId && hist.byId.has(state.selectedHistoryId)) {
       { const he = hist.byId.get(state.selectedHistoryId); lbl.textContent = `${hist.mod.phaseStatus(he).partial ? 'Partly open' : 'Completed'}: ${hist.mod.displayName(he)}`; }
@@ -1454,6 +1668,7 @@ function bootHubsApp() {
 
   function projectWaveColor(p) {
     const yr = scenarioYear(p, state.scenario);
+    if (yr === null) return '#94a3b8';        // Opening date not known
     if (yr <= 2030) return '#10b981'; // Near-term (2026-2030)
     if (yr <= 2039) return '#22d3ee'; // Mid-term (2031-2039)
     return '#c084fc';                 // Long-term (2040-2050+)
@@ -1462,16 +1677,20 @@ function bootHubsApp() {
   function renderTimelineBar(p) {
     const minY = 2026, maxY = 2052;
     const pct = y => Math.max(2, Math.min(98, ((Math.min(y, maxY) - minY) / (maxY - minY)) * 100));
-    const pOff = pct(p.officialYear), p50 = pct(p.p50Year), p80 = pct(p.p80Year);
+    const hasOff = Number.isFinite(p.officialYear);
+    const has50 = Number.isFinite(p.p50Year), has80 = Number.isFinite(p.p80Year);
+    const pOff = hasOff ? pct(p.officialYear) : null, p50 = has50 ? pct(p.p50Year) : null, p80 = has80 ? pct(p.p80Year) : null;
     const pNow = pct(state.year >= 2051 ? 2051 : state.year);
-    const left = Math.min(pOff, p50, p80), right = Math.max(pOff, p50, p80);
+    const dots = [pOff, p50, p80].filter(x => x !== null);
+    if (!dots.length) return '';
+    const left = Math.min(...dots), right = Math.max(...dots);
     return `
-      <div class="tl-track" title="Timeline range (2026–2050+): Official ${fmtYear(p.officialYear)}, P50 ${fmtYear(p.p50Year)}, P80 ${fmtYear(p.p80Year)}">
+      <div class="tl-track" title="Timeline (2026–2050+): ${SCENARIO_SHORT.official} ${fmtOfficial(p)}, our estimate likely ${fmtEstimate(p, 'p50')}, cautious ${fmtEstimate(p, 'p80')}">
         <div class="tl-now" style="left:${pNow.toFixed(1)}%"></div>
         <div class="tl-range" style="left:${left.toFixed(1)}%;width:${Math.max(2, right - left).toFixed(1)}%"></div>
-        <div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="Official: ${fmtYear(p.officialYear)}"></div>
-        <div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="Realistic P50: ${fmtYear(p.p50Year)}"></div>
-        <div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="Pessimistic P80: ${fmtYear(p.p80Year)}"></div>
+        ${hasOff ? `<div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="${SCENARIO_SHORT.official}: ${fmtOfficial(p)}"></div>` : ''}
+        ${has50 ? `<div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="${SCENARIO_LABELS.p50} (P50): ${fmtForecast(p.p50Year)}"></div>` : ''}
+        ${has80 ? `<div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="${SCENARIO_LABELS.p80} (P80): ${fmtForecast(p.p80Year)}"></div>` : ''}
       </div>
     `;
   }
@@ -1539,7 +1758,7 @@ function bootHubsApp() {
   }
 
   async function loadHistory() {
-    const [mod, data] = await Promise.all([import('./hubs-history.js?v=a039bf3d51966fa0'), import('./hubs-project-history.js?v=6e297efbc38dc84a')]);
+    const [mod, data] = await Promise.all([import('./hubs-history.js?v=84df9400a117c77d'), import('./hubs-project-history.js?v=6e297efbc38dc84a')]);
     const { entries, problems } = mod.normalizeHistory(data.default, {
       corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)), projectIds: new Set(Object.keys(PROJECT_BY_ID))
     });
@@ -2027,7 +2246,7 @@ function bootHubsApp() {
     } else if (state.year === 2026) {
       hp.innerHTML = `<span class="honesty-dot"></span> 2026 baseline (curated)`;
     } else {
-      const scenLabel = state.scenario === 'official' ? 'Official Targets' : (state.scenario === 'p80' ? 'Pessimistic P80' : 'Realistic P50');
+      const scenLabel = scenarioLabel(state.scenario);
       hp.innerHTML = `<span class="honesty-dot proj"></span> ${fmtYear(state.year)} Projected Infrastructure (${scenLabel})`;
     }
 
@@ -2081,10 +2300,9 @@ function bootHubsApp() {
   function renderProjectInspector(net, p) {
     const openYr = scenarioYear(p, state.scenario);
     const effYr = state.year >= 2051 ? 2065 : state.year;
-    const isOpen = openYr <= effYr;
-    const maxPmf = Math.max(...p.pmf, 1);
+    const isOpen = isOpenBy(openYr, effYr);
     const wCol = projectWaveColor(p);
-    const jumpYr = Math.min(2051, openYr);
+    const jumpYr = openYr === null ? null : Math.min(2051, openYr);
 
     sbBody.innerHTML = `
       <div class="card" style="border-color:${wCol}">
@@ -2094,62 +2312,54 @@ function bootHubsApp() {
             <button class="chip-btn" id="btn-all-projs" style="padding:3px 7px;font-size:10px">✦ All 39</button>
           </div>
         </div>
-        <div style="font-size:14px;font-weight:800;line-height:1.25">${p.name}</div>
+        <div style="font-size:14px;font-weight:800;line-height:1.25">${projectDisplayName(p)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">
-          <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${isOpen ? `ACTIVE (${fmtYear(openYr)})` : `OPENS ${fmtYear(openYr)} (${state.scenario.toUpperCase()})`}</span>
+          <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${projectYearBadge(openYr, isOpen, 'ACTIVE', 'OPENS', state.scenario, state.scenario === 'official' && officialIsDerived(p), p)}</span>
           <span class="badge badge-fast">${p.region}</span>
-          <span class="mono" style="font-size:10.5px;color:var(--text-2);font-weight:700">Est. ${p.cost}</span>
+          ${hasText(p.cost) ? `<span class="mono" style="font-size:10.5px;color:var(--text-2);font-weight:700">${fmtProjectCost(p)}</span>` : ''}
         </div>
-        <div style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${p.summary}</div>
-        <div style="font-size:10.5px;color:var(--text-2);margin-top:6px;padding:6px 8px;background:var(--ui-bg);border-radius:8px;border:1px solid var(--ui-border)">
+        ${hasText(p.summary) ? `<div style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${p.summary}</div>` : ''}
+        ${hasText(p.status2026) ? `<div style="font-size:10.5px;color:var(--text-2);margin-top:6px;padding:6px 8px;background:var(--ui-bg);border-radius:8px;border:1px solid var(--ui-border)">
           <strong style="color:var(--text-1)">Late-2026 Status:</strong> ${p.status2026}
-        </div>
-        ${!isOpen ? `<button id="btn-jump-open" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">⏩ Jump Map Timeline to ${fmtYear(openYr)} to Watch Upgrade</button>` : ''}
+        </div>` : ''}
+        ${!isOpen && openYr !== null ? `<button id="btn-jump-open" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">⏩ Jump Map Timeline to ${fmtYear(openYr)} to Watch Upgrade</button>` : ''}
         ${renderLinksHtml(p)}
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Timeline &amp; Completion Odds (PMF)</span>
+          <span>Timeline</span>
           <span class="mono" style="color:var(--text-3)">2026 → 2050+</span>
         </div>
-        <div class="mono" style="font-size:10px;color:var(--text-2);display:flex;justify-content:space-between">
-          <span>Official: <strong style="color:var(--c-spd-1)">${fmtYear(p.officialYear)}</strong></span>
-          <span>P50: <strong style="color:var(--c-upgraded)">${fmtYear(p.p50Year)}</strong></span>
-          <span>P80: <strong style="color:#c084fc">${fmtYear(p.p80Year)}</strong></span>
+        <div class="mono est-line" style="font-size:10px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between">
+          ${estimateLineHtml(p, '')}
         </div>
+        ${officialIsDerived(p) ? `<div class="derived-note" style="font-size:10px;color:var(--text-3);margin-top:4px">Official date derived, not announced: ${factMethod(p, 'officialYear') || 'derived from its sources'}</div>` : ''}
         ${renderTimelineBar(p)}
-        <div class="pmf-chart" style="margin-top:4px" aria-label="Completion probability distribution for ${p.name}">
-          ${p.pmf.map((pct, i) => `
-            <div class="pmf-col">
-              <span class="pmf-pct mono">${pct > 0 ? pct + '%' : ''}</span>
-              <div class="pmf-bar" style="height:${Math.max(4, Math.round((pct / maxPmf) * 44))}px;opacity:${pct > 0 ? 1 : 0.18}"></div>
-              <span class="pmf-lbl mono">${PMF_BUCKETS[i]}</span>
-            </div>
-          `).join('')}
-        </div>
+        <div class="est-panel">${estimatePanelHtml(p)}</div>
       </div>
 
       ${p.effects.length ? `
         <div class="card">
           <div class="card-title">Corridors Upgraded by This Project</div>
           <div style="display:flex;flex-direction:column;gap:5px">
-            ${p.effects.map(ef => {
+            ${p.effects.map((ef, ei) => {
               const e = net.edges[ef.edgeId];
               if (!e) return '';
               const a = CITY_BY_ID[e.from].short || CITY_BY_ID[e.from].name;
               const b = CITY_BY_ID[e.to].short || CITY_BY_ID[e.to].name;
-              const targetT = ef.timeMin != null ? ef.timeMin : Math.max(25, e.timeMin + (ef.deltaMin || 0));
+              // A sourced time (or time cut) only; with neither, the new time is not known (never the old time again).
+              const targetT = ef.timeMin != null ? ef.timeMin : (ef.deltaMin != null ? Math.max(25, e.timeMin + ef.deltaMin) : null);
               return `
                 <div class="dest-row" data-edge="${e.id}">
                   <div>
                     <div style="font-weight:700">${a} ↔ ${b}</div>
-                    <div style="font-size:9.5px;color:var(--text-3)">${ef.statusText || 'Speed & capacity upgrade'}</div>
+                    ${hasText(ef.statusText) ? `<div style="font-size:9.5px;color:var(--text-3)">${ef.statusText}</div>` : ''}
                   </div>
-                  <div class="mono" style="text-align:right;flex-shrink:0">
+                  ${targetT === null ? '' : `<div class="mono" style="text-align:right;flex-shrink:0">
                     <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
-                    <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}</div>
-                  </div>
+                    <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}${factIsDerived(p, `effects.${ei}.timeMin`) || (ef.timeMin == null && factIsDerived(p, `effects.${ei}.deltaMin`)) ? ` (${DERIVED})` : ''}</div>
+                  </div>`}
                 </div>
               `;
             }).join('')}
@@ -2185,10 +2395,11 @@ function bootHubsApp() {
   }
 
   function renderProjectsSpotlightInspector(net) {
-    const sorted = [...PROJECTS].sort((a, b) => scenarioYear(a, state.scenario) - scenarioYear(b, state.scenario));
-    const near = sorted.filter(p => scenarioYear(p, state.scenario) <= 2030).length;
-    const mid = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y >= 2031 && y <= 2039; }).length;
-    const late = sorted.filter(p => scenarioYear(p, state.scenario) >= 2040).length;
+    const sorted = [...PROJECTS].sort((a, b) => compareYears(scenarioYear(a, state.scenario), scenarioYear(b, state.scenario)));
+    const near = sorted.filter(p => isOpenBy(scenarioYear(p, state.scenario), 2030)).length;
+    const mid = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y !== null && y >= 2031 && y <= 2039; }).length;
+    const late = sorted.filter(p => { const y = scenarioYear(p, state.scenario); return y !== null && y >= 2040; }).length;
+    const undated = sorted.filter(p => scenarioYear(p, state.scenario) === null).length;
 
     sbBody.innerHTML = `
       <div class="card">
@@ -2200,6 +2411,7 @@ function bootHubsApp() {
           <div class="kpi-box"><div class="kpi-lbl">2031–39</div><div class="kpi-val mono" style="color:#22d3ee">${mid}</div><div class="kpi-sub">Mid-term</div></div>
           <div class="kpi-box"><div class="kpi-lbl">2040–50+</div><div class="kpi-val mono" style="color:#c084fc">${late}</div><div class="kpi-sub">Long-term</div></div>
         </div>
+        ${undated ? `<div class="mono" data-undated-count="${undated}" style="font-size:10px;color:var(--text-3);margin-top:6px">${undated} with ${OPENING_DATE_UNKNOWN}</div>` : ''}
         <button id="btn-open-roadmap" type="button" class="chip-btn active" style="width:100%;justify-content:center;margin-top:8px">Open Full Visual Timeline Roadmap (39)</button>
       </div>
 
@@ -2212,10 +2424,10 @@ function bootHubsApp() {
             return `
               <div class="dest-row" data-proj="${p.id}">
                 <div style="min-width:0">
-                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
-                  <div style="font-size:9.5px;color:var(--text-3)">${p.region} · ${p.cost} · Off ${fmtYear(p.officialYear)} / P80 ${fmtYear(p.p80Year)}</div>
+                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${projectDisplayName(p)}</div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${joinParts(p.region, fmtProjectCost(p), `${SCENARIO_SHORT.official} ${fmtOfficial(p)} / ${SCENARIO_SHORT.p80} ${fmtEstimate(p, 'p80')}`)}</div>
                 </div>
-                <span class="mono badge" style="background:rgba(148,163,184,0.14);color:${col};flex-shrink:0">${fmtYear(yr)}</span>
+                <span class="mono badge" style="background:rgba(148,163,184,0.14);color:${col};flex-shrink:0">${fmtScenarioYear(p, state.scenario)}</span>
               </div>
             `;
           }).join('')}
@@ -2312,8 +2524,8 @@ function bootHubsApp() {
           <div style="display:flex;flex-direction:column;gap:6px;font-size:11px">
             ${nextUp.length ? nextUp.map(({ p, yr }) => `
               <div class="dest-row" data-proj="${p.id}" style="padding:5px 7px">
-                <span style="font-weight:700;color:var(--text-1)">${p.name}</span>
-                <span class="mono badge badge-up" style="flex-shrink:0">${fmtYear(yr)}</span>
+                <span style="font-weight:700;color:var(--text-1)">${projectDisplayName(p)}</span>
+                <span class="mono badge badge-up" style="flex-shrink:0">${fmtScenarioYear(p, state.scenario)}</span>
               </div>
             `).join('') : `<div style="color:var(--c-upgraded);font-weight:700">All ${PROJECTS.length} tracked European megaprojects are active in this scenario!</div>`}
           </div>
@@ -2512,10 +2724,10 @@ function bootHubsApp() {
               <div class="dest-row" data-edge="${e.id}" style="${e.id === primaryEdge.id ? 'border-color:var(--ui-border)' : ''}">
                 <div>
                   <div style="font-weight:700">${fa} → ${tb}</div>
-                  <div style="font-size:9.5px;color:var(--text-3)">${e.avgSpeed} km/h avg · ${e.curMaxSpeed} max · ${e.curDistKm} km</div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${joinParts(`${e.avgSpeed} km/h avg`, fmtEdgeMaxShort(e), `${e.curDistKm} km`)}</div>
                 </div>
                 <div class="mono" style="text-align:right">
-                  <div style="font-weight:800;color:${edgeStrokeColor(e)}">${fmtTime(e.curTime)}</div>
+                  <div style="font-weight:800;color:${edgeStrokeColor(e)}">${fmtTime(e.curTime)}${e.timeDerived ? ` (${DERIVED})` : ''}</div>
                   ${e.savedMin >= 5 ? `<div style="font-size:9.5px;color:var(--c-upgraded)">−${fmtTime(e.savedMin)}</div>` : ''}
                 </div>
               </div>
@@ -2525,54 +2737,54 @@ function bootHubsApp() {
       </div>
     `;
 
-    // Engineering Lab: Show Interactive Tunnel/Grade Cross-Section + Separation Meter + Davis Energy RIGHT ABOVE THE FOLD!
+    // Engineering facts (C1b): only sourced line facts. The data carries no elevation profile and no separation score,
+    // so neither is drawn. The speed and gradient sliders and the Davis estimate need a sourced top speed and ruling
+    // grade; without them the lab is not shown. Missing facts are left out (one line says so when none is sourced).
     {
-      const eng = primaryEdge.eng;
-      const curSep = primaryEdge.upgraded ? Math.min(98, eng.sepScore + 38) : eng.sepScore;
-      const sepColor = curSep >= 80 ? 'var(--c-upgraded)' : (curSep >= 50 ? 'var(--c-fast)' : 'var(--c-slow)');
-      const physNow = davisTelemetry(Math.max(80, primaryEdge.curMaxSpeed), primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade);
+      const eng = primaryEdge.eng || {};
+      const hasGrade = Number.isFinite(eng.maxGrade);
+      const hasSpeed = Number.isFinite(primaryEdge.curMaxSpeed);
+      const showLab = hasGrade && hasSpeed;
+      const labSpeed = hasSpeed ? Math.max(80, primaryEdge.curMaxSpeed) : null;
+      const physNow = showLab ? davisTelemetry(labSpeed, eng.maxGrade) : null;
       const physFlat = davisTelemetry(120, 0);
+      const fromC = CITY_BY_ID[primaryEdge.from], toC = CITY_BY_ID[primaryEdge.to];
+      const specs = [];
+      if (fmtEdgeTopSpeed(primaryEdge)) specs.push(`<div class="eng-spec" data-top-speed="1"><span>Top Speed</span><strong class="mono">${fmtEdgeTopSpeed(primaryEdge)}</strong></div>`);
+      if (hasGrade) specs.push(`<div class="eng-spec"><span>Ruling Grade</span><strong class="mono">${eng.maxGrade}%</strong></div>`);
+      if (hasText(eng.gauge)) specs.push(`<div class="eng-spec"><span>Track Gauge</span><strong class="mono">${eng.gauge}</strong></div>`);
+      if (hasText(eng.voltage)) specs.push(`<div class="eng-spec"><span>Electrification</span><strong class="mono">${eng.voltage}</strong></div>`);
+      if (hasText(eng.separation)) specs.push(`<div class="eng-spec"><span>Traffic Separation</span><strong>${eng.separation}</strong></div>`);
+      if (Number.isFinite(eng.peakElevM)) specs.push(`<div class="eng-spec"><span>Highest point</span><strong class="mono">${eng.peakElevM} m</strong></div>`);
+      if (Number.isFinite(eng.tunnelPct)) specs.push(`<div class="eng-spec"><span>In tunnel</span><strong class="mono">${eng.tunnelPct}%</strong></div>`);
 
       html += `
-        <div class="card" style="border-color:var(--accent)">
+        <div class="card" id="eng-facts-card" style="border-color:var(--accent)">
           <div class="card-title">
-            <span>Engineering Cross-Section (${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name})</span>
-            <span class="mono" style="color:var(--accent)">${eng.maxGrade}% MAX</span>
+            <span>Engineering Facts (${fromC.short || fromC.name}–${toC.short || toC.name})</span>
+            ${hasGrade ? `<span class="mono" style="color:var(--accent)">${eng.maxGrade}% MAX</span>` : ''}
           </div>
-          <div class="eng-canvas-wrap">
-            <canvas id="eng-profile-canvas" width="310" height="126"></canvas>
-            <div style="font-size:10.5px;color:var(--text-2);margin-top:6px;line-height:1.4">${eng.profileNote}</div>
-          </div>
-
-          <div style="margin-top:9px">
-            <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700">
-              <span>Traffic Separation Score</span>
-              <span class="mono" style="color:${sepColor}">${curSep}/100 · ${curSep >= 80 ? '~12–16 tph' : (curSep >= 50 ? 'Mixed (~6–8 tph)' : 'Choked Mixed')}</span>
-            </div>
-            <div class="sep-meter"><div class="sep-fill" style="width:${curSep}%;background:${sepColor}"></div></div>
-            <div style="font-size:10px;color:var(--text-3)">${eng.separation}</div>
-          </div>
-
+          ${hasText(eng.profileNote) ? `<div style="font-size:10.5px;color:var(--text-2);line-height:1.4">${eng.profileNote}</div>` : ''}
+          ${specs.length ? `<div class="eng-specs">${specs.join('')}</div>` : ''}
+          ${!specs.length && !hasText(eng.profileNote) ? `<div class="eng-empty" style="font-size:10.5px;color:var(--text-3)">No sourced engineering facts for this line yet.</div>` : ''}
+          ${showLab ? `
           <div class="lab-sliders">
             <div>
-              <div class="lab-sl-lbl"><span>Test Speed</span><strong id="lab-spd-val" class="mono">${Math.max(80, primaryEdge.curMaxSpeed)} km/h</strong></div>
-              <input id="lab-spd-sl" type="range" min="80" max="350" step="10" value="${Math.max(80, primaryEdge.curMaxSpeed)}" aria-label="Simulated train speed km/h" />
+              <div class="lab-sl-lbl"><span>Test Speed</span><strong id="lab-spd-val" class="mono">${labSpeed} km/h</strong></div>
+              <input id="lab-spd-sl" type="range" min="80" max="350" step="10" value="${labSpeed}" aria-label="Simulated train speed km/h" />
             </div>
             <div>
-              <div class="lab-sl-lbl"><span>Ruling Grade</span><strong id="lab-grd-val" class="mono">${(primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade).toFixed(1)}%</strong></div>
-              <input id="lab-grd-sl" type="range" min="0" max="4.0" step="0.1" value="${(primaryEdge.upgraded && eng.profileType === 'tunnel_upgrade' ? Math.min(1.2, eng.maxGrade) : eng.maxGrade).toFixed(1)}" aria-label="Simulated track gradient percent" />
+              <div class="lab-sl-lbl"><span>Ruling Grade</span><strong id="lab-grd-val" class="mono">${eng.maxGrade.toFixed(1)}%</strong></div>
+              <input id="lab-grd-sl" type="range" min="0" max="4.0" step="0.1" value="${eng.maxGrade.toFixed(1)}" aria-label="Simulated track gradient percent" />
             </div>
           </div>
-
           <div class="eng-specs">
-            <div class="eng-spec"><span>Track Gauge</span><strong class="mono">${eng.gauge}</strong></div>
-            <div class="eng-spec"><span>Electrification</span><strong class="mono">${eng.voltage}</strong></div>
             <div class="eng-spec"><span>Traction Power</span><strong id="lab-mw" class="mono">${physNow.elecMW} MW</strong></div>
             <div class="eng-spec"><span>Davis Energy</span><strong id="lab-kwh" class="mono">${physNow.kwhPerKm} kWh/km</strong></div>
           </div>
           <div id="lab-note" style="font-size:9.5px;color:var(--text-3);margin-top:6px">
-            Davis physics (8-car 420t electric): ~${physNow.whPerSeatKm} Wh/seat-km on ruling grade vs ${physFlat.kwhPerKm} kWh/km flat at 120 km/h (regen recovers 60–80% downhill).
-          </div>
+            Davis physics estimate (8-car 420t electric): ~${physNow.whPerSeatKm} Wh/seat-km on ruling grade vs ${physFlat.kwhPerKm} kWh/km flat at 120 km/h (regen recovers 60–80% downhill).
+          </div>` : ''}
         </div>
       `;
     }
@@ -2580,15 +2792,19 @@ function bootHubsApp() {
     // Bottleneck "Why It's Fast/Slow" + PMF Charts + Sources
     {
       const boxCls = primaryEdge.curBroken ? 'broken' : (primaryEdge.upgraded ? 'upgraded' : '');
-      html += `
+      // PR1 nulls unverified prose (19 corridors have none, Vienna–Budapest among them): the card appears only when
+      // there is a sourced sentence or a status note, never as an empty heading or box.
+      const showNote = hasText(primaryEdge.statusNote) && !!primaryEdge.upgraded;
+      const hasWhy = hasText(primaryEdge.why) || showNote;
+      if (hasWhy) html += `
         <div class="card">
           <div class="card-title">
             Why It’s ${primaryEdge.curBroken ? 'Broken' : (primaryEdge.avgSpeed >= 165 ? 'Fast' : 'Slow / Constrained')}
             <span style="color:var(--text-3)">${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name}</span>
           </div>
           <div class="why-box ${boxCls}">
-            ${primaryEdge.statusNote && primaryEdge.upgraded ? `<strong style="color:var(--c-upgraded)">${fmtYear(state.year)} Status:</strong> ${primaryEdge.statusNote}<br><br>` : ''}
-            ${primaryEdge.why}
+            ${showNote ? `<strong style="color:var(--c-upgraded)">${fmtYear(state.year)} Status:</strong> ${primaryEdge.statusNote}${hasText(primaryEdge.why) ? '<br><br>' : ''}` : ''}
+            ${hasText(primaryEdge.why) ? primaryEdge.why : ''}
           </div>
         </div>
       `;
@@ -2597,33 +2813,24 @@ function bootHubsApp() {
         html += `
           <div class="card">
             <div class="card-title">
-              Upgrade Timeline & PMF Odds
+              Upgrade timeline and our estimate
               <span style="color:var(--text-3)">${routeProjects.length} project${routeProjects.length > 1 ? 's' : ''}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px">
               ${routeProjects.map(({ project: p, openYear }) => {
                 const effYr = state.year >= 2051 ? 2065 : state.year;
-                const isOpen = openYear <= effYr;
-                const maxPmf = Math.max(...p.pmf, 1);
+                const isOpen = isOpenBy(openYear, effYr);
                 return `
                   <div style="background:var(--ui-bg);border:1px solid ${isOpen ? 'var(--c-upgraded)' : 'var(--ui-border)'};border-radius:10px;padding:8px 9px">
                     <div style="display:flex;justify-content:space-between;gap:6px;align-items:baseline">
-                      <strong style="font-size:11.5px">${p.name}</strong>
-                      <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${isOpen ? `OPEN (${fmtYear(openYear)})` : `${fmtYear(openYear)} (${state.scenario.toUpperCase()})`}</span>
+                      <strong style="font-size:11.5px">${projectDisplayName(p)}</strong>
+                      <span class="mono badge ${isOpen ? 'badge-up' : 'badge-slow'}">${projectYearBadge(openYear, isOpen, 'OPEN', '', state.scenario, state.scenario === 'official' && officialIsDerived(p), p)}</span>
                     </div>
-                    <div style="font-size:10.5px;color:var(--text-2);margin-top:4px;line-height:1.4">${p.summary}</div>
+                    ${hasText(p.summary) ? `<div style="font-size:10.5px;color:var(--text-2);margin-top:4px;line-height:1.4">${p.summary}</div>` : ''}
                     <div class="mono" style="font-size:9.5px;color:var(--text-3);margin-top:5px">
-                      Official: <strong>${fmtYear(p.officialYear)}</strong> · P50: <strong>${fmtYear(p.p50Year)}</strong> · P80: <strong>${fmtYear(p.p80Year)}</strong> · Est. ${p.cost}
+                      ${estimateLineHtml(p)}${hasText(p.cost) ? ` · ${fmtProjectCost(p)}` : ''}
                     </div>
-                    <div class="pmf-chart" aria-label="Completion probability distribution for ${p.name}">
-                      ${p.pmf.map((pct, i) => `
-                        <div class="pmf-col">
-                          <span class="pmf-pct mono">${pct > 0 ? pct + '%' : ''}</span>
-                          <div class="pmf-bar" style="height:${Math.max(4, Math.round((pct / maxPmf) * 44))}px;opacity:${pct > 0 ? 1 : 0.18}"></div>
-                          <span class="pmf-lbl mono">${PMF_BUCKETS[i]}</span>
-                        </div>
-                      `).join('')}
-                    </div>
+                    <div class="est-panel">${estimatePanelHtml(p)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px">
                       <span style="font-size:9.5px;color:var(--text-3)">Source: ${p.source}</span>
                       <button type="button" class="proj-card-btn" data-focus-proj="${p.id}">Focus on Map</button>
@@ -2649,7 +2856,6 @@ function bootHubsApp() {
     });
 
     {
-      drawElevationCanvas(primaryEdge);
       const slSpd = document.getElementById('lab-spd-sl');
       const slGrd = document.getElementById('lab-grd-sl');
       const syncLab = () => {
@@ -2667,107 +2873,6 @@ function bootHubsApp() {
         slSpd.addEventListener('input', syncLab);
         slGrd.addEventListener('input', syncLab);
       }
-    }
-  }
-
-  // Draw Interactive Elevation & Base-Tunnel / Roller-Coaster Cross-Section Canvas
-  function drawElevationCanvas(edge) {
-    const canvas = document.getElementById('eng-profile-canvas');
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = canvas.clientWidth || 310;
-    const H = 126;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    const eng = edge.eng;
-    const oldP = eng.oldProfile;
-    const newP = eng.newProfile;
-    const allY = [...oldP.map(p => p[1]), ...newP.map(p => p[1])];
-    const minElev = Math.min(0, ...allY) - 25;
-    const maxElev = Math.max(200, ...allY) + 90;
-
-    const padL = 34, padR = 12, padT = 18, padB = 22;
-    const mapX = t => padL + t * (W - padL - padR);
-    const mapY = m => padT + (1 - (m - minElev) / (maxElev - minElev)) * (H - padT - padB);
-
-    // Background grid
-    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 3; i++) {
-      const y = padT + (i / 3) * (H - padT - padB);
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    }
-
-    // Sea level line if subsea tunnel
-    if (minElev < -15) {
-      const seaY = mapY(0);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-      ctx.fillRect(padL, seaY, W - padL - padR, H - padB - seaY);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(padL, seaY); ctx.lineTo(W - padR, seaY); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Mountain / Terrain fill under old profile
-    ctx.beginPath();
-    ctx.moveTo(mapX(oldP[0][0]), H - padB);
-    for (const [t, elev] of oldP) ctx.lineTo(mapX(t), mapY(elev));
-    ctx.lineTo(mapX(oldP[oldP.length - 1][0]), H - padB);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
-    ctx.fill();
-
-    const hasNewDiff = JSON.stringify(oldP) !== JSON.stringify(newP);
-
-    // Old / Mountain alignment stroke
-    ctx.beginPath();
-    oldP.forEach(([t, elev], i) => {
-      if (i === 0) ctx.moveTo(mapX(t), mapY(elev));
-      else ctx.lineTo(mapX(t), mapY(elev));
-    });
-    ctx.strokeStyle = hasNewDiff ? '#f59e0b' : (edge.curTier === 'hsr' ? '#22d3ee' : '#f59e0b');
-    ctx.lineWidth = hasNewDiff ? 2 : 2.5;
-    if (hasNewDiff) ctx.setLineDash([5, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Upgraded Base-Tunnel / Subsea Alignment stroke
-    if (hasNewDiff) {
-      ctx.beginPath();
-      newP.forEach(([t, elev], i) => {
-        if (i === 0) ctx.moveTo(mapX(t), mapY(elev));
-        else ctx.lineTo(mapX(t), mapY(elev));
-      });
-      ctx.strokeStyle = edge.upgraded ? '#10b981' : 'rgba(16, 185, 129, 0.65)';
-      ctx.lineWidth = edge.upgraded ? 3 : 2;
-      ctx.stroke();
-    }
-
-    // Labels
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 9px ui-monospace, Menlo, monospace';
-    ctx.fillText(`${Math.round(maxElev - 90)}m`, 3, padT + 4);
-    ctx.fillText(`${Math.round(minElev + 25)}m`, 3, H - padB);
-    ctx.fillText(CITY_BY_ID[edge.from].short || CITY_BY_ID[edge.from].name, padL, H - 6);
-    const toLbl = CITY_BY_ID[edge.to].short || CITY_BY_ID[edge.to].name;
-    ctx.fillText(toLbl, W - padR - ctx.measureText(toLbl).width, H - 6);
-
-    // Top-right mini legend
-    if (hasNewDiff) {
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillText('--- Old Pass', W - 150, 11);
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('— Base Tunnel', W - 78, 11);
-    } else if (eng.profileType === 'roller_coaster') {
-      ctx.fillStyle = '#22d3ee';
-      ctx.fillText('⚡ Momentum Roller Coaster', W - 156, 11);
-    } else {
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`Peak ${eng.peakElevM}m · ${eng.tunnelPct}% tunnels`, W - 150, 11);
     }
   }
 
@@ -2818,7 +2923,7 @@ function bootHubsApp() {
       ? 'Completed projects'
       : state.year === 2026
       ? '2026 baseline'
-      : (state.scenario === 'official' ? 'Official Plan' : (state.scenario === 'p80' ? 'Pessimistic P80' : 'Realistic P50'));
+      : scenarioLabel(state.scenario);
     if (yearPrev) yearPrev.disabled = state.year <= yearFloor;
     if (yearNext) yearNext.disabled = state.year >= YEAR_MAX;
     for (const t of yearTicks) {
@@ -3188,34 +3293,32 @@ function bootHubsApp() {
     renderProjectsDialog = function renderProjectsDialogImpl() {
       const q = (dlgSearch?.value || '').trim().toLowerCase();
       const filtered = [...PROJECTS]
-        .sort((a, b) => a.p50Year - b.p50Year || a.officialYear - b.officialYear)
+        .sort((a, b) => compareYears(a.officialYear, b.officialYear) || compareYears(a.p50Year, b.p50Year))
         .filter(p => {
-          if (activeProjFilter === 'near' && p.p50Year > 2030) return false;
-          if (activeProjFilter === 'mid' && (p.p50Year < 2031 || p.p50Year > 2039)) return false;
-          if (activeProjFilter === 'late' && p.p50Year < 2040) return false;
+          if (activeProjFilter === 'near' && !isOpenBy(p.officialYear, 2030)) return false;
+          if (activeProjFilter === 'mid' && !(Number.isFinite(p.officialYear) && p.officialYear >= 2031 && p.officialYear <= 2039)) return false;
+          if (activeProjFilter === 'late' && !(Number.isFinite(p.officialYear) && p.officialYear >= 2040)) return false;
           if (activeProjFilter === 'north-uk' && !['North & Baltics', 'West & UK', 'Nordics & UK'].includes(p.region)) return false;
           if (!['all','near','mid','late','north-uk'].includes(activeProjFilter) && p.region !== activeProjFilter) return false;
-          if (q && !(p.name + ' ' + p.region + ' ' + p.summary + ' ' + p.status2026).toLowerCase().includes(q)) return false;
+          if (q && !(p.name + ' ' + countriesLabel(p.countries) + ' ' + p.region + ' ' + (p.summary || '') + ' ' + (p.status2026 || '')).toLowerCase().includes(q)) return false;
           return true;
         });
 
       tbody.innerHTML = filtered.length ? filtered.map(p => `
         <tr>
           <td>
-            <strong style="font-size:12px">${p.name}</strong>
-            <div style="font-size:10px;color:var(--text-3);margin-top:1px">${p.region} · Est. ${p.cost}</div>
+            <strong style="font-size:12px">${projectDisplayName(p)}</strong>
+            <div style="font-size:10px;color:var(--text-3);margin-top:1px">${joinParts(p.region, fmtProjectCost(p))}</div>
             ${renderLinksHtml(p)}
           </td>
           <td>
             <div class="mono" style="font-size:10px;display:flex;justify-content:space-between;color:var(--text-2)">
-              <span>Off <strong style="color:var(--c-spd-1)">${fmtYear(p.officialYear)}</strong></span>
-              <span>P50 <strong style="color:var(--c-upgraded)">${fmtYear(p.p50Year)}</strong></span>
-              <span>P80 <strong style="color:#c084fc">${fmtYear(p.p80Year)}</strong></span>
+              ${estimateLineHtml(p, '')}
             </div>
             ${renderTimelineBar(p)}
           </td>
           <td style="font-size:10.5px;color:var(--text-2);line-height:1.4">
-            ${p.status2026}
+            ${hasText(p.status2026) ? p.status2026 : ''}
             <div style="font-size:9.5px;color:var(--text-3);margin-top:3px">${p.source}</div>
           </td>
           <td style="text-align:right;white-space:nowrap">

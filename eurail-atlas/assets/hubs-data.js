@@ -106,286 +106,305 @@ export const PROJECTS = [
     id: 'koralm',
     name: 'Koralm Railway (33 km Tunnel)',
     region: 'Alps & Austria',
-    status2026: 'Open since Dec 12, 2025 (Baseline Proof)',
-    officialYear: 2026, p50Year: 2026, p80Year: 2026,
-    pmf: [100, 0, 0, 0, 0, 0, 0],
-    cost: '€6.1B',
-    summary: 'Already open! 130 km 250 km/h line with 32.9 km Koralm Base Tunnel (0.8% max grade). Slashed Graz–Klagenfurt from ~2h 50m–3h to 41 min, cut 30 min off Vienna–Venice and 45 min off Vienna–Klagenfurt.',
-    source: 'ÖBB Infrastruktur (Dec 2025 opening)',
+    countries: ["AT"],
+    status2026: 'Open since 14 Dec 2025',
+    officialYear: 2025, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€5.9B',
+    summary: 'Open since Dec 2025: 250 km/h line with a 32.9 km Koralm Tunnel (0.8% max grade); Graz–Klagenfurt from about 3h to 41–45 min, 45 min off Vienna–Klagenfurt.',
+    source: 'Wikipedia (de) / Wikipedia (en)',
     links: [{"label":"ÖBB Koralmbahn (Official)","url":"https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/southern-line-vienna-villach/koralm-railway"},{"label":"Wikipedia: Koralm Railway","url":"https://en.wikipedia.org/wiki/Koralm_Railway"}],
     effects: [] // Already baked into 2026 baseline; shown as completed proof!
   },
   {
     id: 'belgrade_budapest',
-    name: 'Belgrade–Budapest 200 km/h Upgrade',
+    name: 'Belgrade–Budapest railway upgrade',
     region: 'Balkans & East',
-    status2026: 'Freight live Feb 2026; HU ETCS tests done Oct 2026; 13 Dec passenger start postponed on 15 Nov 2026, no new date',
-    officialYear: 2027, p50Year: 2027, p80Year: 2028,
-    pmf: [86, 12, 2, 0, 0, 0, 0],
-    cost: '€4.0B',
-    summary: 'Rebuilds 350 km corridor to 200 km/h in Serbia and 160 km/h in Hungary. Restores direct capital-to-capital trains in ~3h 15m (down from severed/8h+ bus/transfer), though non-EU Schengen border checks add ~25 min.',
-    source: 'MÁV / Srbijavoz / Seat 61 (Late 2026 ETCS sign-off)',
+    countries: ["HU", "RS"],
+    status2026: 'Freight resumed 27 Feb 2026; passenger restart has no announced target date',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '$2.89B',
+    summary: 'Rebuilds the 350 km line to 200 km/h in Serbia and 160 km/h in Hungary; planned Budapest–Belgrade journey 3h 15m (from about 8h), with a 30 min border stop at Kelebia.',
+    source: 'Wikipedia (hu) / Wikipedia (en)',
     links: [{"label":"Wikipedia: Budapest–Belgrade Railway","url":"https://en.wikipedia.org/wiki/Budapest%E2%80%93Belgrade_railway"},{"label":"EU Western Balkans Transport","url":"https://transport.ec.europa.eu/"}],
     effects: [
-      { edgeId: 'budapest-belgrade', timeMin: 195, maxSpeed: 200, tier: 'fast', broken: false, statusText: 'Direct 200/160 km/h intercity active (non-EU border stop remains)' }
+      { edgeId: 'budapest-belgrade', timeMin: 195, maxSpeed: 200, tier: 'fast', broken: null, statusText: '200/160 km/h line; 30 min border stop at Kelebia remains' }
     ]
   },
   {
     id: 'brescia_venice',
-    name: 'Brescia–Verona–Vicenza AV/AC',
+    name: 'Brescia–Verona and Verona–Vicenza high-speed sections',
     region: 'Italy',
-    status2026: 'Brescia–Verona test runs started June 2026 for Q1 2027 commercial opening; Vicenza crossing 2033',
-    officialYear: 2027, p50Year: 2028, p80Year: 2030,
-    pmf: [58, 28, 11, 3, 0, 0, 0],
-    cost: '€10.8B',
-    summary: 'Closes northern Italy’s missing 250 km/h HSR link across the Po Valley. Trims ~15–25 min off Milan–Venice, but the real win is traffic separation—freeing capacity for SNCF TGV M competition alongside Frecciarossa and Italo.',
-    source: 'RFI / FS Italiane (2027 H1/H2 staging, Vicenza tunnel 2033)',
+    countries: ["IT"],
+    status2026: 'Brescia–Verona high-speed test runs began June 2026',
+    officialYear: 2026, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: null,
+    source: 'Wikipedia (it) / Wikipedia (en)',
     links: [{"label":"FS Italiane: Milan–Venice AV/AC","url":"https://www.fsitaliane.it/content/fsitaliane/en/works-in-progress.html"},{"label":"Wikipedia: Milan–Venice HSR","url":"https://en.wikipedia.org/wiki/Milan%E2%80%93Venice_high-speed_railway"}],
     effects: [
-      { edgeId: 'milan-verona', timeMin: 56, maxSpeed: 250, tier: 'hsr', statusText: 'Dedicated 250–300 km/h AV track complete' },
-      { edgeId: 'verona-venice', timeMin: 58, maxSpeed: 250, tier: 'hsr', statusText: 'Dedicated 250 km/h Verona–Vicenza section open' }
+      { edgeId: 'milan-verona', timeMin: null, maxSpeed: 300, tier: 'hsr', statusText: null },
+      { edgeId: 'verona-venice', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: null }
     ]
   },
   {
     id: 'brenner_south_p1',
-    name: 'Brenner South Approaches Phase 1 (Fortezza–Ponte Gardena)',
+    name: 'Brenner southern access: Fortezza–Ponte Gardena',
     region: 'Alps & Austria',
+    countries: ["IT"],
     status2026: 'Active Tunneling',
-    officialYear: 2029, p50Year: 2030, p80Year: 2032,
-    pmf: [12, 48, 28, 9, 3, 0, 0],
-    cost: '€2.8B',
-    summary: '22.5 km Italian southern bypass tunnels + Trento freight bypass. Shaves ~15 min early while clearing the steepest South Tyrol canyon climb ahead of the Brenner Base Tunnel.',
-    source: 'RFI / FS Italiane (2028–2029)',
+    officialYear: 2034, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€1.05B',
+    summary: null,
+    source: 'Wikipedia (de) / Wikipedia (it)',
     links: [{"label":"FS Italiane: Brenner South Access","url":"https://www.fsitaliane.it/content/fsitaliane/en/works-in-progress.html"},{"label":"BBT SE: Southern Access","url":"https://www.bbt-se.com/en/project/access-routes/"}],
     effects: [
-      { edgeId: 'innsbruck-verona', deltaMin: -15, statusText: 'Italian Fortezza–Ponte Gardena bypass open; main Brenner Pass still climbs to 1,371 m' }
+      { edgeId: 'innsbruck-verona', deltaMin: null, statusText: 'Main Brenner Pass line still climbs to 1,371 m' }
     ]
   },
   {
     id: 'terzo_valico',
     name: 'Terzo Valico dei Giovi (Milan–Genoa)',
     region: 'Italy',
-    status2026: 'Tunneling >96% excavated late 2026; pushed back in Sept 2026 to 2029 phased activation',
-    officialYear: 2029, p50Year: 2030, p80Year: 2032,
-    pmf: [8, 52, 28, 9, 3, 0, 0],
-    cost: '€9.5B',
-    summary: '53 km high-speed/high-capacity line (including 27 km Valico Base Tunnel) punching under the Apennines to slash Milan–Genoa from 1h 32m to 53 min.',
-    source: 'Webuild / RFI (Sep 2026 schedule update)',
+    countries: ["IT"],
+    status2026: 'Activation postponed several times; now planned for 2028',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: '53 km line including the 27 km Valico tunnel.',
+    source: 'Wikipedia (it) / Wikipedia (en)',
     links: [{"label":"Terzo Valico (Official)","url":"https://www.terzovalico.it/en"},{"label":"Wikipedia: Tortona–Genoa HSR","url":"https://en.wikipedia.org/wiki/Tortona%E2%80%93Genoa_high-speed_railway"}],
     effects: [
-      { edgeId: 'milan-genoa', distKm: 128, timeMin: 53, maxSpeed: 250, tier: 'hsr', statusText: '27 km Valico Base Tunnel open (flat 1.25% grade)' }
+      { edgeId: 'milan-genoa', distKm: null, timeMin: null, maxSpeed: 250, tier: 'hsr', statusText: '27 km Valico tunnel' }
     ]
   },
   {
     id: 'semmering',
     name: 'Semmering Base Tunnel (27.3 km)',
     region: 'Alps & Austria',
-    status2026: 'Main excavation complete; slab-track & test vehicle transits active; ÖBB confirmed Dec 2029',
-    officialYear: 2029, p50Year: 2030, p80Year: 2031,
-    pmf: [8, 60, 25, 6, 1, 0, 0],
+    countries: ["AT"],
+    status2026: 'Excavation complete Nov 2024; track and systems fit-out under way; ÖBB targets opening end of 2029',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€4.2B',
-    summary: 'Bypasses the winding 1854 UNESCO mountain climb (60–80 km/h, 2.5% grade) with a flat 0.84% twin-bore tunnel rated for 230 km/h. Cuts 45 min off Vienna–Graz (to 1h 50m) and compounds with Koralm to slash Vienna–Venice to ~6h 25m.',
-    source: 'ÖBB Infrastruktur (Dec 2029 confirmed target)',
+    summary: 'Bypasses the 1854 UNESCO-listed line (2.5% grade) with a 0.84% twin-bore tunnel for up to 230 km/h; cuts 45 min off Vienna–Graz, to 1h 50m.',
+    source: 'Wikipedia (de) / Wikipedia (en) / ÖBB-Infrastruktur AG',
     links: [{"label":"ÖBB Semmering Base Tunnel","url":"https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/southern-line-vienna-villach/semmering-base-tunnel"},{"label":"Wikipedia: Semmering Base Tunnel","url":"https://en.wikipedia.org/wiki/Semmering_Base_Tunnel"}],
     effects: [
-      { edgeId: 'vienna-graz', distKm: 195, timeMin: 110, maxSpeed: 230, tier: 'hsr', statusText: 'Semmering Base Tunnel (27.3 km) bypasses 1854 pass' }
+      { edgeId: 'vienna-graz', distKm: null, timeMin: 110, maxSpeed: 230, tier: 'hsr', statusText: 'Semmering Base Tunnel (27.3 km) bypasses 1854 pass' }
     ]
   },
   {
     id: 'naples_bari',
-    name: 'Naples–Bari AV/AC Full Apennine Line',
+    name: 'Naples–Bari railway upgrade',
     region: 'Italy',
-    status2026: 'Naples–Cancello opened July 1, 2026; final Apennine tunnels (Apice–Orsara) target 2030',
-    officialYear: 2030, p50Year: 2031, p80Year: 2033,
-    pmf: [5, 40, 38, 13, 4, 0, 0],
+    countries: ["IT"],
+    status2026: null,
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€6.2B',
-    summary: 'New sections opened Feb and Jul 2026 (~3h 30m). Completing the Apice–Hirpinia–Orsara Apennine tunnels cuts Naples–Bari to 2h 00m and Rome–Bari to ~3h 10m.',
-    source: 'RFI / Italia Domani (2026–2030)',
+    summary: 'A new section opened in Feb 2026; the Apice–Orsara Apennine tunnel is to cut Naples–Bari to 2h and Rome–Bari to about 3h.',
+    source: 'Wikipedia (en) / Wikipedia (it)',
     links: [{"label":"Napoli–Bari (Official FS)","url":"https://www.napolibari.it/en"},{"label":"Wikipedia: Naples–Foggia–Bari Line","url":"https://en.wikipedia.org/wiki/Naples%E2%80%93Foggia_railway"}],
     effects: [
-      { edgeId: 'naples-bari', distKm: 225, timeMin: 120, maxSpeed: 250, tier: 'hsr', statusText: 'Full 145 km Apennine AV/AC tunnels operational' }
+      { edgeId: 'naples-bari', distKm: null, timeMin: 120, maxSpeed: null, tier: 'hsr', statusText: null }
     ]
   },
   {
     id: 'madrid_lisbon_p1',
-    name: 'Madrid–Lisbon Phase 1 (Évora–Elvas + Extremadura)',
+    name: 'Madrid–Lisbon link: Évora–Elvas and Extremadura line',
     region: 'Iberia & France',
-    status2026: 'Portugal Track Testing / World Cup 2030 Push',
-    officialYear: 2030, p50Year: 2031, p80Year: 2033,
-    pmf: [5, 42, 36, 13, 3, 1, 0],
-    cost: '€4.8B',
-    summary: 'Kills Europe’s most notorious capital gap (3 trains, ~9h 30m). Portugal’s Évora–Elvas link + Spain’s Plasencia–Talayuela + Renfe dual-system trains launch a direct ~5h capital link.',
-    source: 'EU Commission Decision (Late 2025) / IP / Adif',
+    countries: ["PT", "ES"],
+    status2026: null,
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Includes Portugal\'s Évora–Elvas line, built for up to 250 km/h.',
+    source: 'Wikipedia (en)',
     links: [{"label":"ADIF Alta Velocidad (Extremadura)","url":"https://www.adifaltavelocidad.es/"},{"label":"Wikipedia: Madrid–Lisbon HSR","url":"https://en.wikipedia.org/wiki/Madrid%E2%80%93Lisbon_high-speed_rail_line"}],
     effects: [
-      { edgeId: 'madrid-lisbon', timeMin: 300, maxSpeed: 250, tier: 'fast', broken: false, statusText: 'Direct ~5h train kills 3-train Badajoz/Entroncamento transfer' }
+      { edgeId: 'madrid-lisbon', timeMin: null, maxSpeed: null, tier: 'fast', broken: null, statusText: null }
     ]
   },
   {
     id: 'porto_lisbon',
-    name: 'Lisbon–Porto 300 km/h HSR (Phase 1+2)',
+    name: 'Lisbon–Porto high-speed line',
     region: 'Iberia & France',
+    countries: ["PT"],
     status2026: 'Porto–Oiã Construction Started Oct 2026',
-    officialYear: 2032, p50Year: 2034, p80Year: 2037,
-    pmf: [0, 4, 34, 38, 16, 7, 1],
-    cost: '€5.6B',
-    summary: 'New 300 km/h line between Portugal’s two biggest cities, slashing Lisbon–Porto from 2h 48m to 1h 15m.',
-    source: 'Infraestruturas de Portugal (Oct 2026 groundbreaking)',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€4.9B',
+    summary: 'New 300 km/h line cutting direct Lisbon–Porto journeys to 1h 15m.',
+    source: 'Wikipedia (pt) / Wikipedia (en) / Infraestruturas de Portugal',
     links: [{"label":"Infraestruturas de Portugal (LAV)","url":"https://www.infraestruturasdeportugal.pt/"},{"label":"Wikipedia: High-Speed Rail in Portugal","url":"https://en.wikipedia.org/wiki/High-speed_rail_in_Portugal"}],
     effects: [
-      { edgeId: 'lisbon-porto', timeMin: 75, maxSpeed: 300, tier: 'hsr', statusText: 'Dedicated 300 km/h Lisbon–Porto HSR open' }
+      { edgeId: 'lisbon-porto', timeMin: 75, maxSpeed: 300, tier: 'hsr', statusText: 'Dedicated 300 km/h high-speed line' }
     ]
   },
   {
     id: 'fehmarnbelt',
-    name: 'Fehmarnbelt Immersed Tunnel (17.6 km)',
+    name: 'Fehmarnbelt tunnel',
     region: 'North & Baltics',
-    status2026: 'Immersed elements lowering; Sund & Bælt confirmed 2-stage opening (road first, rail later ~2031–32)',
-    officialYear: 2031, p50Year: 2032, p80Year: 2035,
-    pmf: [0, 6, 56, 26, 9, 3, 0],
-    cost: '€7.4B',
-    summary: 'World’s longest immersed road-rail tunnel (200 km/h rail) beneath the Baltic seabed. Cuts 160 km Jutland detour, slashing Hamburg–Copenhagen from 4h 35m to 2h 30m and pulling Berlin–Copenhagen down to ~4h 15m.',
-    source: 'Femern A/S / DB InfraGO (2026 immersion milestones)',
+    countries: ["DK", "DE"],
+    status2026: 'Tunnel element immersion under way since May 2026',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€7.0B',
+    summary: 'World\'s longest road-rail immersed tunnel (200 km/h rail); cuts Hamburg–Copenhagen from 4h 40m to 2h 30m.',
+    source: 'Wikipedia (de) / Wikipedia (en) / Femern A/S',
     links: [{"label":"Femern A/S (Official)","url":"https://femern.com/"},{"label":"Wikipedia: Fehmarn Belt Fixed Link","url":"https://en.wikipedia.org/wiki/Fehmarn_Belt_fixed_link"}],
     effects: [
-      { edgeId: 'hamburg-copenhagen', distKm: 360, timeMin: 150, maxSpeed: 200, tier: 'hsr', statusText: '17.6 km seabed tunnel open — 7 min crossing replaces Jutland detour' }
+      { edgeId: 'hamburg-copenhagen', distKm: null, timeMin: 150, maxSpeed: 200, tier: 'hsr', statusText: 'Immersed tunnel open — 7 min train crossing' }
     ]
   },
   {
     id: 'stuttgart21',
-    name: 'Stuttgart 21 Underground Hub',
+    name: 'Stuttgart 21',
     region: 'Germany & North-South',
-    status2026: 'Dec 2026 opening canceled (DKS digital signaling); DB revised target Dec 2031 (+ surrounding legs 2033)',
+    countries: ["DE"],
+    status2026: 'Dec 2026 opening canceled over signalling issues; station due Dec 2031, related works phased to 2033',
     officialYear: 2031, p50Year: 2032, p80Year: 2034,
     pmf: [0, 3, 55, 29, 10, 3, 0],
-    cost: '€11.5B',
-    summary: 'Replaces Stuttgart’s 16-track dead-end terminus with an 8-track underground through-station tied straight into the 250 km/h Wendlingen–Ulm roller-coaster line. Saves ~15–20 min on Frankfurt–Stuttgart–Munich & Zurich–Stuttgart.',
-    source: 'Deutsche Bahn Audit (June 2026)',
+    cost: '€14.5B',
+    summary: 'Replaces Stuttgart\'s 16-track terminus with an 8-track underground through-station linked to the 250 km/h Wendlingen–Ulm line.',
+    source: 'Wikipedia (de) / Wikipedia (en)',
     links: [{"label":"Bahnprojekt Stuttgart–Ulm (Official)","url":"https://www.its-projekt.de/"},{"label":"Wikipedia: Stuttgart 21","url":"https://en.wikipedia.org/wiki/Stuttgart_21"}],
     effects: [
-      { edgeId: 'stuttgart-munich', timeMin: 108, maxSpeed: 250, tier: 'hsr', statusText: 'Through-station removes terminus reversal; direct into Wendlingen–Ulm' },
-      { edgeId: 'frankfurt-stuttgart', timeMin: 72, maxSpeed: 250, tier: 'hsr', statusText: 'Direct underground entry into Stuttgart Hbf' }
+      { edgeId: 'stuttgart-munich', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: 'Through-station replaces the terminus, linked to Wendlingen–Ulm' },
+      { edgeId: 'frankfurt-stuttgart', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: 'Underground through-station at Stuttgart Hbf' }
     ]
   },
   {
     id: 'basque_y',
     name: 'Basque Y Standard-Gauge Link (Irún Border)',
     region: 'Iberia & France',
-    status2026: 'Mountain civil works advanced; Bilbao underground entry debated — official target before 2033',
-    officialYear: 2032, p50Year: 2033, p80Year: 2036,
-    pmf: [3, 14, 41, 27, 10, 5, 0],
-    cost: '€7.2B',
+    countries: ["ES"],
+    status2026: 'Opening planned for 2032',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
     summary: 'Extends Spain’s 1435 mm standard-gauge HSR through Bilbao & San Sebastián right into Irún, eliminating the notorious Hendaye↔Irún Iberian gauge-break transfer.',
-    source: 'Spanish Transport Ministry (May 2026 update)',
+    source: 'Wikipedia (es) / Wikipedia (en) / Wikipedia (fr)',
     links: [{"label":"Euskal Y / Y Vasca (Official)","url":"https://www.yvasca.eus/"},{"label":"Wikipedia: Basque Y","url":"https://en.wikipedia.org/wiki/Basque_Y"}],
     effects: [
-      { edgeId: 'bordeaux-bilbao', timeMin: 165, maxSpeed: 200, tier: 'fast', broken: false, statusText: 'Gauge break eliminated at Irún; French side still conventional south of Bordeaux' },
-      { edgeId: 'madrid-bilbao', timeMin: 155, maxSpeed: 250, tier: 'hsr', statusText: 'Standard-gauge Basque Y replaces winding conventional climb' }
+      { edgeId: 'bordeaux-bilbao', timeMin: 195, maxSpeed: 250, tier: 'fast', broken: false, statusText: 'Gauge break eliminated at Irún; French side still conventional south of Bordeaux' },
+      { edgeId: 'madrid-bilbao', timeMin: null, maxSpeed: 240, tier: 'hsr', statusText: 'Standard-gauge Basque Y line' }
     ]
   },
   {
     id: 'salerno_reggio',
     name: 'Salerno–Reggio Calabria HSR',
     region: 'Italy',
-    status2026: 'Lot 1A Battipaglia–Romagnano TBM tunneling underway (late 2020s); full 445 km HSR stretches into 2036–2040s',
-    officialYear: 2036, p50Year: 2040, p80Year: 2046,
-    pmf: [0, 0, 2, 16, 28, 46, 8],
+    countries: ["IT"],
+    status2026: 'Lot 1A Battipaglia–Romagnano tunnelling underway (first TBM Feb 2025) on the 445 km line',
+    officialYear: 2030, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€22.8B',
-    summary: 'Extends Italy’s dedicated high-speed spine south through Lucanian/Calabrian mountains, cutting Naples–Reggio Calabria by ~80 min (down to ~2h 40m; Rome–Reggio to ~3h 50m).',
-    source: 'RFI / Webuild (Lot 1A active 2026)',
+    summary: 'Extends Italy\'s high-speed network south from Salerno to Reggio Calabria.',
+    source: 'Wikipedia (en) / Wikipedia (it)',
     links: [{"label":"FS Italiane: Salerno–Reggio Calabria","url":"https://www.fsitaliane.it/content/fsitaliane/en/works-in-progress.html"},{"label":"Wikipedia: Salerno–Reggio Calabria HSR","url":"https://en.wikipedia.org/wiki/High-speed_rail_in_Italy"}],
     effects: [
-      { edgeId: 'naples-reggio', timeMin: 160, maxSpeed: 250, tier: 'hsr', statusText: 'High-speed tunnels bypass slow coastal curves' }
+      { edgeId: 'naples-reggio', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: 'High-speed line built with bored tunnels' }
     ]
   },
   {
     id: 'belgrade_nis',
-    name: 'Belgrade–Niš 200 km/h Corridor X',
+    name: 'Belgrade–Niš railway (Corridor X)',
     region: 'Balkans & East',
-    status2026: 'EU/EIB-funded Velika Plana–Paraćin–Trupale reconstruction contracts active; phased 2028–30+',
-    officialYear: 2030, p50Year: 2033, p80Year: 2036,
-    pmf: [0, 14, 42, 28, 11, 5, 0],
-    cost: '€2.5B',
-    summary: 'EU-backed 230 km upgrade replacing a crumbling 5h 45m line with 200 km/h electrified ERTMS track—slashing Belgrade–Niš to 1h 40m and reviving Balkan trunk rail.',
-    source: 'EIB / EBRD / TEN-T Corridor X (Sep 2026)',
+    countries: ["RS"],
+    status2026: 'Belgrade–Niš modernisation backed by a €2.2bn EU package including EIB loans',
+    officialYear: 2029, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'EU-backed upgrade of the Belgrade–Niš line, cutting the journey to 1h 40m.',
+    source: 'Wikipedia (en)',
     links: [{"label":"EIB: Belgrade–Niš Corridor X","url":"https://www.eib.org/en/projects/all/20200668"},{"label":"Wikipedia: Belgrade–Niš Railway","url":"https://en.wikipedia.org/wiki/Belgrade%E2%80%93Ni%C5%A1_railway"}],
     effects: [
-      { edgeId: 'belgrade-nis', timeMin: 100, maxSpeed: 200, tier: 'fast', statusText: '200 km/h EU-funded Corridor X upgrade complete' }
+      { edgeId: 'belgrade-nis', timeMin: 100, maxSpeed: 200, tier: 'fast', statusText: '200 km/h EU-funded Corridor X upgrade' }
     ]
   },
   {
     id: 'brenner_tunnel',
     name: 'Brenner Base Tunnel (64 km with Innsbruck Bypass)',
     region: 'Alps & Austria',
-    status2026: 'Main tubes broke through July 2026; Oct 2026 redesign (service bore) pushed opening to 2034',
+    countries: ["AT", "IT"],
+    status2026: 'Main tubes broke through July 2026; opening pushed back to 2034 (announced Oct 2026)',
     officialYear: 2034, p50Year: 2035, p80Year: 2038,
     pmf: [0, 0, 6, 62, 22, 9, 1],
-    cost: '€10.5B',
-    summary: 'World’s longest underground rail link (~55 km Innsbruck–Fortezza, 64 km with the Innsbruck bypass). Its ~790 m apex lies about 580 m below the 1,371 m pass, on 0.4–0.7% grades, cutting Innsbruck–Verona by ~70 min on day one—even while Germany’s approach waits.',
-    source: 'BBT SE / EU Commission (Oct 2026 revised schedule)',
+    cost: '€8.384B (2018 price level)',
+    summary: 'The world\'s longest underground rail link (55 km; 64 km with the Innsbruck bypass), on 0.4–0.7% grades beneath the 1,371 m pass.',
+    source: 'Wikipedia (en)',
     links: [{"label":"BBT SE (Official Portal)","url":"https://www.bbt-se.com/en/"},{"label":"Wikipedia: Brenner Base Tunnel","url":"https://en.wikipedia.org/wiki/Brenner_Base_Tunnel"}],
     effects: [
-      { edgeId: 'innsbruck-verona', distKm: 260, deltaMin: -70, maxSpeed: 250, tier: 'hsr', statusText: '64 km Brenner Base Tunnel open! Munich–Verona hits ~4h 00m (German approach still pending)' }
+      { edgeId: 'innsbruck-verona', distKm: null, deltaMin: null, maxSpeed: 250, tier: 'hsr', statusText: '64 km Brenner Base Tunnel' }
     ]
   },
   {
     id: 'rail_baltica',
     name: 'Rail Baltica (870 km Standard-Gauge Spine)',
     region: 'North & Baltics',
-    status2026: '2030 target formally abandoned Sept 2026; Baltic PMs aligned cross-border mainline with 2034 EU budget',
-    officialYear: 2034, p50Year: 2036, p80Year: 2039,
-    pmf: [0, 0, 5, 48, 30, 15, 2],
-    cost: '€15.3B',
-    summary: 'Replaces slow 1520 mm Russian-gauge diesel branches with a unified 249 km/h 1435 mm electrified spine. Slashes Tallinn–Riga from 6h to 1h 42m and heals the Baltic–Warsaw rail wall (16h+ → 6h 47m).',
-    source: 'RB Rail / Baltic Leaders Summit (Sep 2026)',
+    countries: ["EE", "LV", "LT"],
+    status2026: 'Baltic PMs aim to open the main line within the EU\'s 2028–2034 budget period',
+    officialYear: 2030, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'A new electrified 1435 mm line (249 km/h design speed) alongside the 1520 mm network; Tallinn–Riga in 1h 42m.',
+    source: 'Wikipedia (en) / RB Rail / Rail Baltica',
     links: [{"label":"Rail Baltica (Official)","url":"https://www.railbaltica.org/"},{"label":"Wikipedia: Rail Baltica","url":"https://en.wikipedia.org/wiki/Rail_Baltica"}],
     effects: [
-      { edgeId: 'tallinn-riga', distKm: 310, timeMin: 102, maxSpeed: 249, tier: 'hsr', broken: false, statusText: '249 km/h standard-gauge Rail Baltica operational' },
-      { edgeId: 'riga-vilnius', timeMin: 116, maxSpeed: 249, tier: 'hsr', broken: false, statusText: '249 km/h Rail Baltica cross-border trunk active' },
-      { edgeId: 'vilnius-warsaw', distKm: 445, timeMin: 195, maxSpeed: 249, tier: 'hsr', broken: false, statusText: 'Standard-gauge border link kills 1520 mm Mockava gauge break' }
+      { edgeId: 'tallinn-riga', distKm: null, timeMin: 102, maxSpeed: 249, tier: 'hsr', broken: false, statusText: '249 km/h design speed, standard-gauge Rail Baltica' },
+      { edgeId: 'riga-vilnius', timeMin: 114, maxSpeed: 249, tier: 'hsr', broken: false, statusText: '249 km/h design speed, Rail Baltica cross-border trunk' },
+      { edgeId: 'vilnius-warsaw', distKm: null, timeMin: null, maxSpeed: null, tier: 'hsr', broken: null, statusText: 'Standard-gauge border link' }
     ]
   },
   {
     id: 'poland_y',
-    name: 'Poland CPK "Y" High-Speed Network (320 km/h)',
+    name: 'Poland CPK "Y" high-speed lines',
     region: 'Balkans & East',
+    countries: ["PL"],
     status2026: 'Łódź Tunnel Boring / Warsaw–Łódź 2032, Full Y 2035',
     officialYear: 2035, p50Year: 2036, p80Year: 2039,
     pmf: [0, 0, 6, 46, 30, 16, 2],
-    cost: '€18.5B',
-    summary: '480 km 300–320 km/h Y-shaped spine linking Warsaw–CPK–Łódź to Poznań and Wrocław in ~1h 35m–1h 40m (down from 3h–4h+), accelerating Berlin–Warsaw below 4 hours.',
-    source: 'CPK / Polish Ministry of Infrastructure (2026)',
+    cost: null,
+    summary: 'Y-shaped high-speed line linking Warsaw, CPK and Łódź to Poznań and Wrocław in about 1h 35m–1h 40m.',
+    source: 'Wikipedia (pl)',
     links: [{"label":"CPK High-Speed Rail (Official)","url":"https://www.cpk.pl/en/investment/railways"},{"label":"Wikipedia: High-Speed Rail in Poland","url":"https://en.wikipedia.org/wiki/High-speed_rail_in_Poland"}],
     effects: [
-      { edgeId: 'warsaw-poznan', timeMin: 98, maxSpeed: 320, tier: 'hsr', statusText: '320 km/h Y-Line north branch cuts Warsaw–Poznań under 100 min' },
-      { edgeId: 'warsaw-wroclaw', timeMin: 100, maxSpeed: 320, tier: 'hsr', statusText: '320 km/h Y-Line south branch opens via Łódź' }
+      { edgeId: 'warsaw-poznan', timeMin: 95, maxSpeed: 350, tier: 'hsr', statusText: 'Y-line branch cuts Warsaw–Poznań to about 1h 35m' },
+      { edgeId: 'warsaw-wroclaw', timeMin: 100, maxSpeed: 350, tier: 'hsr', statusText: 'Y-line branch to Wrocław via Łódź' }
     ]
   },
   {
     id: 'lyon_turin',
     name: 'Lyon–Turin Base Tunnel (57.5 km Mont-Cenis)',
     region: 'Alps & Austria',
-    status2026: '>50 km of 164 km bored late 2026; base tunnel target 2033 (French HSR access stretches to 2040s+)',
+    countries: ["IT", "FR"],
+    status2026: 'Base tunnel expected 2033; French access lines forecast to open in 2045',
     officialYear: 2033, p50Year: 2036, p80Year: 2041,
     pmf: [0, 0, 5, 46, 26, 20, 3],
-    cost: '€26–30B (incl. approaches)',
-    summary: 'Replaces the steep 1871 Fréjus Tunnel line with a flat 57.5 km base tunnel (220 km/h passenger / 100 km/h freight). Cuts Lyon–Turin from 3h 47m to ~1h 50m and pulls Paris–Milan down toward ~4h 40m.',
-    source: 'TELT / European Court of Auditors',
+    cost: null,
+    summary: 'Replaces the Fréjus line with a 57.5 km base tunnel (220 km/h passenger / 100 km/h freight).',
+    source: 'Wikipedia (en) / Wikipedia (fr) / TELT',
     links: [{"label":"TELT Lyon–Turin (Official)","url":"https://www.telt.eu/en/"},{"label":"Wikipedia: Turin–Lyon HSR","url":"https://en.wikipedia.org/wiki/Turin%E2%80%93Lyon_high-speed_railway"}],
     effects: [
-      { edgeId: 'lyon-turin', distKm: 270, timeMin: 112, maxSpeed: 220, tier: 'hsr', statusText: '57.5 km Mont-Cenis Base Tunnel open (flat Alpine bore)' }
+      { edgeId: 'lyon-turin', distKm: 270, timeMin: null, maxSpeed: 220, tier: 'hsr', statusText: '57.5 km Mont-Cenis Base Tunnel' }
     ]
   },
   {
     id: 'porto_vigo',
     name: 'Porto–Vigo HSR (via Braga)',
     region: 'Iberia & France',
-    status2026: 'Bilateral Pact / PPP Structuring',
-    officialYear: 2032, p50Year: 2034, p80Year: 2037,
-    pmf: [0, 3, 30, 42, 17, 7, 1],
-    cost: '€2.2B',
+    countries: ["PT", "ES"],
+    status2026: null,
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
     summary: 'Replaces the slow 2h 23m Celta regional train with a dedicated high-speed inland alignment via Braga, cutting Porto–Vigo to 55 minutes.',
-    source: 'PT/ES Bilateral Summit / IP (2026)',
+    source: 'Wikipedia (en)',
     links: [{"label":"Infraestruturas de Portugal","url":"https://www.infraestruturasdeportugal.pt/"},{"label":"Wikipedia: Atlantic Axis HSR","url":"https://en.wikipedia.org/wiki/Atlantic_Axis_high-speed_rail_line"}],
     effects: [
       { edgeId: 'porto-vigo', timeMin: 55, maxSpeed: 250, tier: 'hsr', statusText: 'Dedicated HSR via Braga replaces slow Celta train' }
@@ -393,310 +412,330 @@ export const PROJECTS = [
   },
   {
     id: 'lgv_gpso',
-    name: 'LGV Sud-Ouest (Bordeaux–Toulouse & Dax)',
+    name: 'Grand projet ferroviaire du Sud-Ouest (Bordeaux–Toulouse and Dax)',
     region: 'Iberia & France',
-    status2026: '2026 funding protocol targets 2032–33 (Toulouse); advisory risk horizon ~2035–38 (Dax later)',
-    officialYear: 2033, p50Year: 2036, p80Year: 2041,
-    pmf: [0, 0, 10, 42, 25, 20, 3],
+    countries: ["FR"],
+    status2026: 'Bordeaux–Toulouse opening planned for 2032; Dax branch later (2034 aim)',
+    officialYear: 2032, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€14.3B',
-    summary: 'Extends French 320 km/h LGV south from Bordeaux to Toulouse (1h 05m, cutting Paris–Toulouse to 3h 10m) and toward Dax/Spain.',
-    source: 'SNCF Réseau / GPSO Financing Corp (2026)',
+    summary: 'Extends the French 320 km/h LGV south from Bordeaux to Toulouse and toward Dax and Spain.',
+    source: 'Wikipedia (fr) / Wikipedia (en)',
     links: [{"label":"GPSO Bordeaux–Toulouse/Dax (Official)","url":"https://www.gpso.fr/"},{"label":"Wikipedia: LGV Bordeaux–Toulouse","url":"https://en.wikipedia.org/wiki/LGV_Bordeaux%E2%80%93Toulouse"}],
     effects: [
-      { edgeId: 'bordeaux-toulouse', timeMin: 65, maxSpeed: 320, tier: 'hsr', statusText: '320 km/h LGV GPSO open (Paris–Toulouse ~3h 10m)' },
-      { edgeId: 'bordeaux-bilbao', deltaMin: -35, maxSpeed: 250, tier: 'hsr', statusText: 'LGV Bordeaux–Dax shaves 35 min off Atlantic France–Spain link' }
+      { edgeId: 'bordeaux-toulouse', timeMin: null, maxSpeed: 320, tier: 'hsr', statusText: '320 km/h LGV Bordeaux–Toulouse' },
+      { edgeId: 'bordeaux-bilbao', deltaMin: -20, maxSpeed: 220, tier: 'hsr', statusText: 'LGV Bordeaux–Dax on the Atlantic France–Spain link' }
     ]
   },
   {
     id: 'ostlanken',
-    name: 'Sweden Ostlänken (Stockholm–Linköping 250 km/h)',
+    name: 'Ostlänken (Järna–Linköping)',
     region: 'North & Baltics',
-    status2026: 'Trafikverket heavy construction 2024–2034; official traffic opening 2035',
+    countries: ["SE"],
+    status2026: 'Construction began November 2024; planned opening 2035',
     officialYear: 2035, p50Year: 2036, p80Year: 2039,
     pmf: [0, 0, 0, 52, 31, 15, 2],
-    cost: '€8.5B',
-    summary: '160 km 250 km/h East Link south of Stockholm relieving the overloaded Southern Main Line—trimming ~35 min off Stockholm–Copenhagen and compounding with Fehmarnbelt.',
-    source: 'Trafikverket (2026)',
+    cost: null,
+    summary: 'New 250 km/h line south of Stockholm, adding capacity where existing track is at its limit.',
+    source: 'Wikipedia (en) / Wikipedia (sv)',
     links: [{"label":"Trafikverket: Ostlänken (Official)","url":"https://www.trafikverket.se/vara-projekt/projekt-som-stracker-sig-over-flera-lan/ostlanken/"},{"label":"Wikipedia: East Link Project","url":"https://en.wikipedia.org/wiki/East_Link_Project"}],
     effects: [
-      { edgeId: 'copenhagen-stockholm', deltaMin: -35, maxSpeed: 250, tier: 'hsr', statusText: 'Ostlänken 250 km/h link trims Stockholm–Copenhagen to ~4h 35m' }
+      { edgeId: 'copenhagen-stockholm', deltaMin: null, maxSpeed: 250, tier: 'hsr', statusText: 'Ostlänken is built for 250 km/h.' }
     ]
   },
   {
     id: 'madrid_lisbon_p2',
-    name: 'Madrid–Lisbon Phase 2 (Third Tagus Crossing)',
+    name: 'Madrid–Lisbon link: Third Tagus Crossing',
     region: 'Iberia & France',
-    status2026: 'Studies through 2027 / Talavera Alignment',
+    countries: ["PT"],
+    status2026: 'Oropesa–Madrid (via Talavera) section in informative study phase (as of 2021).',
     officialYear: 2034, p50Year: 2038, p80Year: 2043,
     pmf: [0, 0, 2, 25, 38, 31, 4],
-    cost: '€5.2B',
-    summary: 'Adds the new Tagus rail bridge into central Lisbon and the Oropesa–Toledo 300 km/h bypass—bringing capital-to-capital travel down to ~3h 00m.',
-    source: 'IP / Adif / EU TEN-T',
+    cost: '€3.5B (2026 estimate)',
+    summary: 'Adds a new Tagus bridge into Lisbon and a passenger-only Oropesa–Madrid segment via Talavera.',
+    source: 'Wikipedia (pt) / Wikipedia (en)',
     links: [{"label":"Wikipedia: Madrid–Lisbon HSR","url":"https://en.wikipedia.org/wiki/Madrid%E2%80%93Lisbon_high-speed_rail_line"},{"label":"Wikipedia: Third Tagus Crossing","url":"https://en.wikipedia.org/wiki/Third_Tagus_Crossing"}],
     effects: [
-      { edgeId: 'madrid-lisbon', distKm: 595, timeMin: 185, maxSpeed: 300, tier: 'hsr', broken: false, statusText: 'Full 300 km/h Madrid–Lisbon HSR via Third Tagus Crossing (~3h 05m)' }
+      { edgeId: 'madrid-lisbon', distKm: null, timeMin: null, maxSpeed: null, tier: 'hsr', broken: null, statusText: 'Madrid–Lisbon HSR via the Third Tagus Crossing.' }
     ]
   },
   {
     id: 'frankfurt_mannheim_nbs',
     name: 'Frankfurt–Mannheim NBS (300 km/h Relief)',
     region: 'Germany & North-South',
-    status2026: 'Submitted to Bundestag July 2026; earliest construction ~2029, full commissioning ~2036–2040s',
-    officialYear: 2036, p50Year: 2040, p80Year: 2045,
-    pmf: [0, 0, 0, 12, 34, 46, 8],
-    cost: '€6.5B',
-    summary: 'Segregated 300 km/h high-speed line parallel to the Riedbahn—finally separating ICEs from heavy freight and unlocking ~15 min faster Zurich–Frankfurt–Berlin & Paris–Frankfurt corridors.',
-    source: 'DB InfraGO / Bundestag Filing (Jul 2026)',
+    countries: ["DE"],
+    status2026: 'Preliminary planning report submitted to the Bundestag on 3 July 2026',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Up to 300 km/h new line relieving the Riedbahn and Main-Neckar-Bahn.',
+    source: 'Wikipedia (en) / DB InfraGO',
     links: [{"label":"DB Frankfurt–Mannheim NBS (Official)","url":"https://www.frankfurt-mannheim.de/"},{"label":"Wikipedia: Frankfurt–Mannheim HSR","url":"https://en.wikipedia.org/wiki/Frankfurt%E2%80%93Mannheim_high-speed_railway"}],
     effects: [
-      { edgeId: 'frankfurt-basel', deltaMin: -18, maxSpeed: 300, tier: 'hsr', statusText: 'Dedicated 300 km/h Frankfurt–Mannheim NBS separates ICEs from Riedbahn freight' },
-      { edgeId: 'frankfurt-stuttgart', deltaMin: -10, maxSpeed: 300, tier: 'hsr', statusText: 'Riedbahn relief accelerates Frankfurt–Mannheim–Stuttgart' }
+      { edgeId: 'frankfurt-basel', deltaMin: null, maxSpeed: 300, tier: 'hsr', statusText: '300 km/h Frankfurt–Mannheim new line relieves the Riedbahn.' },
+      { edgeId: 'frankfurt-stuttgart', deltaMin: null, maxSpeed: 300, tier: 'hsr', statusText: 'New line relieves the Riedbahn and links to the Mannheim–Stuttgart high-speed line.' }
     ]
   },
   {
     id: 'hs2',
     name: 'UK HS2 Phase 1 (London–Birmingham)',
     region: 'West & UK',
+    countries: ["GB"],
     status2026: 'May 2026 UK reset: Old Oak Common–Birmingham 2036–2039; central London Euston 2040–2043',
-    officialYear: 2038, p50Year: 2041, p80Year: 2045,
-    pmf: [0, 0, 0, 4, 34, 54, 8],
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '£88–103B',
-    summary: '360 km/h-capable segregated line relieving the overcrowded West Coast Main Line. Cuts London–Birmingham from 1h 22m to 49 min, though deep tunneling drove record costs.',
-    source: 'UK NAO / DfT (2026 Audit)',
+    summary: 'Line releasing West Coast Main Line capacity; London–Birmingham in 49 minutes.',
+    source: 'Wikipedia (en)',
     links: [{"label":"HS2 Ltd (Official)","url":"https://www.hs2.org.uk/"},{"label":"Wikipedia: High Speed 2","url":"https://en.wikipedia.org/wiki/High_Speed_2"}],
     effects: [
-      { edgeId: 'london-birmingham', timeMin: 49, maxSpeed: 330, tier: 'hsr', statusText: 'Dedicated HS2 Phase 1 open (49 min vs 1h 22m mixed WCML)' }
+      { edgeId: 'london-birmingham', timeMin: 49, maxSpeed: 320, tier: 'hsr', statusText: 'HS2 Phase 1 open: London–Birmingham in 49 minutes.' }
     ]
   },
   {
     id: 'czech_vrt',
     name: 'Czech VRT + Dresden Ore Mts. Tunnel',
     region: 'Balkans & East',
+    countries: ["CZ", "DE"],
     status2026: 'First pilot construction (Přerov–Ostrava) ~2029; core Prague–Brno + Ore Mts. tunnel targeting 2040+',
-    officialYear: 2040, p50Year: 2043, p80Year: 2048,
-    pmf: [0, 0, 0, 2, 14, 68, 16],
-    cost: '€24B',
-    summary: '300 km/h Czech Y-spine (Prague–Brno–Vienna) + 30 km Krušnohorský Base Tunnel to Dresden. Cuts Prague–Vienna from 4h 00m to 2h 30m and Berlin–Prague from 4h 10m to ~2h 15m (Berlin–Vienna in 4h 45m!).',
-    source: 'Správa železnic / AT–CZ Ministerial Accord (Apr/Aug 2026)',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: null,
+    source: 'Wikipedia (en) / Wikipedia (de)',
     links: [{"label":"Správa železnic VRT (Official)","url":"https://www.spravazeleznic.cz/vrt"},{"label":"Wikipedia: High-Speed Rail in Czechia","url":"https://en.wikipedia.org/wiki/High-speed_rail_in_the_Czech_Republic"}],
     effects: [
-      { edgeId: 'prague-vienna', timeMin: 150, maxSpeed: 300, tier: 'hsr', statusText: 'Czech VRT RS1 cuts Prague–Vienna to 2h 30m' },
-      { edgeId: 'dresden-prague', timeMin: 58, maxSpeed: 250, tier: 'hsr', statusText: '30 km Ore Mountains Base Tunnel replaces Elbe gorge crawl' }
+      { edgeId: 'prague-vienna', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: null },
+      { edgeId: 'dresden-prague', timeMin: null, maxSpeed: 320, tier: 'hsr', statusText: null }
     ]
   },
   {
     id: 'karlsruhe_basel_4t',
     name: 'Karlsruhe–Basel 4-Tracking (Rhine Valley)',
     region: 'Germany & North-South',
+    countries: ["DE", "CH"],
     status2026: 'Rastatt Tunnel live Dec 2026; Riegel–March broke ground May 2026; full 4-tracking ~2041–42+',
-    officialYear: 2041, p50Year: 2043, p80Year: 2048,
-    pmf: [0, 0, 0, 0, 8, 76, 16],
-    cost: '€14.5B',
-    summary: 'Completes full 4-track traffic separation along Europe’s busiest North–South freight/ICE artery (250 km/h passenger tracks + dedicated A5 freight bypasses). Major boost for Zurich–Frankfurt–Berlin reliability and speed.',
-    source: 'DB InfraGO (May 2026 construction milestone)',
+    officialYear: 2041, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€6.172B (Apr 2013)',
+    summary: 'Four-track upgrade separating passenger and freight on a key European freight corridor, with up to 250 km/h for long-distance trains and a Freiburg freight bypass beside the A5.',
+    source: 'Wikipedia (de) / DB InfraGO / Wikipedia (en)',
     links: [{"label":"DB Karlsruhe–Basel (Official)","url":"https://www.karlsruhe-basel.de/"},{"label":"Wikipedia: Karlsruhe–Basel HSR","url":"https://en.wikipedia.org/wiki/Karlsruhe%E2%80%93Basel_high-speed_railway"}],
     effects: [
-      { edgeId: 'frankfurt-basel', deltaMin: -25, maxSpeed: 250, tier: 'hsr', statusText: 'Full 4-track Rhine Valley separation complete — Zurich–Berlin drops ~45 min total' }
+      { edgeId: 'frankfurt-basel', deltaMin: null, maxSpeed: 250, tier: 'hsr', statusText: 'Rhine Valley four-tracking separates passenger and freight trains.' }
     ]
   },
   {
     id: 'brenner_north_de',
     name: 'Brenner Northern Approach (Germany + AT Gap)',
     region: 'Alps & Austria',
-    status2026: 'DB InfraGO Aug 2026 schedule: filing 2028, construction starts 2034, target 2043 (high 2050+ tail risk)',
-    officialYear: 2043, p50Year: 2046, p80Year: 2051,
-    pmf: [0, 0, 0, 0, 2, 72, 26],
-    cost: '€9–15B',
-    summary: '54 km German Brenner-Nordzulauf (Grafing–Rosenheim–Kiefersfelden) + Austria’s Schaftenau–Radfeld 4-tracking. Unlocks the missing second half of Brenner savings, finally pulling Munich–Verona down to ~3h 05m.',
-    source: 'DB InfraGO (Aug 2026 schedule)',
+    countries: ["DE", "AT"],
+    status2026: null,
+    officialYear: 2040, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: '54 km German line from Grafing past Rosenheim to Kiefersfelden plus Austria\'s 19 km Schaftenau–Radfeld section.',
+    source: 'DB InfraGO / ÖBB / Wikipedia (de) / Wikipedia (en)',
     links: [{"label":"DB Brenner-Nordzulauf (Official)","url":"https://www.brennernordzulauf.eu/"},{"label":"Wikipedia: Brenner Northern Approach","url":"https://en.wikipedia.org/wiki/Brenner_Base_Tunnel#Northern_approach"}],
     effects: [
-      { edgeId: 'munich-innsbruck', timeMin: 68, maxSpeed: 230, tier: 'hsr', statusText: 'Brenner-Nordzulauf 4-track approach finally eliminates Bavarian bottleneck' },
-      { edgeId: 'innsbruck-salzburg', deltaMin: -22, maxSpeed: 230, tier: 'fast', statusText: 'Schaftenau–Radfeld 4-track + Rosenheim curve speeds up Deutsches Eck Railjet' },
-      { edgeId: 'innsbruck-verona', deltaMin: -20, maxSpeed: 250, tier: 'hsr', statusText: 'Full Bolzano/Rovereto bypasses + Brenner Base Tunnel active' }
+      { edgeId: 'munich-innsbruck', timeMin: 55, maxSpeed: null, tier: 'hsr', statusText: 'Two new tracks Grafing–Kiefersfelden relieve the busy Rosenheim junction.' },
+      { edgeId: 'innsbruck-salzburg', deltaMin: null, maxSpeed: null, tier: 'fast', statusText: 'Adds the 19 km Schaftenau–Radfeld section in Tyrol.' },
+      { edgeId: 'innsbruck-verona', deltaMin: null, maxSpeed: null, tier: 'hsr', statusText: 'Brenner Base Tunnel open (planned 2034).' }
     ]
   },
   {
     id: 'hamburg_hannover_nbs',
-    name: 'Hamburg–Hannover Segregated NBS (A7)',
+    name: 'Hamburg–Hannover new line',
     region: 'Germany & North-South',
-    status2026: 'Bundestag voted Oct 2026 to advance A7 NBS planning alongside 2029 overhaul; opening 2040s–2050+',
-    officialYear: 2042, p50Year: 2046, p80Year: 2051,
-    pmf: [0, 0, 0, 0, 4, 70, 26],
+    countries: ["DE"],
+    status2026: 'Bundestag backed the preferred new-line variant on 8 Oct 2026; line overhaul set for H1 2029',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€8.8B+',
-    summary: 'Segregated 250–300 km/h line alongside the A7 motorway, freeing the overloaded existing corridor (which carries 1 in 4 German freight cars). Cuts ~22 min off Hamburg–Hannover–Frankfurt/Munich.',
-    source: 'German Bundestag Vote (Oct 2026)',
+    summary: null,
+    source: 'Wikipedia (de) / DB InfraGO',
     links: [{"label":"DB Bahnprojekt Hamburg–Hannover","url":"https://www.hamburg-bremen-hannover.de/"},{"label":"Wikipedia: Hanover–Hamburg HSR","url":"https://en.wikipedia.org/wiki/Hanover%E2%80%93Hamburg_high-speed_railway"}],
     effects: [
-      { edgeId: 'hamburg-hannover', timeMin: 56, maxSpeed: 280, tier: 'hsr', statusText: 'Segregated A7 high-speed line separates ICEs from port freight' }
+      { edgeId: 'hamburg-hannover', timeMin: null, maxSpeed: 250, tier: 'hsr', statusText: 'New 250 km/h line on the Hamburg port freight and long-distance corridor.' }
     ]
   },
   {
     id: 'lnmp_france',
     name: 'LNMP Montpellier–Perpignan Full Bypass',
     region: 'Iberia & France',
-    status2026: 'Montpellier–Béziers ~2034; full Béziers–Perpignan + ETCS interoperability stretches into mid-2040s–2050+',
+    countries: ["FR"],
+    status2026: 'Montpellier–Béziers around 2034; Béziers–Perpignan completed by 2044.',
     officialYear: 2044, p50Year: 2046, p80Year: 2052,
     pmf: [0, 0, 0, 2, 6, 64, 28],
     cost: '€6.1B',
-    summary: 'Closes Europe’s final Mediterranean HSR gap between Montpellier and Perpignan—eliminating the slow coastal crawl on Barcelona–Paris and cutting ~55 min.',
-    source: 'SNCF Réseau / LNMP Public Inquiry (2026)',
+    summary: '150 km of new line between Montpellier and Perpignan, reducing Paris–Barcelona travel times.',
+    source: 'Wikipedia (en) / SNCF Réseau (LNMP project)',
     links: [{"label":"LNMP Montpellier–Perpignan (Official)","url":"https://www.ligne-montpellier-perpignan.com/"},{"label":"Wikipedia: LGV Montpellier–Perpignan","url":"https://en.wikipedia.org/wiki/LGV_Montpellier%E2%80%93Perpignan"}],
     effects: [
-      { edgeId: 'lyon-barcelona', deltaMin: -55, maxSpeed: 300, tier: 'fast', statusText: 'Dedicated Montpellier–Perpignan LGV closes final Mediterranean gap (still ~159 km/h avg due to Rhône valley)' },
-      { edgeId: 'barcelona-marseille', deltaMin: -55, maxSpeed: 300, tier: 'fast', statusText: 'LNMP bypasses slow Languedoc coastal line' },
-      { edgeId: 'toulouse-barcelona', deltaMin: -45, maxSpeed: 250, tier: 'fast', statusText: 'Perpignan–Narbonne HSR speeds up Toulouse–Barcelona link' }
+      { edgeId: 'lyon-barcelona', deltaMin: null, maxSpeed: 320, tier: 'fast', statusText: 'New Montpellier–Perpignan line, partly mixed with freight.' },
+      { edgeId: 'barcelona-marseille', deltaMin: null, maxSpeed: 320, tier: 'fast', statusText: 'LNMP adds 150 km of new line between Montpellier and Perpignan.' },
+      { edgeId: 'toulouse-barcelona', deltaMin: null, maxSpeed: 320, tier: 'fast', statusText: null }
     ]
   }
 ,
   {
     id: 'vienna_bratislava_200',
-    name: 'Vienna–Bratislava Marchegg 200 km/h Double-Track',
+    name: 'Vienna–Bratislava via Marchegg upgrade',
     region: 'Alps & Austria',
-    status2026: 'Electrified 44-min service already running in 2026; final double-track finishing 2027',
-    officialYear: 2027, p50Year: 2027, p80Year: 2028,
-    pmf: [88, 10, 2, 0, 0, 0, 0],
-    cost: '€0.5B',
-    summary: 'Full 200 km/h double-track electrification across the March River cuts Europe’s closest twin capitals from 64 min to ~40 min.',
-    source: 'ÖBB Infrastruktur / ŽSR (2026)',
+    countries: ["AT", "SK"],
+    status2026: 'Completed in 2025; ÖBB trains run Vienna–Bratislava via Marchegg since 11 Oct 2025.',
+    officialYear: 2025, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Electrified line, double-track to Marchegg; Vienna–Bratislava under one hour.',
+    source: 'Wikipedia (de)',
     links: [{"label":"ÖBB Marchegger Ostbahn (Official)","url":"https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/eastern-region/marchegger-ostbahn"},{"label":"Wikipedia: Marchegger Ostbahn","url":"https://en.wikipedia.org/wiki/Marchegger_Ostbahn"}],
     effects: [
-      { edgeId: 'vienna-bratislava', timeMin: 40, maxSpeed: 200, tier: 'fast', statusText: 'Full 200 km/h double-track electrified Marchegg corridor active' }
+      { edgeId: 'vienna-bratislava', timeMin: null, maxSpeed: null, tier: 'fast', statusText: 'Electrified Marchegg corridor, double-track to Marchegg.' }
     ]
   },
   {
     id: 'mediterranean_corridor_es',
-    name: 'Spain Mediterranean Corridor (Valencia–Barcelona Standard Gauge)',
+    name: 'Mediterranean Corridor (Spain)',
     region: 'Iberia & France',
-    status2026: 'Castellón–Tarragona standard-gauge & double-track works active',
+    countries: ["ES"],
+    status2026: 'Standard-gauge adaptation works due to finish in 2027',
     officialYear: 2028, p50Year: 2030, p80Year: 2032,
     pmf: [15, 48, 27, 8, 2, 0, 0],
-    cost: '€3.8B',
-    summary: 'Eliminates Iberian-gauge/single-track bottlenecks along the Spanish Mediterranean coast, allowing seamless 250 km/h standard-gauge AVE/Ouigo trains from Valencia through Barcelona to France.',
-    source: 'ADIF / EU Mediterranean TEN-T Coordinator (2026)',
+    cost: null,
+    summary: 'Unifies the Tarragona–Valencia coast line on standard gauge for commercial speeds of up to 200 km/h.',
+    source: 'Wikipedia (es)',
     links: [{"label":"Corredor Mediterráneo (Tracker)","url":"https://elcorredormediterraneo.com/"},{"label":"Wikipedia: Mediterranean Corridor","url":"https://en.wikipedia.org/wiki/Mediterranean_Corridor"}],
     effects: [
-      { edgeId: 'valencia-barcelona', timeMin: 118, maxSpeed: 250, tier: 'hsr', statusText: 'Standard-gauge 250 km/h coastal alignment slashes Valencia–Barcelona under 2h' }
+      { edgeId: 'valencia-barcelona', timeMin: null, maxSpeed: 200, tier: 'hsr', statusText: 'Standard-gauge coastal line for commercial speeds up to 200 km/h' }
     ]
   },
   {
     id: 'nis_sofia_modernization',
-    name: 'Niš–Dimitrovgrad–Sofia 160 km/h Electrification',
+    name: 'Niš–Dimitrovgrad railway reconstruction and electrification',
     region: 'Balkans & East',
-    status2026: '200-day heavy closure began Sept 2026 (Serbia finishing 2027–28; Bulgaria Dragoman–Sofia ~2029)',
-    officialYear: 2028, p50Year: 2029, p80Year: 2031,
-    pmf: [22, 48, 22, 6, 2, 0, 0],
-    cost: '€0.9B',
-    summary: 'Electrifies and rebuilds the last non-electrified TEN-T Orient/East-Med bottleneck between Serbia and Bulgaria, restoring direct Belgrade–Sofia–Istanbul trains.',
-    source: 'EU Global Gateway / Infrastruktura Železnice Srbije / NRIC (2026)',
+    countries: ["RS"],
+    status2026: null,
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Reconstruction, electrification and modernization of the line, started in November 2023.',
+    source: 'Wikipedia (en)',
     links: [{"label":"EIB: Niš–Dimitrovgrad Rail Upgrade","url":"https://www.eib.org/en/projects/all/20160725"},{"label":"Wikipedia: Niš–Dimitrovgrad Railway","url":"https://en.wikipedia.org/wiki/Ni%C5%A1%E2%80%93Dimitrovgrad_railway"}],
     effects: [
-      { edgeId: 'nis-sofia', timeMin: 135, maxSpeed: 160, tier: 'fast', broken: false, statusText: 'Electrified 160 km/h border corridor reopens Niš–Sofia link' }
+      { edgeId: 'nis-sofia', timeMin: null, maxSpeed: 120, tier: 'fast', broken: null, statusText: 'Electrified 120 km/h Niš–Bulgarian border line' }
     ]
   },
   {
     id: 'halkali_kapikule_hsr',
     name: 'Istanbul–Bulgaria (Halkalı–Kapıkule) 200 km/h HSR',
     region: 'Balkans & East',
-    status2026: '153 km Çerkezköy–Kapıkule HSR inaugurated Oct 9, 2026; Istanbul Halkalı urban tunnels finishing 2028–29',
+    countries: ["TR"],
+    status2026: 'Çerkezköy–Kapıkule section opened 9 October 2026',
     officialYear: 2028, p50Year: 2029, p80Year: 2031,
     pmf: [25, 48, 20, 5, 2, 0, 0],
-    cost: '€1.2B',
-    summary: '229 km double-track 200 km/h European-funded line from Istanbul to the Bulgarian border, paired with Plovdiv–Svilengrad 160 km/h upgrades. Cuts Istanbul–Sofia from 11h overnight to ~4h 40m.',
-    source: 'TCDD / EU IPA II Transport Program (2026)',
+    cost: '€1.0B',
+    summary: '229 km double-track, electrified 200 km/h line from Istanbul (Halkalı) to the Bulgarian border at Kapıkule, partly EU-funded.',
+    source: 'Wikipedia (en)',
     links: [{"label":"Wikipedia: Halkalı–Kapıkule HSR","url":"https://en.wikipedia.org/wiki/Halkal%C4%B1%E2%80%93Kap%C4%B1kule_high-speed_railway"},{"label":"EU Delegation Turkey: Rail Project","url":"https://www.avrupa.info.tr/en"}],
     effects: [
-      { edgeId: 'sofia-istanbul', timeMin: 280, maxSpeed: 200, tier: 'fast', statusText: 'Halkalı–Kapıkule 200 km/h HSR transforms the Orient Express spine' }
+      { edgeId: 'sofia-istanbul', timeMin: null, maxSpeed: null, tier: 'fast', statusText: 'Halkalı–Kapıkule 200 km/h high-speed line' }
     ]
   },
   {
     id: 'eurocap_rail',
-    name: 'Eurocap-Rail (Brussels–Luxembourg 160–200 km/h Upgrade)',
+    name: 'EuroCap-Rail (Brussels–Luxembourg)',
     region: 'Germany & North-South',
-    status2026: 'Infrabel Axis 3 straightening & ETCS upgrades ongoing through 2031',
-    officialYear: 2030, p50Year: 2032, p80Year: 2035,
-    pmf: [4, 22, 42, 22, 8, 2, 0],
-    cost: '€1.4B',
-    summary: 'Straightens curves through the Belgian Ardennes and adds 25 kV AC traction, cutting the sluggish 3h 10m EU-capital crawl to ~2h 15m.',
-    source: 'Infrabel / CFL Axis 3 Modernization Plan (2026)',
+    countries: ["BE", "LU"],
+    status2026: 'Infrabel modernisation works ongoing, planned to finish in 2027',
+    officialYear: 2027, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: null,
+    source: 'Wikipedia (en) / Wikipedia (fr)',
     links: [{"label":"Infrabel Axis 3 (Official)","url":"https://infrabel.be/en/projects/axe-3"},{"label":"Wikipedia: Eurocap-Rail","url":"https://en.wikipedia.org/wiki/Eurocap-Rail"}],
     effects: [
-      { edgeId: 'brussels-luxembourg', timeMin: 135, maxSpeed: 160, tier: 'fast', statusText: 'Ardennes curve realignments & 25 kV AC cut 55 min off Brussels–Luxembourg' }
+      { edgeId: 'brussels-luxembourg', timeMin: null, maxSpeed: 160, tier: 'fast', statusText: null }
     ]
   },
   {
     id: 'eu_gauge_lviv',
     name: 'Poland–Ukraine 1435 mm Standard-Gauge Link to Lviv',
     region: 'Balkans & East',
-    status2026: 'Uzhhorod 1435 mm link done; Lviv Mostyska–Sknyliv construction targeting 2–3 yr build (2029–31)',
-    officialYear: 2029, p50Year: 2031, p80Year: 2035,
-    pmf: [8, 27, 37, 18, 7, 3, 0],
-    cost: '€0.6B',
-    summary: 'Extends European 1435 mm standard-gauge track ~75 km from the Polish border directly into Lviv, eliminating the multi-hour 1520 mm bogie/train-change bottleneck.',
-    source: 'EU Connecting Europe Facility (CEF) / Ukrzaliznytsia (2026)',
+    countries: ["PL", "UA"],
+    status2026: 'Chop–Uzhhorod 1435 mm link opened Sept 2025; Mostyska–Lviv line under construction, due end of 2027',
+    officialYear: 2027, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: '€0.19B',
+    summary: 'Extends 1435 mm standard-gauge track about 80 km from the Polish border to Lviv.',
+    source: 'Wikipedia (en)',
     links: [{"label":"EU CEF Transport Projects","url":"https://cinea.ec.europa.eu/programmes/connecting-europe-facility/transport-infrastructure_en"},{"label":"Wikipedia: Rail Transport in Ukraine","url":"https://en.wikipedia.org/wiki/Rail_transport_in_Ukraine"}],
     effects: [
-      { edgeId: 'warsaw-lviv', timeMin: 255, maxSpeed: 160, tier: 'fast', broken: false, statusText: 'Seamless 1435 mm direct trains enter Lviv without gauge transfer' }
+      { edgeId: 'warsaw-lviv', timeMin: null, maxSpeed: null, tier: 'fast', broken: null, statusText: '1435 mm standard-gauge line reaches Lviv' }
     ]
   },
   {
     id: 'adriatic_hsr_italy',
     name: 'Italy Adriatic Corridor 200 km/h Upgrade (Bologna–Bari)',
     region: 'Italy',
-    status2026: 'PNRR Termoli–Lesina double-tracking & Pesaro/Ancona bypasses underway',
-    officialYear: 2030, p50Year: 2033, p80Year: 2036,
-    pmf: [4, 18, 36, 28, 10, 4, 0],
+    countries: ["IT"],
+    status2026: 'Termoli–Lesina doubling, the last single-track stretch, under way since Aug 2023',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
     cost: '€5.0B',
-    summary: 'Removes the final coastal single-track choke point (Termoli–Lesina) and upgrades coastal curves to 200 km/h, cutting ~55 min off Bologna–Bari.',
-    source: 'RFI / Italian MIT PNRR Adriatic Plan (2026)',
+    summary: 'Doubles the last single-track bottleneck (Termoli–Lesina) and speeds the line up to 200 km/h.',
+    source: 'Wikipedia (it) / Wikipedia (en)',
     links: [{"label":"FS Italiane: Adriatic Corridor","url":"https://www.fsitaliane.it/content/fsitaliane/en/works-in-progress.html"},{"label":"Wikipedia: Adriatic Railway (Italy)","url":"https://en.wikipedia.org/wiki/Adriatic_railway"}],
     effects: [
-      { edgeId: 'bologna-bari', timeMin: 310, maxSpeed: 200, tier: 'fast', statusText: 'Full double-track 200 km/h Adriatic corridor eliminates single-track choke' }
+      { edgeId: 'bologna-bari', timeMin: null, maxSpeed: 200, tier: 'fast', statusText: 'Full double-track 200 km/h Adriatic corridor eliminates single-track choke' }
     ]
   },
   {
     id: 'rhine_danube_romania',
-    name: 'Budapest–Bucharest TEN-T 160 km/h Carpathian Rebuild',
+    name: 'Budapest–Bucharest Rhine–Danube corridor upgrade',
     region: 'Balkans & East',
-    status2026: '308 km Arad–Sighișoara–Brașov 160 km/h tunnels & ERTMS L2 executing in staggered phases into mid-2030s',
-    officialYear: 2032, p50Year: 2036, p80Year: 2042,
-    pmf: [0, 4, 18, 32, 24, 19, 3],
-    cost: '€6.5B',
-    summary: 'Rebuilds Romania’s winding 50 km/h Transylvanian trunk with new twin-bore tunnels (including 7 km Ormeniș tunnel) for 160 km/h, slashing Budapest–Bucharest from ~15h to ~8h 30m.',
-    source: 'CFR Infrastructură / EU Rhine–Danube Corridor (2026)',
+    countries: ["RO"],
+    status2026: 'Brașov–Sighișoara rehabilitation under way in lots since April 2020, including the double-bore Ormeniș tunnel',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Rebuilds the Brașov–Sighișoara trunk line, including the 6.9 km double-bore Ormeniș tunnel.',
+    source: 'Wikipedia (en) / Wikipedia (ro)',
     links: [{"label":"EU TEN-T Rhine–Danube Corridor","url":"https://transport.ec.europa.eu/transport-themes/infrastructure-and-investment/trans-european-transport-network-ten-t_en"},{"label":"Wikipedia: Rail Transport in Romania","url":"https://en.wikipedia.org/wiki/Rail_transport_in_Romania"}],
     effects: [
-      { edgeId: 'budapest-bucharest', timeMin: 510, maxSpeed: 160, tier: 'fast', statusText: '160 km/h Transylvanian tunnels & double-tracking cut ~6.5 hours' }
+      { edgeId: 'budapest-bucharest', timeMin: null, maxSpeed: null, tier: 'fast', statusText: null }
     ]
   },
   {
     id: 'munich_prague_link',
-    name: 'Munich–Prague Electrification & Czech VRT West',
+    name: 'Munich–Prague line electrification',
     region: 'Germany & North-South',
-    status2026: 'Leo Express launching Dec 2026 on legacy track; Bavarian electrification & Czech West stretch to late 2030s',
-    officialYear: 2035, p50Year: 2039, p80Year: 2044,
-    pmf: [0, 0, 2, 18, 35, 39, 6],
-    cost: '€3.4B',
-    summary: 'Electrifies and double-tracks the diesel single-track Bavarian border gap and adds 200+ km/h Czech West upgrades, pulling Munich–Prague from 5h 35m down to ~3h 40m.',
-    source: 'DB InfraGO / Správa železnic (2026)',
+    countries: ["CZ", "DE"],
+    status2026: 'Planning for Schwandorf–Furth im Wald electrification under way since spring 2022',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'Electrifies the single-track diesel Bavarian border line with double-track passing sections; the upgrades aim for a 4h 15m Munich–Prague time.',
+    source: 'Wikipedia (de) / Wikipedia (cs) / Wikipedia (en)',
     links: [{"label":"DB Bahnausbau Nordostbayern","url":"https://www.bahnausbau-nordostbayern.de/"},{"label":"Wikipedia: Munich–Prague Rail Corridor","url":"https://en.wikipedia.org/wiki/Nuremberg%E2%80%93Schwandorf_railway"}],
     effects: [
-      { edgeId: 'munich-prague', timeMin: 220, maxSpeed: 200, tier: 'fast', statusText: 'Electrified border + Czech upgrades end the diesel single-track crawl' }
+      { edgeId: 'munich-prague', timeMin: 255, maxSpeed: null, tier: 'fast', statusText: 'Electrified border line and Czech upgrades end diesel operation' }
     ]
   },
   {
     id: 'oslo_stockholm_255',
     name: 'Oslo–Stockholm 2.55 Cross-Border HSR',
     region: 'Nordics & UK',
-    status2026: 'Regional cross-border consortium & localized upgrades; full 2h 55m corridor targeted ~2040+ (funding pending)',
-    officialYear: 2040, p50Year: 2044, p80Year: 2051,
-    pmf: [0, 0, 0, 2, 10, 64, 24],
-    cost: '€7.5B',
-    summary: 'New 250 km/h border cut-offs (Lillestrøm–Arvika–Karlstad–Örebro) designed to make Oslo–Stockholm a 2h 55m plane-killer across Scandinavia’s busiest air route.',
-    source: 'Oslo–Sthlm 2.55 / Trafikverket & Bane NOR (2026)',
+    countries: ["NO", "SE"],
+    status2026: 'Proposed by a lobby group led by Värmland and Örebro counties; no official rail-administration study yet',
+    officialYear: null, p50Year: null, p80Year: null,
+    pmf: null,
+    cost: null,
+    summary: 'A new railway between Arvika and Lillestrøm or Ski, and double track almost all the way to Stockholm, aim to cut Oslo–Stockholm, where air leads, below three hours.',
+    source: 'Wikipedia (en)',
     links: [{"label":"Oslo–Sthlm 2.55 (Official)","url":"https://www.oslo-sthlm.se/en/"},{"label":"Wikipedia: Oslo–Stockholm Railway","url":"https://en.wikipedia.org/wiki/V%C3%A4rmland_Line"}],
     effects: [
-      { edgeId: 'oslo-stockholm', timeMin: 175, maxSpeed: 250, tier: 'hsr', statusText: '250 km/h cross-border cut-offs turn Oslo–Stockholm into a sub-3h plane-killer' }
+      { edgeId: 'oslo-stockholm', timeMin: null, maxSpeed: null, tier: 'hsr', statusText: 'Cross-border cut-off aims for a sub-3h Oslo–Stockholm' }
     ]
   }
 ];
@@ -710,14 +749,11 @@ export const CORRIDORS = [
     distKm: 222, timeMin: 70, maxSpeed: 300, freqDay: 95, brands: 'Frecciarossa 1000 / Italo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[41.90, 12.50], [41.55, 13.30], [41.18, 13.95], [40.85, 14.27]],
-    why: 'Textbook passenger-only 300 km/h spine with intense Trenitalia vs Italo competition (~every 10–15 min peak). Nearly zero slow freight interference.',
+    why: '300 km/h high-speed line served by both Trenitalia (Frecciarossa, Frecciargento) and Italo trains.',
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.1, tunnelPct: 18, peakElevM: 320,
-      profileType: 'fast_spine',
-      oldProfile: [[0,35],[0.25,180],[0.5,260],[0.75,190],[1,15]],
-      newProfile: [[0,35],[0.25,180],[0.5,260],[0.75,190],[1,15]],
-      profileNote: 'Segregated 300 km/h AV track with 25 kV AC catenary and ETCS L2; rolling Lazio/Campania hills with gentle 2.1% grades.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 2.1, tunnelPct: null, peakElevM: null,
+      profileNote: '300 km/h AV line through Lazio and Campania with 25 kV AC, ETCS Level 2 and a 2.1% maximum gradient.'
     }
   },
   {
@@ -725,14 +761,11 @@ export const CORRIDORS = [
     distKm: 254, timeMin: 92, maxSpeed: 250, freqDay: 110, brands: 'Frecciarossa / Italo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[43.78, 11.25], [43.30, 11.88], [42.72, 12.11], [41.90, 12.50]],
-    why: 'Europe’s first high-speed line (Direttissima, 1977–1992). Still caps at 250 km/h on 3 kV DC, but total separation from regional/freight keeps it fast and ultra-frequent.',
+    why: null,
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 95, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 0.8, tunnelPct: 30, peakElevM: 350,
-      profileType: 'fast_spine',
-      oldProfile: [[0,50],[0.3,290],[0.6,240],[0.85,150],[1,35]],
-      newProfile: [[0,50],[0.3,290],[0.6,240],[0.85,150],[1,35]],
-      profileNote: 'Legacy 3 kV DC electrification caps speed at 250 km/h, but 0.8% flat geometry and 30% tunnels sustain ~170 km/h end-to-end.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: 0.8, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -740,14 +773,11 @@ export const CORRIDORS = [
     distKm: 91, timeMin: 37, maxSpeed: 300, freqDay: 120, brands: 'Frecciarossa / Italo',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[44.51, 11.34], [44.14, 11.30], [43.78, 11.25]],
-    why: 'About 94% underground (73.8 of 78.5 km) through the Apennines (including the 18.7 km Vaglia Tunnel). Replaced a winding mountain pass, carrying 100+ high-speed trains/day.',
+    why: '73.8 km of the 78.5 km line runs in tunnel under the Apennines, including the 18.7 km Vaglia Tunnel.',
     eng: {
-      separation: 'Dedicated Base Tunnel Spine', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.5, tunnelPct: 93, peakElevM: 420,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,55],[0.3,580],[0.55,616],[0.8,340],[1,50]],
-      newProfile: [[0,55],[0.25,210],[0.55,310],[0.8,190],[1,50]],
-      profileNote: '73.8 km of the 78.5 km Bologna–Florence AV line runs in tunnel beneath the Apennines, isolating 300 km/h trains from steep regional lines.'
+      separation: 'High-speed tunnel line', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: '73.8 km of the 78.5 km Bologna–Florence AV line runs in tunnel beneath the Apennines, carrying trains at up to 300 km/h.'
     }
   },
   {
@@ -755,14 +785,11 @@ export const CORRIDORS = [
     distKm: 215, timeMin: 61, maxSpeed: 300, freqDay: 120, brands: 'Frecciarossa / Italo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[45.49, 9.20], [45.05, 9.70], [44.80, 10.33], [44.51, 11.34]],
-    why: 'Flat, arrow-straight 300 km/h Po Valley corridor bundled beside the A1 motorway. Together with Bologna–Florence (Dec 2009) it brought Milan–Rome under 3 hours.',
+    why: '300 km/h line beside the A1 motorway.',
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.2, tunnelPct: 2, peakElevM: 125,
-      profileType: 'fast_spine',
-      oldProfile: [[0,122],[0.3,80],[0.6,65],[1,55]],
-      newProfile: [[0,122],[0.3,80],[0.6,65],[1,55]],
-      profileNote: 'Flat Po Valley alignment beside A1 Autostrada; virtually constant 300 km/h cruising with minimal gradient penalties.'
+      separation: 'Dedicated HSR', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -770,29 +797,23 @@ export const CORRIDORS = [
     distKm: 143, timeMin: 46, maxSpeed: 300, freqDay: 72, brands: 'Frecciarossa / Italo / TGV',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[45.06, 7.68], [45.28, 8.35], [45.49, 9.20]],
-    why: 'Dedicated 300 km/h western bar of Italy’s T-shaped HSR backbone—fast, flat, and completely separated from commuter traffic.',
+    why: '300 km/h line in the Italian high-speed network across flat countryside.',
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 96, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.5, tunnelPct: 4, peakElevM: 240,
-      profileType: 'fast_spine',
-      oldProfile: [[0,240],[0.4,175],[0.75,140],[1,122]],
-      newProfile: [[0,240],[0.4,175],[0.75,140],[1,122]],
-      profileNote: 'Open viaduct/embankment alignment across Piedmontese plain; feeds straight into future Lyon–Turin base tunnel.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 1.5, tunnelPct: 5, peakElevM: null,
+      profileNote: 'Mostly at-grade alignment across flat countryside, about 15% on viaducts.'
     }
   },
   {
     id: 'milan-genoa', from: 'milan', to: 'genoa',
-    distKm: 140, timeMin: 92, maxSpeed: 160, freqDay: 28, brands: 'IC / Regionale Veloce',
+    distKm: 140, timeMin: 92, maxSpeed: null, freqDay: 28, brands: 'IC / Regionale Veloce',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[45.49, 9.20], [44.95, 8.85], [44.42, 8.92]],
-    why: 'Old winding Apennine pass slows trains to ~90 km/h average. The 53 km Terzo Valico base tunnel (2029/30) slashes this to 53 min.',
+    why: null,
     eng: {
-      separation: 'Mixed Mountain Pass → Base Tunnel', sepScore: 35, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 3.5, tunnelPct: 70, peakElevM: 472,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,122],[0.35,210],[0.65,472],[0.85,260],[1,18]],
-      newProfile: [[0,122],[0.35,165],[0.65,190],[0.85,95],[1,18]],
-      profileNote: 'Old Giovi pass hits steep 3.5% climbs. Terzo Valico punches a 27 km flat (1.25%) base tunnel under the Ligurian Apennines.'
+      separation: 'Mixed pass line → tunnel route', gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The old Giovi line climbs at 3.5%. The Terzo Valico adds a 27 km summit tunnel under the Apennines.'
     }
   },
   {
@@ -800,91 +821,73 @@ export const CORRIDORS = [
     distKm: 147, timeMin: 73, maxSpeed: 300, freqDay: 54, brands: 'Frecciarossa / Italo',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[45.49, 9.20], [45.54, 10.21], [45.43, 10.98]],
-    why: '300 km/h to Brescia, then drops onto congested conventional tracks to Verona. The 2027 Brescia–Verona 250 km/h AV section closes the gap.',
+    why: null,
     eng: {
-      separation: 'Partial HSR → Full Dedicated AV', sepScore: 68, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.2, tunnelPct: 14, peakElevM: 140,
-      profileType: 'fast_spine',
-      oldProfile: [[0,122],[0.5,140],[1,59]],
-      newProfile: [[0,122],[0.5,130],[1,59]],
-      profileNote: 'Po Valley terrain is flat; main gain of the 2027 Brescia–Verona AV line is separating Frecciarossa/Italo/TGV M from local & freight traffic.'
+      separation: 'Partial HSR → full AV', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'verona-venice', from: 'verona', to: 'venice',
-    distKm: 115, timeMin: 72, maxSpeed: 180, freqDay: 52, brands: 'Frecciarossa / Italo',
+    distKm: 115, timeMin: 72, maxSpeed: null, freqDay: 52, brands: 'Frecciarossa / Italo',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[45.43, 10.98], [45.54, 11.55], [45.41, 11.88], [45.44, 12.32]],
-    why: 'Shared conventional tracks between Verona and Padua cap speeds and frequency. Verona–Vicenza 250 km/h AV (2027+) clears the bottleneck.',
+    why: 'Frecciarossa and Italo share the conventional line with freight between Verona and Padua.',
     eng: {
-      separation: 'Mixed Conventional → Dedicated AV', sepScore: 48, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 0.9, tunnelPct: 6, peakElevM: 60,
-      profileType: 'fast_spine',
-      oldProfile: [[0,59],[0.4,39],[0.75,18],[1,3]],
-      newProfile: [[0,59],[0.4,39],[0.75,18],[1,3]],
-      profileNote: 'Flat Veneto plain; new 250 km/h tracks unlock reliable capacity and 3-way operator competition.'
+      separation: 'Mixed conventional', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'naples-bari', from: 'naples', to: 'bari',
-    distKm: 245, timeMin: 210, maxSpeed: 160, freqDay: 10, brands: 'Frecciargento / IC',
-    tier: 'slow', broken: false, labelPriority: 2,
+    distKm: 245, timeMin: 210, maxSpeed: null, freqDay: 10, brands: 'Frecciargento / IC',
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[40.85, 14.27], [41.13, 14.78], [41.46, 15.55], [41.12, 16.87]],
-    why: 'New sections opened in Feb and Jul 2026 brought direct trains to ~3h 30m, but trains still twist over the central Apennines until the final 2030 Hirpinia–Orsara tunnels open (→ 2h 00m).',
+    why: 'A new double-track section opened in Feb 2026. A ~27 km Apennine tunnel and other works aim at Naples–Bari in 2 hours by 2030.',
     eng: {
-      separation: 'Mountain Single/Double → 250 km/h AV', sepScore: 40, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 2.4, tunnelPct: 58, peakElevM: 580,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,15],[0.25,210],[0.52,580],[0.78,120],[1,8]],
-      newProfile: [[0,15],[0.25,130],[0.52,310],[0.78,90],[1,8]],
-      profileNote: 'Boring 27 km Hirpinia & Orsara tunnels flattens the Apennine crossing, slashing Naples–Bari from 3h 30m to 2h 00m.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'A ~27 km Apennine tunnel is part of upgrades aiming at Naples–Bari in 2 hours by 2030.'
     }
   },
   {
     id: 'naples-reggio', from: 'naples', to: 'reggio',
-    distKm: 410, timeMin: 240, maxSpeed: 200, freqDay: 18, brands: 'Frecciarossa / Italo',
-    tier: 'slow', broken: false, labelPriority: 3,
+    distKm: 410, timeMin: 240, maxSpeed: 250, freqDay: 18, brands: 'Frecciarossa / Italo',
+    tier: 'slow', broken: null, labelPriority: 3,
     waypoints: [[40.85, 14.27], [40.68, 14.77], [39.30, 16.12], [38.10, 15.64]],
-    why: 'South of Salerno, high-speed trains drop onto the curvy Tyrrhenian coastal mainline. New inland Salerno–Reggio Calabria HSR tunnels cut ~80 min.',
+    why: null,
     eng: {
-      separation: 'Coastal Conventional → Inland HSR', sepScore: 45, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 52, peakElevM: 410,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,15],[0.2,40],[0.5,110],[0.75,85],[1,12]],
-      newProfile: [[0,15],[0.2,120],[0.5,240],[0.75,140],[1,12]],
-      profileNote: 'Straightening coastal curves via inland Lucanian/Calabrian tunnels enables 250–300 km/h running all the way to Sicily’s ferry gateway.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
 
   // === ALPINE CROSSINGS (SWITZERLAND & AUSTRIA) ===
   {
     id: 'zurich-milan', from: 'zurich', to: 'milan',
-    distKm: 285, timeMin: 197, maxSpeed: 250, freqDay: 24, brands: 'EuroCity Giruno (SBB/TI)',
+    distKm: 285, timeMin: 197, maxSpeed: 230, freqDay: 24, brands: 'EuroCity Giruno (SBB/TI)',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[47.38, 8.54], [46.80, 8.64], [46.20, 9.02], [45.49, 9.20]],
-    why: 'Already transformed by the 57 km Gotthard Base Tunnel (2016) & Ceneri Tunnel (2020): flat Alpine sprint (built for 250 km/h; trains run ~200 km/h)! Slower Swiss/Italian lakeside approaches keep average speed at ~87 km/h straight-line (~105 km/h track).',
+    why: 'Rebuilt around the flat 57 km Gotthard Base Tunnel (2016) and the Ceneri Base Tunnel (2020). 250 km/h technical maximum, 200 km/h in passenger service.',
     eng: {
-      separation: 'Base Tunnel (Mixed Freight/Fast) + Lakeside', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 0.7, tunnelPct: 42, peakElevM: 550,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,408],[0.25,520],[0.45,1151],[0.7,340],[1,122]],
-      newProfile: [[0,408],[0.25,455],[0.45,549],[0.7,230],[1,122]],
-      profileNote: 'Gotthard Base Tunnel (57 km) dropped the summit by 600 m (1,151 m → 549 m), proving how flat base tunnels unlock fast flat running (200 km/h in service, 250 km/h design) and 93% Swiss punctuality (SBB, 2024).'
+      separation: 'Base tunnel (mixed freight/fast)', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: 549,
+      profileNote: 'The 57 km Gotthard Base Tunnel lowered the summit from 1,151 m to 549 m, about 600 m. Passenger trains run at 200 km/h (250 km/h technical maximum).'
     }
   },
   {
     id: 'basel-zurich', from: 'basel', to: 'zurich',
-    distKm: 88, timeMin: 53, maxSpeed: 160, freqDay: 70, brands: 'IC / ICE / TGV',
+    distKm: 88, timeMin: 53, maxSpeed: null, freqDay: 70, brands: 'IC / ICE / TGV',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[47.55, 7.59], [47.48, 8.05], [47.38, 8.54]],
-    why: 'Swiss Taktfahrplan clockface masterpiece: not 300 km/h, just ultra-punctual (93%+) 160 km/h running with timed connections every 30 minutes.',
+    why: null,
     eng: {
-      separation: 'Precision Mixed Taktfahrplan', sepScore: 78, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.2, tunnelPct: 18, peakElevM: 460,
-      profileType: 'fast_spine',
-      oldProfile: [[0,277],[0.45,460],[1,408]],
-      newProfile: [[0,277],[0.45,460],[1,408]],
-      profileNote: 'Switzerland prioritizes synchronized clockface transfers & reliability over raw 300 km/h speed.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -892,59 +895,47 @@ export const CORRIDORS = [
     distKm: 315, timeMin: 210, maxSpeed: 160, freqDay: 12, brands: 'EuroCity Express (ECE)',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[47.38, 8.54], [47.55, 9.69], [48.00, 10.60], [48.14, 11.56]],
-    why: 'Newly electrified (2020) and uses tilting Pendolino ECE trains around Lake Constance, but winding single-track stretches in Allgäu cap average speed at ~90 km/h.',
+    why: null,
     eng: {
-      separation: 'Mixed Tilting Regional/IC', sepScore: 42, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.9, tunnelPct: 4, peakElevM: 680,
-      profileType: 'fast_spine',
-      oldProfile: [[0,408],[0.35,400],[0.65,680],[1,520]],
-      newProfile: [[0,408],[0.35,400],[0.65,680],[1,520]],
-      profileNote: 'Active body-tilt ETR 610 trains squeeze extra speed through unstraightened curves around Lindau and Memmingen.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Tilting ETR 610 trains run faster through curves that remain between Memmingen and Hergatz.'
     }
   },
   {
     id: 'zurich-stuttgart', from: 'zurich', to: 'stuttgart',
-    distKm: 220, timeMin: 175, maxSpeed: 160, freqDay: 16, brands: 'IC / SBB IC',
+    distKm: 220, timeMin: 175, maxSpeed: null, freqDay: 16, brands: 'IC / SBB IC',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[47.38, 8.54], [47.70, 8.63], [48.20, 8.63], [48.78, 9.18]],
-    why: 'The Gäubahn suffers from single-track bottlenecks and frequent German border delays—so much so that SBB turns late DB trains back at the border.',
+    why: null,
     eng: {
-      separation: 'Single/Double Mixed Bottleneck', sepScore: 34, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.8, tunnelPct: 8, peakElevM: 690,
-      profileType: 'fast_spine',
-      oldProfile: [[0,408],[0.45,690],[1,250]],
-      newProfile: [[0,408],[0.45,690],[1,250]],
-      profileNote: 'Curvy Swabian hills + single-track pinch points make this one of Germany’s most delay-prone cross-border feeders.'
+      separation: 'Mixed traffic line', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'munich-innsbruck', from: 'munich', to: 'innsbruck',
-    distKm: 162, timeMin: 106, maxSpeed: 160, freqDay: 22, brands: 'Railjet / EC',
+    distKm: 162, timeMin: 106, maxSpeed: 220, freqDay: 22, brands: 'Railjet / EC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.14, 11.56], [47.85, 12.13], [47.58, 12.17], [47.26, 11.40]],
-    why: 'Austria opened a 220 km/h 4-track Lower Inn Valley section (Kundl/Radfeld–Baumkirchen, 2012), but Bavaria’s 2-track Rosenheim–Kiefersfelden line is choked by regional & freight traffic until Germany’s Brenner-Nordzulauf opens (~2043).',
+    why: 'Austria opened the 220 km/h Kundl–Baumkirchen section in 2012.',
     eng: {
-      separation: 'Overloaded 2-Track Mixed → 4-Track Approach', sepScore: 38, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.1, tunnelPct: 22, peakElevM: 580,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,520],[0.35,447],[0.7,487],[1,574]],
-      newProfile: [[0,520],[0.35,447],[0.7,487],[1,574]],
-      profileNote: 'Why Munich–Verona stalls in 2034: hundreds of Brenner freight trains pour out of the tunnel straight onto Bavaria’s 2-track bottleneck until ~2043.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The Brenner Base Tunnel opens in 2034.'
     }
   },
   {
     id: 'innsbruck-verona', from: 'innsbruck', to: 'verona',
-    distKm: 280, timeMin: 218, maxSpeed: 130, freqDay: 14, brands: 'Railjet / EuroCity',
+    distKm: 280, timeMin: 218, maxSpeed: 180, freqDay: 14, brands: 'Railjet / EuroCity',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[47.26, 11.40], [47.00, 11.50], [46.50, 11.35], [46.07, 11.12], [45.43, 10.98]],
-    why: 'The 1867 Brenner Pass climbs to 1,371 m on grueling 2.6% grades with horseshoe loops (average ~77 km/h). The 64 km Brenner Base Tunnel (2034) cuts ~70 min on day one!',
+    why: 'The 1867 Brenner line climbs to 1,371 m on up to 2.5% grades with loop tunnels. The 64 km Brenner Base Tunnel is due in 2034.',
     eng: {
-      separation: '1867 Mountain Pass → 64 km Base Tunnel', sepScore: 28, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 2.6, tunnelPct: 62, peakElevM: 1371,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,574],[0.15,920],[0.26,1371],[0.45,749],[0.65,262],[1,59]],
-      newProfile: [[0,574],[0.15,690],[0.26,794],[0.45,620],[0.65,240],[1,59]],
-      profileNote: 'The 64 km bore (with the Innsbruck bypass) puts the apex at ~790 m, about 580 m below the 1,371 m pass, on 0.4–0.7% grades, enabling 250 km/h passenger & double-weight electric freight.'
+      separation: '1867 Mountain Pass → 64 km Base Tunnel', gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: 1371,
+      profileNote: null
     }
   },
   {
@@ -952,29 +943,23 @@ export const CORRIDORS = [
     distKm: 215, timeMin: 156, maxSpeed: 160, freqDay: 30, brands: 'Railjet / ComfortJet',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.19, 16.38], [47.64, 15.83], [47.07, 15.42]],
-    why: 'Still crawls over the 1854 UNESCO Semmering Pass at 60–80 km/h (2.5% grades). The 27.3 km Semmering Base Tunnel (Dec 2029) slashes this by 45 min to 1h 50m!',
+    why: 'Trains cross the 1854 UNESCO Semmering line (up to 2.8%).',
     eng: {
-      separation: '1854 UNESCO Pass → 230 km/h Base Tunnel', sepScore: 34, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 2.5, tunnelPct: 48, peakElevM: 896,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,195],[0.25,420],[0.45,896],[0.7,510],[1,353]],
-      newProfile: [[0,195],[0.25,380],[0.45,515],[0.7,450],[1,353]],
-      profileNote: 'Flattening the grade from 2.5% to 0.84% lets Railjet Xpress blast underneath at 230 km/h while preserving the historic viaduct line for scenic regional trains.'
+      separation: null, gauge: null, voltage: null,
+      maxGrade: 2.8, tunnelPct: null, peakElevM: 898,
+      profileNote: 'The base tunnel cuts the grade from up to 2.8% to 0.84%, with a 230 km/h design speed, and relieves the historic Semmering line.'
     }
   },
   {
     id: 'graz-venice', from: 'graz', to: 'venice',
-    distKm: 390, timeMin: 274, maxSpeed: 230, freqDay: 8, brands: 'Railjet Xpress (via Koralm)',
+    distKm: 390, timeMin: 274, maxSpeed: 250, freqDay: 8, brands: 'Railjet Xpress (via Koralm)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[47.07, 15.42], [46.62, 14.31], [46.07, 13.24], [45.44, 12.32]],
-    why: 'Already upgraded! The brand-new 33 km Koralm Tunnel opened Dec 12, 2025—slashing Graz–Klagenfurt from ~2h 50m–3h to 41 min, cutting 30 min off Vienna–Venice and 45 min off Vienna–Klagenfurt.',
+    why: 'The 33 km Koralm Tunnel opened on 12 Dec 2025, cutting Graz–Klagenfurt from about three hours to 41 minutes.',
     eng: {
-      separation: 'Koralm 250 km/h Base Tunnel (Open!)', sepScore: 82, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 0.8, tunnelPct: 38, peakElevM: 540,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,353],[0.2,690],[0.4,810],[0.7,250],[1,3]],
-      newProfile: [[0,353],[0.2,460],[0.4,480],[0.7,140],[1,3]],
-      profileNote: 'Koralm Railway (Dec 2025) is Europe’s newest live proof of base-tunnel physics: 0.8% ruling grade & 250 km/h slabs.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: 0.8, tunnelPct: null, peakElevM: null,
+      profileNote: 'Koralm Railway (Dec 2025): 0.8% maximum grade and 250 km/h design speed.'
     }
   },
 
@@ -984,14 +969,11 @@ export const CORRIDORS = [
     distKm: 492, timeMin: 136, maxSpeed: 300, freqDay: 34, brands: 'Eurostar',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[51.53, -0.13], [51.11, 1.15], [50.90, 1.81], [50.63, 3.06], [48.86, 2.35]],
-    why: '300 km/h on HS1 & LGV Nord, dipping to 160 km/h for 20 min inside the 50 km Channel Tunnel—still averaging 217 km/h city-center to city-center.',
+    why: '300 km/h on HS1 and LGV Nord, limited to 160 km/h in the 50 km Channel Tunnel.',
     eng: {
-      separation: 'Dedicated 300 km/h + Undersea Tunnel', sepScore: 96, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 16, peakElevM: 90,
-      profileType: 'subsea_tunnel',
-      oldProfile: [[0,25],[0.22,55],[0.34,-75],[0.44,-75],[0.55,60],[1,42]],
-      newProfile: [[0,25],[0.22,55],[0.34,-75],[0.44,-75],[0.55,60],[1,42]],
-      profileNote: 'Channel Tunnel plunges 75 m below seabed (160 km/h aerodynamic limit); HS1 & LGV Nord run at full 300 km/h.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -999,14 +981,11 @@ export const CORRIDORS = [
     distKm: 373, timeMin: 118, maxSpeed: 300, freqDay: 20, brands: 'Eurostar',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[51.53, -0.13], [51.11, 1.15], [50.63, 3.06], [50.84, 4.34]],
-    why: 'Dedicated 300 km/h HS1 + LGV Nord + Belgian HSL 1 link London to Brussels in under 2 hours.',
+    why: null,
     eng: {
-      separation: 'Dedicated 300 km/h + Undersea Tunnel', sepScore: 95, gauge: '1435 mm', voltage: '25 kV AC / 3 kV DC',
-      maxGrade: 2.0, tunnelPct: 18, peakElevM: 80,
-      profileType: 'subsea_tunnel',
-      oldProfile: [[0,25],[0.3,-75],[0.5,-75],[0.7,40],[1,30]],
-      newProfile: [[0,25],[0.3,-75],[0.5,-75],[0.7,40],[1,30]],
-      profileNote: 'Seamless quad-voltage Eurostar fleet switches between UK 25 kV, Tunnel 25 kV, and Belgian 3 kV DC on the fly.'
+      separation: 'Dedicated 300 km/h + Undersea Tunnel', gauge: '1435 mm', voltage: '25 kV AC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1014,14 +993,11 @@ export const CORRIDORS = [
     distKm: 182, timeMin: 82, maxSpeed: 201, freqDay: 64, brands: 'Avanti West Coast Pendolino',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[51.53, -0.13], [52.04, -0.76], [52.48, -1.90]],
-    why: 'Tilting Pendolinos run at 201 km/h (125 mph) on the severely overcrowded Victorian West Coast Main Line. HS2 Phase 1 (2036–43) cuts this to 49 min at record £88–103B cost.',
+    why: null,
     eng: {
-      separation: 'Overcrowded Victorian Mixed → Segregated HS2', sepScore: 46, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 32, peakElevM: 185,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,25],[0.35,145],[0.7,130],[1,140]],
-      newProfile: [[0,25],[0.35,110],[0.7,125],[1,140]],
-      profileNote: 'Extensive Chilterns & London tunneling drove HS2 costs to 4–6× French/Spanish norms, though it finally separates intercity trains from WCML commuters & freight.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1029,14 +1005,11 @@ export const CORRIDORS = [
     distKm: 312, timeMin: 82, maxSpeed: 300, freqDay: 44, brands: 'Eurostar (ex-Thalys)',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.86, 2.35], [49.90, 2.85], [50.84, 4.34]],
-    why: 'Dedicated 300 km/h LGV Nord + HSL 1 makes Paris–Brussels one of Europe’s fastest international sprints (~228 km/h average!).',
+    why: null,
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 1, peakElevM: 140,
-      profileType: 'fast_spine',
-      oldProfile: [[0,42],[0.35,130],[0.7,95],[1,30]],
-      newProfile: [[0,42],[0.35,130],[0.7,95],[1,30]],
-      profileNote: 'Flat northern French/Belgian plains allow low-cost 300 km/h embankments with zero major tunnels.'
+      separation: 'Dedicated Passenger HSR', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: null,
+      profileNote: 'LGV Nord lies entirely on plains. Trains run at 300 km/h.'
     }
   },
   {
@@ -1044,29 +1017,23 @@ export const CORRIDORS = [
     distKm: 209, timeMin: 112, maxSpeed: 300, freqDay: 34, brands: 'Eurostar / EuroCity Direct',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[50.84, 4.34], [51.22, 4.40], [51.92, 4.48], [52.38, 4.90]],
-    why: '300 km/h Dutch HSL-Zuid gives fast bursts, but dense urban approaches around Antwerp, Rotterdam, and Schiphol trim average speed to ~112 km/h.',
+    why: 'The 300 km/h HSL-Zuid is broken by conventional sections near Rotterdam and Antwerp, where trains slow down.',
     eng: {
-      separation: 'HSL-Zuid + Dense Urban Approaches', sepScore: 76, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
-      maxGrade: 2.5, tunnelPct: 9, peakElevM: 30,
-      profileType: 'fast_spine',
-      oldProfile: [[0,30],[0.3,10],[0.6,-2],[1,2]],
-      newProfile: [[0,30],[0.3,10],[0.6,-2],[1,2]],
-      profileNote: 'Soft Dutch polder soil required extensive concrete piling under HSL-Zuid viaducts and bridges.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'brussels-cologne', from: 'brussels', to: 'cologne',
-    distKm: 218, timeMin: 109, maxSpeed: 260, freqDay: 24, brands: 'ICE 3 / Eurostar',
+    distKm: 218, timeMin: 109, maxSpeed: 300, freqDay: 24, brands: 'ICE 3 / Eurostar',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[50.84, 4.34], [50.62, 5.57], [50.78, 6.08], [50.94, 6.96]],
-    why: '300 km/h Belgian HSL 2 & 260 km/h HSL 3 through the Ardennes, slowing down on the busy Aachen–Cologne mixed corridor.',
+    why: '300 km/h on Belgian HSL 2 and 260 km/h on HSL 3, then slower running on the mixed Aachen–Cologne line.',
     eng: {
-      separation: 'Belgian HSL + Mixed DE Entry', sepScore: 72, gauge: '1435 mm', voltage: '25 kV AC / 3 kV DC / 15 kV AC',
-      maxGrade: 2.6, tunnelPct: 12, peakElevM: 290,
-      profileType: 'fast_spine',
-      oldProfile: [[0,30],[0.45,120],[0.7,290],[1,52]],
-      newProfile: [[0,30],[0.45,120],[0.7,290],[1,52]],
-      profileNote: 'Three different electrification voltages crossed in under 2 hours—requires multi-system ICE 3M / Eurostar fleets.'
+      separation: 'Belgian HSL + Mixed DE Entry', gauge: '1435 mm', voltage: '25 kV AC / 3 kV DC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The route crosses three electrification systems: 3 kV DC and 25 kV AC in Belgium, 15 kV AC in Germany.'
     }
   },
   {
@@ -1074,14 +1041,11 @@ export const CORRIDORS = [
     distKm: 262, timeMin: 160, maxSpeed: 200, freqDay: 16, brands: 'ICE 3neo',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[52.38, 4.90], [52.09, 5.12], [51.98, 5.91], [51.22, 6.78], [50.94, 6.96]],
-    why: 'Runs at 140–200 km/h over heavily used mixed Dutch/Ruhr tracks; major border freight volumes limit speeds around Emmerich–Oberhausen.',
+    why: 'Up to 200 km/h on Cologne–Duisburg.',
     eng: {
-      separation: 'Busy Mixed Passenger/Freight', sepScore: 52, gauge: '1435 mm', voltage: '1.5 kV DC / 15 kV AC',
-      maxGrade: 0.6, tunnelPct: 1, peakElevM: 55,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,2],[0.5,25],[1,52]],
-      newProfile: [[0,2],[0.5,25],[1,52]],
-      profileNote: 'Completely flat Rhine delta terrain; congestion comes purely from sharing tracks with Rotterdam–Ruhr freight & dense regional trains.'
+      separation: 'Mixed Passenger/Freight', gauge: '1435 mm', voltage: '1.5 kV DC / 25 kV AC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Shares tracks with Rotterdam–Ruhr freight and regional trains.'
     }
   },
   {
@@ -1089,14 +1053,11 @@ export const CORRIDORS = [
     distKm: 440, timeMin: 106, maxSpeed: 320, freqDay: 36, brands: 'TGV InOui / ICE 3',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.86, 2.35], [49.10, 4.80], [48.80, 6.50], [48.59, 7.73]],
-    why: 'Europe’s fastest scheduled commercial line: 320 km/h (199 mph) end-to-end on dedicated LGV Est, averaging ~249 km/h!',
+    why: 'LGV Est runs at 320 km/h, France\'s top commercial rail speed.',
     eng: {
-      separation: 'Dedicated 320 km/h LGV Est', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 3.5, tunnelPct: 2, peakElevM: 320,
-      profileType: 'fast_spine',
-      oldProfile: [[0,42],[0.35,190],[0.72,320],[1,142]],
-      newProfile: [[0,42],[0.35,190],[0.72,320],[1,142]],
-      profileNote: 'Pure French LGV playbook: wide 6 km curves, zero freight, 3.5% hill climbs via momentum, and 320 km/h slab/ballast operations.'
+      separation: '320 km/h LGV Est', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 3.5, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1104,29 +1065,23 @@ export const CORRIDORS = [
     distKm: 427, timeMin: 115, maxSpeed: 300, freqDay: 68, brands: 'TGV InOui / Ouigo / Frecciarossa',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.86, 2.35], [47.30, 3.85], [46.50, 4.55], [45.76, 4.86]],
-    why: 'The 1981 original that killed domestic short-haul flights. Pioneered 3.5% roller-coaster hills to avoid tunnels—now upgrading with ERTMS for 16 trains/hour.',
+    why: 'Opened in 1981. It uses 3.5% grades instead of tunnels.',
     eng: {
-      separation: 'Dedicated 300 km/h LGV Sud-Est', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
+      separation: '300 km/h LGV Sud-Est', gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 3.5, tunnelPct: 0, peakElevM: 489,
-      profileType: 'roller_coaster',
-      oldProfile: [[0,42],[0.25,185],[0.48,489],[0.68,260],[0.82,445],[1,175]],
-      newProfile: [[0,42],[0.25,185],[0.48,489],[0.68,260],[0.82,445],[1,175]],
-      profileNote: 'Zero tunnels across 409 km! French engineers rode 3.5% Morvan hill grades with pure TGV momentum, fully paying back its build costs by 1993, 12 years after opening.'
+      profileNote: 'Fully amortised by end-1993, after 12 years of use.'
     }
   },
   {
     id: 'lyon-marseille', from: 'lyon', to: 'marseille',
-    distKm: 315, timeMin: 100, maxSpeed: 300, freqDay: 42, brands: 'TGV InOui / Ouigo',
+    distKm: 315, timeMin: 100, maxSpeed: null, freqDay: 42, brands: 'TGV InOui / Ouigo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[45.76, 4.86], [44.55, 4.78], [43.92, 4.82], [43.30, 5.38]],
-    why: 'Dedicated 300 km/h LGV Méditerranée blasts down the Rhône valley—connecting Paris to the Mediterranean in just 3h 05m.',
+    why: null,
     eng: {
-      separation: 'Dedicated 300 km/h LGV', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 3.5, tunnelPct: 5, peakElevM: 220,
-      profileType: 'fast_spine',
-      oldProfile: [[0,175],[0.4,110],[0.75,85],[1,48]],
-      newProfile: [[0,175],[0.4,110],[0.75,85],[1,48]],
-      profileNote: 'Dedicated passenger viaducts and cut-and-cover corridors engineered for Mistral crosswinds.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 3.5, tunnelPct: null, peakElevM: null,
+      profileNote: 'Long viaducts and cut-and-cover sections.'
     }
   },
   {
@@ -1134,44 +1089,35 @@ export const CORRIDORS = [
     distKm: 225, timeMin: 158, maxSpeed: 160, freqDay: 24, brands: 'TGV / TER Zou',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[43.30, 5.38], [43.13, 5.93], [43.55, 7.01], [43.70, 7.26]],
-    why: 'Once TGVs leave Marseille, they crawl on a crowded, curvy 19th-century Riviera mainline shared with local commuters (~85 km/h average).',
+    why: 'Beyond Marseille, TGVs share the tightly curved, near-saturated 1858–1872 coast line with regional trains.',
     eng: {
-      separation: 'Congested Coastal Mixed Track', sepScore: 30, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.4, tunnelPct: 12, peakElevM: 120,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,48],[0.3,35],[0.65,95],[1,16]],
-      newProfile: [[0,48],[0.3,35],[0.65,95],[1,16]],
-      profileNote: 'Ligne Nouvelle Provence Côte d’Azur (LNPCA) phases focus on underground Marseille/Nice capacity first; major speedups lie beyond 2035.'
+      separation: 'Congested Coastal Mixed Track', gauge: '1435 mm', voltage: null,
+      maxGrade: 0.8, tunnelPct: null, peakElevM: null,
+      profileNote: 'LNPCA phases 1–2 (to about 2035) add capacity at Marseille, with a tunnel, and Nice. New line sections come later.'
     }
   },
   {
     id: 'lyon-geneva', from: 'lyon', to: 'geneva',
-    distKm: 165, timeMin: 112, maxSpeed: 160, freqDay: 18, brands: 'TER / TGV Lyria',
+    distKm: 165, timeMin: 112, maxSpeed: null, freqDay: 18, brands: 'TER / TGV Lyria',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[45.76, 4.86], [46.08, 5.55], [46.21, 6.14]],
-    why: 'Winding Rhône gorge conventional track keeps Lyon–Geneva under 90 km/h average despite short straight-line distance.',
+    why: null,
     eng: {
-      separation: 'Winding Gorge Conventional', sepScore: 42, gauge: '1435 mm', voltage: '1.5 kV DC / 25 kV AC',
-      maxGrade: 1.5, tunnelPct: 10, peakElevM: 420,
-      profileType: 'fast_spine',
-      oldProfile: [[0,175],[0.5,330],[1,392]],
-      newProfile: [[0,175],[0.5,330],[1,392]],
-      profileNote: 'Curvy river gorge alignment; Paris–Geneva TGVs instead use the steeper Haut-Bugey shortcut.'
+      separation: 'Winding Conventional', gauge: '1435 mm', voltage: '1.5 kV DC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Winding alignment. Paris–Geneva TGVs take the quicker Haut-Bugey line instead.'
     }
   },
   {
     id: 'lyon-turin', from: 'lyon', to: 'turin',
-    distKm: 312, timeMin: 227, maxSpeed: 140, freqDay: 8, brands: 'TGV InOui / Frecciarossa',
+    distKm: 312, timeMin: 227, maxSpeed: null, freqDay: 8, brands: 'TGV InOui / Frecciarossa',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[45.76, 4.86], [45.57, 5.92], [45.20, 6.67], [45.06, 7.68]],
-    why: 'The steep 1871 Fréjus Tunnel line climbs to 1,338 m inside the tunnel (3.0% grades on the Italian approach) (~82 km/h average). The 57.5 km Mont-Cenis Base Tunnel (~2033–36+) slashes this to ~1h 52m!',
+    why: 'The steep 1871 Fréjus line peaks at 1,295 m inside the tunnel.',
     eng: {
-      separation: '1871 Steep Pass → 57.5 km Base Tunnel', sepScore: 26, gauge: '1435 mm', voltage: '1.5 kV DC / 3 kV DC / 25 kV AC',
-      maxGrade: 3.0, tunnelPct: 68, peakElevM: 1338,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,175],[0.28,270],[0.56,1338],[0.78,510],[1,240]],
-      newProfile: [[0,175],[0.28,260],[0.56,580],[0.78,340],[1,240]],
-      profileNote: 'Base tunnel cuts 750 m of Alpine climb and enables 220 km/h passenger trains + modal shift from 92% truck freight; French high-speed approach tracks remain the tail risk.'
+      separation: '1871 Steep Pass → 57.5 km Base Tunnel', gauge: '1435 mm', voltage: null,
+      maxGrade: 3, tunnelPct: null, peakElevM: 1295,
+      profileNote: 'The base tunnel allows 220 km/h passenger trains and road-to-rail freight shift.'
     }
   },
   {
@@ -1179,14 +1125,11 @@ export const CORRIDORS = [
     distKm: 537, timeMin: 124, maxSpeed: 320, freqDay: 42, brands: 'TGV InOui / Ouigo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.86, 2.35], [47.39, 0.69], [46.15, 0.15], [44.83, -0.56]],
-    why: 'Dedicated 300 km/h LGV Sud Europe Atlantique (opened 2017) brings Paris–Bordeaux down to 2h 04m (302 km of new line plus approaches), wiping out domestic flights.',
+    why: 'LGV Sud Europe Atlantique (opened 2017, 302 km, up to 320 km/h) brings Paris–Bordeaux to about 2 h.',
     eng: {
-      separation: 'Dedicated 300 km/h LGV SEA', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 1, peakElevM: 165,
-      profileType: 'fast_spine',
-      oldProfile: [[0,42],[0.35,120],[0.7,140],[1,12]],
-      newProfile: [[0,42],[0.35,120],[0.7,140],[1,12]],
-      profileNote: 'Modern 300–320 km/h French LGV built on gentle rolling plains under a fast PPP concession.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: '320 km/h French LGV built under a concession contract.'
     }
   },
   {
@@ -1194,14 +1137,11 @@ export const CORRIDORS = [
     distKm: 256, timeMin: 130, maxSpeed: 160, freqDay: 22, brands: 'TGV / Intercités',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[44.83, -0.56], [44.20, 0.62], [43.61, 1.45]],
-    why: 'Classic Garonne valley line slows TGVs down to ~118 km/h. Planned 320 km/h LGV GPSO (2034–37) halves this to 1h 05m (Paris–Toulouse in 3h 10m).',
+    why: 'Classic Garonne valley line (2 h 01).',
     eng: {
-      separation: 'Classic Mixed → 320 km/h LGV GPSO', sepScore: 48, gauge: '1435 mm', voltage: '1.5 kV DC → 25 kV AC',
-      maxGrade: 2.5, tunnelPct: 2, peakElevM: 155,
-      profileType: 'fast_spine',
-      oldProfile: [[0,12],[0.5,65],[1,148]],
-      newProfile: [[0,12],[0.5,85],[1,148]],
-      profileNote: 'Relatively flat Garonne corridor; upgrading from 1.5 kV DC classic track to segregated 25 kV AC 320 km/h LGV.'
+      separation: 'Classic Mixed → LGV GPSO', gauge: '1435 mm', voltage: null,
+      maxGrade: 0.5, tunnelPct: null, peakElevM: null,
+      profileNote: 'Relatively flat Garonne corridor on 1.5 kV DC classic track. A new LGV is planned.'
     }
   },
   {
@@ -1209,31 +1149,25 @@ export const CORRIDORS = [
     distKm: 635, timeMin: 295, maxSpeed: 300, freqDay: 6, brands: 'TGV InOui / AVE',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[45.76, 4.86], [43.61, 3.88], [42.70, 2.89], [41.98, 2.82], [41.38, 2.14]],
-    why: 'Direct trains exist (Paris–Barcelona ~6h 54m), and the Franco-Spanish 300 km/h Perpignan–Figueres line (8.3 km Perthus Tunnel) reaches Perpignan—but France’s 150 km coastal crawl between Montpellier & Perpignan drags down the whole corridor until LNMP (~2044+).',
+    why: 'Direct Lyon–Barcelona trains run. Perpignan–Figueres is 300 km/h with an 8.3 km tunnel.',
     eng: {
-      separation: '300 km/h Ends + 150 km Coastal Bottleneck', sepScore: 54, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
-      maxGrade: 2.5, tunnelPct: 8, peakElevM: 290,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,175],[0.45,30],[0.68,15],[0.82,220],[1,18]],
-      newProfile: [[0,175],[0.45,55],[0.68,40],[0.82,220],[1,18]],
-      profileNote: 'The Perthus Pyrenees Tunnel (8.3 km) is already 300 km/h standard gauge; the sole holdout is France’s Montpellier–Perpignan classic coastal track.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The 8.3 km Perthus tunnel is on a 300 km/h standard-gauge line.'
     }
   },
 
   // === IBERIA (SPAIN & PORTUGAL) ===
   {
     id: 'madrid-barcelona', from: 'madrid', to: 'barcelona',
-    distKm: 621, timeMin: 150, maxSpeed: 310, freqDay: 85, brands: 'AVE / Avlo / iryo / Ouigo',
+    distKm: 621, timeMin: 150, maxSpeed: 300, freqDay: 85, brands: 'AVE / Avlo / iryo / Ouigo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[40.41, -3.69], [41.66, -0.91], [41.38, 2.14]],
-    why: 'Europe’s HSR competition showcase: 4 operators, ~248 km/h average nonstop, 80%+ rail market share vs flights, built economically across dry plateau.',
+    why: null,
     eng: {
-      separation: 'Dedicated 300 km/h Standard Gauge', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 6, peakElevM: 1180,
-      profileType: 'fast_spine',
-      oldProfile: [[0,610],[0.25,1180],[0.55,210],[0.8,420],[1,18]],
-      newProfile: [[0,610],[0.25,1180],[0.55,210],[0.8,420],[1,18]],
-      profileNote: 'Climbs Spain’s 1,180 m Meseta plateau cleanly on wide-radius 300 km/h track with zero freight traffic.'
+      separation: '300 km/h Standard Gauge', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: null,
+      profileNote: 'Wide-radius curves (over 7,000 m) and 300 km/h running.'
     }
   },
   {
@@ -1241,29 +1175,23 @@ export const CORRIDORS = [
     distKm: 471, timeMin: 150, maxSpeed: 300, freqDay: 48, brands: 'AVE / iryo / Ouigo',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[40.41, -3.69], [38.98, -3.93], [37.89, -4.79], [37.39, -5.98]],
-    why: 'Spain’s pioneering 1992 standard-gauge AVE corridor (~188 km/h average); launched Spain’s shift to European 1435 mm HSR.',
+    why: 'Spain\'s 1992 standard-gauge AVE line, which broke with the Iberian-gauge pattern of the conventional network.',
     eng: {
-      separation: 'Dedicated 300 km/h Standard Gauge', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.3, tunnelPct: 4, peakElevM: 760,
-      profileType: 'fast_spine',
-      oldProfile: [[0,610],[0.35,760],[0.7,120],[1,12]],
-      newProfile: [[0,610],[0.35,760],[0.7,120],[1,12]],
-      profileNote: 'Dedicated 1435 mm passenger corridor descending from the Meseta through Sierra Morena.'
+      separation: '300 km/h Standard Gauge', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'madrid-bilbao', from: 'madrid', to: 'bilbao',
-    distKm: 420, timeMin: 275, maxSpeed: 250, freqDay: 10, brands: 'Alvia (gauge-changing)',
+    distKm: 420, timeMin: 275, maxSpeed: 300, freqDay: 10, brands: 'Alvia (gauge-changing)',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[40.41, -3.69], [41.64, -4.73], [42.34, -3.70], [43.29, -2.35]],
-    why: 'Fast high-speed line to Burgos (350 km/h design), then gauge-changes onto winding Iberian-gauge mountain tracks into the Basque Country. The standard-gauge Basque Y (~2032) cuts ~2 hours!',
+    why: 'High-speed line to Burgos (350 km/h design), a gauge change, then Iberian-gauge track to Bilbao. The Basque Y is due in 2032.',
     eng: {
-      separation: 'HSR + Gauge Change + Mountain Legacy', sepScore: 44, gauge: '1435 ↔ 1668 mm', voltage: '25 kV AC / 3 kV DC',
-      maxGrade: 2.8, tunnelPct: 60, peakElevM: 1120,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,610],[0.2,1120],[0.55,860],[0.82,620],[1,25]],
-      newProfile: [[0,610],[0.2,1020],[0.55,840],[0.82,420],[1,25]],
-      profileNote: 'Basque Y is 60% tunnels & viaducts through Cantabrian mountains, bringing seamless 1435 mm standard gauge all the way to the French border.'
+      separation: 'HSR + Gauge Change + Legacy Line', gauge: '1435 ↔ 1668 mm', voltage: '25 kV AC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1271,29 +1199,23 @@ export const CORRIDORS = [
     distKm: 245, timeMin: 260, maxSpeed: 160, freqDay: 0, brands: 'BROKEN: TGV + Euskotren/Renfe transfer',
     tier: 'broken', broken: true, labelPriority: 1,
     waypoints: [[44.83, -0.56], [43.71, -1.05], [43.35, -1.78], [43.29, -2.35]],
-    why: 'BROKEN GAUGE LINK: French 1435 mm tracks stop at Hendaye; Spain’s 1668 mm Iberian tracks start across the river at Irún, forcing a clunky border transfer. Basque Y (~2032) heals the break; French LGV Dax waits until late 2030s.',
+    why: 'Gauge break: trains change at Hendaye–Irún (1435 vs 1668 mm). Basque Y gauge works will end the stop. The French LGV to Dax is due about 2037.',
     eng: {
-      separation: 'GAUGE BREAK (1435 mm ↔ 1668 mm)', sepScore: 12, gauge: '1435 mm ≠ 1668 mm', voltage: '1.5 kV DC / 3 kV DC',
-      maxGrade: 2.2, tunnelPct: 18, peakElevM: 160,
-      profileType: 'gauge_break',
-      oldProfile: [[0,12],[0.5,35],[0.78,10],[1,25]],
-      newProfile: [[0,12],[0.5,35],[0.78,10],[1,25]],
-      profileNote: 'Hard track-gauge wall at Hendaye/Irún forces all passengers off trains; standard-gauge Basque Y third-rail & tunnels restore direct through-running.'
+      separation: 'GAUGE BREAK (1435 mm ↔ 1668 mm)', gauge: '1435 mm ≠ 1668 mm', voltage: '1.5 kV DC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The Hendaye/Irún gauge break forces a change of train. Standard-gauge work on the Basque Y will allow through running.'
     }
   },
   {
     id: 'madrid-lisbon', from: 'madrid', to: 'lisbon',
-    distKm: 625, timeMin: 570, maxSpeed: 120, freqDay: 0, brands: 'BROKEN: 3-train transfer (Badajoz + Entroncamento)',
+    distKm: 625, timeMin: 570, maxSpeed: 300, freqDay: 0, brands: 'BROKEN: 3-train transfer (Badajoz + Entroncamento)',
     tier: 'broken', broken: true, labelPriority: 1,
     waypoints: [[40.41, -3.69], [39.47, -6.37], [38.88, -6.97], [38.57, -7.91], [38.77, -9.10]],
-    why: 'Western Europe’s most glaring missing link: ~500 km crow-flies, yet rail requires 3 trains & a vintage diesel border railcar (~9h 30m). Phase 1 (~2030–31) brings a direct ~5h train; Phase 2 + Third Tagus Bridge (~2038) hits ~3h.',
+    why: 'Phase 2 (2030–2034) opens the Third Tagus Crossing into Lisbon. The final plan targets about 3 h Madrid–Lisbon.',
     eng: {
-      separation: 'BROKEN BORDER (Diesel Gap + Transfers)', sepScore: 8, gauge: '1668 mm (dual-ready)', voltage: 'Non-electrified border → 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 4, peakElevM: 680,
-      profileType: 'gauge_break',
-      oldProfile: [[0,610],[0.35,420],[0.6,185],[0.82,290],[1,15]],
-      newProfile: [[0,610],[0.35,410],[0.6,185],[0.82,240],[1,15]],
-      profileNote: 'Dry Iberian plateau allows economical ~€15–20M/km 300 km/h track; the real hurdles were cross-border politics, signaling homologation, and Lisbon’s Third Tagus Bridge.'
+      separation: null, gauge: '1668 mm (dual-ready)', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The track is fit for 300 km/h.'
     }
   },
   {
@@ -1301,29 +1223,23 @@ export const CORRIDORS = [
     distKm: 315, timeMin: 168, maxSpeed: 220, freqDay: 30, brands: 'Alfa Pendular (tilting)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[38.77, -9.10], [40.21, -8.44], [41.15, -8.59]],
-    why: 'Tilting Alfa Pendular runs up to 220 km/h on Portugal’s overloaded Linha do Norte. Dedicated 300 km/h HSR (construction started Oct 2026) cuts this to 1h 15m.',
+    why: 'The new 300 km/h line (works began Oct 2026) cuts the trip to 1 h 15.',
     eng: {
-      separation: 'Congested Mixed → 300 km/h HSR', sepScore: 48, gauge: '1668 mm', voltage: '25 kV AC',
-      maxGrade: 2.0, tunnelPct: 12, peakElevM: 140,
-      profileType: 'fast_spine',
-      oldProfile: [[0,15],[0.4,85],[0.7,95],[1,75]],
-      newProfile: [[0,15],[0.4,75],[0.7,85],[1,75]],
-      profileNote: 'Linha do Norte mixes intercity, suburban, and freight; new segregated alignment unlocks 300 km/h and halves journey time.'
+      separation: null, gauge: '1668 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Linha do Norte mixes intercity, suburban and freight. The new 300 km/h line cuts 2 h 49 to 1 h 15.'
     }
   },
   {
     id: 'porto-vigo', from: 'porto', to: 'vigo',
-    distKm: 150, timeMin: 143, maxSpeed: 100, freqDay: 4, brands: 'Celta (slow regional)',
+    distKm: 150, timeMin: 143, maxSpeed: null, freqDay: 4, brands: 'Celta (slow regional)',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[41.15, -8.59], [41.55, -8.43], [42.03, -8.64], [42.24, -8.71]],
-    why: 'Infrequent slow conventional Celta train (2h 23m; buses are faster!). Planned 250 km/h inland HSR via Braga (~2034) slashes this to 55 min.',
+    why: null,
     eng: {
-      separation: 'Slow Single/Conventional → 250 km/h HSR', sepScore: 25, gauge: '1668 mm', voltage: 'Diesel / 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 24, peakElevM: 180,
-      profileType: 'fast_spine',
-      oldProfile: [[0,75],[0.45,155],[0.75,45],[1,20]],
-      newProfile: [[0,75],[0.45,120],[0.75,50],[1,20]],
-      profileNote: 'Upgrading a neglected cross-border branch into a frequent <1h Atlantic corridor.'
+      separation: null, gauge: '1668 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
 
@@ -1333,14 +1249,11 @@ export const CORRIDORS = [
     distKm: 180, timeMin: 62, maxSpeed: 300, freqDay: 66, brands: 'ICE 3 / ICE 3neo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[50.94, 6.96], [50.65, 7.55], [50.38, 8.05], [50.11, 8.66]],
-    why: 'Germany’s famous 300 km/h "Roller Coaster" (Achterbahn): passenger-only concrete slab track shadowing the A3 motorway over 4.0% hills—relying on ICE 3 distributed traction, momentum, and magnetic eddy-current brakes!',
+    why: '300 km/h passenger-only slab track beside the A3, with 4.0% grades, using distributed traction and eddy-current brakes.',
     eng: {
-      separation: 'Passenger-Only 300 km/h Slab Track', sepScore: 98, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 4.0, tunnelPct: 26, peakElevM: 392,
-      profileType: 'roller_coaster',
-      oldProfile: [[0,52],[0.18,220],[0.34,365],[0.52,215],[0.68,392],[0.84,180],[1,98]],
-      newProfile: [[0,52],[0.18,220],[0.34,365],[0.52,215],[0.68,392],[0.84,180],[1,98]],
-      profileNote: 'Steepest 300 km/h railway in the world (4.0%). An ICE 3 packs 8 MW while a 4% climb demands ~19.5 MW at 300 km/h—so trains literally surf kinetic-to-potential momentum over crests and pump 8 MW regen power downhill!'
+      separation: 'Passenger-Only 300 km/h Slab Track', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 4, tunnelPct: null, peakElevM: 370,
+      profileNote: 'Its 4.0% grades made it the steepest high-speed line in the world (as of 2002).'
     }
   },
   {
@@ -1348,29 +1261,23 @@ export const CORRIDORS = [
     distKm: 335, timeMin: 170, maxSpeed: 250, freqDay: 36, brands: 'ICE (Zurich–Berlin / Milan spine)',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[50.11, 8.66], [49.49, 8.47], [49.01, 8.40], [48.00, 7.85], [47.55, 7.59]],
-    why: 'The crucial Zurich–Frankfurt–Berlin spine! Riedbahn was overhauled in 2024, yet 250 km/h ICEs still share overloaded 2-track stretches with heavy freight until Frankfurt–Mannheim NBS (~2038) & Karlsruhe–Basel 4-tracking (~2042).',
+    why: 'Riedbahn overhauled in 2024 but still an overloaded two-track mixed line.',
     eng: {
-      separation: 'Overloaded Mixed 2-Track → 4-Track Separation', sepScore: 44, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.0, tunnelPct: 8, peakElevM: 280,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,98],[0.25,95],[0.5,115],[0.78,240],[1,277]],
-      newProfile: [[0,98],[0.25,95],[0.5,115],[0.78,240],[1,277]],
-      profileNote: 'Why Generalsanierung alone isn’t enough: one 100 km/h freight train eats 3–4 fast ICE slots. Only physical 4-track separation (2038–2042) cures speed-differential congestion.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Separating passenger and freight traffic between Karlsruhe and Basel is meant to raise capacity.'
     }
   },
   {
     id: 'frankfurt-stuttgart', from: 'frankfurt', to: 'stuttgart',
-    distKm: 204, timeMin: 83, maxSpeed: 250, freqDay: 42, brands: 'ICE / TGV',
+    distKm: 204, timeMin: 83, maxSpeed: 280, freqDay: 42, brands: 'ICE / TGV',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[50.11, 8.66], [49.49, 8.47], [48.78, 9.18]],
-    why: 'Fast 250 km/h Mannheim–Stuttgart NBS, slowed at both ends by the congested Riedbahn and Stuttgart’s dead-end terminus (fixed by Stuttgart 21 + Frankfurt–Mannheim NBS).',
+    why: null,
     eng: {
-      separation: 'Mixed Riedbahn + 250 km/h NBS', sepScore: 68, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.25, tunnelPct: 30, peakElevM: 320,
-      profileType: 'fast_spine',
-      oldProfile: [[0,98],[0.38,95],[0.72,310],[1,250]],
-      newProfile: [[0,98],[0.38,95],[0.72,310],[1,250]],
-      profileNote: 'Older German 1991 NBS designed for heavy night freight (flat 1.25% max grade), requiring 30% tunnels.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 1.25, tunnelPct: null, peakElevM: null,
+      profileNote: '1991 NBS built for heavy freight (1.25% maximum grade). Freight trains run only at night.'
     }
   },
   {
@@ -1378,14 +1285,11 @@ export const CORRIDORS = [
     distKm: 235, timeMin: 130, maxSpeed: 250, freqDay: 40, brands: 'ICE / Railjet',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[48.78, 9.18], [48.40, 9.99], [48.37, 10.90], [48.14, 11.56]],
-    why: 'Includes Germany’s 2nd steep "roller coaster" (Wendlingen–Ulm, 3.1% grade, opened 2022), but trains still lose time reversing at Stuttgart’s dead-end station until Stuttgart 21 (~2031–32).',
+    why: 'Includes the Wendlingen–Ulm line (31‰ grade, opened December 2022).',
     eng: {
-      separation: '3.1% Roller Coaster NBS + Terminus Bottleneck', sepScore: 72, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 3.1, tunnelPct: 50, peakElevM: 746,
-      profileType: 'roller_coaster',
-      oldProfile: [[0,250],[0.25,360],[0.45,746],[0.62,480],[1,520]],
-      newProfile: [[0,250],[0.25,360],[0.45,746],[0.62,480],[1,520]],
-      profileNote: 'Wendlingen–Ulm climbs 496 m up the Swabian Jura beside the A8 Autobahn at 3.1% grade; Stuttgart 21 removes the terminus reversal.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 3.1, tunnelPct: null, peakElevM: 746,
+      profileNote: 'Stuttgart 21 turns the terminus into a through station.'
     }
   },
   {
@@ -1393,14 +1297,11 @@ export const CORRIDORS = [
     distKm: 155, timeMin: 78, maxSpeed: 250, freqDay: 14, brands: 'TGV / ICE (Paris–Munich)',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[48.59, 7.73], [49.01, 8.40], [48.78, 9.18]],
-    why: 'Bridges France’s 320 km/h LGV Est onto Germany’s network via Karlsruhe—key link for Paris–Stuttgart–Munich.',
+    why: null,
     eng: {
-      separation: 'Mixed Rhine Crossing + NBS Entry', sepScore: 66, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
-      maxGrade: 1.25, tunnelPct: 14, peakElevM: 290,
-      profileType: 'fast_spine',
-      oldProfile: [[0,142],[0.45,115],[1,250]],
-      newProfile: [[0,142],[0.45,115],[1,250]],
-      profileNote: 'Crosses the Rhine border bridge at Kehl before joining the Mannheim–Stuttgart high-speed corridor.'
+      separation: 'Rhine crossing + NBS entry', gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: 325,
+      profileNote: null
     }
   },
   {
@@ -1408,14 +1309,11 @@ export const CORRIDORS = [
     distKm: 530, timeMin: 235, maxSpeed: 300, freqDay: 32, brands: 'ICE Sprinter / ICE',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[50.11, 8.66], [50.55, 9.68], [50.98, 11.03], [51.48, 11.98], [52.53, 13.37]],
-    why: 'Uses the fast Erfurt–Halle–Berlin 300 km/h spine in the east, but crawls on congested mixed tracks between Frankfurt and Fulda (Generalsanierung 2027). Combined with Frankfurt–Basel, Zurich–Berlin takes ~8h 16m today.',
+    why: null,
     eng: {
-      separation: 'Mixed West (Fulda) + 300 km/h East (VDE 8)', sepScore: 64, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.25, tunnelPct: 15, peakElevM: 380,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,98],[0.25,260],[0.55,210],[0.8,95],[1,35]],
-      newProfile: [[0,98],[0.25,260],[0.55,210],[0.8,95],[1,35]],
-      profileNote: 'Classic German contrast: silky 300 km/h VDE 8 in Thuringia/Saxony-Anhalt bottlenecked by crowded mixed tracks approaching Frankfurt.'
+      separation: '300 km/h East (VDE 8)', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1423,14 +1321,11 @@ export const CORRIDORS = [
     distKm: 410, timeMin: 192, maxSpeed: 300, freqDay: 34, brands: 'ICE (via Würzburg–Nuremberg)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[50.11, 8.66], [49.80, 9.93], [49.45, 11.08], [48.77, 11.43], [48.14, 11.56]],
-    why: '300 km/h Nuremberg–Ingolstadt blast at the south end, offset by slower mixed Spessart & Franconia tracks between Frankfurt and Nuremberg.',
+    why: 'Uses the 300 km/h Nuremberg–Ingolstadt line at the south end.',
     eng: {
-      separation: 'Mixed North + 300 km/h South', sepScore: 66, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 2.0, tunnelPct: 18, peakElevM: 520,
-      profileType: 'fast_spine',
-      oldProfile: [[0,98],[0.3,290],[0.6,315],[0.8,440],[1,520]],
-      newProfile: [[0,98],[0.3,290],[0.6,315],[0.8,440],[1,520]],
-      profileNote: 'Nuremberg–Ingolstadt (300 km/h) runs alongside the A9 motorway; northern stretches share rails with freight.'
+      separation: '300 km/h South', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Nuremberg–Ingolstadt (300 km/h) runs beside the A9 for about 35 km.'
     }
   },
   {
@@ -1438,14 +1333,11 @@ export const CORRIDORS = [
     distKm: 623, timeMin: 235, maxSpeed: 300, freqDay: 28, brands: 'ICE Sprinter (VDE 8)',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.14, 11.56], [49.45, 11.08], [50.98, 11.03], [51.48, 11.98], [52.53, 13.37]],
-    why: 'Germany’s flagship 300 km/h north–south spine (VDE 8, completed 2017): Sprinter trains cover the ~620 km in 3h 55m, flipping rail ahead of domestic flights.',
+    why: 'VDE 8, a 300 km/h line opened in December 2017.',
     eng: {
-      separation: 'Mostly Dedicated 300 km/h (VDE 8)', sepScore: 88, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 2.0, tunnelPct: 22, peakElevM: 560,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,520],[0.3,315],[0.52,560],[0.78,100],[1,35]],
-      newProfile: [[0,520],[0.3,315],[0.52,440],[0.78,100],[1,35]],
-      profileNote: '22 tunnels through the Thuringian Forest cut Berlin–Munich from 6h+ to under 4h.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 2, tunnelPct: null, peakElevM: 600,
+      profileNote: null
     }
   },
   {
@@ -1453,14 +1345,11 @@ export const CORRIDORS = [
     distKm: 286, timeMin: 105, maxSpeed: 230, freqDay: 48, brands: 'ICE (Overhauled June 2026)',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[53.55, 10.01], [53.05, 11.65], [52.53, 13.37]],
-    why: 'Germany’s busiest direct intercity link: flat 230 km/h upgraded trunk freshly reopened June 14, 2026 after its 10-month Generalsanierung overhaul.',
+    why: null,
     eng: {
-      separation: 'Freshly Overhauled 230 km/h Trunk', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 0.4, tunnelPct: 0, peakElevM: 60,
-      profileType: 'fast_spine',
-      oldProfile: [[0,12],[0.5,45],[1,35]],
-      newProfile: [[0,12],[0.5,45],[1,35]],
-      profileNote: 'Dead-flat North German Plain allows 230 km/h on upgraded legacy alignment (~163 km/h commercial average).'
+      separation: 'Freshly Overhauled 230 km/h Trunk', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1468,14 +1357,11 @@ export const CORRIDORS = [
     distKm: 178, timeMin: 78, maxSpeed: 200, freqDay: 46, brands: 'ICE / Metronom',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[53.55, 10.01], [53.00, 10.35], [52.38, 9.74]],
-    why: 'Germany’s worst mixed-traffic choke point: carries 1 in 4 German freight cars alongside ICEs & commuters. Even a 2029 overhaul adds only 8% capacity—true relief waits for the A7 NBS (~2042–44).',
+    why: null,
     eng: {
-      separation: 'Severe Freight/ICE Choke → A7 NBS', sepScore: 28, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 0.5, tunnelPct: 0, peakElevM: 75,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,12],[0.5,65],[1,55]],
-      newProfile: [[0,12],[0.5,65],[1,55]],
-      profileNote: 'DB’s own study showed renovating the old mixed line only lifts capacity from 185 to 200 trains/day; separating port freight via a new A7 line is the only real cure.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1483,14 +1369,11 @@ export const CORRIDORS = [
     distKm: 335, timeMin: 138, maxSpeed: 250, freqDay: 42, brands: 'ICE (HFS Hannover–Würzburg)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[52.38, 9.74], [51.31, 9.45], [50.55, 9.68], [50.11, 8.66]],
-    why: 'Germany’s 1991 flagship 250 km/h north–south NBS (built flat at 1.25% for night freight, ~37% in tunnel!), slowing down on the crowded Fulda–Frankfurt approach.',
+    why: null,
     eng: {
-      separation: '250 km/h Freight-Capable NBS + Mixed South', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.25, tunnelPct: 36, peakElevM: 386,
-      profileType: 'fast_spine',
-      oldProfile: [[0,55],[0.35,280],[0.65,386],[1,98]],
-      newProfile: [[0,55],[0.35,280],[0.65,386],[1,98]],
-      profileNote: 'Built with shallow 1.25% grades so heavy night freight can share the line—costing 61 tunnels across Hesse and Lower Saxony.'
+      separation: '250 km/h Freight-Capable NBS', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 1.25, tunnelPct: null, peakElevM: 386,
+      profileNote: 'Built for mixed passenger and freight traffic with 1.25% maximum grades. 121 of its 327 km run through 61 tunnels.'
     }
   },
   {
@@ -1498,14 +1381,11 @@ export const CORRIDORS = [
     distKm: 258, timeMin: 98, maxSpeed: 250, freqDay: 36, brands: 'ICE',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[52.38, 9.74], [52.45, 11.40], [52.53, 13.37]],
-    why: 'Dedicated 250 km/h Hannover–Berlin NBS (1998) across flat plains—though staged Lehrte–Berlin closures run Oct 2026–Dec 2027 for renewal.',
+    why: '250 km/h Hannover–Berlin line (opened September 1998) with a flat profile.',
     eng: {
-      separation: 'Dedicated 250 km/h NBS', sepScore: 86, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 0.8, tunnelPct: 0, peakElevM: 80,
-      profileType: 'fast_spine',
-      oldProfile: [[0,55],[0.5,65],[1,35]],
-      newProfile: [[0,55],[0.5,65],[1,35]],
-      profileNote: 'Flat, straight 250 km/h corridor parallel to a separated slow regional/freight track.'
+      separation: 'Dedicated 250 km/h NBS', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Flat 250 km/h line running parallel to, but separate from, the existing Lehrte line tracks.'
     }
   },
   {
@@ -1513,32 +1393,26 @@ export const CORRIDORS = [
     distKm: 295, timeMin: 160, maxSpeed: 200, freqDay: 30, brands: 'ICE (Ruhr–Berlin)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[50.94, 6.96], [51.46, 7.01], [52.03, 8.53], [52.38, 9.74]],
-    why: 'Threads through the hyper-dense Ruhr metropolis (Düsseldorf–Essen–Dortmund) and hits a 2-track mixed bottleneck between Bielefeld and Hannover.',
+    why: null,
     eng: {
-      separation: 'Dense Polycentric Mixed Traffic', sepScore: 42, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.1, tunnelPct: 2, peakElevM: 150,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,52],[0.35,85],[0.68,140],[1,55]],
-      newProfile: [[0,52],[0.35,85],[0.68,140],[1,55]],
-      profileNote: 'Polycentric tradeoffs: unmatched city-center coverage across 5M+ Ruhr residents, at the cost of low sustained speed and cascading delays.'
+      separation: 'Dense Mixed Traffic', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
 
   // === NORDIC & BALTICS ===
   {
     id: 'hamburg-copenhagen', from: 'hamburg', to: 'copenhagen',
-    distKm: 490, timeMin: 275, maxSpeed: 160, freqDay: 12, brands: 'EC (via Jutland/Funen detour)',
+    distKm: 490, timeMin: 275, maxSpeed: 200, freqDay: 12, brands: 'EC (via Jutland/Funen detour)',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[53.55, 10.01], [54.78, 9.43], [55.40, 10.39], [55.67, 12.57]],
     newWaypoints: [[53.55, 10.01], [54.48, 11.21], [54.65, 11.35], [55.67, 12.57]],
-    why: 'Since the ferry train ended, trains make a 160 km overland detour around Jutland (~4h 35m). The 17.6 km Fehmarnbelt Immersed Tunnel (2031–32) slices straight under the Baltic in 7 minutes—cutting 2 hours!',
+    why: null,
     eng: {
-      separation: 'Long Overland Detour → 17.6 km Seabed Tunnel', sepScore: 36, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
-      maxGrade: 1.2, tunnelPct: 12, peakElevM: 40,
-      profileType: 'subsea_tunnel',
-      oldProfile: [[0,12],[0.3,35],[0.65,20],[1,8]],
-      newProfile: [[0,12],[0.38,15],[0.48,-40],[0.56,-40],[0.68,12],[1,8]],
-      profileNote: 'Not 300 km/h—just 200 km/h—yet delivers a massive 45% time cut purely by erasing 160 km of maritime detour beneath the Fehmarn Belt.'
+      separation: null, gauge: null, voltage: '15 kV AC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1546,61 +1420,49 @@ export const CORRIDORS = [
     distKm: 620, timeMin: 310, maxSpeed: 200, freqDay: 14, brands: 'SJ X2000 (tilting) / Snälltåget',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[55.67, 12.57], [55.61, 13.00], [57.78, 14.16], [58.41, 15.62], [59.33, 18.06]],
-    why: 'Tilting X2000 trains cross the Øresund Bridge and cruise at 200 km/h on Sweden’s overloaded Southern Main Line (~5h 15m at best). Ostlänken (~2035–36) trims ~35 min.',
+    why: null,
     eng: {
-      separation: 'Tilting 200 km/h Mixed → Ostlänken 250 km/h', sepScore: 64, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
-      maxGrade: 1.2, tunnelPct: 4, peakElevM: 210,
-      profileType: 'fast_spine',
-      oldProfile: [[0,8],[0.35,140],[0.68,210],[1,15]],
-      newProfile: [[0,8],[0.35,140],[0.68,190],[1,15]],
-      profileNote: 'Sweden’s 97% electric train-km network relies on active-tilt X2000 trains; Ostlänken adds dedicated 250 km/h tracks out of Stockholm.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: 315,
+      profileNote: null
     }
   },
   {
     id: 'tallinn-riga', from: 'tallinn', to: 'riga',
-    distKm: 410, timeMin: 360, maxSpeed: 120, freqDay: 2, brands: 'BROKEN: Valga border transfer (1520 mm diesel)',
-    tier: 'broken', broken: true, labelPriority: 1,
+    distKm: 410, timeMin: 360, maxSpeed: null, freqDay: 2, brands: 'BROKEN: Valga border transfer (1520 mm diesel)',
+    tier: 'broken', broken: null, labelPriority: 1,
     waypoints: [[59.44, 24.74], [58.38, 26.72], [57.78, 26.05], [56.95, 24.12]],
     newWaypoints: [[59.44, 24.74], [58.38, 24.50], [56.95, 24.12]],
-    why: 'BROKEN BALTIC LINK: Indirect 1520 mm Russian-gauge diesel branches via Valga take ~6h (buses take 4h 20m). Rail Baltica (249 km/h standard gauge, ~2034–36) cuts straight down the coast via Pärnu in 1h 42m!',
+    why: 'Rail Baltica (249 km/h design, standard gauge) will run via Pärnu.',
     eng: {
-      separation: '1520 mm Diesel Detour → 249 km/h Standard Gauge', sepScore: 10, gauge: '1520 mm → 1435 mm', voltage: 'Diesel → 25 kV AC',
-      maxGrade: 0.8, tunnelPct: 0, peakElevM: 65,
-      profileType: 'gauge_break',
-      oldProfile: [[0,15],[0.45,65],[1,10]],
-      newProfile: [[0,15],[0.45,30],[1,10]],
-      profileNote: 'Rebuilds Baltic rail from scratch on flat terrain: switches from 12% electrified 1520 mm Soviet track to 100% electric 1435 mm European standard gauge.'
+      separation: '1520 mm → 249 km/h Standard Gauge', gauge: '1520 mm → 1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'riga-vilnius', from: 'riga', to: 'vilnius',
-    distKm: 320, timeMin: 255, maxSpeed: 110, freqDay: 2, brands: 'LTG Link Diesel (1520 mm)',
+    distKm: 320, timeMin: 255, maxSpeed: null, freqDay: 2, brands: 'LTG Link Diesel (1520 mm)',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[56.95, 24.12], [55.93, 23.31], [54.67, 25.28]],
     newWaypoints: [[56.95, 24.12], [55.73, 24.35], [54.90, 23.91], [54.67, 25.28]],
-    why: 'Daily direct 1520 mm diesel train restored recently, but takes 4h 15m (~75 km/h). Rail Baltica cuts this to 1h 56m via Kaunas.',
+    why: 'Rail Baltica will run via Kaunas.',
     eng: {
-      separation: '1520 mm Diesel → 249 km/h Rail Baltica', sepScore: 22, gauge: '1520 mm → 1435 mm', voltage: 'Diesel → 25 kV AC',
-      maxGrade: 0.8, tunnelPct: 0, peakElevM: 140,
-      profileType: 'gauge_break',
-      oldProfile: [[0,10],[0.5,110],[1,135]],
-      newProfile: [[0,10],[0.5,85],[1,135]],
-      profileNote: 'Lithuania & Latvia have <14% track electrification today; Rail Baltica injects 25 kV AC standard-gauge capacity straight into Kaunas & Vilnius.'
+      separation: '1520 mm → 249 km/h Rail Baltica', gauge: '1520 mm → 1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'vilnius-warsaw', from: 'vilnius', to: 'warsaw',
-    distKm: 505, timeMin: 480, maxSpeed: 120, freqDay: 2, brands: 'BROKEN: Mockava 1520↔1435 mm border transfer',
+    distKm: 505, timeMin: 480, maxSpeed: 160, freqDay: 2, brands: 'BROKEN: Mockava 1520↔1435 mm border transfer',
     tier: 'broken', broken: true, labelPriority: 1,
     waypoints: [[54.67, 25.28], [54.90, 23.91], [54.10, 22.93], [53.13, 23.16], [52.23, 21.00]],
-    why: 'GAUGE WALL: Passengers must change trains at the Polish–Lithuanian border (Mockava) where 1520 mm meets 1435 mm (~8h Vilnius–Warsaw; 16h+ from Tallinn). Rail Baltica eliminates the break (~3h 15m)!',
+    why: 'Gauge break: passengers change trains at Mockava on the Polish border.',
     eng: {
-      separation: 'GAUGE BREAK (1520 mm ↔ 1435 mm)', sepScore: 10, gauge: '1520 mm ≠ 1435 mm', voltage: 'Diesel / 3 kV DC → 25 kV AC',
-      maxGrade: 0.9, tunnelPct: 0, peakElevM: 180,
-      profileType: 'gauge_break',
-      oldProfile: [[0,135],[0.4,180],[0.75,140],[1,110]],
-      newProfile: [[0,135],[0.4,160],[0.75,130],[1,110]],
-      profileNote: 'Eliminating the Mockava gauge break finally connects Estonia, Latvia, and Lithuania physically into Europe’s standard-gauge mainline grid.'
+      separation: 'GAUGE BREAK (1520 mm ↔ 1435 mm)', gauge: '1520 mm ≠ 1435 mm', voltage: 'Diesel / 3 kV DC → 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
 
@@ -1610,29 +1472,23 @@ export const CORRIDORS = [
     distKm: 190, timeMin: 112, maxSpeed: 200, freqDay: 22, brands: 'EC / IC / RJ',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[52.53, 13.37], [51.75, 13.55], [51.04, 13.73]],
-    why: 'Fastest Berlin–Dresden trains already run under 2 hours; the first rebuilt Dresdner Bahn section (Südkreuz–Blankenfelde, Dec 2025) trims ~10 min, and the full 200 km/h upgrade awaits permits—setting up the future Ore Mountains tunnel to Prague.',
+    why: 'Fastest trains already take under 2 hours. The Dresdner Bahn (opened 14 December 2025) cut about 10 minutes, and the rest of the upgrade slipped to end-2033.',
     eng: {
-      separation: 'Upgraded 200 km/h Trunk', sepScore: 78, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 0.6, tunnelPct: 1, peakElevM: 140,
-      profileType: 'fast_spine',
-      oldProfile: [[0,35],[0.5,90],[1,115]],
-      newProfile: [[0,35],[0.5,90],[1,115]],
-      profileNote: 'Flat Brandenburg/Saxony corridor ready to feed 200–250 km/h traffic into the Dresden–Prague base tunnel.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'dresden-prague', from: 'dresden', to: 'prague',
-    distKm: 192, timeMin: 138, maxSpeed: 120, freqDay: 16, brands: 'EC Berliner / ComfortJet',
+    distKm: 192, timeMin: 138, maxSpeed: 160, freqDay: 16, brands: 'EC Berliner / ComfortJet',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[51.04, 13.73], [50.66, 14.04], [50.08, 14.44]],
-    why: 'Winds slowly along the scenic Elbe River gorge (~83 km/h). The planned 30 km Krušnohorský (Ore Mountains) Base Tunnel (~2040–41) cuts this to 58 minutes!',
+    why: null,
     eng: {
-      separation: 'Scenic River Gorge → 30 km Base Tunnel', sepScore: 34, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 1.5, tunnelPct: 45, peakElevM: 320,
-      profileType: 'tunnel_upgrade',
-      oldProfile: [[0,115],[0.4,135],[0.75,180],[1,210]],
-      newProfile: [[0,115],[0.4,240],[0.75,260],[1,210]],
-      profileNote: 'Boring 30 km straight under the Ore Mountains replaces curvy Elbe canyon tracks and unlocks a 4h 30m Berlin–Vienna axis.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1640,29 +1496,23 @@ export const CORRIDORS = [
     distKm: 390, timeMin: 240, maxSpeed: 160, freqDay: 20, brands: 'Railjet / ComfortJet Vindobona',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[50.08, 14.44], [49.90, 15.95], [49.19, 16.61], [48.19, 16.38]],
-    why: 'Modern 230 km/h-ready Railjets/ComfortJets are trapped at 120–160 km/h on curvy Bohemian–Moravian highlands (~97 km/h avg). Czech VRT (~2040–41) cuts this to 2h 30m!',
+    why: null,
     eng: {
-      separation: 'Curvy Legacy Mixed → 300 km/h Czech VRT', sepScore: 44, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC / 15 kV AC',
-      maxGrade: 1.8, tunnelPct: 16, peakElevM: 520,
-      profileType: 'fast_spine',
-      oldProfile: [[0,210],[0.4,480],[0.7,230],[1,195]],
-      newProfile: [[0,210],[0.4,410],[0.7,220],[1,195]],
-      profileNote: 'April 2026 AT–CZ bilateral pact locks in the 2.5-hour Prague–Vienna VRT target across the Vysočina ridge.'
+      separation: null, gauge: null, voltage: '3 kV DC / 25 kV AC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'berlin-poznan', from: 'berlin', to: 'poznan',
     distKm: 268, timeMin: 160, maxSpeed: 160, freqDay: 14, brands: 'EC Berlin-Warszawa-Express',
-    tier: 'fast', broken: false, labelPriority: 2,
+    tier: 'fast', broken: true, labelPriority: 2,
     waypoints: [[52.53, 13.37], [52.34, 14.55], [52.40, 16.91]],
-    why: 'Upgraded 160 km/h cross-border trunk across flat plains; connects seamlessly into Poland’s upcoming 320 km/h Y-Line at Poznań.',
+    why: 'Cross-border line upgraded with EU funds, mostly passable at 160 km/h.',
     eng: {
-      separation: 'Upgraded 160 km/h Conventional', sepScore: 62, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 0.5, tunnelPct: 0, peakElevM: 95,
-      profileType: 'fast_spine',
-      oldProfile: [[0,35],[0.5,75],[1,70]],
-      newProfile: [[0,35],[0.5,75],[1,70]],
-      profileNote: 'Dead-flat European plain; cross-border voltage switch at Frankfurt (Oder).'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Voltage changes from German AC to Polish DC at the Oder bridge near Frankfurt (Oder).'
     }
   },
   {
@@ -1671,29 +1521,23 @@ export const CORRIDORS = [
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[52.23, 21.00], [52.23, 18.80], [52.40, 16.91]],
     newWaypoints: [[52.23, 21.00], [51.77, 19.47], [52.00, 18.10], [52.40, 16.91]],
-    why: '160 km/h upgraded trunk (~2h 35m). Poland’s 320 km/h CPK "Y" Line via Łódź (~2035–36) slashes Warsaw–Poznań under 100 minutes (1h 38m)!',
+    why: null,
     eng: {
-      separation: '160 km/h Legacy → 320 km/h Y-Line HSR', sepScore: 56, gauge: '1435 mm', voltage: '3 kV DC → 25 kV AC',
-      maxGrade: 1.0, tunnelPct: 3, peakElevM: 180,
-      profileType: 'fast_spine',
-      oldProfile: [[0,110],[0.5,120],[1,70]],
-      newProfile: [[0,110],[0.4,180],[1,70]],
-      profileNote: 'Flat Polish plain + 25 kV AC 320–350 km/h design speed makes the CPK Y-Line Central Europe’s fastest new HSR build.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'warsaw-wroclaw', from: 'warsaw', to: 'wroclaw',
-    distKm: 350, timeMin: 225, maxSpeed: 160, freqDay: 18, brands: 'EIP Pendolino / IC',
+    distKm: 350, timeMin: 225, maxSpeed: null, freqDay: 18, brands: 'EIP Pendolino / IC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[52.23, 21.00], [51.77, 19.47], [51.10, 17.04]],
-    why: 'Indirect legacy routing keeps Warsaw–Wrocław at ~3h 45m. Poland’s 320 km/h CPK Y-Line south branch (~2035–36) halves it to 1h 40m!',
+    why: null,
     eng: {
-      separation: 'Indirect Legacy → 320 km/h Y-Line HSR', sepScore: 44, gauge: '1435 mm', voltage: '3 kV DC → 25 kV AC',
-      maxGrade: 1.0, tunnelPct: 3, peakElevM: 190,
-      profileType: 'fast_spine',
-      oldProfile: [[0,110],[0.45,190],[1,120]],
-      newProfile: [[0,110],[0.45,180],[1,120]],
-      profileNote: 'Shares the Warsaw–CPK–Łódź trunk (opening 2032) before splitting southwest at 320 km/h to Wrocław.'
+      separation: null, gauge: null, voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1701,14 +1545,11 @@ export const CORRIDORS = [
     distKm: 295, timeMin: 145, maxSpeed: 200, freqDay: 30, brands: 'EIP Pendolino (CMK)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[52.23, 21.00], [51.15, 20.15], [50.07, 19.95]],
-    why: 'Uses Poland’s 1970s Central Rail Line (CMK), upgraded to 200 km/h with ETCS—already Central Europe’s fastest domestic intercity corridor.',
+    why: 'Poland\'s Central Rail Line (CMK, 1977) reaches 200 km/h on ETCS-equipped sections.',
     eng: {
-      separation: 'Upgraded 200 km/h CMK Spine', sepScore: 78, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 0.6, tunnelPct: 0, peakElevM: 280,
-      profileType: 'fast_spine',
-      oldProfile: [[0,110],[0.5,240],[1,210]],
-      newProfile: [[0,110],[0.5,240],[1,210]],
-      profileNote: 'Originally built straight for coal freight, its wide curve radii now support 200–250 km/h Pendolino sprints.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Built in 1977 with 4000 m curve radii, its geometry suits speeds up to 250 km/h.'
     }
   },
   {
@@ -1716,14 +1557,11 @@ export const CORRIDORS = [
     distKm: 410, timeMin: 315, maxSpeed: 160, freqDay: 8, brands: 'EC Porta Moravica / Sobieski',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[50.07, 19.95], [49.83, 18.28], [48.19, 16.38]],
-    why: 'Slow cross-border passage through Silesia and Moravia averages under 80 km/h; future Czech VRT Moravian branches will trim ~60+ min.',
+    why: null,
     eng: {
-      separation: 'Mixed Cross-Border Freight/IC', sepScore: 42, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC / 15 kV AC',
-      maxGrade: 1.2, tunnelPct: 2, peakElevM: 310,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,210],[0.45,300],[1,195]],
-      newProfile: [[0,210],[0.45,300],[1,195]],
-      profileNote: 'Three voltage systems and dense Silesian industrial freight slow cross-border express trains.'
+      separation: 'Cross-border line', gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The route uses three electrification systems.'
     }
   },
   {
@@ -1731,86 +1569,72 @@ export const CORRIDORS = [
     distKm: 243, timeMin: 160, maxSpeed: 160, freqDay: 28, brands: 'Railjet / EC / RegioJet',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[48.19, 16.38], [47.88, 17.27], [47.69, 17.63], [47.50, 19.08]],
-    why: 'Frequent, direct 160 km/h Danube valley link (~2h 40m). Speeds suffer from aging Hungarian track sections awaiting renewal.',
+    why: null,
     eng: {
-      separation: 'Upgraded 160 km/h Danube Mainline', sepScore: 60, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
-      maxGrade: 0.7, tunnelPct: 0, peakElevM: 195,
-      profileType: 'fast_spine',
-      oldProfile: [[0,195],[0.45,120],[1,110]],
-      newProfile: [[0,195],[0.45,120],[1,110]],
-      profileNote: 'Flat Danube corridor; Austria runs 160–200 km/h smoothly while Hungarian track speed restrictions cap times.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'budapest-belgrade', from: 'budapest', to: 'belgrade',
-    distKm: 350, timeMin: 480, maxSpeed: 80, freqDay: 0, brands: 'BROKEN (Reopening Dec 2026 / 2027 at 200 km/h)',
+    distKm: 350, timeMin: 480, maxSpeed: 200, freqDay: 0, brands: 'BROKEN (Reopening Dec 2026 / 2027 at 200 km/h)',
     tier: 'broken', broken: true, labelPriority: 1,
     waypoints: [[47.50, 19.08], [46.10, 19.67], [45.26, 19.83], [44.79, 20.45]],
-    why: 'Closed for years during Chinese/Hungarian reconstruction (forced onto buses/transfers). ETCS testing finished in Oct 2026, but the passenger start planned for 13 Dec was postponed on 15 Nov 2026 with no new date—it will restore direct ~3h 15m trains (200 km/h Serbia / 160 km/h Hungary)!',
+    why: 'Closed 2022–2026 for Hungarian-Chinese reconstruction. Passenger restart has no announced date. Completed, it will give 3h 15m trips (200 km/h Serbia, 160 km/h Hungary).',
     eng: {
-      separation: 'Rebuilt 200/160 km/h + Non-EU Border Stop', sepScore: 20, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 0.6, tunnelPct: 1, peakElevM: 120,
-      profileType: 'gauge_break',
-      oldProfile: [[0,110],[0.5,95],[1,85]],
-      newProfile: [[0,110],[0.5,95],[1,85]],
-      profileNote: 'Flat Pannonian basin! Serbia’s 200 km/h Soko trains already run north to Subotica; once Hungary’s ETCS clears, passport checks at the EU/Schengen border remain the main time tax.'
+      separation: 'Rebuilt 200/160 km/h + Border Stop', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Soko trains already run Belgrade–Subotica.'
     }
   },
   {
     id: 'belgrade-nis', from: 'belgrade', to: 'nis',
-    distKm: 230, timeMin: 345, maxSpeed: 65, freqDay: 6, brands: 'Srbijavoz Regional',
-    tier: 'slow', broken: false, labelPriority: 2,
+    distKm: 230, timeMin: 345, maxSpeed: null, freqDay: 6, brands: 'Srbijavoz Regional',
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[44.79, 20.45], [44.01, 21.26], [43.31, 21.88]],
-    why: 'Deteriorated post-Yugoslav track forces trains to crawl at ~40 km/h average (5h 45m!). The €2.5B EU/EIB/EBRD 200 km/h Corridor X upgrade (~2033) slashes this to 1h 40m!',
+    why: null,
     eng: {
-      separation: 'Degraded Legacy → 200 km/h EU Corridor X', sepScore: 18, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.4, tunnelPct: 8, peakElevM: 250,
-      profileType: 'mixed_bottleneck',
-      oldProfile: [[0,85],[0.45,175],[1,195]],
-      newProfile: [[0,85],[0.45,160],[1,195]],
-      profileNote: 'Flagship EU Western Balkans rail investment: replacing rotting ties, manual signals, and slow bends with 200 km/h ERTMS track.'
+      separation: null, gauge: null, voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'belgrade-zagreb', from: 'belgrade', to: 'zagreb',
-    distKm: 412, timeMin: 540, maxSpeed: 0, freqDay: 0, brands: 'BROKEN: Cross-border trains suspended since 2020',
+    distKm: 412, timeMin: 540, maxSpeed: 160, freqDay: 0, brands: 'BROKEN: Cross-border trains suspended since 2020',
     tier: 'broken', broken: true, labelPriority: 2,
     waypoints: [[44.79, 20.45], [45.16, 18.80], [45.81, 15.98]],
-    why: 'BALKAN SEVERANCE: Once Yugoslavia’s premier trunk line, direct Belgrade–Zagreb passenger trains never resumed after COVID-19—leaving only intercity buses (~5h 30m–6h) across a hard EU border.',
+    why: null,
     eng: {
-      separation: 'SEVERED CROSS-BORDER SERVICE', sepScore: 5, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 0.4, tunnelPct: 0, peakElevM: 120,
-      profileType: 'gauge_break',
-      oldProfile: [[0,85],[0.5,95],[1,120]],
-      newProfile: [[0,85],[0.5,95],[1,120]],
-      profileNote: 'Physically flat Sava valley track still exists, proving that political fragmentation, neglected upkeep, and EU/non-EU border friction can kill rail even without mountains.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The electrified double-track line still exists.'
     }
   },
   // === FRANCE / IBERIA MISSING LINKS ===
   {
     id: 'toulouse-marseille', from: 'toulouse', to: 'marseille',
-    distKm: 405, timeMin: 235, maxSpeed: 200, freqDay: 14, brands: 'Intercités / TGV',
-    tier: 'slow', broken: false, labelPriority: 2,
+    distKm: 405, timeMin: 235, maxSpeed: null, freqDay: 14, brands: 'Intercités / TGV',
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[43.61, 1.45], [43.21, 2.35], [43.18, 3.00], [43.61, 3.88], [43.84, 4.36], [43.30, 5.38]],
-    why: 'Classic Languedoc–Narbonne–Montpellier transversal line: mostly 160 km/h mixed traffic with multiple stops; no high-speed bypass west of Montpellier.',
+    why: null,
     eng: {
-      separation: 'Mixed Conventional Transversal', sepScore: 44, gauge: '1435 mm', voltage: '1.5 kV DC',
-      maxGrade: 1.2, tunnelPct: 3, peakElevM: 190, profileType: 'mixed_flat',
-      oldProfile: [[0,146],[0.25,190],[0.5,12],[0.8,35],[1,49]], newProfile: [[0,146],[0.25,190],[0.5,12],[0.8,35],[1,49]],
-      profileNote: 'Legacy 1.5 kV DC transversal corridor across the Lauragais saddle and coastal lagoons; shares tracks with regional TER & freight.'
+      separation: null, gauge: '1435 mm', voltage: '1.5 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: '1.5 kV DC line over the Naurouze threshold and along the Étang de Thau. Shared with TER and freight.'
     }
   },
   {
     id: 'toulouse-barcelona', from: 'toulouse', to: 'barcelona',
     distKm: 395, timeMin: 225, maxSpeed: 300, freqDay: 6, brands: 'TGV / AVE (via Narbonne)',
-    tier: 'slow', broken: false, labelPriority: 3,
+    tier: 'slow', broken: null, labelPriority: 3,
     waypoints: [[43.61, 1.45], [43.18, 3.00], [42.69, 2.88], [41.98, 2.82], [41.38, 2.14]],
-    why: '300 km/h on the Spanish Figueres–Barcelona spine and Perthus Pyrenees base tunnel, dragged down by the 160 km/h coastal Narbonne–Perpignan gap.',
+    why: '300 km/h through the Perthus tunnel section and 290 km/h Figueres–Barcelona.',
     eng: {
-      separation: 'Partial HSR + 1.5 kV DC Gap', sepScore: 54, gauge: '1435 mm', voltage: '1.5 kV DC / 25 kV AC',
-      maxGrade: 1.2, tunnelPct: 12, peakElevM: 220, profileType: 'fast_spine',
-      oldProfile: [[0,146],[0.3,190],[0.55,15],[0.75,220],[1,12]], newProfile: [[0,146],[0.3,190],[0.55,15],[0.75,220],[1,12]],
-      profileNote: '8.3 km Perthus Tunnel already punches flat through the eastern Pyrenees; LNMP eliminates the slow French coastal bottleneck.'
+      separation: 'Partial HSR + 1.5 kV DC', gauge: '1435 mm', voltage: '1.5 kV DC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'An 8.3 km twin tunnel at Le Perthus.'
     }
   },
   {
@@ -1818,12 +1642,11 @@ export const CORRIDORS = [
     distKm: 505, timeMin: 285, maxSpeed: 300, freqDay: 4, brands: 'Renfe AVE (Direct)',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[41.38, 2.14], [41.98, 2.82], [42.69, 2.88], [43.18, 3.00], [43.61, 3.88], [43.84, 4.36], [43.30, 5.38]],
-    why: 'Direct AVE runs 300 km/h in Spain and Nîmes–Marseille, but crawls for 150 km on legacy 1.5 kV DC coastal tracks between Perpignan and Montpellier.',
+    why: null,
     eng: {
-      separation: 'Mixed Coastal Gap Between Two HSR Spines', sepScore: 52, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
-      maxGrade: 1.2, tunnelPct: 9, peakElevM: 210, profileType: 'fast_spine',
-      oldProfile: [[0,12],[0.25,210],[0.55,10],[0.8,40],[1,49]], newProfile: [[0,12],[0.25,210],[0.55,10],[0.8,40],[1,49]],
-      profileNote: 'LNMP (Montpellier–Perpignan) closes this coastal speed trough, cutting ~55 min off Mediterranean cross-border trains.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The planned Montpellier–Perpignan line (LNMP) will link to the LGV Méditerranée.'
     }
   },
   {
@@ -1831,12 +1654,11 @@ export const CORRIDORS = [
     distKm: 391, timeMin: 112, maxSpeed: 300, freqDay: 64, brands: 'AVE / Ouigo / Iryo / Avlo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[40.41, -3.69], [40.07, -2.14], [39.55, -1.20], [39.47, -0.38]],
-    why: 'Europe’s most competitive 4-operator 300 km/h HSR corridor (Renfe, Ouigo, Iryo). Drops 650 m from the Meseta plateau to the Mediterranean coast in 1h 52m.',
+    why: 'High-speed line served by Renfe, Ouigo and Iryo.',
     eng: {
-      separation: 'Dedicated Passenger HSR', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 16, peakElevM: 1020, profileType: 'fast_spine',
-      oldProfile: [[0,655],[0.35,980],[0.65,760],[0.85,280],[1,15]], newProfile: [[0,655],[0.35,980],[0.65,760],[0.85,280],[1,15]],
-      profileNote: 'Modern 300 km/h slab-track descent through Cabrera and Contreras tunnels; pure passenger separation delivers >205 km/h average.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1844,25 +1666,23 @@ export const CORRIDORS = [
     distKm: 355, timeMin: 165, maxSpeed: 220, freqDay: 24, brands: 'Euromed / Intercity',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[39.47, -0.38], [39.99, -0.04], [40.82, 0.52], [41.12, 1.24], [41.38, 2.14]],
-    why: 'Surprisingly disconnected from Spain’s radial Madrid HSR hub: still runs on 1668 mm Iberian gauge with single-track sections near Vandellòs/Castellón. Mediterranean Corridor standard-gauge upgrade fixes this.',
+    why: 'Runs mainly on 1668 mm Iberian-gauge track.',
     eng: {
-      separation: 'Iberian-Gauge Mixed → Standard-Gauge HSR', sepScore: 52, gauge: '1668 mm → 1435 mm', voltage: '3 kV DC → 25 kV AC',
-      maxGrade: 1.0, tunnelPct: 5, peakElevM: 85, profileType: 'mixed_flat',
-      oldProfile: [[0,15],[0.3,45],[0.6,85],[0.85,25],[1,12]], newProfile: [[0,15],[0.3,45],[0.6,85],[0.85,25],[1,12]],
-      profileNote: 'Flat Mediterranean coast; converting from 1668 mm to 1435 mm standard gauge unlocks 250 km/h seamless AVE/Ouigo through-running.'
+      separation: 'Iberian-gauge line', gauge: null, voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'bilbao-barcelona', from: 'bilbao', to: 'barcelona',
-    distKm: 615, timeMin: 385, maxSpeed: 250, freqDay: 4, brands: 'Alvia (via Zaragoza)',
-    tier: 'slow', broken: false, labelPriority: 3,
+    distKm: 615, timeMin: 385, maxSpeed: 300, freqDay: 4, brands: 'Alvia (via Zaragoza)',
+    tier: 'slow', broken: null, labelPriority: 3,
     waypoints: [[43.29, -2.35], [42.85, -2.67], [42.46, -2.44], [41.65, -0.89], [41.62, 0.62], [41.38, 2.14]],
-    why: 'Uses the 300 km/h Zaragoza–Barcelona HSR east of Zaragoza, but slows drastically on winding 1668 mm Ebro valley tracks and a gauge-change stop west of Zaragoza.',
+    why: 'Uses the 300 km/h high-speed line east of Zaragoza and 1668 mm track to Bilbao, with a gauge changer at Plasencia de Jalón.',
     eng: {
-      separation: 'Half 300 km/h HSR + Half Legacy Iberian Gauge', sepScore: 48, gauge: '1668 / 1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 8, peakElevM: 610, profileType: 'mixed_flat',
-      oldProfile: [[0,25],[0.25,610],[0.55,210],[0.8,310],[1,12]], newProfile: [[0,25],[0.25,610],[0.55,210],[0.8,310],[1,12]],
-      profileNote: 'Variable-gauge Alvia trains shift axles at Plasencia de Jalón to bridge Iberia’s 1668 mm legacy network and the 1435 mm Zaragoza–Barcelona AVE spine.'
+      separation: null, gauge: '1668 / 1435 mm', voltage: '3 kV DC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Variable-gauge trains change gauge at Plasencia de Jalón between the 1668 mm network and the 1435 mm high-speed line.'
     }
   },
   {
@@ -1870,12 +1690,11 @@ export const CORRIDORS = [
     distKm: 526, timeMin: 184, maxSpeed: 320, freqDay: 12, brands: 'TGV Lyria',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[48.86, 2.35], [47.70, 4.10], [47.32, 5.04], [47.64, 6.86], [47.55, 7.59]],
-    why: 'Uses LGV Sud-Est + LGV Rhin-Rhône (320 km/h) for most of the run, delivering a crisp 3h 04m international link straight into Switzerland.',
+    why: 'Uses the 320 km/h LGV Rhin-Rhône. Paris–Basel takes 3 h 03.',
     eng: {
-      separation: 'Mostly Dedicated 300–320 km/h LGV', sepScore: 86, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
-      maxGrade: 3.5, tunnelPct: 4, peakElevM: 430, profileType: 'fast_spine',
-      oldProfile: [[0,42],[0.35,380],[0.7,430],[1,277]], newProfile: [[0,42],[0.35,380],[0.7,430],[1,277]],
-      profileNote: 'TGV Duplex Lyria dual-voltage sets handle both French 25 kV AC LGVs and Swiss 15 kV AC approaches into Basel SBB.'
+      separation: 'Partly 320 km/h LGV', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Lyria runs TGV 2N2 (Duplex) sets on the 25 kV LGV.'
     }
   },
   {
@@ -1883,12 +1702,11 @@ export const CORRIDORS = [
     distKm: 505, timeMin: 191, maxSpeed: 300, freqDay: 16, brands: 'TGV Lyria',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[48.86, 2.35], [47.50, 3.90], [46.20, 5.22], [46.12, 5.82], [46.21, 6.14]],
-    why: '300 km/h on LGV Sud-Est to Mâcon, then threads the steep, winding Haut-Bugey Jura mountain cutoff (renovated 2010) to reach Geneva in 3h 11m.',
+    why: '300 km/h on LGV Sud-Est, then the Haut-Bugey line (reopened December 2010, max 120 km/h). About 3 h 05–3 h 17 to Geneva.',
     eng: {
-      separation: 'LGV + Upgraded Mountain Cutoff', sepScore: 80, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
-      maxGrade: 3.5, tunnelPct: 11, peakElevM: 560, profileType: 'roller_coaster',
-      oldProfile: [[0,42],[0.45,320],[0.75,560],[1,392]], newProfile: [[0,42],[0.45,320],[0.75,560],[1,392]],
-      profileNote: 'Haut-Bugey mountain shortcut shaved 20 min off the old Culoz detour, though curves cap the final 65 km at 90–120 km/h.'
+      separation: 'LGV + Reopened Haut-Bugey Line', gauge: null, voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The 65 km Haut-Bugey line is limited to 90–120 km/h.'
     }
   },
   {
@@ -1896,25 +1714,23 @@ export const CORRIDORS = [
     distKm: 375, timeMin: 132, maxSpeed: 320, freqDay: 20, brands: 'TGV INOUI',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[48.86, 2.35], [49.10, 4.35], [49.12, 6.18], [49.60, 6.13]],
-    why: 'Flies at 320 km/h along LGV Est to Metz, then slows onto the busy Moselle commuter line north into Luxembourg.',
+    why: null,
     eng: {
-      separation: 'Dedicated 320 km/h LGV + Commuter Approach', sepScore: 84, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 3.5, tunnelPct: 3, peakElevM: 310, profileType: 'fast_spine',
-      oldProfile: [[0,42],[0.4,240],[0.75,180],[1,285]], newProfile: [[0,42],[0.4,240],[0.75,180],[1,285]],
-      profileNote: 'Pure 25 kV AC all the way from Paris Gare de l’Est to Luxembourg; final 60 km Metz–Luxembourg is the main congestion pinch.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: 3.5, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'strasbourg-basel', from: 'strasbourg', to: 'basel',
-    distKm: 141, timeMin: 77, maxSpeed: 200, freqDay: 36, brands: 'TER200 / TGV',
+    distKm: 141, timeMin: 77, maxSpeed: 220, freqDay: 36, brands: 'TER200 / TGV',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[48.59, 7.73], [48.08, 7.36], [47.75, 7.34], [47.55, 7.59]],
-    why: 'Flat, straight Rhine-plain Alsace corridor upgraded to 200 km/h for fast regional TER200 and TGV services—connects France’s LGV Est straight into Switzerland.',
+    why: 'Alsace plain line with long straights. TER 200 runs at up to 200 km/h Strasbourg–Basel, and Paris TGVs use it.',
     eng: {
-      separation: '200 km/h Upgraded Mainline', sepScore: 68, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 0.5, tunnelPct: 0, peakElevM: 277, profileType: 'mixed_flat',
-      oldProfile: [[0,142],[0.5,195],[1,277]], newProfile: [[0,142],[0.5,195],[1,277]],
-      profileNote: 'Ultra-flat Upper Rhine graben; high-frequency 200 km/h corridor without needing tunnels.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -1922,79 +1738,73 @@ export const CORRIDORS = [
     distKm: 220, timeMin: 98, maxSpeed: 320, freqDay: 14, brands: 'TGV / TER',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[48.59, 7.73], [48.85, 7.05], [49.12, 6.18], [49.60, 6.13]],
-    why: 'Uses the LGV Est Saverne tunnel out of Strasbourg before turning north along the Moselle corridor through Metz.',
+    why: null,
     eng: {
-      separation: 'LGV + Busy Regional Corridor', sepScore: 72, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 6, peakElevM: 320, profileType: 'fast_spine',
-      oldProfile: [[0,142],[0.35,320],[0.7,180],[1,285]], newProfile: [[0,142],[0.35,320],[0.7,180],[1,285]],
-      profileNote: 'Links two EU institutional capitals via the Vosges LGV Est tunnel and Metz.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: 3.5, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'brussels-luxembourg', from: 'brussels', to: 'luxembourg',
-    distKm: 228, timeMin: 190, maxSpeed: 130, freqDay: 32, brands: 'SNCB IC / EuroCity',
+    distKm: 228, timeMin: 190, maxSpeed: 160, freqDay: 32, brands: 'SNCB IC / EuroCity',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[50.84, 4.34], [50.47, 4.86], [50.10, 5.36], [49.68, 5.81], [49.60, 6.13]],
-    why: 'Notoriously slow 72 km/h EU-capital crawl across the hilly, twisty Belgian Ardennes (Line 162). Eurocap-Rail realignments gradually trim ~55 min.',
+    why: 'Line 162 crosses part of the Ardennes with a very winding alignment on some sections.',
     eng: {
-      separation: 'Twisty Mixed Ardennes Line', sepScore: 36, gauge: '1435 mm', voltage: '3 kV DC → 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 4, peakElevM: 505, profileType: 'mountain_pass',
-      oldProfile: [[0,45],[0.3,120],[0.65,505],[0.85,410],[1,285]], newProfile: [[0,45],[0.3,120],[0.65,505],[0.85,410],[1,285]],
-      profileNote: 'Tight 19th-century Ardennes curves cap speeds at 90–130 km/h; Infrabel Axis 3 upgrades straighten key curves and convert to 25 kV AC.'
+      separation: 'Winding Ardennes Line', gauge: '1435 mm', voltage: '3 kV DC → 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Tight curves (four near-90° at Mirwart). 130 km/h Ciney–Libramont, else 160. Infrabel modernising since 2007.'
     }
   },
 
   // === RIVIERA, ALPS & ITALY MISSING LINKS ===
   {
     id: 'nice-genoa', from: 'nice', to: 'genoa',
-    distKm: 195, timeMin: 185, maxSpeed: 140, freqDay: 18, brands: 'TER + Trenitalia IC (change Ventimiglia)',
-    tier: 'slow', broken: false, labelPriority: 2,
+    distKm: 195, timeMin: 185, maxSpeed: null, freqDay: 18, brands: 'TER + Trenitalia IC (change Ventimiglia)',
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[43.70, 7.26], [43.79, 7.60], [43.82, 7.78], [44.30, 8.48], [44.42, 8.92]],
-    why: 'Stunning Ligurian cliffside route, but slow (~63 km/h avg): remaining single-track tunnels near Finale Ligure plus a mandatory border/voltage swap (25 kV AC ↔ 3 kV DC) at Ventimiglia.',
+    why: 'Single-track sections remain between Andora and Finale Ligure, and Ventimiglia is the border station where Italian and French trains terminate.',
     eng: {
-      separation: 'Coastal Single/Double Track + Voltage Border', sepScore: 30, gauge: '1435 mm', voltage: '25 kV AC / 3 kV DC',
-      maxGrade: 1.2, tunnelPct: 55, peakElevM: 65, profileType: 'mixed_flat',
-      oldProfile: [[0,18],[0.25,15],[0.55,35],[0.8,22],[1,18]], newProfile: [[0,18],[0.25,15],[0.55,35],[0.8,22],[1,18]],
-      profileNote: 'RFI is slowly moving the coastal line inland into double-track tunnels; Finale Ligure–Andora remains a major single-track pinch point.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The line is gradually being moved inland into longer tunnels.'
     }
   },
   {
     id: 'genoa-florence', from: 'genoa', to: 'florence',
-    distKm: 240, timeMin: 165, maxSpeed: 160, freqDay: 20, brands: 'Frecciabianca / IC / RV',
-    tier: 'slow', broken: false, labelPriority: 3,
+    distKm: 240, timeMin: 165, maxSpeed: null, freqDay: 20, brands: 'Frecciabianca / IC / RV',
+    tier: 'slow', broken: null, labelPriority: 3,
     waypoints: [[44.42, 8.92], [44.11, 9.82], [43.71, 10.40], [43.78, 11.25]],
-    why: 'Threads Cinque Terre coastal tunnels to Pisa before turning inland up the Arno Valley—scenic but slow (~87 km/h) compared to Italy’s inland AV spine.',
+    why: 'Crosses the Cinque Terre via La Spezia to Pisa.',
     eng: {
-      separation: 'Mixed Coastal / Regional Mainline', sepScore: 42, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 1.1, tunnelPct: 38, peakElevM: 95, profileType: 'mixed_flat',
-      oldProfile: [[0,18],[0.35,45],[0.7,12],[1,50]], newProfile: [[0,18],[0.35,45],[0.7,12],[1,50]],
-      profileNote: 'Ligurian coastal cliffs force tight curves and frequent stops through La Spezia and Pisa.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'venice-bologna', from: 'venice', to: 'bologna',
-    distKm: 160, timeMin: 90, maxSpeed: 200, freqDay: 48, brands: 'Frecciarossa / Italo',
+    distKm: 160, timeMin: 90, maxSpeed: null, freqDay: 48, brands: 'Frecciarossa / Italo',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[45.44, 12.32], [45.41, 11.88], [44.84, 11.62], [44.51, 11.34]],
-    why: 'Fast flat Po Delta trunk through Padua and Ferrara connecting Venice directly to Italy’s 300 km/h Bologna–Florence–Rome spine in 1h 30m.',
+    why: 'Runs via the Padua–Bologna line through Ferrara.',
     eng: {
-      separation: 'Upgraded 200 km/h Double-Track', sepScore: 68, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 0.4, tunnelPct: 0, peakElevM: 55, profileType: 'mixed_flat',
-      oldProfile: [[0,3],[0.35,12],[0.7,10],[1,55]], newProfile: [[0,3],[0.35,12],[0.7,10],[1,55]],
-      profileNote: 'Dead-flat Veneto/Emilia plain; legacy 3 kV DC and shared regional traffic cap speeds at 180–200 km/h.'
+      separation: 'Double-Track Electrified Line', gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: '3 kV DC line shared by regional and long-distance trains.'
     }
   },
   {
     id: 'bologna-bari', from: 'bologna', to: 'bari',
     distKm: 650, timeMin: 365, maxSpeed: 200, freqDay: 24, brands: 'Frecciarossa / Intercity',
-    tier: 'fast', broken: false, labelPriority: 2,
+    tier: 'fast', broken: null, labelPriority: 2,
     waypoints: [[44.51, 11.34], [44.06, 12.57], [43.61, 13.52], [42.46, 14.21], [41.46, 15.55], [41.12, 16.87]],
-    why: 'Long flat Adriatic coastal spine (~107 km/h avg). Fast in Emilia-Romagna, but choked by a notorious 32 km single-track gap (Termoli–Lesina) now being doubled.',
+    why: null,
     eng: {
-      separation: 'Mixed Coastal + Single-Track Pinch → 200 km/h', sepScore: 52, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 0.8, tunnelPct: 12, peakElevM: 120, profileType: 'mixed_flat',
-      oldProfile: [[0,55],[0.25,10],[0.55,15],[0.8,65],[1,12]], newProfile: [[0,55],[0.25,10],[0.55,15],[0.8,65],[1,12]],
-      profileNote: 'Adriatic PNRR upgrades remove the Termoli–Lesina single-track bottleneck and raise sustained speed to 200 km/h.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Termoli–Lesina is being doubled. Some sections already reach 200 km/h.'
     }
   },
   {
@@ -2002,12 +1812,11 @@ export const CORRIDORS = [
     distKm: 285, timeMin: 210, maxSpeed: 160, freqDay: 14, brands: 'ÖBB Railjet / Nightjet',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[47.38, 8.54], [47.12, 9.52], [47.13, 10.26], [47.26, 11.40]],
-    why: 'Spectacular East–West Alpine Railjet spine climbing the Arlberg Pass (1,311 m summit tunnel, steep 3.1% ramps and single-track sections). Direct gateway from Switzerland to Austria.',
+    why: 'Crosses the Arlberg (summit 1,311 m) with ramps up to 34 ‰ and single-track sections.',
     eng: {
-      separation: 'Alpine Mountain Pass (Arlberg)', sepScore: 38, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 3.1, tunnelPct: 24, peakElevM: 1311, profileType: 'mountain_pass',
-      oldProfile: [[0,408],[0.3,450],[0.6,1311],[0.82,780],[1,582]], newProfile: [[0,408],[0.3,450],[0.6,1311],[0.82,780],[1,582]],
-      profileNote: '10.6 km Arlberg Tunnel (1884) sits at 1,311 m elevation with 3.1% gradients; single-track bottlenecks cap end-to-end speed at ~81 km/h.'
+      separation: 'Alpine Mountain Pass (Arlberg)', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 3.4, tunnelPct: null, peakElevM: 1311,
+      profileNote: 'The 10.6 km Arlberg tunnel (completed 1884) reaches 1,311 m. Ramps reach 34 ‰ and some sections are single-track.'
     }
   },
   {
@@ -2015,25 +1824,23 @@ export const CORRIDORS = [
     distKm: 190, timeMin: 110, maxSpeed: 220, freqDay: 32, brands: 'ÖBB Railjet / Westbahn',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[47.26, 11.40], [47.58, 12.17], [47.85, 12.13], [47.81, 13.05]],
-    why: 'High-speed 220 km/h Lower Inn Valley tunnel east of Innsbruck, then slows through Bavaria’s crowded “Deutsches Eck” (Rosenheim–Freilassing) to reach Salzburg.',
+    why: 'A 220 km/h line, largely in tunnels, runs through the Lower Inn Valley.',
     eng: {
-      separation: 'Half 220 km/h Base Track + Crowded Bavarian Corner', sepScore: 62, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.2, tunnelPct: 28, peakElevM: 582, profileType: 'fast_spine',
-      oldProfile: [[0,582],[0.35,495],[0.65,446],[1,425]], newProfile: [[0,582],[0.35,495],[0.65,446],[1,425]],
-      profileNote: 'Austria’s 4-track Lower Inn Valley expansion and future Rosenheim curve shave ~22 min off the Zurich–Innsbruck–Vienna Railjet spine.'
+      separation: 'Part 220 km/h new line', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 2.7, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'salzburg-vienna', from: 'salzburg', to: 'vienna',
-    distKm: 315, timeMin: 145, maxSpeed: 230, freqDay: 68, brands: 'ÖBB Railjet / Westbahn',
+    distKm: 315, timeMin: 145, maxSpeed: 250, freqDay: 68, brands: 'ÖBB Railjet / Westbahn',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[47.81, 13.05], [48.29, 14.29], [48.21, 15.62], [48.19, 16.38]],
-    why: 'Austria’s crown-jewel 4-track Westbahn: 230 km/h through Lower Austria (Wienerwald Tunnel), fierce ÖBB vs Westbahn clock-face competition every 30 min.',
+    why: null,
     eng: {
-      separation: '4-Track Upgraded HSR Spine (Westbahn)', sepScore: 86, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.2, tunnelPct: 18, peakElevM: 540, profileType: 'fast_spine',
-      oldProfile: [[0,425],[0.35,265],[0.7,270],[1,195]], newProfile: [[0,425],[0.35,265],[0.7,270],[1,195]],
-      profileNote: 'Textbook 4-track separation between Linz and Vienna lets 230 km/h Railjets overtake heavy freight cleanly.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 1.3, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -2041,12 +1848,11 @@ export const CORRIDORS = [
     distKm: 153, timeMin: 92, maxSpeed: 160, freqDay: 42, brands: 'Railjet / EC / Westbahn / BRB',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.14, 11.56], [47.85, 12.13], [47.86, 12.64], [47.81, 13.05]],
-    why: 'Overloaded Bavarian 2-track line shared by Munich–Vienna Railjets, Munich–Verona ECs, regional expresses, and Alpine freight—prone to cascading delays.',
+    why: null,
     eng: {
-      separation: 'Congested Mixed 2-Track Mainline', sepScore: 38, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.1, tunnelPct: 2, peakElevM: 560, profileType: 'mixed_flat',
-      oldProfile: [[0,520],[0.4,450],[0.75,540],[1,425]], newProfile: [[0,520],[0.4,450],[0.75,540],[1,425]],
-      profileNote: 'Chiemsee curves and mixed regional traffic cap speed at ~100 km/h average despite flat Alpine foothills.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -2054,12 +1860,11 @@ export const CORRIDORS = [
     distKm: 125, timeMin: 56, maxSpeed: 200, freqDay: 84, brands: 'SBB IC1 / IC8',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[47.38, 8.54], [47.35, 7.91], [47.15, 7.65], [46.95, 7.44]],
-    why: 'Swiss Taktfahrplan perfection: the 200 km/h Mattstetten–Rothrist new line was timed specifically to hit under 58 minutes so trains meet at every hub on the :00 and :30 pulse.',
+    why: 'The 200 km/h Mattstetten–Rothrist new line cut Zürich–Bern travel time to under one hour.',
     eng: {
-      separation: 'Dedicated 200 km/h Taktfahrplan NBS', sepScore: 90, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.5, tunnelPct: 14, peakElevM: 560, profileType: 'fast_spine',
-      oldProfile: [[0,408],[0.4,410],[0.7,490],[1,540]], newProfile: [[0,408],[0.4,410],[0.7,490],[1,540]],
-      profileNote: 'ETCS Level 2 pioneer line; prioritizes ultra-reliable 56-minute clock-face connectivity over chasing 300 km/h.'
+      separation: '200 km/h new line (NBS)', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 2.0, tunnelPct: null, peakElevM: null,
+      profileNote: 'First Swiss line with ETCS Level 2 cab signalling.'
     }
   },
   {
@@ -2067,12 +1872,11 @@ export const CORRIDORS = [
     distKm: 106, timeMin: 55, maxSpeed: 200, freqDay: 56, brands: 'SBB IC6 / IC61 / ICE',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[47.55, 7.59], [47.35, 7.91], [47.15, 7.65], [46.95, 7.44]],
-    why: 'Crosses the Jura via the Hauenstein Base Tunnel and joins the 200 km/h Mattstetten–Rothrist NBS into Bern—feeds directly into the Lötschberg Alpine axis.',
+    why: null,
     eng: {
-      separation: 'Base Tunnel + 200 km/h NBS', sepScore: 84, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.2, tunnelPct: 18, peakElevM: 540, profileType: 'fast_spine',
-      oldProfile: [[0,277],[0.35,450],[0.7,480],[1,540]], newProfile: [[0,277],[0.35,450],[0.7,480],[1,540]],
-      profileNote: '8.1 km Hauenstein Base Tunnel (1916) and Olten hub link Germany/Basel smoothly into Bern.'
+      separation: 'Base tunnel + 200 km/h NBS', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 2.0, tunnelPct: null, peakElevM: null,
+      profileNote: 'The 8.1 km Hauenstein Base Tunnel opened in 1916.'
     }
   },
   {
@@ -2080,12 +1884,11 @@ export const CORRIDORS = [
     distKm: 158, timeMin: 102, maxSpeed: 160, freqDay: 52, brands: 'SBB IC1 / IR15',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[46.95, 7.44], [46.80, 7.15], [46.52, 6.63], [46.21, 6.14]],
-    why: 'Busy Swiss Lake Geneva corridor through Fribourg and Lausanne; hilly curves and dense commuter traffic cap average speed around 93 km/h.',
+    why: 'Swiss corridor via Fribourg and Lausanne.',
     eng: {
-      separation: 'Dense Mixed Swiss Mainline', sepScore: 55, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.8, tunnelPct: 8, peakElevM: 680, profileType: 'mixed_flat',
-      oldProfile: [[0,540],[0.35,680],[0.68,447],[1,392]], newProfile: [[0,540],[0.35,680],[0.68,447],[1,392]],
-      profileNote: 'Heavily utilized Lausanne–Geneva double track runs near capacity; Switzerland is expanding junctions rather than building a 300 km/h bypass.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: 757,
+      profileNote: 'The Lausanne–Geneva line is double track.'
     }
   },
   {
@@ -2093,12 +1896,11 @@ export const CORRIDORS = [
     distKm: 305, timeMin: 188, maxSpeed: 250, freqDay: 16, brands: 'SBB / Trenitalia EuroCity',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[46.95, 7.44], [46.60, 7.68], [46.31, 7.99], [46.12, 8.29], [45.49, 9.20]],
-    why: 'Dives straight beneath the Bernese & Pennine Alps through TWO mega base tunnels: 34.6 km Lötschberg Base Tunnel (250 km/h design, ~200 km/h in service) + 19.8 km Simplon Tunnel, then slows on legacy Italian tracks past Domodossola.',
+    why: 'Uses the 34.6 km Lötschberg Base Tunnel (250 km/h permitted, 200 km/h in service) and the 19.8 km Simplon Tunnel.',
     eng: {
-      separation: 'Dual Alpine Base Tunnels + Legacy Italian Approach', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 1.3, tunnelPct: 36, peakElevM: 828, profileType: 'tunnel_upgrade',
-      oldProfile: [[0,540],[0.3,1240],[0.55,680],[0.72,705],[1,122]], newProfile: [[0,540],[0.3,828],[0.55,650],[0.72,705],[1,122]],
-      profileNote: 'Lötschberg Base Tunnel (opened 2007) dropped the summit from 1,240 m to 828 m; 21 km of single-track inside the base tunnel limits throughput.'
+      separation: 'Lötschberg Base Tunnel + Simplon Tunnel', gauge: '1435 mm', voltage: null,
+      maxGrade: 1.5, tunnelPct: null, peakElevM: 828,
+      profileNote: 'The Lötschberg Base Tunnel opened in 2007 with its summit at 828 m.'
     }
   },
   {
@@ -2106,12 +1908,11 @@ export const CORRIDORS = [
     distKm: 378, timeMin: 245, maxSpeed: 160, freqDay: 10, brands: 'SBB / Trenitalia EuroCity',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[46.21, 6.14], [46.52, 6.63], [46.23, 7.36], [46.31, 7.99], [46.12, 8.29], [45.49, 9.20]],
-    why: 'Follows Lake Geneva and the Rhône Valley into the 19.8 km Simplon Tunnel—scenic and direct, but stops and Lake Maggiore curves keep average speed at ~93 km/h.',
+    why: 'Runs along Lake Geneva and through the 19.8 km Simplon Tunnel.',
     eng: {
-      separation: 'Valley Mainline + Simplon Tunnel', sepScore: 54, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 1.8, tunnelPct: 16, peakElevM: 705, profileType: 'mountain_pass',
-      oldProfile: [[0,392],[0.35,460],[0.6,705],[0.8,240],[1,122]], newProfile: [[0,392],[0.35,460],[0.6,705],[0.8,240],[1,122]],
-      profileNote: 'Flat Rhône valley floor to Brig (678 m) makes Simplon one of the lowest historical Alpine rail crossings.'
+      separation: 'Main line + Simplon Tunnel', gauge: '1435 mm', voltage: null,
+      maxGrade: 2.5, tunnelPct: null, peakElevM: 705,
+      profileNote: 'The line reaches Brig at 678 m.'
     }
   },
 
@@ -2121,12 +1922,11 @@ export const CORRIDORS = [
     distKm: 632, timeMin: 260, maxSpeed: 201, freqDay: 42, brands: 'LNER Azuma / Lumo',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[51.53, -0.13], [52.57, -0.25], [53.96, -1.09], [54.97, -1.62], [55.95, -3.19]],
-    why: 'Britain’s fastest long-distance spine (East Coast Main Line, 201 km/h): flat geometry delivers 4h 20m (146 km/h avg) and captures >60% of London–Edinburgh air/rail market.',
+    why: 'The East Coast Main Line has a 125 mph (201 km/h) top speed.',
     eng: {
-      separation: 'Upgraded 201 km/h Classic Mainline (ECML)', sepScore: 66, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.0, tunnelPct: 3, peakElevM: 120, profileType: 'fast_spine',
-      oldProfile: [[0,20],[0.35,65],[0.7,95],[1,60]], newProfile: [[0,20],[0.35,65],[0.7,95],[1,60]],
-      profileNote: 'Victorian alignment is remarkably straight; digital ETCS rollout aims to lift top speed to 225 km/h on key stretches.'
+      separation: '201 km/h main line (ECML)', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'A 2021 plan would raise the line speed to 225 km/h.'
     }
   },
   {
@@ -2134,12 +1934,11 @@ export const CORRIDORS = [
     distKm: 135, timeMin: 86, maxSpeed: 201, freqDay: 44, brands: 'CrossCountry / Avanti',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[52.48, -1.90], [52.81, -2.12], [53.00, -2.18], [53.48, -2.23]],
-    why: 'Congested mixed-traffic West Coast/Stoke corridor (~94 km/h avg). HS2 Phase 2a/2b north of Birmingham was cancelled in 2023, leaving this bottleneck unresolved.',
+    why: 'Uses the busy mixed-traffic West Coast Main Line via Stoke.',
     eng: {
-      separation: 'Congested Mixed Classic Line (HS2 North Cancelled)', sepScore: 44, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.2, tunnelPct: 3, peakElevM: 165, profileType: 'mixed_flat',
-      oldProfile: [[0,125],[0.5,165],[1,45]], newProfile: [[0,125],[0.5,165],[1,45]],
-      profileNote: 'HS2 trains will have to join these congested Victorian tracks north of Handsacre, limiting capacity gains.'
+      separation: 'Mixed classic line (HS2 north cancelled)', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'HS2 trains will join the West Coast Main Line at Handsacre.'
     }
   },
   {
@@ -2147,12 +1946,11 @@ export const CORRIDORS = [
     distKm: 345, timeMin: 192, maxSpeed: 201, freqDay: 18, brands: 'TransPennine Express / Avanti',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[53.48, -2.23], [53.76, -2.71], [54.89, -2.93], [55.95, -3.19]],
-    why: 'Climbs Shap and Beattock summits on the West Coast Main Line using tilting trains (201 km/h), linking northern England to Scotland in 3h 12m.',
+    why: 'Crosses Shap and Beattock summits on the West Coast Main Line.',
     eng: {
-      separation: 'Mixed Tilting Mainline (WCML)', sepScore: 58, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.4, tunnelPct: 4, peakElevM: 309, profileType: 'mountain_pass',
-      oldProfile: [[0,45],[0.4,280],[0.75,309],[1,60]], newProfile: [[0,45],[0.4,280],[0.75,309],[1,60]],
-      profileNote: 'Active tilt lets Pendolino/Class 397 trains hold high cornering speeds over the Lake District and Southern Uplands.'
+      separation: 'Mixed-traffic main line (WCML)', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Tilting Class 390 Pendolinos run at the line\'s top speed.'
     }
   },
   {
@@ -2160,12 +1958,11 @@ export const CORRIDORS = [
     distKm: 470, timeMin: 435, maxSpeed: 201, freqDay: 4, brands: 'Avanti Rail + Irish Ferries (Holyhead)',
     tier: 'broken', broken: true, labelPriority: 2,
     waypoints: [[51.53, -0.13], [52.48, -1.90], [53.19, -2.89], [53.31, -4.63], [53.35, -6.26]],
-    why: 'Sea gap across the Irish Sea: Rail+Sail combines a 3h 40m train to Holyhead with a 3h 15m ferry + port transfer into Dublin (~7h 15m total). No tunnel is planned.',
+    why: 'Rail to Holyhead, then fast ferries to Dublin Port.',
     eng: {
-      separation: 'Irish Sea Ferry Gap + Non-Electrified North Wales Coast', sepScore: 18, gauge: '1435 mm / 1600 mm (IE)', voltage: '25 kV AC / Diesel',
-      maxGrade: 1.0, tunnelPct: 1, peakElevM: 95, profileType: 'subsea_tunnel',
-      oldProfile: [[0,20],[0.4,95],[0.72,5],[0.86,0],[1,10]], newProfile: [[0,20],[0.4,95],[0.72,5],[0.86,0],[1,10]],
-      profileNote: 'Ireland also uses 1600 mm broad gauge; sea crossing makes London–Dublin one of Europe’s busiest short-haul air corridors.'
+      separation: 'Irish Sea ferry gap + non-electrified North Wales Coast', gauge: '1435 mm / 1600 mm (IE)', voltage: '25 kV AC / Diesel',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Ireland uses 1600 mm broad gauge.'
     }
   },
 
@@ -2175,12 +1972,11 @@ export const CORRIDORS = [
     distKm: 380, timeMin: 248, maxSpeed: 200, freqDay: 14, brands: 'ICE 3neo / IC Berlin',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[52.38, 4.90], [52.16, 5.38], [52.30, 7.16], [52.27, 8.05], [52.38, 9.74]],
-    why: 'Direct Amsterdam–Berlin corridor (~92 km/h avg west of Hannover): frequent stops, 140 km/h Dutch tracks, and Bad Bentheim voltage/border constraints keep Amsterdam–Berlin around 5h 50m.',
+    why: 'Direct Amsterdam–Berlin route via Bad Bentheim and Hannover, with a voltage change at the border.',
     eng: {
-      separation: 'Mixed Intercity + Border Voltage Change', sepScore: 46, gauge: '1435 mm', voltage: '1.5 kV DC / 15 kV AC',
-      maxGrade: 0.5, tunnelPct: 0, peakElevM: 95, profileType: 'mixed_flat',
-      oldProfile: [[0,2],[0.35,35],[0.7,95],[1,55]], newProfile: [[0,2],[0.35,35],[0.7,95],[1,55]],
-      profileNote: 'New ICE 3neo trains eliminated the 15-min locomotive swap at Bad Bentheim, but dense Dutch/Lower Saxony mixed traffic still caps speeds.'
+      separation: null, gauge: null, voltage: '1.5 kV DC / 15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -2188,12 +1984,11 @@ export const CORRIDORS = [
     distKm: 445, timeMin: 232, maxSpeed: 200, freqDay: 42, brands: 'ICE / FlixTrain',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[50.94, 6.96], [51.45, 7.01], [51.96, 7.63], [53.08, 8.81], [53.55, 10.01]],
-    why: 'Major north–south German trunk through the Ruhr and Bremen (200 km/h Rollbahn). Flat and direct, but extreme Ruhr metropolitan congestion drags average speed to ~115 km/h.',
+    why: null,
     eng: {
-      separation: 'Heavily Congested Ruhr + 200 km/h Rollbahn', sepScore: 52, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 0.6, tunnelPct: 0, peakElevM: 85, profileType: 'mixed_flat',
-      oldProfile: [[0,50],[0.3,85],[0.7,15],[1,10]], newProfile: [[0,50],[0.3,85],[0.7,15],[1,10]],
-      profileNote: 'Classic flat North German plain; punctuality suffers heavily from Ruhr S-Bahn/freight saturation.'
+      separation: '200 km/h main line', gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -2201,38 +1996,35 @@ export const CORRIDORS = [
     distKm: 435, timeMin: 335, maxSpeed: 160, freqDay: 14, brands: 'alex / ČD Západní expres',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.14, 11.56], [49.01, 12.10], [49.31, 12.84], [49.74, 13.38], [50.08, 14.44]],
-    why: 'One of Central Europe’s worst missing fast links (~78 km/h avg!): non-electrified single-track border between Schwandorf and Furth im Wald forces slow diesel haulage between two booming metropolises.',
+    why: null,
     eng: {
-      separation: 'Single-Track Non-Electrified Border Gap', sepScore: 26, gauge: '1435 mm', voltage: '15 kV AC / Diesel / 25 kV AC',
-      maxGrade: 1.6, tunnelPct: 5, peakElevM: 530, profileType: 'mountain_pass',
-      oldProfile: [[0,520],[0.3,340],[0.55,530],[0.78,315],[1,220]], newProfile: [[0,520],[0.3,340],[0.55,460],[0.78,315],[1,220]],
-      profileNote: 'Czechia already bored the 4.1 km Ejpovice Tunnel near Plzeň; Bavaria’s delayed electrification is the main drag.'
+      separation: null, gauge: null, voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Czechia opened the 4.1 km Ejpovice Tunnel near Plzeň in 2018.'
     }
   },
   {
     id: 'copenhagen-gothenburg', from: 'copenhagen', to: 'gothenburg',
     distKm: 315, timeMin: 215, maxSpeed: 200, freqDay: 30, brands: 'Öresundståg / SJ',
-    tier: 'slow', broken: false, labelPriority: 2,
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[55.67, 12.57], [55.61, 13.00], [56.04, 12.70], [56.67, 12.86], [57.71, 11.97]],
-    why: 'Crosses the iconic Øresund Bridge and runs 200 km/h along Sweden’s West Coast Line, now mostly double-track (Hallandsås Tunnel 2015, Varberg 2025), though frequent Øresund regional stops hold average speed to ~88 km/h.',
+    why: 'Runs on Sweden’s 200 km/h West Coast Line, double track except Maria–Helsingborg C after the Hallandsås (2015) and Varberg (2025) tunnels.',
     eng: {
-      separation: 'Øresund Bridge + Upgraded 200 km/h Coastal Line', sepScore: 66, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
-      maxGrade: 1.5, tunnelPct: 8, peakElevM: 70, profileType: 'mixed_flat',
-      oldProfile: [[0,5],[0.12,55],[0.5,45],[1,12]], newProfile: [[0,5],[0.12,55],[0.5,45],[1,12]],
-      profileNote: 'Dual-voltage trains cross from Danish 25 kV AC to Swedish 15 kV AC right on the Øresund link; the Varberg tunnel double track opened in July 2025.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: null,
+      profileNote: 'Only dual-voltage or non-electric trains pass the Danish–Swedish power boundary. The Varberg tunnel opened in July 2025.'
     }
   },
   {
     id: 'gothenburg-oslo', from: 'gothenburg', to: 'oslo',
     distKm: 355, timeMin: 218, maxSpeed: 200, freqDay: 14, brands: 'Vy Regiontog',
-    tier: 'slow', broken: false, labelPriority: 2,
+    tier: 'slow', broken: null, labelPriority: 2,
     waypoints: [[57.71, 11.97], [58.28, 12.29], [59.12, 11.39], [59.91, 10.75]],
-    why: 'Fast 200 km/h double-track out of Gothenburg and into Oslo (Follo Line 20 km tunnel), choked by ~100 km of winding single track across the Norwegian–Swedish border at Kornsjø.',
+    why: null,
     eng: {
-      separation: '200 km/h Approaches + Single-Track Border Bottleneck', sepScore: 48, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.6, tunnelPct: 14, peakElevM: 180, profileType: 'mixed_flat',
-      oldProfile: [[0,12],[0.35,75],[0.65,180],[1,10]], newProfile: [[0,12],[0.35,75],[0.65,180],[1,10]],
-      profileNote: 'Same 15 kV AC power in both countries, but single-track border curves force 80–110 km/h speeds.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: 3, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
@@ -2240,66 +2032,61 @@ export const CORRIDORS = [
     distKm: 530, timeMin: 320, maxSpeed: 200, freqDay: 12, brands: 'SJ Snabbtåg X2000',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[59.91, 10.75], [60.19, 12.00], [59.38, 13.50], [59.27, 15.21], [59.33, 18.06]],
-    why: 'Scandinavia’s busiest air route still takes 5h 20m by rail (~99 km/h avg) due to curvy single track from Kongsvinger to Laxå. The proposed Oslo–Sthlm 2.55 HSR targets 2h 55m.',
+    why: 'A goal is Oslo–Stockholm by train in 2h 55m.',
     eng: {
-      separation: 'Single-Track Border + Classic Tilting Line → Planned 250 km/h', sepScore: 44, gauge: '1435 mm', voltage: '15 kV AC',
-      maxGrade: 1.5, tunnelPct: 4, peakElevM: 215, profileType: 'mixed_flat',
-      oldProfile: [[0,10],[0.3,215],[0.65,120],[1,15]], newProfile: [[0,10],[0.3,170],[0.65,95],[1,15]],
-      profileNote: 'Tilting SJ X2000 hits 200 km/h near Stockholm, but single-track border loops cap capacity and speed.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'tallinn-helsinki', from: 'tallinn', to: 'helsinki',
-    distKm: 90, timeMin: 150, maxSpeed: 40, freqDay: 24, brands: 'Tallink / Viking Fast Ferry (FinEst Tunnel Vision)',
+    distKm: 90, timeMin: 150, maxSpeed: null, freqDay: 24, brands: 'Tallink / Viking Fast Ferry (FinEst Tunnel Vision)',
     tier: 'broken', broken: true, labelPriority: 2,
     waypoints: [[59.44, 24.74], [59.80, 24.85], [60.17, 24.94]],
-    why: '85 km Gulf of Finland sea crossing: frequent 2h fast ferries (+ port transfer) bridge Finland’s 1524 mm network to Estonia & future 1435 mm Rail Baltica. An undersea FinEst Tunnel remains long-term post-2045 vision.',
+    why: 'Most ferries across the Gulf of Finland take two hours.',
     eng: {
-      separation: 'Gulf of Finland Sea Ferry Gap (1524 mm ↔ 1435 mm)', sepScore: 15, gauge: '1435 mm / 1524 mm', voltage: 'Ferry / 25 kV AC',
-      maxGrade: 0.0, tunnelPct: 0, peakElevM: 10, profileType: 'subsea_tunnel',
-      oldProfile: [[0,8],[0.2,0],[0.8,0],[1,10]], newProfile: [[0,8],[0.2,-120],[0.8,-120],[1,10]],
-      profileNote: 'A 100 km bored subsea tunnel under the Gulf of Finland would cut Helsinki–Tallinn to 30 min, connecting Finland straight to Rail Baltica.'
+      separation: null, gauge: '1435 mm / 1524 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'A proposed tunnel would connect directly to Rail Baltica, giving about half an hour Helsinki–Tallinn by train.'
     }
   },
 
   // === CENTRAL, EASTERN, UKRAINE & BALKANS ===
   {
     id: 'venice-ljubljana', from: 'venice', to: 'ljubljana',
-    distKm: 245, timeMin: 220, maxSpeed: 160, freqDay: 6, brands: 'EC / Frecciarossa + SŽ (via Trieste)',
-    tier: 'slow', broken: false, labelPriority: 2,
+    distKm: 245, timeMin: 220, maxSpeed: null, freqDay: 6, brands: 'EC / Frecciarossa + SŽ (via Trieste)',
+    tier: 'slow', broken: true, labelPriority: 2,
     waypoints: [[45.44, 12.32], [45.65, 13.78], [45.71, 13.87], [46.06, 14.51]],
-    why: 'Curvy karst climb out of Trieste and limited direct cross-border services keep Venice–Ljubljana at ~3h 40m (~67 km/h avg).',
+    why: null,
     eng: {
-      separation: 'Mixed Coastal + Karst Mountain Climb', sepScore: 34, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 2.3, tunnelPct: 12, peakElevM: 540, profileType: 'mountain_pass',
-      oldProfile: [[0,3],[0.45,10],[0.72,540],[1,298]], newProfile: [[0,3],[0.45,10],[0.72,540],[1,298]],
-      profileNote: 'Both Italy and Slovenia use 3 kV DC, but the steep Kras/Postojna climb and sparse cross-border scheduling slow intercity rail.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: 600,
+      profileNote: 'Italy and Slovenia both use 3 kV DC.'
     }
   },
   {
     id: 'graz-ljubljana', from: 'graz', to: 'ljubljana',
-    distKm: 190, timeMin: 185, maxSpeed: 140, freqDay: 12, brands: 'ÖBB EuroCity Emona',
+    distKm: 190, timeMin: 185, maxSpeed: null, freqDay: 12, brands: 'ÖBB EuroCity Emona',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[47.07, 15.42], [46.56, 15.65], [46.23, 15.26], [46.06, 14.51]],
-    why: 'Winds through the scenic Sava/Savinja river gorge past Maribor and Celje at 60–100 km/h with a 15 kV AC ↔ 3 kV DC border switch at Spielfeld-Straß.',
+    why: null,
     eng: {
-      separation: 'Twisty River-Gorge Mixed Line + Voltage Border', sepScore: 32, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
-      maxGrade: 1.4, tunnelPct: 6, peakElevM: 370, profileType: 'mountain_pass',
-      oldProfile: [[0,353],[0.3,275],[0.65,240],[1,298]], newProfile: [[0,353],[0.3,275],[0.65,240],[1,298]],
-      profileNote: 'Tight river bends south of Celje severely restrict speed; Austrian side is modernized while Slovenian upgrades continue.'
+      separation: 'Curving river-gorge line + voltage border', gauge: null, voltage: '15 kV AC / 3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'ljubljana-zagreb', from: 'ljubljana', to: 'zagreb',
-    distKm: 145, timeMin: 138, maxSpeed: 120, freqDay: 10, brands: 'SŽ / HŽPP EuroCity',
+    distKm: 145, timeMin: 138, maxSpeed: 160, freqDay: 10, brands: 'SŽ / HŽPP EuroCity',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[46.06, 14.51], [46.08, 15.17], [45.88, 15.66], [45.81, 15.98]],
-    why: 'Follows the winding Sava gorge between two nearby capitals (~63 km/h avg) with a 3 kV DC ↔ 25 kV AC voltage swap at Dobova.',
+    why: 'The voltage changes from 3 kV DC to 25 kV AC at Dobova.',
     eng: {
-      separation: 'Winding Gorge + Voltage Switch at Dobova', sepScore: 32, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 1.0, tunnelPct: 4, peakElevM: 298, profileType: 'mixed_flat',
-      oldProfile: [[0,298],[0.45,195],[0.8,145],[1,122]], newProfile: [[0,298],[0.45,195],[0.8,145],[1,122]],
-      profileNote: 'Voltage change and tight Sava curves limit this 145 km capital hop to 2h 18m.'
+      separation: null, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The voltage changes at Dobova.'
     }
   },
   {
@@ -2307,12 +2094,11 @@ export const CORRIDORS = [
     distKm: 66, timeMin: 44, maxSpeed: 160, freqDay: 42, brands: 'ÖBB REX8 / EC (Electrified Marchegg)',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[48.19, 16.38], [48.27, 16.90], [48.16, 17.11]],
-    why: 'Marchegg electrification (electric trains since Oct 2025) brought Europe’s closest twin capitals (66 km) under an hour; completing full double-track 200 km/h sections trims to ~40 min and lifts capacity.',
+    why: 'Electrification of the Marchegg–Devínska Nová Ves section by October 2025 cut Vienna Hbf–Bratislava to under an hour.',
     eng: {
-      separation: 'Upgrading to 200 km/h Double-Track Electrified', sepScore: 60, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
-      maxGrade: 0.4, tunnelPct: 1, peakElevM: 195, profileType: 'mixed_flat',
-      oldProfile: [[0,195],[0.5,145],[1,152]], newProfile: [[0,195],[0.5,145],[1,152]],
-      profileNote: 'Dead-flat Danube/March basin; completing double-track 200 km/h electrification turns Vienna–Bratislava into a 40-min metro-speed intercity hop.'
+      separation: null, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
+      maxGrade: 0.3, tunnelPct: null, peakElevM: null,
+      profileNote: 'Vienna–Bratislava is now electrified throughout.'
     }
   },
   {
@@ -2320,25 +2106,23 @@ export const CORRIDORS = [
     distKm: 395, timeMin: 240, maxSpeed: 160, freqDay: 22, brands: 'ČD / ZSSK Metropolitan EC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[50.08, 14.44], [49.90, 16.44], [49.19, 16.61], [48.75, 16.88], [48.16, 17.11]],
-    why: 'Frequent every-2h EC spine via Brno (~99 km/h avg), capped at 160 km/h on winding Moravian valleys until Czech VRT opens.',
+    why: 'EC trains run via Brno, limited to 160 km/h on the existing line.',
     eng: {
-      separation: 'Saturated 160 km/h Mixed Trunk → Czech VRT', sepScore: 48, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
-      maxGrade: 1.4, tunnelPct: 6, peakElevM: 430, profileType: 'mixed_flat',
-      oldProfile: [[0,220],[0.35,430],[0.68,210],[1,152]], newProfile: [[0,220],[0.35,340],[0.68,210],[1,152]],
-      profileNote: 'Czech VRT Prague–Brno–Břeclav (320 km/h) slashes this corridor from 4h 00m to ~2h 30m.'
+      separation: '160 km/h mixed-traffic trunk', gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'bratislava-budapest', from: 'bratislava', to: 'budapest',
-    distKm: 200, timeMin: 145, maxSpeed: 160, freqDay: 18, brands: 'MÁV / ZSSK Metropolitan EC',
+    distKm: 200, timeMin: 145, maxSpeed: 140, freqDay: 18, brands: 'MÁV / ZSSK Metropolitan EC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.16, 17.11], [47.99, 18.17], [47.82, 18.72], [47.50, 19.08]],
-    why: 'Scenic Danube Bend line (~83 km/h avg): frequent stops and slow border stretches near Štúrovo/Szob cap speeds despite flat terrain.',
+    why: 'The route crosses flat terrain, but Vác–Szob near the border is limited to 100 km/h.',
     eng: {
-      separation: 'Mixed Classic Danube Corridor', sepScore: 44, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 0.6, tunnelPct: 0, peakElevM: 152, profileType: 'mixed_flat',
-      oldProfile: [[0,152],[0.5,115],[1,110]], newProfile: [[0,152],[0.5,115],[1,110]],
-      profileNote: 'Shared 25 kV AC traction across Slovakia & Hungary, but aging track geometry limits cruising to 120–160 km/h.'
+      separation: 'Classic line', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Both sections use 25 kV 50 Hz.'
     }
   },
   {
@@ -2346,12 +2130,11 @@ export const CORRIDORS = [
     distKm: 330, timeMin: 150, maxSpeed: 200, freqDay: 34, brands: 'PKP EIP Pendolino',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[52.23, 21.00], [53.12, 20.38], [53.60, 19.56], [54.36, 18.64]],
-    why: 'One of Central Europe’s best modernized classic spines: EU-funded 200 km/h ETCS L2 upgrades brought Warsaw–Gdańsk down to 2h 30m (132 km/h avg).',
+    why: 'A 2006–2014 modernisation allows 200 km/h with ETCS.',
     eng: {
-      separation: '200 km/h Modernized Mainline (E65)', sepScore: 76, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 0.7, tunnelPct: 0, peakElevM: 160, profileType: 'fast_spine',
-      oldProfile: [[0,113],[0.45,160],[0.8,45],[1,8]], newProfile: [[0,113],[0.45,160],[0.8,45],[1,8]],
-      profileNote: 'Flat Polish plain with grade-separated crossings and ETCS L2 enabling sustained 200 km/h Pendolino runs.'
+      separation: '200 km/h Modernized Mainline (E65)', gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'ETCS allows 200 km/h for passenger trains.'
     }
   },
   {
@@ -2359,168 +2142,155 @@ export const CORRIDORS = [
     distKm: 325, timeMin: 240, maxSpeed: 160, freqDay: 8, brands: 'Baltic Express (ČD / PKP IC)',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[50.08, 14.44], [50.04, 15.78], [50.10, 16.69], [50.44, 16.65], [51.10, 17.04]],
-    why: 'Newly launched Baltic Express (Dec 2024) restored 4× daily direct trains, but the winding single-track Sudeten pass at Lichkov–Kłodzko holds speeds to ~81 km/h.',
+    why: 'The border section is single-track.',
     eng: {
-      separation: 'Mixed Trunk + Single-Track Sudeten Mountain Pass', sepScore: 38, gauge: '1435 mm', voltage: '3 kV DC',
-      maxGrade: 2.0, tunnelPct: 3, peakElevM: 545, profileType: 'mountain_pass',
-      oldProfile: [[0,220],[0.35,230],[0.65,545],[1,120]], newProfile: [[0,220],[0.35,230],[0.65,545],[1,120]],
-      profileNote: 'Shared 3 kV DC electrification helps, but winding mountain geometry caps cross-border speeds until future Czech–Polish VRT links.'
+      separation: 'Mixed-traffic line with single-track section', gauge: '1435 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Both sides use 3 kV DC electrification.'
     }
   },
   {
     id: 'warsaw-lviv', from: 'warsaw', to: 'lviv',
-    distKm: 395, timeMin: 510, maxSpeed: 120, freqDay: 4, brands: 'PKP IC + UZ (Change Przemyśl / Rava-Ruska)',
-    tier: 'broken', broken: true, labelPriority: 1,
+    distKm: 395, timeMin: 510, maxSpeed: null, freqDay: 4, brands: 'PKP IC + UZ (Change Przemyśl / Rava-Ruska)',
+    tier: 'broken', broken: null, labelPriority: 1,
     waypoints: [[52.23, 21.00], [51.25, 22.57], [50.23, 23.62], [49.84, 23.99]],
-    why: 'Hard 1435 mm ↔ 1520 mm gauge break plus Schengen/customs border checks add ~3 hours, stretching a 395 km hop to 8h 30m. EU CEF standard-gauge track into Lviv will heal this gap.',
+    why: 'A 1435/1520 mm gauge break lies at the border. Standard-gauge track is to be extended to Lviv.',
     eng: {
-      separation: '1435 mm ↔ 1520 mm Gauge Break + Border Controls', sepScore: 20, gauge: '1435 mm ↔ 1520 mm', voltage: '3 kV DC / Diesel / 25 kV AC',
-      maxGrade: 1.0, tunnelPct: 0, peakElevM: 310, profileType: 'mixed_flat',
-      oldProfile: [[0,113],[0.45,195],[0.78,245],[1,295]], newProfile: [[0,113],[0.45,195],[0.78,245],[1,295]],
-      profileNote: 'Extending European 1435 mm track 75 km from Mostyska to Lviv lets direct Warsaw/Kraków–Lviv trains bypass manual bogie swaps.'
+      separation: '1435 mm ↔ 1520 mm Gauge Break', gauge: '1435 mm ↔ 1520 mm', voltage: '3 kV DC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Standard-gauge track is to be extended from Mostyska II to Lviv Sknyliv.'
     }
   },
   {
     id: 'lviv-kyiv', from: 'lviv', to: 'kyiv',
-    distKm: 572, timeMin: 310, maxSpeed: 160, freqDay: 14, brands: 'UZ Intercity+ (Hyundai Rotem)',
+    distKm: 572, timeMin: 310, maxSpeed: null, freqDay: 14, brands: 'UZ Intercity+ (Hyundai Rotem)',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[49.84, 23.99], [50.10, 26.80], [50.95, 28.64], [50.44, 30.49]],
-    why: 'Remarkably resilient 1520 mm broad-gauge spine: Ukrzaliznytsia Intercity+ EMUs run 160 km/h across flat western Ukraine in ~5h 10m (111 km/h avg).',
+    why: 'Intercity+ EMUs serve Kyiv–Lviv on 1520 mm track, reaching 160 km/h in service.',
     eng: {
-      separation: '1520 mm Upgraded 160 km/h Mainline', sepScore: 62, gauge: '1520 mm', voltage: '25 kV AC',
-      maxGrade: 0.9, tunnelPct: 0, peakElevM: 310, profileType: 'mixed_flat',
-      oldProfile: [[0,295],[0.4,240],[0.75,180],[1,130]], newProfile: [[0,295],[0.4,240],[0.75,180],[1,130]],
-      profileNote: 'Wide flat corridor electrified at 25 kV AC; smooth high-speed broad-gauge operation once past the Polish border.'
+      separation: '1520 mm mainline', gauge: '1520 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Electrified 1520 mm broad-gauge line.'
     }
   },
   {
     id: 'budapest-bucharest', from: 'budapest', to: 'bucharest',
-    distKm: 850, timeMin: 900, maxSpeed: 120, freqDay: 6, brands: 'MÁV / CFR IC (Dacia / Ister / Muntenia)',
+    distKm: 850, timeMin: 900, maxSpeed: null, freqDay: 6, brands: 'MÁV / CFR IC (Dacia / Ister / Muntenia)',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[47.50, 19.08], [46.18, 21.32], [45.88, 22.90], [45.65, 25.61], [44.45, 26.07]],
-    why: 'One of Europe’s slowest major international trunks (~57 km/h avg, ~15 hours): decades of underinvestment plus active construction speed restrictions through the Carpathians. TEN-T 160 km/h rebuild is slowly transforming it.',
+    why: null,
     eng: {
-      separation: 'Rebuilding Mixed Carpathian Trunk → 160 km/h', sepScore: 28, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.2, tunnelPct: 8, peakElevM: 1054, profileType: 'tunnel_upgrade',
-      oldProfile: [[0,110],[0.3,125],[0.6,510],[0.8,1054],[1,85]], newProfile: [[0,110],[0.3,125],[0.6,420],[0.8,880],[1,85]],
-      profileNote: 'Massive EU-funded rebuild between Arad, Sighișoara, and Brașov (including 7 km Ormeniș tunnels) aims to cut ~6.5 hours by mid-2030s.'
+      separation: 'Carpathian main line', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'bucharest-chisinau', from: 'bucharest', to: 'chisinau',
-    distKm: 490, timeMin: 780, maxSpeed: 90, freqDay: 2, brands: 'CFM / CFR Prietenia Night Train',
-    tier: 'broken', broken: true, labelPriority: 2,
+    distKm: 490, timeMin: 780, maxSpeed: null, freqDay: 2, brands: 'CFM / CFR Prietenia Night Train',
+    tier: 'broken', broken: false, labelPriority: 2,
     waypoints: [[44.45, 26.07], [45.70, 27.18], [47.16, 27.58], [47.20, 27.80], [47.01, 28.86]],
-    why: '13-hour overnight crawl (~38 km/h avg!) featuring a dramatic 2-hour mechanical bogie swap (1435 mm ↔ 1520 mm) and border control at Ungheni.',
+    why: null,
     eng: {
-      separation: '1435 mm ↔ 1520 mm Bogie-Swap Border + Diesel Branch', sepScore: 16, gauge: '1435 mm ↔ 1520 mm', voltage: '25 kV AC / Diesel',
-      maxGrade: 1.5, tunnelPct: 1, peakElevM: 220, profileType: 'mixed_flat',
-      oldProfile: [[0,85],[0.4,130],[0.7,45],[1,95]], newProfile: [[0,85],[0.4,130],[0.7,45],[1,95]],
-      profileNote: 'Moldova’s rail network is non-electrified 1520 mm broad gauge; EU plans study extending 1435 mm from Iași to Chișinău.'
+      separation: null, gauge: '1435 mm ↔ 1520 mm', voltage: '25 kV AC / Diesel',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Moldova\'s rail network is non-electrified and almost all 1520 mm broad gauge.'
     }
   },
   {
     id: 'bucharest-sofia', from: 'bucharest', to: 'sofia',
-    distKm: 495, timeMin: 540, maxSpeed: 100, freqDay: 2, brands: 'CFR / BDZ (via Ruse Danube Bridge)',
-    tier: 'broken', broken: true, labelPriority: 2,
+    distKm: 495, timeMin: 540, maxSpeed: null, freqDay: 2, brands: 'CFR / BDZ (via Ruse Danube Bridge)',
+    tier: 'broken', broken: false, labelPriority: 2,
     waypoints: [[44.45, 26.07], [43.85, 25.96], [43.13, 25.65], [42.71, 23.32]],
-    why: 'Only 300 km crow-flies, yet takes ~9 hours (~55 km/h avg) due to a slow Danube crossing at Ruse, non-electrified Romanian approach, and meandering Balkan mountain tracks.',
+    why: 'The Romanian approach from Bucharest to Giurgiu is still being electrified.',
     eng: {
-      separation: 'Single-Track Danube Bridge + Aging Balkan Line', sepScore: 22, gauge: '1435 mm', voltage: 'Diesel / 25 kV AC',
-      maxGrade: 2.0, tunnelPct: 7, peakElevM: 610, profileType: 'mountain_pass',
-      oldProfile: [[0,85],[0.25,25],[0.6,410],[0.85,610],[1,550]], newProfile: [[0,85],[0.25,25],[0.6,410],[0.85,610],[1,550]],
-      profileNote: 'Reopening the rebuilt Grădiștea bridge (2024) helped Romania, but cross-border frequency and Balkan Mountain curves keep rail far slower than buses.'
+      separation: null, gauge: '1435 mm', voltage: 'Diesel / 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'The rebuilt Grădiștea bridge reopened to trains on 1 June 2024.'
     }
   },
   {
     id: 'nis-sofia', from: 'nis', to: 'sofia',
-    distKm: 160, timeMin: 330, maxSpeed: 60, freqDay: 0, brands: 'Suspended (Rebuilding → 160 km/h)',
-    tier: 'broken', broken: true, labelPriority: 2,
+    distKm: 160, timeMin: 330, maxSpeed: null, freqDay: 0, brands: 'Suspended (Rebuilding → 160 km/h)',
+    tier: 'broken', broken: null, labelPriority: 2,
     waypoints: [[43.31, 21.88], [43.01, 22.78], [42.93, 22.93], [42.71, 23.32]],
-    why: 'Currently severed/under full closure for EU-funded electrification and Sićevo Gorge reconstruction! Once complete (~2029), direct 160 km/h trains will link Belgrade–Niš–Sofia–Istanbul.',
+    why: 'Reconstruction and electrification of the Serbian section began in November 2023, for 120 km/h.',
     eng: {
-      separation: 'Closed for Electrification → 160 km/h TEN-T', sepScore: 20, gauge: '1435 mm', voltage: 'Diesel → 25 kV AC',
-      maxGrade: 1.8, tunnelPct: 16, peakElevM: 760, profileType: 'tunnel_upgrade',
-      oldProfile: [[0,195],[0.35,380],[0.7,760],[1,550]], newProfile: [[0,195],[0.35,340],[0.7,660],[1,550]],
-      profileNote: 'Last non-electrified gap on the Orient/East-Med trunk from Western Europe to Istanbul.'
+      separation: 'Single-track, electrifying for 120 km/h', gauge: '1435 mm', voltage: 'Diesel → 25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Non-electrified line linking Serbia with Bulgaria and Turkey.'
     }
   },
   {
     id: 'sofia-istanbul', from: 'sofia', to: 'istanbul',
-    distKm: 575, timeMin: 660, maxSpeed: 130, freqDay: 2, brands: 'Sofia–Istanbul Express (Overnight) → Future 200 km/h',
-    tier: 'slow', broken: false, labelPriority: 1,
+    distKm: 575, timeMin: 660, maxSpeed: 200, freqDay: 2, brands: 'Sofia–Istanbul Express (Overnight) → Future 200 km/h',
+    tier: 'slow', broken: true, labelPriority: 1,
     waypoints: [[42.71, 23.32], [42.14, 24.75], [41.77, 26.20], [41.67, 26.56], [41.01, 28.98]],
-    why: 'Historic Orient Express trunk still takes ~11h overnight (border checks + legacy Thrace line). Turkey’s 200 km/h Halkalı–Kapıkule HSR (Çerkezköy–Kapıkule opened 9 Oct 2026; Halkalı–Çerkezköy still being built) plus Bulgarian upgrades will slash this to ~4h 40m!',
+    why: 'Turkey\'s 200 km/h Halkalı–Kapıkule line opened from Çerkezköy to Kapıkule on 9 October 2026. The rest is still being built.',
     eng: {
-      separation: 'Legacy Single-Track → 200 km/h Halkalı–Kapıkule HSR', sepScore: 34, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.5, tunnelPct: 8, peakElevM: 680, profileType: 'fast_spine',
-      oldProfile: [[0,550],[0.3,165],[0.6,55],[0.85,140],[1,15]], newProfile: [[0,550],[0.3,165],[0.6,55],[0.85,110],[1,15]],
-      profileNote: '229 km double-track 200 km/h Turkish HSR connects directly into Istanbul’s Marmaray Bosphorus rail tunnel.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: '229 km double-track 200 km/h Turkish line from Halkalı to Kapıkule.'
     }
   },
   {
     id: 'nis-skopje', from: 'nis', to: 'skopje',
-    distKm: 215, timeMin: 360, maxSpeed: 65, freqDay: 0, brands: 'Severed International Link (Bus Replacement)',
-    tier: 'broken', broken: true, labelPriority: 3,
+    distKm: 215, timeMin: 360, maxSpeed: null, freqDay: 0, brands: 'Severed International Link (Bus Replacement)',
+    tier: 'broken', broken: false, labelPriority: 3,
     waypoints: [[43.31, 21.88], [42.55, 21.90], [42.13, 21.72], [41.99, 21.44]],
-    why: 'Direct Belgrade–Skopje–Thessaloniki Corridor X passenger trains remain suspended after years of track neglect and border friction.',
+    why: 'Niš–Skopje–Thessaloniki forms Corridor X.',
     eng: {
-      separation: 'Severed / Degraded Single-Track', sepScore: 14, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.6, tunnelPct: 6, peakElevM: 460, profileType: 'mountain_pass',
-      oldProfile: [[0,195],[0.45,460],[0.75,360],[1,245]], newProfile: [[0,195],[0.45,460],[0.75,360],[1,245]],
-      profileNote: 'EU Western Balkans Rail Plan prioritizes Niš–Preševo–Skopje rehabilitation after Belgrade–Niš 200 km/h completes.'
+      separation: null, gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Belgrade–Niš modernisation for up to 200 km/h was planned to start in 2023.'
     }
   },
   {
     id: 'skopje-thessaloniki', from: 'skopje', to: 'thessaloniki',
-    distKm: 245, timeMin: 330, maxSpeed: 80, freqDay: 0, brands: 'Suspended Hellas Express (Bus Only)',
+    distKm: 245, timeMin: 330, maxSpeed: 130, freqDay: 0, brands: 'Suspended Hellas Express (Bus Only)',
     tier: 'broken', broken: true, labelPriority: 3,
     waypoints: [[41.99, 21.44], [41.40, 22.25], [41.14, 22.50], [40.64, 22.93]],
-    why: 'Historic Vardar Valley rail gateway to Greece has had zero cross-border passenger trains since 2020; buses fill the gap.',
+    why: 'As of 2020, passenger services on the line were suspended, awaiting upgrades.',
     eng: {
-      separation: 'Suspended Cross-Border Single-Track', sepScore: 15, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.2, tunnelPct: 4, peakElevM: 245, profileType: 'mixed_flat',
-      oldProfile: [[0,245],[0.45,115],[0.8,35],[1,10]], newProfile: [[0,245],[0.45,115],[0.8,35],[1,10]],
-      profileNote: 'Electrified 25 kV AC Vardar corridor is physically intact but lacks cross-border rolling stock agreements and modern signaling.'
+      separation: 'Suspended Cross-Border Single-Track', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Electrified at 25 kV AC.'
     }
   },
   {
     id: 'sofia-thessaloniki', from: 'sofia', to: 'thessaloniki',
-    distKm: 325, timeMin: 390, maxSpeed: 85, freqDay: 0, brands: 'Suspended Cross-Border Train (Kulata–Promachonas)',
+    distKm: 325, timeMin: 390, maxSpeed: null, freqDay: 0, brands: 'Suspended Cross-Border Train (Kulata–Promachonas)',
     tier: 'broken', broken: true, labelPriority: 2,
     waypoints: [[42.71, 23.32], [42.02, 23.09], [41.38, 23.36], [40.64, 22.93]],
-    why: 'Greece’s only direct EU rail border (Bulgaria) has had no direct passenger train since 2017 (replacement buses since; restoration announced for 2027); mountainous Struma Gorge tracks and Greek rolling-stock shortages keep it broken.',
+    why: 'The Thessaloniki–Sofia train is replaced by a bus between Kulata and Strymon until further notice.',
     eng: {
-      separation: 'Suspended EU Cross-Border Mountain Line', sepScore: 16, gauge: '1435 mm', voltage: '25 kV AC / Diesel',
-      maxGrade: 2.0, tunnelPct: 9, peakElevM: 760, profileType: 'mountain_pass',
-      oldProfile: [[0,550],[0.3,760],[0.65,120],[1,10]], newProfile: [[0,550],[0.3,760],[0.65,120],[1,10]],
-      profileNote: 'Bulgaria is slowly upgrading Sofia–Radomir–Kulata; Greece’s Promachonas–Thessaloniki line remains non-electrified single track.'
+      separation: 'Suspended cross-border line', gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'thessaloniki-athens', from: 'thessaloniki', to: 'athens',
-    distKm: 502, timeMin: 270, maxSpeed: 160, freqDay: 10, brands: 'Hellenic Train IC',
+    distKm: 502, timeMin: 270, maxSpeed: 200, freqDay: 10, brands: 'Hellenic Train IC',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[40.64, 22.93], [39.63, 22.42], [38.90, 22.43], [38.32, 23.32], [37.99, 23.72]],
-    why: 'Greece’s sole modern electrified double-track spine (including 9 km Kallidromo & 6.4 km Othrys tunnels), still recovering speed (~4h 30m vs pre-storm ~3h 57m) during ETCS/flood reconstruction in Thessaly.',
+    why: null,
     eng: {
-      separation: 'Modernized 160–200 km/h Double-Track (ETCS Rebuilding)', sepScore: 60, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.5, tunnelPct: 14, peakElevM: 490, profileType: 'tunnel_upgrade',
-      oldProfile: [[0,10],[0.35,85],[0.62,490],[0.85,220],[1,60]], newProfile: [[0,10],[0.35,85],[0.62,490],[0.85,220],[1,60]],
-      profileNote: 'Once Thessaly flood repairs and full ETCS L1 complete (~2027), journey times return below 4 hours.'
+      separation: 'Modernized 160–200 km/h Double-Track', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: null
     }
   },
   {
     id: 'zagreb-sarajevo', from: 'zagreb', to: 'sarajevo',
-    distKm: 405, timeMin: 540, maxSpeed: 70, freqDay: 0, brands: 'Severed Since 2016 (Bus Only)',
-    tier: 'broken', broken: true, labelPriority: 3,
+    distKm: 405, timeMin: 540, maxSpeed: null, freqDay: 0, brands: 'Severed Since 2016 (Bus Only)',
+    tier: 'broken', broken: null, labelPriority: 3,
     waypoints: [[45.81, 15.98], [44.97, 16.71], [44.77, 17.20], [44.20, 17.91], [43.86, 18.40]],
-    why: 'Bosnia–Croatia international passenger rail has been severed since 2016 despite intact electrified 25 kV AC tracks; political fragmentation between entities blocks restoration.',
+    why: 'Bosnia\'s railways are run by two entity companies, a split dating from the Dayton Agreement.',
     eng: {
-      separation: 'Severed Cross-Border Classic Line', sepScore: 14, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 1.8, tunnelPct: 8, peakElevM: 540, profileType: 'mountain_pass',
-      oldProfile: [[0,122],[0.35,165],[0.7,310],[1,515]], newProfile: [[0,122],[0.35,165],[0.7,310],[1,515]],
-      profileNote: 'Bosnia’s modern Talgo sets sit underused domestically because cross-border agreements with Croatia remain stalled.'
+      separation: null, gauge: '1435 mm', voltage: null,
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'ŽFBH operates Talgo VII passenger coaches.'
     }
   },
   {
@@ -2528,25 +2298,23 @@ export const CORRIDORS = [
     distKm: 455, timeMin: 660, maxSpeed: 70, freqDay: 2, brands: 'Srbija Voz / ŽPCG (Belgrade–Bar)',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[44.79, 20.45], [43.85, 19.84], [43.04, 19.75], [42.43, 19.27]],
-    why: 'One of the world’s most dramatic mountain railways (254 tunnels, hundreds of bridges, the 498 m Mala Rijeka Viaduct 200 m above the river), but decades of deferred maintenance slow it to ~11 hours (~41 km/h avg).',
+    why: '254 tunnels, over 435 bridges and the 498 m Mala Rijeka Viaduct.',
     eng: {
-      separation: 'Extreme Dinaric Mountain Single-Track', sepScore: 20, gauge: '1435 mm', voltage: '25 kV AC',
-      maxGrade: 2.5, tunnelPct: 24, peakElevM: 1032, profileType: 'mountain_pass',
-      oldProfile: [[0,80],[0.3,450],[0.65,1032],[0.88,520],[1,45]], newProfile: [[0,80],[0.3,450],[0.65,1032],[0.88,520],[1,45]],
-      profileNote: 'Opened in 1976 for a run of about 7 hours, but slow orders on aging bridges and rockslides stretch today’s run past 11 hours.'
+      separation: 'Dinaric Mountain Single-Track', gauge: '1435 mm', voltage: '25 kV AC',
+      maxGrade: 2.5, tunnelPct: null, peakElevM: 1032,
+      profileNote: 'Opened in 1976 with a Belgrade–Bar run of about 7 hours.'
     }
   },
   {
     id: 'podgorica-tirana', from: 'podgorica', to: 'tirana',
-    distKm: 165, timeMin: 360, maxSpeed: 50, freqDay: 0, brands: 'Severed (Albania Isolated Network)',
+    distKm: 165, timeMin: 360, maxSpeed: 70, freqDay: 0, brands: 'Severed (Albania Isolated Network)',
     tier: 'broken', broken: true, labelPriority: 3,
     waypoints: [[42.43, 19.27], [42.07, 19.51], [41.34, 19.82]],
-    why: 'Albania has zero international passenger rail links (freight-only border track to Podgorica). EU-backed Tirana–Durrës–Rinas rehabilitation is underway, with Vorë–Hani i Hotit modernization planned.',
+    why: 'Albania\'s only international link, to Podgorica, is freight-only. Tirana–Durrës–airport rehabilitation is underway and Vorë–Hani i Hotit work is planned.',
     eng: {
-      separation: 'No International Passenger Service (Freight Only)', sepScore: 10, gauge: '1435 mm', voltage: 'Diesel (Non-Electrified)',
-      maxGrade: 1.5, tunnelPct: 2, peakElevM: 110, profileType: 'mixed_flat',
-      oldProfile: [[0,45],[0.4,35],[0.8,65],[1,110]], newProfile: [[0,45],[0.4,35],[0.8,65],[1,110]],
-      profileNote: 'Rebuilding the 120 km Vorë–Hani i Hotit line to 120 km/h electrified standard is Albania’s main gateway back onto Europe’s rail map.'
+      separation: 'No International Passenger Service (Freight Only)', gauge: '1435 mm', voltage: 'Diesel (Non-Electrified)',
+      maxGrade: null, tunnelPct: null, peakElevM: null,
+      profileNote: 'Vorë–Hani i Hotit is to be rebuilt for 120 km/h, without electrification.'
     }
   }
 ];
@@ -2566,3 +2334,2014 @@ export const FEATURED_PAIRS = [
   { from: 'oslo', to: 'stockholm', tag: 'Nordic 2.55 Vision' },
   { from: 'vienna', to: 'venice', tag: 'Koralm + Semmering' }
 ];
+
+// FC1 fact-check, 9 Dec 2026 (docs/hubs/research/factcheck-2026-12-09/). Every shown CORRIDORS fact cites its own
+// sources (CORRIDOR_FACTS[id].by[field]); the quotes are in corridors-quotes.json. null means not known.
+// derived-hubs-speed: read at run time from assets/hubs-speed.json (the served week), never typed here.
+export const CORRIDOR_FACT_SOURCES = {
+ "c1-de-abs-muenchen-lindau": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Ausbaustrecke München–Lindau",
+  "url": "https://de.wikipedia.org/wiki/Ausbaustrecke_München–Lindau"
+ },
+ "c1-de-boezbergstrecke": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bözbergstrecke",
+  "url": "https://de.wikipedia.org/wiki/Bözbergstrecke"
+ },
+ "c1-de-brenner-nordzulauf": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Brenner-Nordzulauf",
+  "url": "https://de.wikipedia.org/wiki/Brenner-Nordzulauf"
+ },
+ "c1-de-brennerbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Brennerbahn",
+  "url": "https://de.wikipedia.org/wiki/Brennerbahn"
+ },
+ "c1-de-brennerbasistunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Brennerbasistunnel",
+  "url": "https://de.wikipedia.org/wiki/Brennerbasistunnel"
+ },
+ "c1-de-koralmbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Koralmbahn",
+  "url": "https://de.wikipedia.org/wiki/Koralmbahn"
+ },
+ "c1-de-rosenheim-kufstein": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Rosenheim–Kufstein Grenze",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Rosenheim–Kufstein_Grenze"
+ },
+ "c1-de-semmering-basistunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Semmering-Basistunnel",
+  "url": "https://de.wikipedia.org/wiki/Semmering-Basistunnel"
+ },
+ "c1-de-semmeringbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Semmeringbahn",
+  "url": "https://de.wikipedia.org/wiki/Semmeringbahn"
+ },
+ "c1-de-sfs-turin-mailand": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Turin–Mailand",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Turin–Mailand"
+ },
+ "c1-de-stuttgart-horb": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Stuttgart–Horb",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Stuttgart–Horb"
+ },
+ "c1-en-bologna-florence-hsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Bologna–Florence high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Bologna–Florence_high-speed_railway"
+ },
+ "c1-en-channel-tunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Channel Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Channel_Tunnel"
+ },
+ "c1-en-florence-rome-hsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Florence–Rome high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Florence–Rome_high-speed_railway"
+ },
+ "c1-en-gotthard-base-tunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Gotthard Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Gotthard_Base_Tunnel"
+ },
+ "c1-en-gotthard-tunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Gotthard Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Gotthard_Tunnel"
+ },
+ "c1-en-high-speed-1": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High Speed 1",
+  "url": "https://en.wikipedia.org/wiki/High_Speed_1"
+ },
+ "c1-en-milan-bologna-hsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Milan–Bologna high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Milan–Bologna_high-speed_railway"
+ },
+ "c1-en-milan-verona-hsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Milan–Verona high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Milan–Verona_high-speed_railway"
+ },
+ "c1-en-turin-milan-hsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Turin–Milan high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Turin–Milan_high-speed_railway"
+ },
+ "c1-en-west-coast-main-line": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "West Coast Main Line",
+  "url": "https://en.wikipedia.org/wiki/West_Coast_Main_Line"
+ },
+ "c1-fr-lgv-nord": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Nord",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Nord"
+ },
+ "c1-it-bologna-firenze-av": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Bologna-Firenze (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Bologna-Firenze_(alta_velocità)"
+ },
+ "c1-it-milano-genova": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Milano-Genova",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Genova"
+ },
+ "c1-it-milano-venezia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Milano-Venezia",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Venezia"
+ },
+ "c1-it-milano-verona-av": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Milano-Verona (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Verona_(alta_velocità)"
+ },
+ "c1-it-napoli-foggia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Napoli-Foggia",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Napoli-Foggia"
+ },
+ "c1-it-roma-napoli-av": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Roma-Napoli (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Roma-Napoli_(alta_velocità)"
+ },
+ "c1-it-succursale-giovi": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia succursale dei Giovi",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_succursale_dei_Giovi"
+ },
+ "c1-it-terzo-valico": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Terzo valico",
+  "url": "https://it.wikipedia.org/wiki/Terzo_valico"
+ },
+ "c1-it-tirrenica-meridionale": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Tirrenica Meridionale",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Tirrenica_Meridionale"
+ },
+ "c1-nl-hsl-1": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (nl)",
+  "title": "HSL 1",
+  "url": "https://nl.wikipedia.org/wiki/HSL_1"
+ },
+ "c2-de-karlsruhe-basel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Ausbau- und Neubaustrecke Karlsruhe–Basel",
+  "url": "https://de.wikipedia.org/wiki/Ausbau-_und_Neubaustrecke_Karlsruhe–Basel"
+ },
+ "c2-de-koeln-aachen": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Köln–Aachen",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Köln–Aachen"
+ },
+ "c2-de-koeln-duisburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Köln–Duisburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Köln–Duisburg"
+ },
+ "c2-de-koeln-rhein-main": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Köln–Rhein/Main",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Köln–Rhein/Main"
+ },
+ "c2-de-mannheim-frankfurt": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Mannheim–Frankfurt am Main (Riedbahn)",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Mannheim–Frankfurt_am_Main"
+ },
+ "c2-de-mannheim-stuttgart": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Mannheim–Stuttgart",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Mannheim–Stuttgart"
+ },
+ "c2-de-nbs-rhein-main-neckar": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Neubaustrecke Rhein/Main–Rhein/Neckar",
+  "url": "https://de.wikipedia.org/wiki/Neubaustrecke_Rhein/Main–Rhein/Neckar"
+ },
+ "c2-de-oberhausen-arnhem": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Oberhausen–Arnhem",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Oberhausen–Arnhem"
+ },
+ "c2-en-hsl-zuid": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "HSL-Zuid",
+  "url": "https://en.wikipedia.org/wiki/HSL-Zuid"
+ },
+ "c2-en-hsl2": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "HSL 2",
+  "url": "https://en.wikipedia.org/wiki/HSL_2"
+ },
+ "c2-en-hsl3": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "HSL 3",
+  "url": "https://en.wikipedia.org/wiki/HSL_3"
+ },
+ "c2-en-lgv-sud-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "LGV Sud-Est",
+  "url": "https://en.wikipedia.org/wiki/LGV_Sud-Est"
+ },
+ "c2-es-castejon-bilbao": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea Castejón-Bilbao",
+  "url": "https://es.wikipedia.org/wiki/Línea_Castejón-Bilbao"
+ },
+ "c2-es-lav-madrid-barcelona": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Zaragoza-Barcelona-Frontera francesa",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Zaragoza-Barcelona-Frontera_francesa"
+ },
+ "c2-es-lav-madrid-extremadura": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Extremadura",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Extremadura"
+ },
+ "c2-es-lav-madrid-sevilla": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Sevilla",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Sevilla"
+ },
+ "c2-es-lav-venta-burgos": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Venta de Baños-Burgos-Vitoria",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Venta_de_Baños-Burgos-Vitoria"
+ },
+ "c2-es-y-vasca": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Y vasca",
+  "url": "https://es.wikipedia.org/wiki/Y_vasca"
+ },
+ "c2-fr-bordeaux-irun": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Bordeaux-Saint-Jean à Irun",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Bordeaux-Saint-Jean_à_Irun"
+ },
+ "c2-fr-bordeaux-sete": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Bordeaux-Saint-Jean à Sète-Ville",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Bordeaux-Saint-Jean_à_Sète-Ville"
+ },
+ "c2-fr-culoz-modane": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Culoz à Modane (frontière)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Culoz_à_Modane_(frontière)"
+ },
+ "c2-fr-gpso": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Grand projet ferroviaire du Sud-Ouest",
+  "url": "https://fr.wikipedia.org/wiki/Grand_projet_ferroviaire_du_Sud-Ouest"
+ },
+ "c2-fr-haut-bugey": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Bourg-en-Bresse à Bellegarde (ligne du Haut-Bugey)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_du_Haut-Bugey"
+ },
+ "c2-fr-lgv-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Est européenne",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Est_européenne"
+ },
+ "c2-fr-lgv-med": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Méditerranée",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Méditerranée"
+ },
+ "c2-fr-lgv-perpignan-figueras": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Perpignan-Figueras",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Perpignan-Figueras"
+ },
+ "c2-fr-lgv-sea": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Sud Europe Atlantique",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Sud_Europe_Atlantique"
+ },
+ "c2-fr-lgv-sud-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Sud-Est",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Sud-Est"
+ },
+ "c2-fr-lnpca": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne nouvelle Provence Côte d'Azur",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_nouvelle_Provence_Côte_d'Azur"
+ },
+ "c2-fr-lyon-geneve": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Lyon-Perrache à Genève (frontière)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Lyon-Perrache_à_Genève_(frontière)"
+ },
+ "c2-fr-lyon-turin": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Liaison ferroviaire transalpine Lyon-Turin",
+  "url": "https://fr.wikipedia.org/wiki/Liaison_ferroviaire_transalpine_Lyon-Turin"
+ },
+ "c2-fr-marseille-vintimille": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Marseille-Saint-Charles à Vintimille",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Marseille-Saint-Charles_à_Vintimille"
+ },
+ "c2-fr-tunnel-frejus": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Tunnel ferroviaire du Fréjus",
+  "url": "https://fr.wikipedia.org/wiki/Tunnel_ferroviaire_du_Fréjus"
+ },
+ "c2-it-torino-modane": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Torino-Modane",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Torino-Modane"
+ },
+ "c2-pt-lav-porto-lisboa": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pt)",
+  "title": "Linha de Alta Velocidade Porto–Lisboa",
+  "url": "https://pt.wikipedia.org/wiki/Linha_de_Alta_Velocidade_Porto–Lisboa"
+ },
+ "c2-pt-lav-porto-vigo": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pt)",
+  "title": "Linha de Alta Velocidade Porto–Vigo",
+  "url": "https://pt.wikipedia.org/wiki/Linha_de_Alta_Velocidade_Porto–Vigo"
+ },
+ "c2-pt-linha-minho": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pt)",
+  "title": "Linha do Minho",
+  "url": "https://pt.wikipedia.org/wiki/Linha_do_Minho"
+ },
+ "c2-pt-linha-norte": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pt)",
+  "title": "Linha do Norte",
+  "url": "https://pt.wikipedia.org/wiki/Linha_do_Norte"
+ },
+ "c3-cs-praha-decin": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Praha–Děčín",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Praha–Děčín"
+ },
+ "c3-de-berlin-dresden": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Berlin–Dresden",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Berlin–Dresden"
+ },
+ "c3-de-berlin-hamburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Berlin–Hamburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Berlin–Hamburg"
+ },
+ "c3-de-frankfurt-poznan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Frankfurt (Oder)–Poznań",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Frankfurt_(Oder)–Poznań"
+ },
+ "c3-de-hannover-minden": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Hannover–Minden",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Hannover–Minden"
+ },
+ "c3-de-sfs-mannheim-stuttgart": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Mannheim–Stuttgart",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Mannheim–Stuttgart"
+ },
+ "c3-de-sfs-wendlingen-ulm": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Wendlingen–Ulm",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Wendlingen–Ulm"
+ },
+ "c3-de-vde8": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Verkehrsprojekt Deutsche Einheit Nr. 8",
+  "url": "https://de.wikipedia.org/wiki/Verkehrsprojekt_Deutsche_Einheit_Nr._8"
+ },
+ "c3-en-hanover-hamburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Hanover–Hamburg railway",
+  "url": "https://en.wikipedia.org/wiki/Hanover–Hamburg_railway"
+ },
+ "c3-en-hsr-poland": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Poland",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Poland"
+ },
+ "c3-en-oresund-bridge": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Øresund Bridge",
+  "url": "https://en.wikipedia.org/wiki/Øresund_Bridge"
+ },
+ "c3-en-rail-baltica": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail Baltica",
+  "url": "https://en.wikipedia.org/wiki/Rail_Baltica"
+ },
+ "c3-en-rail-latvia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Latvia",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Latvia"
+ },
+ "c3-en-rail-lithuania": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Lithuania",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Lithuania"
+ },
+ "c3-en-rhine-bridge-kehl": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rhine Bridge, Kehl",
+  "url": "https://en.wikipedia.org/wiki/Rhine_Bridge,_Kehl"
+ },
+ "c3-en-sfs-erfurt-leipzig": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Erfurt–Leipzig/Halle high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Erfurt–Leipzig/Halle_high-speed_railway"
+ },
+ "c3-en-sfs-hanover-berlin": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Hanover–Berlin high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Hanover–Berlin_high-speed_railway"
+ },
+ "c3-en-sfs-hanover-wurzburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Hanover–Würzburg high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Hanover–Würzburg_high-speed_railway"
+ },
+ "c3-en-sfs-nuremberg-erfurt": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Nuremberg–Erfurt high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Nuremberg–Erfurt_high-speed_railway"
+ },
+ "c3-en-sfs-nuremberg-munich": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Nuremberg–Munich high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Nuremberg–Munich_high-speed_railway"
+ },
+ "c3-fr-lgv-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Est européenne",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Est_européenne"
+ },
+ "c3-pl-cmk": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pl)",
+  "title": "Centralna Magistrala Kolejowa",
+  "url": "https://pl.wikipedia.org/wiki/Centralna_Magistrala_Kolejowa"
+ },
+ "c3-pl-linia-3": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolejowa nr 3",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_nr_3"
+ },
+ "c3-sv-sodra-stambanan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Södra stambanan",
+  "url": "https://sv.wikipedia.org/wiki/Södra_stambanan"
+ },
+ "c4-cs-prerov-bohumin": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Přerov–Bohumín",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Přerov–Bohumín"
+ },
+ "c4-cs-prerov-breclav": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Přerov–Břeclav",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Přerov–Břeclav"
+ },
+ "c4-de-arlbergbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Arlbergbahn",
+  "url": "https://de.wikipedia.org/wiki/Arlbergbahn"
+ },
+ "c4-de-nordbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Nordbahn (Österreich)",
+  "url": "https://de.wikipedia.org/wiki/Nordbahn_(Österreich)"
+ },
+ "c4-de-ostbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Ostbahn (Österreich)",
+  "url": "https://de.wikipedia.org/wiki/Ostbahn_(Österreich)"
+ },
+ "c4-en-bud-bgd": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Budapest–Belgrade railway",
+  "url": "https://en.wikipedia.org/wiki/Budapest–Belgrade_railway"
+ },
+ "c4-en-m104": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "M104 railway (Croatia)",
+  "url": "https://en.wikipedia.org/wiki/M104_railway_(Croatia)"
+ },
+ "c4-en-narbonne-portbou": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Narbonne–Portbou railway",
+  "url": "https://en.wikipedia.org/wiki/Narbonne–Portbou_railway"
+ },
+ "c4-en-valencia-svc": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Valencia−Sant Vicenç de Calders railway",
+  "url": "https://en.wikipedia.org/wiki/Valencia−Sant_Vicenç_de_Calders_railway"
+ },
+ "c4-en-zg-bgd": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Zagreb–Belgrade railway",
+  "url": "https://en.wikipedia.org/wiki/Zagreb–Belgrade_railway"
+ },
+ "c4-es-castejon-bilbao": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea Castejón-Bilbao",
+  "url": "https://es.wikipedia.org/wiki/Línea_Castejón-Bilbao"
+ },
+ "c4-es-lav-levante": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Levante",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Levante"
+ },
+ "c4-es-lav-mzbf": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Zaragoza-Barcelona-Frontera Francesa",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Zaragoza-Barcelona-Frontera_Francesa"
+ },
+ "c4-fr-bordeaux-sete": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Bordeaux-Saint-Jean à Sète-Ville",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Bordeaux-Saint-Jean_à_Sète-Ville"
+ },
+ "c4-fr-cnm": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Contournement Nîmes - Montpellier",
+  "url": "https://fr.wikipedia.org/wiki/Contournement_Nîmes_-_Montpellier"
+ },
+ "c4-fr-haut-bugey": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne du Haut-Bugey",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_du_Haut-Bugey"
+ },
+ "c4-fr-lgv-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Est européenne",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Est_européenne"
+ },
+ "c4-fr-lgv-med": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Méditerranée",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Méditerranée"
+ },
+ "c4-fr-lgv-rhin-rhone": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Rhin-Rhône",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Rhin-Rhône"
+ },
+ "c4-fr-lgv-sud-est": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Sud-Est",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Sud-Est"
+ },
+ "c4-fr-ligne162": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne 162 (Infrabel)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_162_(Infrabel)"
+ },
+ "c4-fr-perpignan-figueras": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Perpignan à Figueras",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Perpignan_à_Figueras"
+ },
+ "c4-fr-strasbourg-stlouis": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Strasbourg-Ville à Saint-Louis",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Strasbourg-Ville_à_Saint-Louis"
+ },
+ "c4-fr-tarascon-sete": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Tarascon à Sète-Ville",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Tarascon_à_Sète-Ville"
+ },
+ "c4-hu-kelebia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (hu)",
+  "title": "Budapest–Kelebia-vasútvonal",
+  "url": "https://hu.wikipedia.org/wiki/Budapest–Kelebia-vasútvonal"
+ },
+ "c4-hu-mav1": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (hu)",
+  "title": "Budapest–Hegyeshalom–Rajka-vasútvonal",
+  "url": "https://hu.wikipedia.org/wiki/Budapest–Hegyeshalom–Rajka-vasútvonal"
+ },
+ "c4-it-adriatica": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Adriatica",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Adriatica"
+ },
+ "c4-it-genova-pisa": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Genova-Pisa",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Genova-Pisa"
+ },
+ "c4-it-genova-ventimiglia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Genova-Ventimiglia",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Genova-Ventimiglia"
+ },
+ "c4-it-padova-bologna": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Padova-Bologna",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Padova-Bologna"
+ },
+ "c5-cs-ejpovicky": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Ejpovický tunel",
+  "url": "https://cs.wikipedia.org/wiki/Ejpovický_tunel"
+ },
+ "c5-de-hauenstein": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Hauenstein-Basistunnel",
+  "url": "https://de.wikipedia.org/wiki/Hauenstein-Basistunnel"
+ },
+ "c5-de-lausanne-bern": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Lausanne–Bern",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Lausanne–Bern"
+ },
+ "c5-de-loetschberg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Lötschberg-Basistunnel",
+  "url": "https://de.wikipedia.org/wiki/Lötschberg-Basistunnel"
+ },
+ "c5-de-nbs-mattstetten-rothrist": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Neubaustrecke Mattstetten–Rothrist",
+  "url": "https://de.wikipedia.org/wiki/Neubaustrecke_Mattstetten–Rothrist"
+ },
+ "c5-de-rosenheim-salzburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Rosenheim–Salzburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Rosenheim–Salzburg"
+ },
+ "c5-de-schwandorf-furth": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Schwandorf–Furth im Wald",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Schwandorf–Furth_im_Wald"
+ },
+ "c5-de-simplontunnel": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Simplontunnel",
+  "url": "https://de.wikipedia.org/wiki/Simplontunnel"
+ },
+ "c5-de-unterinntalbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Unterinntalbahn",
+  "url": "https://de.wikipedia.org/wiki/Unterinntalbahn"
+ },
+ "c5-de-wanne-hamburg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Wanne-Eickel–Hamburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Wanne-Eickel–Hamburg"
+ },
+ "c5-de-westbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Westbahn (Österreich)",
+  "url": "https://de.wikipedia.org/wiki/Westbahn_(Österreich)"
+ },
+ "c5-en-5ft3": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "5 ft 3 in gauge railways",
+  "url": "https://en.wikipedia.org/wiki/5_ft_3_in_gauge_railways"
+ },
+ "c5-en-bad-bentheim": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Bad Bentheim station",
+  "url": "https://en.wikipedia.org/wiki/Bad_Bentheim_station"
+ },
+ "c5-en-dobova-ljubljana": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Dobova–Ljubljana Railway",
+  "url": "https://en.wikipedia.org/wiki/Dobova–Ljubljana_Railway"
+ },
+ "c5-en-ecml": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "East Coast Main Line",
+  "url": "https://en.wikipedia.org/wiki/East_Coast_Main_Line"
+ },
+ "c5-en-helsinki-tallinn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Helsinki–Tallinn Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Helsinki–Tallinn_Tunnel"
+ },
+ "c5-en-hs2": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High Speed 2",
+  "url": "https://en.wikipedia.org/wiki/High_Speed_2"
+ },
+ "c5-en-nwcl": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "North Wales Coast line",
+  "url": "https://en.wikipedia.org/wiki/North_Wales_Coast_line"
+ },
+ "c5-en-rail-slovenia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Slovenia",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Slovenia"
+ },
+ "c5-en-wcml": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "West Coast Main Line",
+  "url": "https://en.wikipedia.org/wiki/West_Coast_Main_Line"
+ },
+ "c5-fr-lausanne-berne": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne Lausanne – Berne",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_Lausanne_–_Berne"
+ },
+ "c5-fr-lausanne-geneve": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne Lausanne – Genève",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_Lausanne_–_Genève"
+ },
+ "c5-fr-ligne-simplon": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne du Simplon",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_du_Simplon"
+ },
+ "c5-it-venezia-trieste": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Venezia-Trieste",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Venezia-Trieste"
+ },
+ "c5-sl-juzna": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sl)",
+  "title": "Južna železnica",
+  "url": "https://sl.wikipedia.org/wiki/Južna_železnica"
+ },
+ "c5-sv-norge-vanerbanan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Norge/Vänerbanan",
+  "url": "https://sv.wikipedia.org/wiki/Norge/Vänerbanan"
+ },
+ "c5-sv-oresundsbanan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Öresundsbanan",
+  "url": "https://sv.wikipedia.org/wiki/Öresundsbanan"
+ },
+ "c5-sv-varmlandsbanan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Värmlandsbanan",
+  "url": "https://sv.wikipedia.org/wiki/Värmlandsbanan"
+ },
+ "c5-sv-vastkustbanan": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Västkustbanan",
+  "url": "https://sv.wikipedia.org/wiki/Västkustbanan"
+ },
+ "c6-cs-breclav-brno": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Břeclav – Brno",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Břeclav_–_Brno"
+ },
+ "c6-cs-praha-ceska-trebova": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Praha – Česká Třebová",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Praha_–_Česká_Třebová"
+ },
+ "c6-cs-usti-mezilesi": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Ústí nad Orlicí – Mezilesí",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Ústí_nad_Orlicí_–_Mezilesí"
+ },
+ "c6-de-marchegger-ostbahn": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Marchegger Ostbahn",
+  "url": "https://de.wikipedia.org/wiki/Marchegger_Ostbahn"
+ },
+ "c6-en-belgrade-bar": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Belgrade–Bar railway",
+  "url": "https://en.wikipedia.org/wiki/Belgrade–Bar_railway"
+ },
+ "c6-en-hrcs2": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "HRCS2",
+  "url": "https://en.wikipedia.org/wiki/HRCS2"
+ },
+ "c6-en-istanbul-kapikule": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Istanbul–Kapıkule railway",
+  "url": "https://en.wikipedia.org/wiki/Istanbul–Kapıkule_railway"
+ },
+ "c6-en-mostyska-ii": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Mostyska II",
+  "url": "https://en.wikipedia.org/wiki/Mostyska_II"
+ },
+ "c6-en-piraeus-platy": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Piraeus–Platy railway",
+  "url": "https://en.wikipedia.org/wiki/Piraeus–Platy_railway"
+ },
+ "c6-en-podgorica-shkoder": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Podgorica–Shkodër railway",
+  "url": "https://en.wikipedia.org/wiki/Podgorica–Shkodër_railway"
+ },
+ "c6-en-rail-albania": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Albania",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Albania"
+ },
+ "c6-en-rail-bih": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Bosnia and Herzegovina",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Bosnia_and_Herzegovina"
+ },
+ "c6-en-rail-moldova": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Moldova",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Moldova"
+ },
+ "c6-en-rail-north-macedonia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in North Macedonia",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_North_Macedonia"
+ },
+ "c6-en-rail-romania": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Romania",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Romania"
+ },
+ "c6-en-rail-serbia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Serbia",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Serbia"
+ },
+ "c6-en-strymon-kulata": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Strymon-Kulata railway",
+  "url": "https://en.wikipedia.org/wiki/Strymon-Kulata_railway"
+ },
+ "c6-en-thessaloniki-skopje": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Thessaloniki–Skopje railway",
+  "url": "https://en.wikipedia.org/wiki/Thessaloniki–Skopje_railway"
+ },
+ "c6-en-zfbh": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Railways of the Federation of Bosnia and Herzegovina",
+  "url": "https://en.wikipedia.org/wiki/Railways_of_the_Federation_of_Bosnia_and_Herzegovina"
+ },
+ "c6-hu-budapest-szob": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (hu)",
+  "title": "Budapest–Szob-vasútvonal",
+  "url": "https://hu.wikipedia.org/wiki/Budapest–Szob-vasútvonal"
+ },
+ "c6-pl-lk276": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolejowa nr 276",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_nr_276"
+ },
+ "c6-pl-lk9": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolejowa nr 9",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_nr_9"
+ },
+ "c6-pl-lwow-mosciska": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolejowa Lwów – Mościska II",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_Lwów_–_Mościska_II"
+ },
+ "c6-ro-bucuresti-giurgiu": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (ro)",
+  "title": "Calea ferată București–Giurgiu Nord–Giurgiu",
+  "url": "https://ro.wikipedia.org/wiki/Calea_ferat%C4%83_Bucure%C8%99ti%E2%80%93Giurgiu"
+ },
+ "c6-ro-magistrala-300": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (ro)",
+  "title": "Magistrala CFR 300",
+  "url": "https://ro.wikipedia.org/wiki/Magistrala_CFR_300"
+ },
+ "c6-sk-bratislava-sturovo": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sk)",
+  "title": "Železničná trať Bratislava – Štúrovo",
+  "url": "https://sk.wikipedia.org/wiki/Železničná_trať_Bratislava_–_Štúrovo"
+ },
+ "c6-sr-pruga-106": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sr)",
+  "title": "Пруга 106 Ниш–Димитровград",
+  "url": "https://sr.wikipedia.org/wiki/%D0%9F%D1%80%D1%83%D0%B3%D0%B0_%D0%9D%D0%B8%D1%88%E2%80%94%D0%94%D0%B8%D0%BC%D0%B8%D1%82%D1%80%D0%BE%D0%B2%D0%B3%D1%80%D0%B0%D0%B4"
+ },
+ "fu1-cs-praha-ceska-trebova": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Praha – Česká Třebová",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Praha_–_Česká_Třebová"
+ },
+ "fu1-de-hannover-minden": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Hannover–Minden",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Hannover–Minden"
+ },
+ "fu1-de-karlsruhe-basel": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Ausbau- und Neubaustrecke Karlsruhe–Basel",
+  "url": "https://de.wikipedia.org/wiki/Ausbau-_und_Neubaustrecke_Karlsruhe–Basel"
+ },
+ "fu1-de-muenchen-regensburg": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke München–Regensburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_München–Regensburg"
+ },
+ "fu1-de-muenchen-rosenheim": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke München–Rosenheim",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_München–Rosenheim"
+ },
+ "fu1-de-sfs-wendlingen-ulm": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Wendlingen–Ulm",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Wendlingen–Ulm"
+ },
+ "fu1-de-suedbahn": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Südbahn (Österreich)",
+  "url": "https://de.wikipedia.org/wiki/Südbahn_(Österreich)"
+ },
+ "fu1-en-copenhagen-ringsted": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Copenhagen–Ringsted Line",
+  "url": "https://en.wikipedia.org/wiki/Copenhagen–Ringsted_Line"
+ },
+ "fu1-en-gotthard-base-tunnel": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Gotthard Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Gotthard_Base_Tunnel"
+ },
+ "fu1-en-lausanne-geneva": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Lausanne–Geneva railway",
+  "url": "https://en.wikipedia.org/wiki/Lausanne–Geneva_railway"
+ },
+ "fu1-en-naples-salerno-hsr": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Naples–Salerno high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Naples–Salerno_high-speed_railway"
+ },
+ "fu1-es-lav-levante": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Levante",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Levante"
+ },
+ "fu1-es-lav-madrid-valladolid": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Segovia-Valladolid",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Segovia-Valladolid"
+ },
+ "fu1-pl-lk6": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolejowa nr 6",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_nr_6"
+ },
+ "fu2-cs-brbr": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Břeclav–Brno",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Brno–Břeclav"
+ },
+ "fu2-cs-brct": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční trať Brno – Česká Třebová",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_trať_Brno_–_Česká_Třebová"
+ },
+ "fu2-de-alsa": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Almelo–Salzbergen",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Almelo–Salzbergen"
+ },
+ "fu2-de-dedr": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Děčín–Dresden-Neustadt",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Děčín–Dresden-Neustadt"
+ },
+ "fu2-de-frfl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Fredericia–Flensburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Fredericia–Flensburg"
+ },
+ "fu2-de-nord": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Nordbahn (Österreich)",
+  "url": "https://de.wikipedia.org/wiki/Nordbahn_(Österreich)"
+ },
+ "fu2-de-obar": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Oberhausen–Arnhem",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Oberhausen–Arnhem"
+ },
+ "fu2-en-norte": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Linha do Norte",
+  "url": "https://en.wikipedia.org/wiki/Linha_do_Norte"
+ },
+ "fu2-en-rtlt": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Lithuania",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Lithuania"
+ },
+ "fu2-en-rtpl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Poland",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Poland"
+ },
+ "fu2-es-cabi": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea Castejón-Bilbao",
+  "url": "https://es.wikipedia.org/wiki/Línea_Castejón-Bilbao"
+ },
+ "fu2-es-masv": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Línea de alta velocidad Madrid-Segovia-Valladolid",
+  "url": "https://es.wikipedia.org/wiki/Línea_de_alta_velocidad_Madrid-Segovia-Valladolid"
+ },
+ "fu2-fr-napb": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Narbonne à Port-Bou (frontière)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Narbonne_à_Port-Bou_(frontière)"
+ },
+ "fu2-fr-pefi": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Perpignan-Figueras",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Perpignan-Figueras"
+ },
+ "pr1b-en-lgv-mediterranee": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "LGV Méditerranée",
+  "url": "https://en.wikipedia.org/wiki/LGV_M%C3%A9diterran%C3%A9e"
+ }
+};
+export const CORRIDOR_FACTS = {"amsterdam-cologne": {"basisFields": {"why": ["maxSpeed"]}, "by": {"broken": ["c2-de-oberhausen-arnhem"], "eng.gauge": ["c2-de-oberhausen-arnhem"], "eng.profileNote": ["c2-de-oberhausen-arnhem"], "eng.separation": ["c2-de-oberhausen-arnhem"], "eng.voltage": ["fu2-de-obar"], "maxSpeed": ["c2-de-koeln-duisburg"], "why": ["c2-de-koeln-duisburg"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "corrected", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "amsterdam-hannover": {"basisFields": {"why": ["eng.voltage"]}, "by": {"broken": ["c5-en-bad-bentheim"], "eng.voltage": ["fu2-de-alsa"], "maxSpeed": ["fu1-de-hannover-minden"], "why": ["c5-en-bad-bentheim", "fu2-de-alsa"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "barcelona-marseille": {"by": {"eng.gauge": ["c4-fr-lgv-med"], "eng.profileNote": ["c4-fr-cnm"], "eng.voltage": ["c4-fr-lgv-med"], "maxSpeed": ["c4-es-lav-mzbf"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "basel-bern": {"by": {"eng.gauge": ["c5-de-nbs-mattstetten-rothrist"], "eng.maxGrade": ["c5-de-nbs-mattstetten-rothrist"], "eng.profileNote": ["c5-de-hauenstein"], "eng.separation": ["c5-de-hauenstein", "c5-de-nbs-mattstetten-rothrist"], "eng.voltage": ["c5-de-nbs-mattstetten-rothrist"], "maxSpeed": ["c5-de-nbs-mattstetten-rothrist"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "basel-zurich": {"by": {"broken": ["c1-de-boezbergstrecke"], "eng.gauge": ["c1-de-boezbergstrecke"], "eng.voltage": ["c1-de-boezbergstrecke"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "belgrade-nis": {"by": {}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "belgrade-podgorica": {"by": {"broken": ["c6-en-belgrade-bar"], "eng.gauge": ["c6-en-belgrade-bar"], "eng.maxGrade": ["c6-en-belgrade-bar"], "eng.peakElevM": ["c6-en-belgrade-bar"], "eng.profileNote": ["c6-en-belgrade-bar"], "eng.separation": ["c6-en-belgrade-bar"], "eng.voltage": ["c6-en-belgrade-bar"], "maxSpeed": ["c6-en-belgrade-bar"], "why": ["c6-en-belgrade-bar"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "belgrade-zagreb": {"by": {"eng.gauge": ["c4-en-m104"], "eng.profileNote": ["c4-en-m104"], "eng.voltage": ["c4-en-zg-bgd"], "maxSpeed": ["c4-en-m104"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "berlin-dresden": {"by": {"eng.gauge": ["c3-de-berlin-dresden"], "eng.voltage": ["c3-de-berlin-dresden"], "maxSpeed": ["c3-de-berlin-dresden"], "why": ["c3-de-berlin-dresden"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "berlin-poznan": {"basisFields": {"why": ["maxSpeed"]}, "by": {"eng.gauge": ["c3-de-frankfurt-poznan"], "eng.profileNote": ["c3-de-frankfurt-poznan"], "eng.voltage": ["c3-de-frankfurt-poznan"], "maxSpeed": ["c3-de-frankfurt-poznan"], "why": ["c3-de-frankfurt-poznan"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bern-geneva": {"by": {"eng.gauge": ["c5-fr-lausanne-berne"], "eng.peakElevM": ["c5-de-lausanne-bern"], "eng.profileNote": ["c5-fr-lausanne-geneve"], "eng.voltage": ["c5-fr-lausanne-berne"], "maxSpeed": ["fu1-en-lausanne-geneva"], "why": ["c5-fr-lausanne-berne"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bern-milan": {"basisFields": {"eng.profileNote": ["eng.peakElevM"]}, "by": {"eng.gauge": ["c5-fr-ligne-simplon"], "eng.maxGrade": ["c5-de-loetschberg"], "eng.peakElevM": ["c5-de-loetschberg"], "eng.profileNote": ["c5-de-loetschberg"], "eng.separation": ["c5-de-loetschberg", "c5-de-simplontunnel"], "maxSpeed": ["c5-de-loetschberg"], "why": ["c5-de-loetschberg", "c5-de-simplontunnel"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bilbao-barcelona": {"by": {"eng.gauge": ["c4-es-castejon-bilbao"], "eng.profileNote": ["c4-es-castejon-bilbao", "c4-es-lav-mzbf"], "eng.voltage": ["c4-es-castejon-bilbao"], "maxSpeed": ["c4-es-lav-mzbf"], "why": ["c4-es-castejon-bilbao", "c4-es-lav-mzbf"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "birmingham-manchester": {"by": {"eng.gauge": ["c5-en-wcml"], "eng.profileNote": ["c5-en-hs2"], "eng.separation": ["c5-en-hs2", "c5-en-wcml"], "eng.voltage": ["c5-en-wcml"], "maxSpeed": ["c5-en-wcml"], "why": ["c5-en-wcml"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bologna-bari": {"basisFields": {"eng.profileNote": ["maxSpeed"]}, "by": {"eng.gauge": ["c4-it-adriatica"], "eng.profileNote": ["c4-it-adriatica"], "eng.voltage": ["c4-it-adriatica"], "maxSpeed": ["c4-it-adriatica"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "bologna-florence": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"broken": ["c1-en-bologna-florence-hsr"], "eng.gauge": ["c1-it-bologna-firenze-av"], "eng.profileNote": ["c1-en-bologna-florence-hsr", "c1-it-bologna-firenze-av"], "eng.separation": ["c1-en-bologna-florence-hsr", "c1-it-bologna-firenze-av"], "eng.voltage": ["c1-it-bologna-firenze-av"], "maxSpeed": ["c1-it-bologna-firenze-av"], "why": ["c1-en-bologna-florence-hsr", "c1-it-bologna-firenze-av"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bordeaux-bilbao": {"basisFields": {"eng.separation": ["eng.gauge"], "why": ["eng.gauge"]}, "by": {"broken": ["c2-fr-gpso"], "eng.gauge": ["c2-fr-bordeaux-irun"], "eng.profileNote": ["c2-fr-gpso"], "eng.separation": ["c2-fr-bordeaux-irun", "c2-fr-gpso"], "eng.voltage": ["c2-fr-bordeaux-irun"], "maxSpeed": ["c2-fr-bordeaux-irun"], "why": ["c2-fr-bordeaux-irun", "c2-fr-gpso"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bordeaux-toulouse": {"by": {"broken": ["c2-fr-gpso"], "eng.gauge": ["c2-fr-bordeaux-sete"], "eng.maxGrade": ["c2-fr-bordeaux-sete"], "eng.profileNote": ["c2-fr-bordeaux-sete", "c2-fr-gpso"], "eng.separation": ["c2-fr-bordeaux-sete", "c2-fr-gpso"], "maxSpeed": ["c2-fr-bordeaux-sete"], "why": ["c2-fr-bordeaux-sete", "c2-fr-gpso"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "bratislava-budapest": {"by": {"broken": ["c6-hu-budapest-szob"], "eng.gauge": ["c6-sk-bratislava-sturovo"], "eng.profileNote": ["c6-hu-budapest-szob"], "eng.separation": ["c6-hu-budapest-szob"], "eng.voltage": ["c6-sk-bratislava-sturovo"], "maxSpeed": ["c6-sk-bratislava-sturovo"], "why": ["c6-hu-budapest-szob", "c6-sk-bratislava-sturovo"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "brussels-amsterdam": {"by": {"broken": ["c2-en-hsl-zuid"], "eng.gauge": ["c2-en-hsl-zuid"], "maxSpeed": ["c2-en-hsl-zuid"], "why": ["c2-en-hsl-zuid"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "brussels-cologne": {"basisFields": {"eng.profileNote": ["eng.voltage"]}, "by": {"broken": ["c2-de-koeln-aachen"], "eng.gauge": ["c2-en-hsl2"], "eng.profileNote": ["c2-de-koeln-aachen"], "eng.separation": ["c2-de-koeln-aachen", "c2-en-hsl3"], "eng.voltage": ["c2-de-koeln-aachen"], "maxSpeed": ["c2-en-hsl2"], "why": ["c2-de-koeln-aachen", "c2-en-hsl2", "c2-en-hsl3"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "brussels-luxembourg": {"basisFields": {"eng.profileNote": ["maxSpeed"]}, "by": {"eng.gauge": ["c4-fr-ligne162"], "eng.profileNote": ["c4-fr-ligne162"], "eng.separation": ["c4-fr-ligne162"], "eng.voltage": ["c4-fr-ligne162"], "maxSpeed": ["c4-fr-ligne162"], "why": ["c4-fr-ligne162"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "bucharest-chisinau": {"by": {"broken": ["c6-en-rail-romania"], "eng.gauge": ["c6-en-rail-moldova"], "eng.profileNote": ["c6-en-rail-moldova"], "eng.voltage": ["c6-en-rail-romania"]}, "status": {"brands": "pending-served-week", "broken": "corrected", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "bucharest-sofia": {"by": {"broken": ["c6-en-rail-romania"], "eng.gauge": ["c6-en-rail-romania"], "eng.profileNote": ["c6-ro-bucuresti-giurgiu"], "eng.voltage": ["c6-en-rail-romania"], "why": ["c6-ro-bucuresti-giurgiu"]}, "status": {"brands": "pending-served-week", "broken": "corrected", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "budapest-belgrade": {"by": {"broken": ["c4-hu-kelebia"], "eng.gauge": ["c4-en-bud-bgd"], "eng.profileNote": ["c4-en-bud-bgd"], "eng.separation": ["c4-en-bud-bgd"], "maxSpeed": ["c4-en-bud-bgd"], "why": ["c4-en-bud-bgd", "c4-hu-kelebia"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "budapest-bucharest": {"by": {"broken": ["c6-en-rail-romania"], "eng.gauge": ["c6-en-rail-romania"], "eng.separation": ["c6-ro-magistrala-300"], "eng.voltage": ["c6-en-rail-romania"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "cologne-frankfurt": {"by": {"broken": ["c2-de-koeln-rhein-main"], "eng.gauge": ["c2-de-koeln-rhein-main"], "eng.maxGrade": ["c2-de-koeln-rhein-main"], "eng.peakElevM": ["c2-de-koeln-rhein-main"], "eng.profileNote": ["c2-de-koeln-rhein-main"], "eng.separation": ["c2-de-koeln-rhein-main"], "eng.voltage": ["c2-de-koeln-rhein-main"], "maxSpeed": ["c2-de-koeln-rhein-main"], "why": ["c2-de-koeln-rhein-main"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "cologne-hamburg": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"eng.gauge": ["c5-de-wanne-hamburg"], "eng.separation": ["c5-de-wanne-hamburg"], "eng.voltage": ["c5-de-wanne-hamburg"], "maxSpeed": ["c5-de-wanne-hamburg"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "cologne-hannover": {"by": {"eng.gauge": ["c3-de-hannover-minden"], "eng.separation": ["c3-de-hannover-minden"], "eng.voltage": ["c3-de-hannover-minden"], "maxSpeed": ["fu1-de-hannover-minden"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "copenhagen-gothenburg": {"basisFields": {"eng.profileNote": ["eng.voltage"]}, "by": {"eng.gauge": ["c5-sv-vastkustbanan"], "eng.maxGrade": ["c5-sv-vastkustbanan"], "eng.profileNote": ["c5-sv-oresundsbanan", "c5-sv-vastkustbanan"], "eng.voltage": ["c5-sv-oresundsbanan"], "maxSpeed": ["c5-sv-vastkustbanan"], "why": ["c5-sv-vastkustbanan"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "copenhagen-stockholm": {"by": {"eng.gauge": ["c3-sv-sodra-stambanan"], "eng.maxGrade": ["c3-sv-sodra-stambanan"], "eng.peakElevM": ["c3-sv-sodra-stambanan"], "eng.voltage": ["c3-en-oresund-bridge"], "maxSpeed": ["c3-sv-sodra-stambanan"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "corrected", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "dresden-prague": {"by": {"eng.gauge": ["c3-cs-praha-decin"], "eng.voltage": ["fu2-de-dedr"], "maxSpeed": ["c3-cs-praha-decin"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "florence-rome": {"by": {"broken": ["c1-en-florence-rome-hsr"], "eng.gauge": ["c1-en-florence-rome-hsr"], "eng.maxGrade": ["c1-en-florence-rome-hsr"], "eng.voltage": ["c1-en-florence-rome-hsr"], "maxSpeed": ["c1-en-florence-rome-hsr"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "frankfurt-basel": {"by": {"eng.gauge": ["c2-de-karlsruhe-basel"], "eng.profileNote": ["c2-de-karlsruhe-basel"], "eng.voltage": ["c2-de-karlsruhe-basel"], "maxSpeed": ["c2-de-karlsruhe-basel"], "why": ["c2-de-mannheim-frankfurt", "c2-de-nbs-rhein-main-neckar"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "frankfurt-berlin": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"eng.gauge": ["c3-en-sfs-erfurt-leipzig"], "eng.separation": ["c3-en-sfs-erfurt-leipzig"], "eng.voltage": ["c3-en-sfs-erfurt-leipzig"], "maxSpeed": ["c3-en-sfs-erfurt-leipzig"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "frankfurt-munich": {"basisFields": {"why": ["maxSpeed"]}, "by": {"eng.gauge": ["c3-en-sfs-nuremberg-munich"], "eng.profileNote": ["c3-en-sfs-nuremberg-munich"], "eng.separation": ["c3-en-sfs-nuremberg-munich"], "eng.voltage": ["c3-en-sfs-nuremberg-munich"], "maxSpeed": ["c3-en-sfs-nuremberg-munich"], "why": ["c3-en-sfs-nuremberg-munich"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "frankfurt-stuttgart": {"by": {"broken": ["c2-de-mannheim-stuttgart"], "eng.gauge": ["c2-de-mannheim-stuttgart"], "eng.maxGrade": ["c2-de-mannheim-stuttgart"], "eng.profileNote": ["c2-de-mannheim-stuttgart"], "eng.voltage": ["c2-de-mannheim-stuttgart"], "maxSpeed": ["c2-de-mannheim-stuttgart"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "geneva-milan": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"eng.gauge": ["c5-fr-ligne-simplon"], "eng.maxGrade": ["c5-fr-ligne-simplon"], "eng.peakElevM": ["c5-de-simplontunnel"], "eng.profileNote": ["c5-fr-ligne-simplon"], "eng.separation": ["c5-de-simplontunnel", "fu1-en-lausanne-geneva"], "maxSpeed": ["fu1-en-lausanne-geneva"], "why": ["c5-de-simplontunnel", "c5-fr-ligne-simplon"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "genoa-florence": {"by": {"eng.gauge": ["c4-it-genova-pisa"], "eng.voltage": ["c4-it-genova-pisa"], "why": ["c4-it-genova-pisa"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "gothenburg-oslo": {"by": {"eng.gauge": ["c5-sv-norge-vanerbanan"], "eng.maxGrade": ["c5-sv-norge-vanerbanan"], "eng.voltage": ["c5-sv-norge-vanerbanan"], "maxSpeed": ["c5-sv-norge-vanerbanan"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "graz-ljubljana": {"by": {"eng.separation": ["c5-en-rail-slovenia", "c5-sl-juzna"], "eng.voltage": ["c5-en-rail-slovenia"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "graz-venice": {"by": {"broken": ["c1-de-koralmbahn"], "eng.gauge": ["c1-de-koralmbahn"], "eng.maxGrade": ["c1-de-koralmbahn"], "eng.profileNote": ["c1-de-koralmbahn"], "maxSpeed": ["c1-de-koralmbahn"], "why": ["c1-de-koralmbahn"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "hamburg-berlin": {"by": {"broken": ["c3-de-berlin-hamburg"], "eng.gauge": ["c3-de-berlin-hamburg"], "eng.separation": ["c3-de-berlin-hamburg"], "eng.voltage": ["c3-de-berlin-hamburg"], "maxSpeed": ["c3-de-berlin-hamburg"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "hamburg-copenhagen": {"by": {"eng.voltage": ["fu2-de-frfl"], "maxSpeed": ["fu1-en-copenhagen-ringsted"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "hamburg-hannover": {"by": {"eng.gauge": ["c3-en-hanover-hamburg"], "eng.voltage": ["c3-en-hanover-hamburg"], "maxSpeed": ["c3-en-hanover-hamburg"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "hannover-berlin": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"eng.gauge": ["c3-en-sfs-hanover-berlin"], "eng.profileNote": ["c3-en-sfs-hanover-berlin"], "eng.separation": ["c3-en-sfs-hanover-berlin"], "eng.voltage": ["c3-en-sfs-hanover-berlin"], "maxSpeed": ["c3-en-sfs-hanover-berlin"], "why": ["c3-en-sfs-hanover-berlin"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "hannover-frankfurt": {"by": {"eng.gauge": ["c3-en-sfs-hanover-wurzburg"], "eng.maxGrade": ["c3-en-sfs-hanover-wurzburg"], "eng.peakElevM": ["c3-en-sfs-hanover-wurzburg"], "eng.profileNote": ["c3-en-sfs-hanover-wurzburg"], "eng.separation": ["c3-en-sfs-hanover-wurzburg"], "eng.voltage": ["c3-en-sfs-hanover-wurzburg"], "maxSpeed": ["c3-en-sfs-hanover-wurzburg"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "innsbruck-salzburg": {"by": {"eng.gauge": ["c5-de-rosenheim-salzburg"], "eng.maxGrade": ["c5-de-unterinntalbahn"], "eng.separation": ["c5-de-unterinntalbahn"], "eng.voltage": ["c5-de-unterinntalbahn"], "maxSpeed": ["c5-de-unterinntalbahn"], "why": ["c5-de-unterinntalbahn"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "innsbruck-verona": {"basisFields": {"eng.separation": ["eng.peakElevM"], "why": ["eng.maxGrade"]}, "by": {"eng.gauge": ["c1-de-brennerbahn"], "eng.maxGrade": ["c1-de-brennerbahn"], "eng.peakElevM": ["c1-de-brennerbahn"], "eng.separation": ["c1-de-brennerbahn", "c1-de-brennerbasistunnel"], "eng.voltage": ["c1-de-brennerbahn"], "maxSpeed": ["c1-de-brennerbahn"], "why": ["c1-de-brennerbahn", "c1-de-brennerbasistunnel"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "supported", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "krakow-vienna": {"basisFields": {"eng.profileNote": ["eng.voltage"]}, "by": {"eng.gauge": ["c4-cs-prerov-bohumin"], "eng.profileNote": ["c4-cs-prerov-breclav", "c4-de-nordbahn"], "eng.separation": ["c4-de-nordbahn"], "eng.voltage": ["c4-cs-prerov-breclav"], "maxSpeed": ["c4-cs-prerov-bohumin"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "lisbon-porto": {"basisFields": {"eng.profileNote": ["maxSpeed"]}, "by": {"broken": ["c2-pt-linha-norte"], "eng.gauge": ["c2-pt-linha-norte"], "eng.profileNote": ["c2-pt-lav-porto-lisboa", "c2-pt-linha-norte"], "eng.voltage": ["fu2-en-norte"], "maxSpeed": ["c2-pt-linha-norte"], "why": ["c2-pt-lav-porto-lisboa"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "ljubljana-zagreb": {"by": {"broken": ["c5-en-rail-slovenia"], "eng.gauge": ["c5-en-dobova-ljubljana"], "eng.profileNote": ["c5-en-dobova-ljubljana"], "eng.voltage": ["c5-en-dobova-ljubljana"], "maxSpeed": ["c5-en-dobova-ljubljana"], "why": ["c5-en-dobova-ljubljana"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "london-birmingham": {"by": {"broken": ["c1-en-west-coast-main-line"], "eng.gauge": ["c1-en-west-coast-main-line"], "eng.voltage": ["c1-en-west-coast-main-line"], "maxSpeed": ["c1-en-west-coast-main-line"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "london-brussels": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"broken": ["c1-en-high-speed-1"], "eng.gauge": ["c1-nl-hsl-1"], "eng.separation": ["c1-en-channel-tunnel", "c1-en-high-speed-1", "c1-nl-hsl-1"], "eng.voltage": ["c1-fr-lgv-nord"], "maxSpeed": ["c1-en-high-speed-1"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "london-dublin": {"by": {"broken": ["c5-en-nwcl"], "eng.gauge": ["c5-en-5ft3"], "eng.profileNote": ["c5-en-5ft3"], "eng.separation": ["c5-en-nwcl"], "eng.voltage": ["c5-en-nwcl"], "maxSpeed": ["c5-en-wcml"], "why": ["c5-en-nwcl"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "london-edinburgh": {"basisFields": {"eng.separation": ["maxSpeed"], "why": ["maxSpeed"]}, "by": {"eng.gauge": ["c5-en-ecml"], "eng.profileNote": ["c5-en-ecml"], "eng.separation": ["c5-en-ecml"], "eng.voltage": ["c5-en-ecml"], "maxSpeed": ["c5-en-ecml"], "why": ["c5-en-ecml"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "london-paris": {"by": {"broken": ["c1-en-high-speed-1"], "eng.gauge": ["c1-en-high-speed-1"], "eng.maxGrade": ["c1-fr-lgv-nord"], "eng.voltage": ["c1-en-channel-tunnel"], "maxSpeed": ["c1-en-high-speed-1"], "why": ["c1-en-channel-tunnel", "c1-en-high-speed-1", "c1-fr-lgv-nord"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "lviv-kyiv": {"by": {"broken": ["c6-en-hrcs2"], "eng.gauge": ["c6-en-hrcs2"], "eng.profileNote": ["c6-en-hrcs2"], "eng.separation": ["c6-en-hrcs2"], "why": ["c6-en-hrcs2"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "lyon-barcelona": {"by": {"broken": ["c2-fr-lgv-perpignan-figueras"], "eng.gauge": ["c2-fr-lgv-perpignan-figueras"], "eng.profileNote": ["c2-fr-lgv-perpignan-figueras"], "eng.voltage": ["fu2-fr-napb", "fu2-fr-pefi"], "maxSpeed": ["c2-fr-lgv-perpignan-figueras"], "why": ["c2-fr-lgv-perpignan-figueras"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "lyon-geneva": {"by": {"broken": ["c2-fr-lyon-geneve"], "eng.gauge": ["c2-fr-lyon-geneve"], "eng.profileNote": ["c2-fr-haut-bugey", "c2-fr-lyon-geneve"], "eng.separation": ["c2-fr-lyon-geneve"], "eng.voltage": ["c2-fr-lyon-geneve"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "lyon-marseille": {"by": {"broken": ["c2-fr-lgv-med"], "eng.gauge": ["c2-fr-lgv-med"], "eng.maxGrade": ["c2-fr-lgv-med"], "eng.profileNote": ["c2-fr-lgv-med"], "eng.voltage": ["c2-fr-lgv-med"]}, "conflicts": {"maxSpeed": [{"quote": "Elle est exploitée en service commercial depuis 2001 par des TGV à la vitesse maximum de 300 km/h.", "sourceId": "c2-fr-lgv-med", "value": 300}, {"quote": "Operating speed 320 km/h (200 mph)", "sourceId": "pr1b-en-lgv-mediterranee", "value": 320}]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "conflict", "timeMin": "pending-served-week", "why": "not-known"}}, "lyon-turin": {"basisFields": {"why": ["eng.peakElevM"]}, "by": {"broken": ["c2-fr-lyon-turin"], "eng.gauge": ["c2-it-torino-modane"], "eng.maxGrade": ["c2-fr-culoz-modane"], "eng.peakElevM": ["c2-fr-tunnel-frejus"], "eng.profileNote": ["c2-fr-lyon-turin"], "eng.separation": ["c2-fr-culoz-modane", "c2-fr-lyon-turin"], "why": ["c2-fr-culoz-modane", "c2-fr-tunnel-frejus"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "madrid-barcelona": {"by": {"broken": ["c2-es-lav-madrid-barcelona"], "eng.gauge": ["c2-es-lav-madrid-barcelona"], "eng.maxGrade": ["c2-es-lav-madrid-barcelona"], "eng.profileNote": ["c2-es-lav-madrid-barcelona"], "eng.separation": ["c2-es-lav-madrid-barcelona"], "eng.voltage": ["c2-es-lav-madrid-barcelona"], "maxSpeed": ["c2-es-lav-madrid-barcelona"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "madrid-bilbao": {"basisFields": {"eng.separation": ["eng.gauge", "eng.voltage"]}, "by": {"broken": ["c2-es-y-vasca"], "eng.gauge": ["c2-es-castejon-bilbao"], "eng.separation": ["c2-es-castejon-bilbao", "c2-es-lav-venta-burgos", "fu2-es-masv"], "eng.voltage": ["fu2-es-cabi", "fu2-es-masv"], "maxSpeed": ["fu1-es-lav-madrid-valladolid"], "why": ["c2-es-castejon-bilbao", "c2-es-lav-venta-burgos", "c2-es-y-vasca"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "madrid-lisbon": {"by": {"eng.gauge": ["c2-es-lav-madrid-extremadura"], "eng.profileNote": ["c2-es-lav-madrid-extremadura"], "maxSpeed": ["c2-es-lav-madrid-extremadura"], "why": ["c2-es-lav-madrid-extremadura"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "madrid-seville": {"by": {"eng.gauge": ["c2-es-lav-madrid-sevilla"], "eng.separation": ["c2-es-lav-madrid-sevilla"], "eng.voltage": ["c2-es-lav-madrid-sevilla"], "maxSpeed": ["c2-es-lav-madrid-sevilla"], "why": ["c2-es-lav-madrid-sevilla"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "madrid-valencia": {"basisFields": {"why": ["maxSpeed"]}, "by": {"eng.gauge": ["c4-es-lav-levante"], "eng.voltage": ["c4-es-lav-levante"], "maxSpeed": ["fu1-es-lav-levante"], "why": ["c4-es-lav-levante", "fu1-es-lav-levante"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "manchester-edinburgh": {"basisFields": {"eng.profileNote": ["maxSpeed"]}, "by": {"eng.gauge": ["c5-en-wcml"], "eng.profileNote": ["c5-en-wcml"], "eng.separation": ["c5-en-wcml"], "eng.voltage": ["c5-en-wcml"], "maxSpeed": ["c5-en-wcml"], "why": ["c5-en-wcml"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "marseille-nice": {"by": {"broken": ["c2-fr-marseille-vintimille"], "eng.gauge": ["c2-fr-marseille-vintimille"], "eng.maxGrade": ["c2-fr-marseille-vintimille"], "eng.profileNote": ["c2-fr-lnpca"], "eng.separation": ["c2-fr-marseille-vintimille"], "maxSpeed": ["c2-fr-marseille-vintimille"], "why": ["c2-fr-lnpca", "c2-fr-marseille-vintimille"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "milan-bologna": {"basisFields": {"eng.separation": ["maxSpeed"]}, "by": {"broken": ["c1-en-milan-bologna-hsr"], "eng.gauge": ["c1-en-milan-bologna-hsr"], "eng.separation": ["c1-en-milan-bologna-hsr"], "eng.voltage": ["c1-en-milan-bologna-hsr"], "maxSpeed": ["c1-en-milan-bologna-hsr"], "why": ["c1-en-milan-bologna-hsr"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "milan-genoa": {"by": {"broken": ["c1-it-milano-genova"], "eng.gauge": ["c1-it-milano-genova"], "eng.profileNote": ["c1-it-succursale-giovi", "c1-it-terzo-valico"], "eng.separation": ["c1-it-milano-genova"], "eng.voltage": ["c1-it-milano-genova"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "milan-verona": {"by": {"broken": ["c1-en-milan-verona-hsr"], "eng.gauge": ["c1-it-milano-verona-av"], "eng.separation": ["c1-en-milan-verona-hsr"], "maxSpeed": ["c1-en-milan-verona-hsr"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "munich-berlin": {"by": {"broken": ["c3-de-vde8"], "eng.gauge": ["c3-en-sfs-nuremberg-erfurt"], "eng.maxGrade": ["c3-en-sfs-nuremberg-erfurt"], "eng.peakElevM": ["c3-en-sfs-nuremberg-erfurt"], "eng.voltage": ["c3-en-sfs-nuremberg-erfurt"], "maxSpeed": ["c3-en-sfs-nuremberg-erfurt"], "why": ["c3-de-vde8", "c3-en-sfs-nuremberg-erfurt"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "corrected", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "munich-innsbruck": {"by": {"broken": ["c1-de-brenner-nordzulauf"], "eng.gauge": ["c1-de-rosenheim-kufstein"], "eng.profileNote": ["c1-de-brennerbasistunnel"], "eng.voltage": ["c1-de-rosenheim-kufstein"], "maxSpeed": ["c1-de-brenner-nordzulauf"], "why": ["c1-de-brenner-nordzulauf"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "munich-prague": {"by": {"broken": ["c5-de-schwandorf-furth"], "eng.profileNote": ["c5-cs-ejpovicky"], "maxSpeed": ["fu1-de-muenchen-regensburg"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "munich-salzburg": {"by": {"eng.gauge": ["c5-de-rosenheim-salzburg"], "eng.voltage": ["c5-de-rosenheim-salzburg"], "maxSpeed": ["fu1-de-muenchen-rosenheim"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "naples-bari": {"by": {"eng.gauge": ["c1-it-napoli-foggia"], "eng.profileNote": ["c1-it-napoli-foggia"], "why": ["c1-it-napoli-foggia"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "naples-reggio": {"by": {"eng.gauge": ["c1-it-tirrenica-meridionale"], "maxSpeed": ["fu1-en-naples-salerno-hsr"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "nice-genoa": {"by": {"eng.gauge": ["c4-it-genova-ventimiglia"], "eng.profileNote": ["c4-it-genova-ventimiglia"], "why": ["c4-it-genova-ventimiglia"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "nis-skopje": {"by": {"broken": ["c6-en-rail-north-macedonia"], "eng.gauge": ["c6-en-rail-north-macedonia"], "eng.profileNote": ["c6-en-rail-serbia"], "eng.voltage": ["c6-en-rail-north-macedonia"], "why": ["c6-en-rail-north-macedonia"]}, "status": {"brands": "pending-served-week", "broken": "corrected", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "nis-sofia": {"by": {"eng.gauge": ["c6-en-rail-serbia"], "eng.profileNote": ["c6-sr-pruga-106"], "eng.separation": ["c6-en-rail-serbia", "c6-sr-pruga-106"], "eng.voltage": ["c6-sr-pruga-106"], "why": ["c6-en-rail-serbia"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "oslo-stockholm": {"by": {"broken": ["c5-sv-varmlandsbanan"], "eng.gauge": ["c5-sv-varmlandsbanan"], "eng.voltage": ["c5-sv-varmlandsbanan"], "maxSpeed": ["c5-sv-varmlandsbanan"], "why": ["c5-sv-varmlandsbanan"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "paris-basel": {"basisFields": {"why": ["broken"]}, "by": {"broken": ["c4-fr-lgv-rhin-rhone"], "eng.gauge": ["c4-fr-lgv-rhin-rhone"], "eng.profileNote": ["c4-fr-lgv-rhin-rhone"], "eng.separation": ["c4-fr-lgv-rhin-rhone"], "maxSpeed": ["c4-fr-lgv-rhin-rhone"], "why": ["c4-fr-lgv-rhin-rhone"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "paris-bordeaux": {"basisFields": {"why": ["broken", "maxSpeed"]}, "by": {"broken": ["c2-fr-lgv-sea"], "eng.gauge": ["c2-fr-lgv-sea"], "eng.profileNote": ["c2-fr-lgv-sea"], "eng.voltage": ["c2-fr-lgv-sea"], "maxSpeed": ["c2-fr-lgv-sea"], "why": ["c2-fr-lgv-sea"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "paris-brussels": {"by": {"broken": ["c1-fr-lgv-nord"], "eng.gauge": ["c1-nl-hsl-1"], "eng.maxGrade": ["c1-fr-lgv-nord"], "eng.profileNote": ["c1-fr-lgv-nord", "c1-nl-hsl-1"], "eng.separation": ["c1-nl-hsl-1"], "eng.voltage": ["c1-nl-hsl-1"], "maxSpeed": ["c1-nl-hsl-1"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "paris-geneva": {"basisFields": {"why": ["broken"]}, "by": {"broken": ["c4-fr-haut-bugey"], "eng.profileNote": ["c4-fr-haut-bugey"], "eng.separation": ["c4-fr-haut-bugey", "c4-fr-lgv-sud-est"], "maxSpeed": ["c4-fr-lgv-sud-est"], "why": ["c4-fr-haut-bugey", "c4-fr-lgv-sud-est"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "paris-luxembourg": {"by": {"eng.gauge": ["c4-fr-lgv-est"], "eng.maxGrade": ["c4-fr-lgv-est"], "maxSpeed": ["c4-fr-lgv-est"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "paris-lyon": {"by": {"broken": ["c2-fr-lgv-sud-est"], "eng.gauge": ["c2-fr-lgv-sud-est"], "eng.maxGrade": ["c2-en-lgv-sud-est"], "eng.peakElevM": ["c2-en-lgv-sud-est"], "eng.profileNote": ["c2-en-lgv-sud-est"], "eng.separation": ["c2-fr-lgv-sud-est"], "eng.tunnelPct": ["c2-en-lgv-sud-est"], "eng.voltage": ["c2-fr-lgv-sud-est"], "maxSpeed": ["c2-fr-lgv-sud-est"], "why": ["c2-en-lgv-sud-est", "c2-fr-lgv-sud-est"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "supported", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "paris-strasbourg": {"by": {"broken": ["c2-fr-lgv-est"], "eng.gauge": ["c2-fr-lgv-est"], "eng.maxGrade": ["c2-fr-lgv-est"], "eng.separation": ["c2-fr-lgv-est"], "eng.voltage": ["c2-fr-lgv-est"], "maxSpeed": ["c2-fr-lgv-est"], "why": ["c2-fr-lgv-est"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "podgorica-tirana": {"by": {"broken": ["c6-en-rail-albania"], "eng.gauge": ["c6-en-podgorica-shkoder"], "eng.profileNote": ["c6-en-rail-albania"], "eng.separation": ["c6-en-podgorica-shkoder", "c6-en-rail-albania"], "eng.voltage": ["c6-en-podgorica-shkoder"], "maxSpeed": ["c6-en-podgorica-shkoder"], "why": ["c6-en-podgorica-shkoder", "c6-en-rail-albania"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "porto-vigo": {"by": {"broken": ["c2-pt-lav-porto-vigo"], "eng.gauge": ["c2-pt-linha-minho"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "prague-bratislava": {"by": {"broken": ["c6-cs-breclav-brno"], "eng.gauge": ["c6-cs-breclav-brno"], "eng.separation": ["c6-cs-praha-ceska-trebova"], "eng.voltage": ["c6-cs-praha-ceska-trebova"], "maxSpeed": ["c6-cs-breclav-brno"], "why": ["c6-cs-breclav-brno"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "prague-vienna": {"by": {"eng.voltage": ["fu2-cs-brbr", "fu2-cs-brct", "fu2-de-nord"], "maxSpeed": ["fu1-cs-praha-ceska-trebova"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "prague-wroclaw": {"basisFields": {"eng.profileNote": ["eng.voltage"]}, "by": {"broken": ["c6-cs-usti-mezilesi"], "eng.gauge": ["c6-cs-usti-mezilesi"], "eng.profileNote": ["c6-cs-usti-mezilesi", "c6-pl-lk276"], "eng.separation": ["c6-cs-usti-mezilesi", "c6-pl-lk276"], "eng.voltage": ["c6-cs-usti-mezilesi"], "maxSpeed": ["fu1-cs-praha-ceska-trebova"], "why": ["c6-cs-usti-mezilesi"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "riga-vilnius": {"by": {"broken": ["c3-en-rail-latvia"], "eng.gauge": ["c3-en-rail-baltica"], "eng.separation": ["c3-en-rail-baltica", "c3-en-rail-latvia"], "why": ["c3-en-rail-baltica"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "rome-naples": {"by": {"broken": ["c1-it-roma-napoli-av"], "eng.gauge": ["c1-it-roma-napoli-av"], "eng.maxGrade": ["c1-it-roma-napoli-av"], "eng.profileNote": ["c1-it-roma-napoli-av"], "eng.voltage": ["c1-it-roma-napoli-av"], "maxSpeed": ["c1-it-roma-napoli-av"], "why": ["c1-it-roma-napoli-av"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "salzburg-vienna": {"by": {"broken": ["c5-de-westbahn"], "eng.gauge": ["c5-de-westbahn"], "eng.maxGrade": ["c5-de-westbahn"], "eng.voltage": ["c5-de-westbahn"], "maxSpeed": ["c5-de-westbahn"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "skopje-thessaloniki": {"by": {"broken": ["c6-en-thessaloniki-skopje"], "eng.gauge": ["c6-en-thessaloniki-skopje"], "eng.profileNote": ["c6-en-thessaloniki-skopje"], "eng.separation": ["c6-en-thessaloniki-skopje"], "eng.voltage": ["c6-en-thessaloniki-skopje"], "maxSpeed": ["c6-en-thessaloniki-skopje"], "why": ["c6-en-thessaloniki-skopje"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "sofia-istanbul": {"by": {"eng.gauge": ["c6-en-istanbul-kapikule"], "eng.profileNote": ["c6-en-istanbul-kapikule"], "eng.voltage": ["c6-en-istanbul-kapikule"], "maxSpeed": ["c6-en-istanbul-kapikule"], "why": ["c6-en-istanbul-kapikule"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "sofia-thessaloniki": {"by": {"broken": ["c6-en-strymon-kulata"], "eng.gauge": ["c6-en-strymon-kulata"], "eng.separation": ["c6-en-strymon-kulata"], "why": ["c6-en-strymon-kulata"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "strasbourg-basel": {"by": {"broken": ["c4-fr-strasbourg-stlouis"], "eng.gauge": ["c4-fr-strasbourg-stlouis"], "eng.voltage": ["c4-fr-strasbourg-stlouis"], "maxSpeed": ["c4-fr-strasbourg-stlouis"], "why": ["c4-fr-strasbourg-stlouis"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "strasbourg-luxembourg": {"by": {"eng.gauge": ["c4-fr-lgv-est"], "eng.maxGrade": ["c4-fr-lgv-est"], "maxSpeed": ["c4-fr-lgv-est"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "strasbourg-stuttgart": {"by": {"eng.gauge": ["c3-de-sfs-mannheim-stuttgart"], "eng.peakElevM": ["c3-de-sfs-mannheim-stuttgart"], "eng.separation": ["c3-de-sfs-mannheim-stuttgart", "c3-en-rhine-bridge-kehl"], "eng.voltage": ["c3-fr-lgv-est"], "maxSpeed": ["fu1-de-karlsruhe-basel"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "corrected", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "stuttgart-munich": {"by": {"eng.gauge": ["c3-de-sfs-wendlingen-ulm"], "eng.maxGrade": ["c3-de-sfs-wendlingen-ulm"], "eng.peakElevM": ["c3-de-sfs-wendlingen-ulm"], "eng.profileNote": ["c3-de-sfs-wendlingen-ulm"], "eng.voltage": ["c3-de-sfs-wendlingen-ulm"], "maxSpeed": ["fu1-de-sfs-wendlingen-ulm"], "why": ["c3-de-sfs-wendlingen-ulm"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "tallinn-helsinki": {"by": {"broken": ["c5-en-helsinki-tallinn"], "eng.gauge": ["c5-en-helsinki-tallinn"], "eng.profileNote": ["c5-en-helsinki-tallinn"], "why": ["c5-en-helsinki-tallinn"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "tallinn-riga": {"by": {"eng.gauge": ["c3-en-rail-baltica"], "eng.separation": ["c3-en-rail-baltica"], "why": ["c3-en-rail-baltica"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "thessaloniki-athens": {"by": {"broken": ["c6-en-piraeus-platy"], "eng.gauge": ["c6-en-piraeus-platy"], "eng.separation": ["c6-en-piraeus-platy"], "eng.voltage": ["c6-en-piraeus-platy"], "maxSpeed": ["c6-en-piraeus-platy"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "not-known"}}, "toulouse-barcelona": {"basisFields": {"why": ["maxSpeed"]}, "by": {"eng.gauge": ["c4-fr-perpignan-figueras"], "eng.profileNote": ["c4-fr-perpignan-figueras"], "eng.separation": ["c4-en-narbonne-portbou", "c4-fr-perpignan-figueras"], "eng.voltage": ["c4-fr-perpignan-figueras"], "maxSpeed": ["c4-es-lav-mzbf"], "why": ["c4-es-lav-mzbf", "c4-fr-perpignan-figueras"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "toulouse-marseille": {"by": {"eng.gauge": ["c4-fr-tarascon-sete"], "eng.profileNote": ["c4-fr-bordeaux-sete", "c4-fr-tarascon-sete"], "eng.voltage": ["c4-fr-bordeaux-sete"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "turin-milan": {"by": {"broken": ["c1-en-turin-milan-hsr"], "eng.gauge": ["c1-de-sfs-turin-mailand"], "eng.maxGrade": ["c1-de-sfs-turin-mailand"], "eng.profileNote": ["c1-en-turin-milan-hsr"], "eng.tunnelPct": ["c1-en-turin-milan-hsr"], "eng.voltage": ["c1-en-turin-milan-hsr"], "maxSpeed": ["c1-de-sfs-turin-mailand"], "why": ["c1-de-sfs-turin-mailand", "c1-en-turin-milan-hsr"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "supported", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "corrected", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "valencia-barcelona": {"by": {"eng.separation": ["c4-en-valencia-svc"], "maxSpeed": ["c4-en-valencia-svc"], "why": ["c4-en-valencia-svc"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "venice-bologna": {"basisFields": {"eng.separation": ["eng.voltage"]}, "by": {"eng.gauge": ["c4-it-padova-bologna"], "eng.profileNote": ["c4-it-padova-bologna"], "eng.separation": ["c4-it-padova-bologna"], "eng.voltage": ["c4-it-padova-bologna"], "why": ["c4-it-padova-bologna"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "venice-ljubljana": {"by": {"eng.gauge": ["c5-it-venezia-trieste"], "eng.peakElevM": ["c5-sl-juzna"], "eng.profileNote": ["c5-en-rail-slovenia"], "eng.voltage": ["c5-en-rail-slovenia"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "verona-venice": {"by": {"broken": ["c1-it-milano-venezia"], "eng.gauge": ["c1-it-milano-venezia"], "eng.separation": ["c1-it-milano-venezia"], "why": ["c1-it-milano-venezia"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "vienna-bratislava": {"basisFields": {"eng.profileNote": ["eng.voltage"]}, "by": {"broken": ["c6-de-marchegger-ostbahn"], "eng.gauge": ["c6-de-marchegger-ostbahn"], "eng.maxGrade": ["c6-de-marchegger-ostbahn"], "eng.profileNote": ["c6-de-marchegger-ostbahn"], "eng.voltage": ["c6-de-marchegger-ostbahn"], "maxSpeed": ["c6-de-marchegger-ostbahn"], "why": ["c6-de-marchegger-ostbahn"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "vienna-budapest": {"by": {"eng.gauge": ["c4-de-ostbahn"], "eng.voltage": ["c4-de-ostbahn"], "maxSpeed": ["c4-hu-mav1"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "vienna-graz": {"basisFields": {"eng.profileNote": ["eng.maxGrade"], "why": ["eng.maxGrade"]}, "by": {"eng.maxGrade": ["c1-de-semmeringbahn"], "eng.peakElevM": ["c1-de-semmeringbahn"], "eng.profileNote": ["c1-de-semmering-basistunnel", "c1-de-semmeringbahn"], "maxSpeed": ["fu1-de-suedbahn"], "why": ["c1-de-semmeringbahn"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "corrected", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "vilnius-warsaw": {"basisFields": {"eng.separation": ["eng.gauge"]}, "by": {"broken": ["c3-en-rail-lithuania"], "eng.gauge": ["c3-en-rail-lithuania"], "eng.separation": ["c3-en-rail-lithuania"], "eng.voltage": ["fu2-en-rtlt", "fu2-en-rtpl"], "maxSpeed": ["fu1-pl-lk6"], "why": ["c3-en-rail-lithuania"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "warsaw-gdansk": {"by": {"broken": ["c6-pl-lk9"], "eng.gauge": ["c6-pl-lk9"], "eng.profileNote": ["c6-pl-lk9"], "eng.separation": ["c6-pl-lk9"], "eng.voltage": ["c6-pl-lk9"], "maxSpeed": ["c6-pl-lk9"], "why": ["c6-pl-lk9"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "warsaw-krakow": {"basisFields": {"why": ["maxSpeed"]}, "by": {"eng.gauge": ["c3-pl-cmk"], "eng.profileNote": ["c3-en-hsr-poland", "c3-pl-cmk"], "eng.voltage": ["c3-pl-cmk"], "maxSpeed": ["c3-en-hsr-poland"], "why": ["c3-en-hsr-poland"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "warsaw-lviv": {"by": {"eng.gauge": ["c6-pl-lwow-mosciska"], "eng.profileNote": ["c6-pl-lwow-mosciska"], "eng.separation": ["c6-en-mostyska-ii"], "eng.voltage": ["c6-pl-lwow-mosciska"], "why": ["c6-en-mostyska-ii", "c6-pl-lwow-mosciska"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "corrected", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "warsaw-poznan": {"by": {"eng.gauge": ["c3-pl-linia-3"], "maxSpeed": ["c3-pl-linia-3"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "warsaw-wroclaw": {"by": {"broken": ["c3-en-hsr-poland"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "not-known", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}, "zagreb-sarajevo": {"by": {"eng.gauge": ["c6-en-zfbh"], "eng.profileNote": ["c6-en-zfbh"], "why": ["c6-en-rail-bih"]}, "status": {"brands": "pending-served-week", "broken": "not-known", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "rewritten"}}, "zurich-bern": {"basisFields": {"why": ["broken"]}, "by": {"broken": ["c5-de-nbs-mattstetten-rothrist"], "eng.gauge": ["c5-de-nbs-mattstetten-rothrist"], "eng.maxGrade": ["c5-de-nbs-mattstetten-rothrist"], "eng.profileNote": ["c5-de-nbs-mattstetten-rothrist"], "eng.separation": ["c5-de-nbs-mattstetten-rothrist"], "eng.voltage": ["c5-de-nbs-mattstetten-rothrist"], "maxSpeed": ["c5-de-nbs-mattstetten-rothrist"], "why": ["c5-de-nbs-mattstetten-rothrist"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "zurich-innsbruck": {"basisFields": {"eng.profileNote": ["eng.maxGrade"], "eng.separation": ["eng.peakElevM"], "why": ["eng.maxGrade", "eng.peakElevM"]}, "by": {"eng.gauge": ["c4-de-arlbergbahn"], "eng.maxGrade": ["c4-de-arlbergbahn"], "eng.peakElevM": ["c4-de-arlbergbahn"], "eng.profileNote": ["c4-de-arlbergbahn"], "eng.separation": ["c4-de-arlbergbahn"], "eng.voltage": ["c4-de-arlbergbahn"], "maxSpeed": ["c4-de-arlbergbahn"], "why": ["c4-de-arlbergbahn"]}, "status": {"brands": "pending-served-week", "broken": "derived-served-week", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "corrected", "eng.peakElevM": "supported", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "rewritten"}}, "zurich-milan": {"basisFields": {"eng.profileNote": ["maxSpeed"], "eng.separation": ["maxSpeed"], "why": ["maxSpeed"]}, "by": {"broken": ["c1-en-gotthard-base-tunnel"], "eng.gauge": ["c1-en-gotthard-base-tunnel"], "eng.peakElevM": ["c1-en-gotthard-base-tunnel"], "eng.profileNote": ["c1-en-gotthard-base-tunnel", "c1-en-gotthard-tunnel", "fu1-en-gotthard-base-tunnel"], "eng.separation": ["c1-en-gotthard-base-tunnel", "fu1-en-gotthard-base-tunnel"], "maxSpeed": ["fu1-en-gotthard-base-tunnel"], "why": ["c1-en-gotthard-base-tunnel", "fu1-en-gotthard-base-tunnel"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "corrected", "eng.profileNote": "rewritten", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "not-known", "freqDay": "pending-served-week", "maxSpeed": "corrected", "timeMin": "pending-served-week", "why": "rewritten"}}, "zurich-munich": {"by": {"broken": ["c1-de-abs-muenchen-lindau"], "eng.gauge": ["c1-de-abs-muenchen-lindau"], "eng.profileNote": ["c1-de-abs-muenchen-lindau"], "eng.voltage": ["c1-de-abs-muenchen-lindau"], "maxSpeed": ["c1-de-abs-muenchen-lindau"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "rewritten", "eng.separation": "not-known", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "supported", "timeMin": "pending-served-week", "why": "not-known"}}, "zurich-stuttgart": {"basisFields": {"eng.separation": ["broken"]}, "by": {"broken": ["c1-de-stuttgart-horb"], "eng.gauge": ["c1-de-stuttgart-horb"], "eng.separation": ["c1-de-stuttgart-horb"], "eng.voltage": ["c1-de-stuttgart-horb"]}, "status": {"brands": "pending-served-week", "broken": "supported", "distKm": "pending-served-week", "eng.gauge": "supported", "eng.maxGrade": "not-known", "eng.peakElevM": "not-known", "eng.profileNote": "not-known", "eng.separation": "rewritten", "eng.tunnelPct": "not-known", "eng.voltage": "supported", "freqDay": "pending-served-week", "maxSpeed": "not-known", "timeMin": "pending-served-week", "why": "not-known"}}};
+export const CORRIDOR_INDEX_METHOD = 'tier, labelPriority and waypoints are our own display index: tier is our classification of the corridor for map colour, labelPriority orders labels, and waypoints are schematic drawing points, not a surveyed alignment.';
+
+// FC2 fact-check, 9 Dec 2026 (docs/hubs/research/factcheck-2026-12-09/). Every shown PROJECTS fact cites its own
+// sources (PROJECT_FACTS[id].by[field]); the quotes are in projects-quotes.json. null means not known; a conflict
+// lists every sourced value in PROJECT_FACTS[id].conflicts[field]. Generated by tools/apply_projects.py.
+export const PROJECT_FACT_SOURCES = {
+ "fu3-de-fehmarn": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Fehmarnbelt-Tunnel",
+  "url": "https://de.wikipedia.org/wiki/Fehmarnbelt-Tunnel"
+ },
+ "fu3-de-hh": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Aus-/Neubaustrecke Hannover–Hamburg",
+  "url": "https://de.wikipedia.org/wiki/Aus-/Neubaustrecke_Hannover–Hamburg"
+ },
+ "fu3-de-kab": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Ausbau- und Neubaustrecke Karlsruhe–Basel",
+  "url": "https://de.wikipedia.org/wiki/Ausbau-_und_Neubaustrecke_Karlsruhe–Basel"
+ },
+ "fu3-de-marchegg": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Marchegger Ostbahn",
+  "url": "https://de.wikipedia.org/wiki/Marchegger_Ostbahn"
+ },
+ "fu3-en-hsritaly": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Italy",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy"
+ },
+ "fu3-en-railbaltica": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail Baltica",
+  "url": "https://en.wikipedia.org/wiki/Rail_Baltica"
+ },
+ "fu3-pt-ttt": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (pt)",
+  "title": "Terceira Travessia do Tejo",
+  "url": "https://pt.wikipedia.org/wiki/Terceira_Travessia_do_Tejo"
+ },
+ "fu4-de-abshh": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Aus-/Neubaustrecke Hannover–Hamburg",
+  "url": "https://de.wikipedia.org/wiki/Aus-/Neubaustrecke_Hannover%E2%80%93Hamburg"
+ },
+ "fu4-de-hhbs": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Lehrte–Hamburg-Harburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Hannover%E2%80%93Hamburg"
+ },
+ "fu4-de-kaba": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Ausbau- und Neubaustrecke Karlsruhe–Basel",
+  "url": "https://de.wikipedia.org/wiki/Ausbau-_und_Neubaustrecke_Karlsruhe%E2%80%93Basel"
+ },
+ "fu4-de-marchegg": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Marchegger Ostbahn",
+  "url": "https://de.wikipedia.org/wiki/Marchegger_Ostbahn"
+ },
+ "fu4-de-schfu": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Schwandorf–Furth im Wald",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Schwandorf%E2%80%93Furth_im_Wald"
+ },
+ "fu4-de-semm": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (de)",
+  "title": "Semmering-Basistunnel",
+  "url": "https://de.wikipedia.org/wiki/Semmering-Basistunnel"
+ },
+ "fu4-en-bbsa": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Budapest–Belgrade–Skopje–Athens railway",
+  "url": "https://en.wikipedia.org/wiki/Budapest%E2%80%93Belgrade%E2%80%93Skopje%E2%80%93Athens_railway"
+ },
+ "fu4-en-bbt": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Brenner Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Brenner_Base_Tunnel"
+ },
+ "fu4-en-czvrt": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in the Czech Republic",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_the_Czech_Republic"
+ },
+ "fu4-en-femern": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Fehmarnbelt tunnel",
+  "url": "https://en.wikipedia.org/wiki/Fehmarn_Belt_fixed_link"
+ },
+ "fu4-en-fm": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Frankfurt–Mannheim high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Frankfurt%E2%80%93Mannheim_high-speed_railway"
+ },
+ "fu4-en-hk": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Istanbul–Kapıkule railway",
+  "url": "https://en.wikipedia.org/wiki/Istanbul%E2%80%93Kap%C4%B1kule_railway"
+ },
+ "fu4-en-ostl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "East Link (Sweden)",
+  "url": "https://en.wikipedia.org/wiki/East_Link_Project"
+ },
+ "fu4-en-semm": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Semmering Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Semmering_Base_Tunnel"
+ },
+ "fu4-en-tl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (en)",
+  "title": "Turin–Lyon high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Turin%E2%80%93Lyon_high-speed_railway"
+ },
+ "fu4-es-cmed": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Corredor Mediterráneo",
+  "url": "https://es.wikipedia.org/wiki/Corredor_Mediterr%C3%A1neo"
+ },
+ "fu4-es-yvasca": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (es)",
+  "title": "Y vasca",
+  "url": "https://es.wikipedia.org/wiki/Y_vasca"
+ },
+ "fu4-fr-gpso": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (fr)",
+  "title": "Grand projet ferroviaire du Sud-Ouest",
+  "url": "https://fr.wikipedia.org/wiki/Grand_projet_ferroviaire_du_Sud-Ouest"
+ },
+ "fu4-fr-lgvbe": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Bordeaux - Espagne",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Bordeaux_-_Espagne"
+ },
+ "fu4-fr-tl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (fr)",
+  "title": "Liaison ferroviaire transalpine Lyon - Turin",
+  "url": "https://fr.wikipedia.org/wiki/Liaison_ferroviaire_transalpine_Lyon_-_Turin"
+ },
+ "fu4-hu-kelebia": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (hu)",
+  "title": "Budapest–Kelebia-vasútvonal",
+  "url": "https://hu.wikipedia.org/wiki/Budapest%E2%80%93Kelebia-vas%C3%BAtvonal"
+ },
+ "fu4-it-adri": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Adriatica",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Adriatica"
+ },
+ "fu4-it-milver": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Milano-Verona (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Verona_(alta_velocit%C3%A0)"
+ },
+ "fu4-it-terzo": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (it)",
+  "title": "Terzo valico",
+  "url": "https://it.wikipedia.org/wiki/Terzo_valico_dei_Giovi"
+ },
+ "fu4-pt-lavpl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (pt)",
+  "title": "Linha de Alta Velocidade Porto–Lisboa",
+  "url": "https://pt.wikipedia.org/wiki/Linha_de_Alta_Velocidade_Porto%E2%80%93Lisboa"
+ },
+ "fu4-sv-ostl": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Wikipedia (sv)",
+  "title": "Ostlänken",
+  "url": "https://sv.wikipedia.org/wiki/Ostl%C3%A4nken"
+ },
+ "p1-dewiki-bbt": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Brennerbasistunnel",
+  "url": "https://de.wikipedia.org/wiki/Brennerbasistunnel"
+ },
+ "p1-dewiki-koralm": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Koralmbahn",
+  "url": "https://de.wikipedia.org/wiki/Koralmbahn"
+ },
+ "p1-enwiki-bubel": {
+  "accessed": "2026-12-09",
+  "published": "last edited 12 Sep 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Budapest–Belgrade railway",
+  "url": "https://en.wikipedia.org/wiki/Budapest%E2%80%93Belgrade_railway"
+ },
+ "p1-enwiki-femern": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Fehmarn Belt fixed link",
+  "url": "https://en.wikipedia.org/wiki/Fehmarn_Belt_fixed_link"
+ },
+ "p1-enwiki-koralm": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Koralm Railway",
+  "url": "https://en.wikipedia.org/wiki/Koralm_Railway"
+ },
+ "p1-enwiki-madext": {
+  "accessed": "2026-12-09",
+  "published": "revision 1382587771 (date not shown)",
+  "publisher": "Wikipedia (en)",
+  "title": "Madrid–Extremadura high-speed rail line",
+  "url": "https://en.wikipedia.org/wiki/Madrid%E2%80%93Extremadura_high-speed_rail_line"
+ },
+ "p1-enwiki-milver": {
+  "accessed": "2026-12-09",
+  "published": "last edited 24 Sep 2025",
+  "publisher": "Wikipedia (en)",
+  "title": "Milan–Verona high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Milan%E2%80%93Verona_high-speed_railway"
+ },
+ "p1-enwiki-napfog": {
+  "accessed": "2026-12-09",
+  "published": "last edited 24 Aug 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Naples–Foggia railway",
+  "url": "https://en.wikipedia.org/wiki/Naples%E2%80%93Foggia_railway"
+ },
+ "p1-enwiki-pthsr": {
+  "accessed": "2026-12-09",
+  "published": "last edited 26 Nov 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Portugal",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Portugal"
+ },
+ "p1-enwiki-sbt": {
+  "accessed": "2026-12-09",
+  "published": "last edited 12 Sep 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Semmering Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Semmering_Base_Tunnel"
+ },
+ "p1-enwiki-semrly": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Semmering railway",
+  "url": "https://en.wikipedia.org/wiki/Semmering_railway"
+ },
+ "p1-enwiki-terzo": {
+  "accessed": "2026-12-09",
+  "published": "last edited 18 Dec 2025",
+  "publisher": "Wikipedia (en)",
+  "title": "Tortona–Genoa high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Tortona%E2%80%93Genoa_high-speed_railway"
+ },
+ "p1-femern-home": {
+  "accessed": "2026-12-09",
+  "published": "not shown (latest news item 13 Nov 2026)",
+  "publisher": "Femern A/S",
+  "title": "Femern A/S – Fehmarnbelt tunnel",
+  "url": "https://femern.com/"
+ },
+ "p1-femern-phases": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Femern A/S",
+  "title": "Construction phases",
+  "url": "https://femern.com/the-construction/construction-phases/"
+ },
+ "p1-huwiki-kelebia": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (hu)",
+  "title": "Budapest–Kelebia-vasútvonal",
+  "url": "https://hu.wikipedia.org/wiki/Budapest–Kelebia-vasútvonal"
+ },
+ "p1-ip-lav": {
+  "accessed": "2026-12-09",
+  "published": "not shown",
+  "publisher": "Infraestruturas de Portugal",
+  "title": "Rede de Alta Velocidade",
+  "url": "https://www.infraestruturasdeportugal.pt/pt-pt/rede-de-alta-velocidade"
+ },
+ "p1-itwiki-brennero": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia del Brennero",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_del_Brennero"
+ },
+ "p1-itwiki-napfog": {
+  "accessed": "2026-12-09",
+  "published": "page carries a 'Da aggiornare' (needs updating) banner",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Napoli-Foggia",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Napoli-Foggia"
+ },
+ "p1-itwiki-terzo": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Terzo valico dei Giovi",
+  "url": "https://it.wikipedia.org/wiki/Terzo_valico_dei_Giovi"
+ },
+ "p1-oebb-sbt": {
+  "accessed": "2026-12-09",
+  "published": "not shown (footer © 2026)",
+  "publisher": "ÖBB-Infrastruktur AG",
+  "title": "Semmering Base Tunnel",
+  "url": "https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/southern-line-vienna-villach/semmering-base-tunnel"
+ },
+ "p2-rb-about": {
+  "accessed": "2026-12-09",
+  "publisher": "RB Rail / Rail Baltica",
+  "title": "About Rail Baltica",
+  "url": "https://www.railbaltica.org/about-rail-baltica/"
+ },
+ "p2-telt-understand": {
+  "accessed": "2026-12-09",
+  "publisher": "TELT",
+  "title": "Understand the Lyon-Turin project",
+  "url": "https://www.telt.eu/en/project/understand-the-lyon-turin-project"
+ },
+ "p2-wiki-de-wu": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Schnellfahrstrecke Wendlingen–Ulm",
+  "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Wendlingen–Ulm"
+ },
+ "p2-wiki-en-basquey": {
+  "accessed": "2026-12-09",
+  "published": "last edited 18 August 2026; timeline stated as of February 2024",
+  "publisher": "Wikipedia (en)",
+  "title": "Basque Y",
+  "url": "https://en.wikipedia.org/wiki/Basque_Y"
+ },
+ "p2-wiki-en-bbsa": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Budapest–Belgrade–Skopje–Athens railway",
+  "url": "https://en.wikipedia.org/wiki/Budapest%E2%80%93Belgrade%E2%80%93Skopje%E2%80%93Athens_railway"
+ },
+ "p2-wiki-en-bbt": {
+  "accessed": "2026-12-09",
+  "published": "last edited 4 December 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Brenner Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Brenner_Base_Tunnel"
+ },
+ "p2-wiki-en-hsitaly": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Italy",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy"
+ },
+ "p2-wiki-en-hspt": {
+  "accessed": "2026-12-09",
+  "published": "last edited 26 November 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Portugal",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Portugal"
+ },
+ "p2-wiki-en-lgvbt": {
+  "accessed": "2026-12-09",
+  "published": "last edited 9 November 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "LGV Bordeaux–Toulouse",
+  "url": "https://en.wikipedia.org/wiki/LGV_Bordeaux%E2%80%93Toulouse"
+ },
+ "p2-wiki-en-pv": {
+  "accessed": "2026-12-09",
+  "published": "last edited 3 February 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Porto–Vigo high-speed rail line",
+  "url": "https://en.wikipedia.org/wiki/Porto%E2%80%93Vigo_high-speed_rail_line"
+ },
+ "p2-wiki-en-rb": {
+  "accessed": "2026-12-09",
+  "published": "latest dated content July 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail Baltica",
+  "url": "https://en.wikipedia.org/wiki/Rail_Baltica"
+ },
+ "p2-wiki-en-s21": {
+  "accessed": "2026-12-09",
+  "published": "last edited 16 November 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Stuttgart 21",
+  "url": "https://en.wikipedia.org/wiki/Stuttgart_21"
+ },
+ "p2-wiki-en-tl": {
+  "accessed": "2026-12-09",
+  "published": "last edited 17 October 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Turin–Lyon high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Turin%E2%80%93Lyon_high-speed_railway"
+ },
+ "p2-wiki-es-yvasca": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Y vasca",
+  "url": "https://es.wikipedia.org/wiki/Y_vasca"
+ },
+ "p2-wiki-fr-gpso": {
+  "accessed": "2026-12-09",
+  "published": "last edited 19 November 2026",
+  "publisher": "Wikipedia (fr)",
+  "title": "Grand projet ferroviaire du Sud-Ouest",
+  "url": "https://fr.wikipedia.org/wiki/Grand_projet_ferroviaire_du_Sud-Ouest"
+ },
+ "p2-wiki-it-tirrmer": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Tirrenica Meridionale",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Tirrenica_Meridionale"
+ },
+ "p2-wiki-pl-y": {
+  "accessed": "2026-12-09",
+  "published": "latest dated entry 4 February 2026",
+  "publisher": "Wikipedia (pl)",
+  "title": "Linia kolei dużych prędkości Y",
+  "url": "https://pl.wikipedia.org/wiki/Linia_kolei_du%C5%BCych_pr%C4%99dko%C5%9Bci_Y"
+ },
+ "p3-db-bnz-overview": {
+  "accessed": "2026-12-09",
+  "publisher": "DB InfraGO / ÖBB",
+  "title": "Projektüberblick",
+  "url": "https://www.brennernordzulauf.eu/projektueberblick.html"
+ },
+ "p3-db-fm-glance": {
+  "accessed": "2026-12-09",
+  "publisher": "DB InfraGO",
+  "title": "Projekt auf einen Blick",
+  "url": "https://www.frankfurt-mannheim.de/auf-einen-blick.html"
+ },
+ "p3-db-hh-home": {
+  "accessed": "2026-12-09",
+  "publisher": "DB InfraGO",
+  "title": "Bahnprojekt Hamburg/Bremen–Hannover (home)",
+  "url": "https://www.hamburg-bremen-hannover.de/"
+ },
+ "p3-db-hh-section": {
+  "accessed": "2026-12-09",
+  "publisher": "DB InfraGO",
+  "title": "Streckenabschnitt Hannover–Hamburg",
+  "url": "https://www.hamburg-bremen-hannover.de/hannover-hamburg.html"
+ },
+ "p3-db-kab-desc": {
+  "accessed": "2026-12-09",
+  "publisher": "DB InfraGO",
+  "title": "Projektbeschreibung",
+  "url": "https://www.karlsruhe-basel.de/projektbeschreibung.html"
+ },
+ "p3-db-kab-news": {
+  "accessed": "2026-12-09",
+  "published": "news items 5 Nov–4 Dec 2026",
+  "publisher": "DB InfraGO",
+  "title": "Aktuelles",
+  "url": "https://www.karlsruhe-basel.de/aktuelles.html"
+ },
+ "p3-dewiki-bnz": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Brenner-Nordzulauf",
+  "url": "https://de.wikipedia.org/wiki/Brenner-Nordzulauf"
+ },
+ "p3-dewiki-marchegg": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Marchegger Ostbahn",
+  "url": "https://de.wikipedia.org/wiki/Marchegger_Ostbahn"
+ },
+ "p3-dewiki-nbs-dresden-prag": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Neubaustrecke Dresden–Prag",
+  "url": "https://de.wikipedia.org/wiki/Neubaustrecke_Dresden%E2%80%93Prag"
+ },
+ "p3-enwiki-bbt": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Brenner Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Brenner_Base_Tunnel"
+ },
+ "p3-enwiki-czhsr": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in the Czech Republic",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_the_Czech_Republic"
+ },
+ "p3-enwiki-eastlink": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "East Link Project",
+  "url": "https://en.wikipedia.org/wiki/East_Link_Project"
+ },
+ "p3-enwiki-fm": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Frankfurt–Mannheim high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Frankfurt%E2%80%93Mannheim_high-speed_railway"
+ },
+ "p3-enwiki-hs2": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "High Speed 2",
+  "url": "https://en.wikipedia.org/wiki/High_Speed_2"
+ },
+ "p3-enwiki-kab": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Karlsruhe–Basel high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Karlsruhe%E2%80%93Basel_high-speed_railway"
+ },
+ "p3-enwiki-lisbon-madrid": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Lisbon–Madrid high-speed rail line",
+  "url": "https://en.wikipedia.org/wiki/Lisbon%E2%80%93Madrid_high-speed_rail_line"
+ },
+ "p3-enwiki-lnmp": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "LGV Montpellier–Perpignan",
+  "url": "https://en.wikipedia.org/wiki/LGV_Montpellier%E2%80%93Perpignan"
+ },
+ "p3-enwiki-ttt": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Third Tagus Crossing",
+  "url": "https://en.wikipedia.org/wiki/Third_Tagus_Crossing"
+ },
+ "p3-lnmp-global": {
+  "accessed": "2026-12-09",
+  "publisher": "SNCF Réseau (LNMP project)",
+  "title": "Présentation du projet global",
+  "url": "https://www.ligne-montpellier-perpignan.com/presentation-du-projet-global"
+ },
+ "p3-lnmp-home": {
+  "accessed": "2026-12-09",
+  "publisher": "SNCF Réseau (LNMP project)",
+  "title": "Ligne nouvelle Montpellier–Perpignan (home)",
+  "url": "https://www.ligne-montpellier-perpignan.com/"
+ },
+ "p3-svwiki-ostlanken": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (sv)",
+  "title": "Ostlänken",
+  "url": "https://sv.wikipedia.org/wiki/Ostl%C3%A4nken"
+ },
+ "p4-cs-wiki-praha-mnichov": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (cs)",
+  "title": "Železniční spojení Praha–Mnichov",
+  "url": "https://cs.wikipedia.org/wiki/Železniční_spojení_Praha–Mnichov"
+ },
+ "p4-de-wiki-schwandorf-furth": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Schwandorf–Furth im Wald",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Schwandorf%E2%80%93Furth_im_Wald"
+ },
+ "p4-en-wiki-adriatic": {
+  "accessed": "2026-12-09",
+  "published": "last edited 11 February 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Adriatic railway",
+  "url": "https://en.wikipedia.org/wiki/Adriatic_railway"
+ },
+ "p4-en-wiki-cfr-line300": {
+  "accessed": "2026-12-09",
+  "published": "last edited 8 February 2025",
+  "publisher": "Wikipedia (en)",
+  "title": "Căile Ferate Române Line 300",
+  "url": "https://en.wikipedia.org/wiki/C%C4%83ile_Ferate_Rom%C3%A2ne_Line_300"
+ },
+ "p4-en-wiki-dimitrovgrad": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Dimitrovgrad, Serbia",
+  "url": "https://en.wikipedia.org/wiki/Dimitrovgrad,_Serbia"
+ },
+ "p4-en-wiki-eurocap": {
+  "accessed": "2026-12-09",
+  "published": "last edited 28 July 2025",
+  "publisher": "Wikipedia (en)",
+  "title": "EuroCap-Rail",
+  "url": "https://en.wikipedia.org/wiki/EuroCap-Rail"
+ },
+ "p4-en-wiki-halkali-station": {
+  "accessed": "2026-12-09",
+  "published": "last edited 6 December 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Halkalı railway station",
+  "url": "https://en.wikipedia.org/wiki/Halkal%C4%B1_railway_station"
+ },
+ "p4-en-wiki-hsr-norway": {
+  "accessed": "2026-12-09",
+  "published": "last edited 13 February 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "High-speed rail in Norway",
+  "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Norway"
+ },
+ "p4-en-wiki-istanbul-kapikule": {
+  "accessed": "2026-12-09",
+  "published": "last edited 11 October 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Istanbul–Kapıkule railway",
+  "url": "https://en.wikipedia.org/wiki/Istanbul%E2%80%93Kap%C4%B1kule_railway"
+ },
+ "p4-en-wiki-rail-ukraine": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Ukraine",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Ukraine"
+ },
+ "p4-en-wiki-schwandorf-furth": {
+  "accessed": "2026-12-09",
+  "published": "last edited 8 December 2026",
+  "publisher": "Wikipedia (en)",
+  "title": "Schwandorf–Furth im Wald railway",
+  "url": "https://en.wikipedia.org/wiki/Schwandorf%E2%80%93Furth_im_Wald_railway"
+ },
+ "p4-en-wiki-srbijavoz": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "Srbijavoz",
+  "url": "https://en.wikipedia.org/wiki/Srbijavoz"
+ },
+ "p4-en-wiki-tunnels-romania": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (en)",
+  "title": "List of tunnels in Romania",
+  "url": "https://en.wikipedia.org/wiki/List_of_tunnels_in_Romania"
+ },
+ "p4-es-wiki-corredor-med": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (es)",
+  "title": "Corredor Mediterráneo",
+  "url": "https://es.wikipedia.org/wiki/Corredor_Mediterráneo"
+ },
+ "p4-fr-wiki-ligne162": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne 162 (Infrabel)",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_162_(Infrabel)"
+ },
+ "p4-it-wiki-adriatica": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Adriatica",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Adriatica"
+ },
+ "p4-ro-wiki-teius-brasov": {
+  "accessed": "2026-12-09",
+  "publisher": "Wikipedia (ro)",
+  "title": "Calea ferată Teiuș–Brașov",
+  "url": "https://ro.wikipedia.org/wiki/Calea_ferată_Teiuș–Brașov"
+ }
+};
+export const PROJECT_FACTS = {"adriatic_hsr_italy": {"by": {"cost": ["p4-en-wiki-adriatic"], "effects.0.maxSpeed": ["p4-en-wiki-adriatic"], "effects.0.statusText": ["p4-en-wiki-adriatic"], "name": ["p4-en-wiki-adriatic"], "status2026": ["fu4-it-adri"], "summary": ["p4-en-wiki-adriatic", "p4-it-wiki-adriatica"]}, "countries": [{"country": "IT", "place": "Termoli", "sourceId": "p4-it-wiki-adriatica"}, {"country": "IT", "place": "Lesina", "sourceId": "p4-it-wiki-adriatica"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "supported", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "basque_y": {"by": {"effects.0.broken": ["p2-wiki-es-yvasca"], "effects.0.maxSpeed": ["fu4-es-yvasca"], "effects.0.statusText": ["p2-wiki-es-yvasca"], "effects.0.timeMin": ["p2-wiki-fr-gpso"], "effects.1.maxSpeed": ["p2-wiki-en-basquey"], "effects.1.statusText": ["p2-wiki-en-basquey"], "name": ["p2-wiki-en-basquey"], "status2026": ["fu4-es-yvasca"], "summary": ["p2-wiki-en-basquey"]}, "conflicts": {"effects.1.timeMin": [{"quote": "| Bilbao | Madrid | 321 km | 4 h 50 min | 4 h 45 min | 4 h | 2 h 15 min |", "sourceId": "p2-wiki-en-basquey", "value": 135}, {"quote": "| Bilbao | Madrid | 2:40 | 4:40 |", "sourceId": "p2-wiki-es-yvasca", "value": 160}], "officialYear": [{"quote": "Inauguración: 2032", "sourceId": "p2-wiki-es-yvasca", "value": 2032}, {"quote": "As of February 2024[update] services are planned to begin in 2027.", "sourceId": "p2-wiki-en-basquey", "value": 2027}]}, "countries": [{"country": "ES", "place": "Bilbao", "sourceId": "p2-wiki-es-yvasca"}, {"country": "ES", "place": "Vitoria", "sourceId": "p2-wiki-es-yvasca"}, {"country": "ES", "place": "San Sebastián", "sourceId": "p2-wiki-es-yvasca"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.broken": "supported", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "supported", "effects.0.timeMin": "corrected", "effects.1.maxSpeed": "corrected", "effects.1.statusText": "rewritten", "effects.1.timeMin": "conflict", "forecast": "not-known", "name": "supported", "officialYear": "conflict", "status2026": "rewritten", "summary": "supported"}}, "belgrade_budapest": {"by": {"cost": ["p1-enwiki-bubel"], "effects.0.maxSpeed": ["p1-enwiki-bubel"], "effects.0.statusText": ["p1-enwiki-bubel"], "effects.0.timeMin": ["p1-enwiki-bubel"], "status2026": ["fu4-hu-kelebia"], "summary": ["p1-enwiki-bubel", "p1-huwiki-kelebia"]}, "countries": [{"country": "HU", "place": "Budapest", "sourceId": "p1-enwiki-bubel"}, {"country": "RS", "place": "Belgrade", "sourceId": "p1-enwiki-bubel"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.broken": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "display-label", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "belgrade_nis": {"by": {"effects.0.maxSpeed": ["p2-wiki-en-bbsa"], "effects.0.statusText": ["p2-wiki-en-bbsa"], "effects.0.timeMin": ["p2-wiki-en-bbsa"], "officialYear": ["p2-wiki-en-bbsa"], "status2026": ["fu4-en-bbsa"], "summary": ["p2-wiki-en-bbsa"]}, "countries": [{"country": "RS", "place": "Belgrade", "sourceId": "p2-wiki-en-bbsa"}, {"country": "RS", "place": "Niš", "sourceId": "p2-wiki-en-bbsa"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "display-label", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "brenner_north_de": {"by": {"effects.0.statusText": ["p3-db-bnz-overview"], "effects.0.timeMin": ["p3-dewiki-bnz"], "effects.1.statusText": ["p3-dewiki-bnz"], "effects.2.statusText": ["p3-enwiki-bbt"], "name": ["p3-db-bnz-overview"], "officialYear": ["p3-dewiki-bnz"], "summary": ["p3-db-bnz-overview", "p3-dewiki-bnz"]}, "conflicts": {"effects.0.maxSpeed": [{"quote": "aims to construct a high-speed line for speeds of up to 230 km/h (143 mph)", "sourceId": "p3-enwiki-bbt", "value": 230}, {"quote": "Die Entwurfsgeschwindigkeit der Neubaustrecke beträgt 250 km/h.", "sourceId": "p3-dewiki-bnz", "value": 250}], "effects.1.maxSpeed": [{"quote": "aims to construct a high-speed line for speeds of up to 230 km/h (143 mph)", "sourceId": "p3-enwiki-bbt", "value": 230}, {"quote": "Die Entwurfsgeschwindigkeit der Neubaustrecke beträgt 250 km/h.", "sourceId": "p3-dewiki-bnz", "value": 250}]}, "countries": [{"country": "DE", "place": "Grafing", "sourceId": "p3-db-bnz-overview"}, {"country": "AT", "place": "Schaftenau", "sourceId": "p3-db-bnz-overview"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "conflict", "effects.0.statusText": "rewritten", "effects.0.timeMin": "corrected", "effects.1.deltaMin": "not-known", "effects.1.maxSpeed": "conflict", "effects.1.statusText": "rewritten", "effects.2.deltaMin": "not-known", "effects.2.maxSpeed": "not-known", "effects.2.statusText": "rewritten", "forecast": "not-known", "name": "supported", "officialYear": "corrected", "status2026": "not-known", "summary": "rewritten"}}, "brenner_south_p1": {"by": {"cost": ["p1-dewiki-bbt"], "effects.0.statusText": ["p1-itwiki-brennero"], "officialYear": ["p1-dewiki-bbt"], "status2026": ["p1-dewiki-bbt"]}, "countries": [{"country": "IT", "place": "Franzensfeste", "sourceId": "p1-dewiki-bbt"}, {"country": "IT", "place": "Waidbruck", "sourceId": "p1-dewiki-bbt"}], "method": {"officialYear": "The section is to be finished together with the Brenner Base Tunnel (quote); the same article states the tunnel's opening was moved to 2034 in October 2026 ('im Oktober 2026 wurde die Inbetriebnahme auf 2034 verschoben')."}, "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.deltaMin": "not-known", "effects.0.statusText": "rewritten", "forecast": "not-known", "name": "display-label", "officialYear": "corrected-derived", "status2026": "supported", "summary": "not-known"}}, "brenner_tunnel": {"by": {"cost": ["p2-wiki-en-bbt"], "effects.0.maxSpeed": ["p2-wiki-en-bbt"], "effects.0.statusText": ["p2-wiki-en-bbt"], "name": ["p2-wiki-en-bbt"], "officialYear": ["p2-wiki-en-bbt"], "status2026": ["fu4-en-bbt"], "summary": ["p2-wiki-en-bbt"]}, "countries": [{"country": "AT", "place": "Innsbruck", "sourceId": "p2-wiki-en-bbt"}, {"country": "IT", "place": "Bolzano", "sourceId": "p2-wiki-en-bbt"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.deltaMin": "not-known", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "forecast": "our-judgement", "name": "supported", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "brescia_venice": {"by": {"effects.0.maxSpeed": ["p1-enwiki-milver"], "officialYear": ["p1-enwiki-milver"], "status2026": ["fu4-it-milver"]}, "countries": [{"country": "IT", "place": "Verona", "sourceId": "p1-enwiki-milver"}, {"country": "IT", "place": "Vicenza", "sourceId": "p1-enwiki-milver"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "not-known", "effects.0.timeMin": "not-known", "effects.1.maxSpeed": "not-known", "effects.1.statusText": "not-known", "effects.1.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "corrected", "status2026": "rewritten", "summary": "not-known"}}, "czech_vrt": {"by": {"effects.1.maxSpeed": ["p3-dewiki-nbs-dresden-prag"], "name": ["p3-enwiki-czhsr"], "status2026": ["fu4-en-czvrt"]}, "countries": [{"country": "CZ", "place": "Prague", "sourceId": "p3-enwiki-czhsr"}, {"country": "DE", "place": "Dresden", "sourceId": "p3-enwiki-czhsr"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "not-known", "effects.0.timeMin": "not-known", "effects.1.maxSpeed": "corrected", "effects.1.statusText": "not-known", "effects.1.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "not-known", "status2026": "supported", "summary": "not-known"}}, "eu_gauge_lviv": {"by": {"cost": ["p4-en-wiki-rail-ukraine"], "effects.0.statusText": ["p4-en-wiki-rail-ukraine"], "name": ["p4-en-wiki-rail-ukraine"], "officialYear": ["p4-en-wiki-rail-ukraine"], "status2026": ["p4-en-wiki-rail-ukraine"], "summary": ["p4-en-wiki-rail-ukraine"]}, "countries": [{"country": "PL", "place": "Poland", "sourceId": "p4-en-wiki-rail-ukraine"}, {"country": "UA", "place": "Lviv", "sourceId": "p4-en-wiki-rail-ukraine"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.broken": "not-known", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "eurocap_rail": {"by": {"effects.0.maxSpeed": ["p4-en-wiki-eurocap"], "officialYear": ["p4-fr-wiki-ligne162"], "status2026": ["p4-fr-wiki-ligne162"]}, "countries": [{"country": "BE", "place": "Brussels", "sourceId": "p4-en-wiki-eurocap"}, {"country": "LU", "place": "Luxembourg", "sourceId": "p4-en-wiki-eurocap"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "not-known", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "corrected", "status2026": "rewritten", "summary": "not-known"}}, "fehmarnbelt": {"by": {"cost": ["fu3-de-fehmarn"], "effects.0.maxSpeed": ["p1-enwiki-femern"], "effects.0.statusText": ["p1-femern-home"], "effects.0.timeMin": ["p1-enwiki-femern"], "status2026": ["fu4-en-femern"], "summary": ["p1-enwiki-femern"]}, "conflicts": {"name": [{"quote": "At 17.6 km (10.9 mi), it will be the longest ever constructed", "sourceId": "p1-enwiki-femern", "value": "17.6 km"}, {"quote": "the 18 km long immersed tunnel at the Fehmarnbelt is taking shape", "sourceId": "p1-femern-home", "value": "18 km"}], "officialYear": [{"quote": "Opens 2031", "sourceId": "p1-enwiki-femern", "value": 2031}, {"quote": "and in 2026 to 2032.", "sourceId": "p1-enwiki-femern", "value": 2032}]}, "countries": [{"country": "DK", "place": "Danish", "sourceId": "p1-femern-phases"}, {"country": "DE", "place": "Fehmarnbelt", "sourceId": "p1-femern-home"}], "labels": {"cost": "estimate including €1 billion reserves"}, "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "conflict", "officialYear": "conflict", "status2026": "rewritten", "summary": "rewritten"}}, "frankfurt_mannheim_nbs": {"by": {"effects.0.maxSpeed": ["p3-db-fm-glance"], "effects.0.statusText": ["p3-db-fm-glance"], "effects.1.maxSpeed": ["p3-enwiki-fm"], "effects.1.statusText": ["p3-db-fm-glance"], "name": ["p3-db-fm-glance"], "status2026": ["fu4-en-fm"], "summary": ["p3-db-fm-glance"]}, "countries": [{"country": "DE", "place": "Frankfurt", "sourceId": "p3-db-fm-glance"}, {"country": "DE", "place": "Mannheim", "sourceId": "p3-db-fm-glance"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.deltaMin": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.1.deltaMin": "not-known", "effects.1.maxSpeed": "supported", "effects.1.statusText": "rewritten", "forecast": "not-known", "name": "supported", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "halkali_kapikule_hsr": {"by": {"cost": ["p4-en-wiki-istanbul-kapikule"], "effects.0.statusText": ["p4-en-wiki-istanbul-kapikule"], "name": ["p4-en-wiki-istanbul-kapikule"], "officialYear": ["p4-en-wiki-halkali-station"], "status2026": ["fu4-en-hk"], "summary": ["p4-en-wiki-istanbul-kapikule"]}, "countries": [{"country": "TR", "place": "Kapıkule", "sourceId": "p4-en-wiki-istanbul-kapikule"}, {"country": "TR", "place": "Turkey", "sourceId": "p4-en-wiki-istanbul-kapikule"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "our-judgement", "name": "supported", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "hamburg_hannover_nbs": {"by": {"cost": ["fu3-de-hh"], "effects.0.maxSpeed": ["p3-db-hh-section"], "effects.0.statusText": ["p3-db-hh-section"], "status2026": ["fu4-de-abshh", "fu4-de-hhbs"]}, "countries": [{"country": "DE", "place": "Hamburg", "sourceId": "p3-db-hh-section"}, {"country": "DE", "place": "Hannover", "sourceId": "p3-db-hh-home"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "not-known", "status2026": "rewritten", "summary": "not-known"}}, "hs2": {"by": {"cost": ["p3-enwiki-hs2"], "effects.0.maxSpeed": ["p3-enwiki-hs2"], "effects.0.statusText": ["p3-enwiki-hs2"], "effects.0.timeMin": ["p3-enwiki-hs2"], "name": ["p3-enwiki-hs2"], "status2026": ["p3-enwiki-hs2"], "summary": ["p3-enwiki-hs2"]}, "countries": [{"country": "GB", "place": "London", "sourceId": "p3-enwiki-hs2"}, {"country": "GB", "place": "Birmingham", "sourceId": "p3-enwiki-hs2"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "supported", "officialYear": "not-known", "status2026": "supported", "summary": "rewritten"}}, "karlsruhe_basel_4t": {"by": {"cost": ["p3-enwiki-kab"], "effects.0.maxSpeed": ["p3-db-kab-desc"], "effects.0.statusText": ["p3-db-kab-desc"], "name": ["p3-db-kab-desc"], "officialYear": ["fu3-de-kab"], "status2026": ["fu4-de-kaba"], "summary": ["p3-db-kab-desc", "p3-db-kab-news"]}, "conflicts": {"effects.0.deltaMin": [{"quote": "rund 20 Minuten Zeitersparnis im Vergleich zu heute.", "sourceId": "p3-db-kab-desc", "value": -20}, {"quote": "The travel time for passenger services between Karlsruhe and Basel is to be shortened by 31 minutes.", "sourceId": "p3-enwiki-kab", "value": -31}]}, "countries": [{"country": "DE", "place": "Karlsruhe", "sourceId": "p3-db-kab-desc"}, {"country": "CH", "place": "Basel", "sourceId": "p3-db-kab-desc"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.deltaMin": "conflict", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "forecast": "not-known", "name": "supported", "officialYear": "supported", "status2026": "supported", "summary": "rewritten"}}, "koralm": {"by": {"cost": ["p1-dewiki-koralm"], "name": ["p1-enwiki-koralm"], "officialYear": ["p1-dewiki-koralm"], "status2026": ["p1-dewiki-koralm"], "summary": ["p1-dewiki-koralm", "p1-enwiki-koralm"]}, "countries": [{"country": "AT", "place": "Graz", "sourceId": "p1-enwiki-koralm"}, {"country": "AT", "place": "Klagenfurt", "sourceId": "p1-enwiki-koralm"}], "status": {"cost": "corrected", "countries": "derived-sections", "forecast": "not-known", "name": "supported", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "lgv_gpso": {"by": {"cost": ["p2-wiki-fr-gpso"], "effects.0.maxSpeed": ["p2-wiki-en-lgvbt"], "effects.0.statusText": ["p2-wiki-en-lgvbt"], "effects.1.deltaMin": ["p2-wiki-fr-gpso"], "effects.1.maxSpeed": ["fu4-fr-lgvbe"], "effects.1.statusText": ["p2-wiki-fr-gpso"], "officialYear": ["p2-wiki-fr-gpso"], "status2026": ["fu4-fr-gpso"], "summary": ["p2-wiki-en-lgvbt", "p2-wiki-fr-gpso"]}, "conflicts": {"effects.0.timeMin": [{"quote": "Bordeaux-Toulouse 2h01 1h05", "sourceId": "p2-wiki-fr-gpso", "value": 65}, {"quote": "a journey time of 59 minutes between Bordeaux and Toulouse", "sourceId": "p2-wiki-en-lgvbt", "value": 59}]}, "countries": [{"country": "FR", "place": "Bordeaux", "sourceId": "p2-wiki-fr-gpso"}, {"country": "FR", "place": "Toulouse", "sourceId": "p2-wiki-fr-gpso"}, {"country": "FR", "place": "Dax", "sourceId": "p2-wiki-fr-gpso"}], "method": {"effects.1.deltaMin": "Bordeaux–Bilbao after Basque Y 3h15 minus after GPSO phase 1 2h55 = 20 min saved (phase 2 Dax–border saves a further 60 min)."}, "status": {"cost": "supported", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "conflict", "effects.1.deltaMin": "corrected-derived", "effects.1.maxSpeed": "corrected", "effects.1.statusText": "rewritten", "forecast": "not-known", "name": "display-label", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "lnmp_france": {"by": {"cost": ["p3-lnmp-global"], "effects.0.maxSpeed": ["p3-enwiki-lnmp"], "effects.0.statusText": ["p3-lnmp-home"], "effects.1.maxSpeed": ["p3-enwiki-lnmp"], "effects.1.statusText": ["p3-lnmp-home"], "effects.2.maxSpeed": ["p3-enwiki-lnmp"], "name": ["p3-lnmp-home"], "officialYear": ["p3-enwiki-lnmp"], "status2026": ["p3-enwiki-lnmp", "p3-lnmp-home"], "summary": ["p3-enwiki-lnmp", "p3-lnmp-home"]}, "countries": [{"country": "FR", "place": "Montpellier", "sourceId": "p3-lnmp-home"}, {"country": "FR", "place": "Perpignan", "sourceId": "p3-lnmp-home"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.deltaMin": "not-known", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.1.deltaMin": "not-known", "effects.1.maxSpeed": "corrected", "effects.1.statusText": "rewritten", "effects.2.deltaMin": "not-known", "effects.2.maxSpeed": "corrected", "effects.2.statusText": "not-known", "forecast": "our-judgement", "name": "supported", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "lyon_turin": {"by": {"effects.0.distKm": ["p2-wiki-en-tl"], "effects.0.maxSpeed": ["p2-wiki-en-tl"], "effects.0.statusText": ["p2-telt-understand"], "name": ["p2-telt-understand"], "officialYear": ["p2-wiki-en-tl"], "status2026": ["fu4-en-tl", "fu4-fr-tl"], "summary": ["p2-telt-understand", "p2-wiki-en-tl"]}, "countries": [{"country": "IT", "place": "Turin", "sourceId": "p2-wiki-en-tl"}, {"country": "FR", "place": "Lyon", "sourceId": "p2-wiki-en-tl"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.distKm": "supported", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "our-judgement", "name": "supported", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "madrid_lisbon_p1": {"by": {"summary": ["p1-enwiki-madext"]}, "conflicts": {"officialYear": [{"quote": "The line is currently planned to fully open by 2034.", "sourceId": "p1-enwiki-madext", "value": 2034}, {"quote": "Once finished by 2030, the Badajoz–Madrid line is expected to provide high-speed rail services linking both cities in 2 hours 31 minutes.", "sourceId": "p1-enwiki-madext", "value": "2030 (Badajoz–Madrid only)"}]}, "countries": [{"country": "PT", "place": "Évora", "sourceId": "p1-enwiki-madext"}, {"country": "PT", "place": "Elvas", "sourceId": "p1-enwiki-madext"}, {"country": "ES", "place": "Badajoz", "sourceId": "p1-enwiki-madext"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.broken": "not-known", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "not-known", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "conflict", "status2026": "not-known", "summary": "rewritten"}}, "madrid_lisbon_p2": {"by": {"cost": ["fu3-pt-ttt"], "effects.0.statusText": ["p3-enwiki-ttt"], "officialYear": ["p3-enwiki-lisbon-madrid"], "status2026": ["p3-enwiki-lisbon-madrid"], "summary": ["p3-enwiki-lisbon-madrid"]}, "countries": [{"country": "PT", "place": "Tagus", "sourceId": "p3-enwiki-lisbon-madrid"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.broken": "not-known", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "our-judgement", "name": "display-label", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "mediterranean_corridor_es": {"by": {"effects.0.maxSpeed": ["p4-es-wiki-corredor-med"], "effects.0.statusText": ["p4-es-wiki-corredor-med"], "officialYear": ["p4-es-wiki-corredor-med"], "status2026": ["fu4-es-cmed"], "summary": ["p4-es-wiki-corredor-med"]}, "countries": [{"country": "ES", "place": "Tarragona", "sourceId": "p4-es-wiki-corredor-med"}, {"country": "ES", "place": "Valencia", "sourceId": "p4-es-wiki-corredor-med"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "our-judgement", "name": "display-label", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "munich_prague_link": {"by": {"effects.0.statusText": ["p4-cs-wiki-praha-mnichov", "p4-de-wiki-schwandorf-furth"], "effects.0.timeMin": ["p4-cs-wiki-praha-mnichov"], "status2026": ["fu4-de-schfu"], "summary": ["p4-de-wiki-schwandorf-furth", "p4-en-wiki-schwandorf-furth"]}, "countries": [{"country": "CZ", "place": "Prahou", "sourceId": "p4-cs-wiki-praha-mnichov"}, {"country": "DE", "place": "Mnichovem", "sourceId": "p4-cs-wiki-praha-mnichov"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "corrected", "forecast": "not-known", "name": "display-label", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "naples_bari": {"by": {"cost": ["fu3-en-hsritaly"], "effects.0.timeMin": ["p1-itwiki-napfog"], "summary": ["p1-enwiki-napfog", "p1-itwiki-napfog"]}, "conflicts": {"effects.0.maxSpeed": [{"quote": "con una velocità di percorrenza sulla linea fino a 250 km/h", "sourceId": "p1-itwiki-napfog", "value": 250}, {"quote": "between 180 km/h and 200 km/h", "sourceId": "p1-enwiki-napfog", "value": 200}], "officialYear": [{"quote": "entro il 2030", "sourceId": "p1-itwiki-napfog", "value": 2030}, {"quote": "three hours in 2026", "sourceId": "p1-enwiki-napfog", "value": 2026}]}, "countries": [{"country": "IT", "place": "Napoli", "sourceId": "p1-itwiki-napfog"}, {"country": "IT", "place": "Bari", "sourceId": "p1-itwiki-napfog"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "conflict", "effects.0.statusText": "not-known", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "display-label", "officialYear": "conflict", "status2026": "not-known", "summary": "rewritten"}}, "nis_sofia_modernization": {"by": {"effects.0.maxSpeed": ["p4-en-wiki-srbijavoz"], "effects.0.statusText": ["p4-en-wiki-srbijavoz"], "summary": ["p4-en-wiki-srbijavoz"]}, "countries": [{"country": "RS", "place": "Serbia", "sourceId": "p4-en-wiki-dimitrovgrad"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.broken": "not-known", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "not-known", "status2026": "not-known", "summary": "rewritten"}}, "oslo_stockholm_255": {"by": {"effects.0.statusText": ["p4-en-wiki-hsr-norway"], "name": ["p4-en-wiki-hsr-norway"], "status2026": ["p4-en-wiki-hsr-norway"], "summary": ["p4-en-wiki-hsr-norway"]}, "countries": [{"country": "NO", "place": "Oslo", "sourceId": "p4-en-wiki-hsr-norway"}, {"country": "SE", "place": "Stockholm", "sourceId": "p4-en-wiki-hsr-norway"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "ostlanken": {"by": {"effects.0.maxSpeed": ["p3-enwiki-eastlink"], "effects.0.statusText": ["p3-enwiki-eastlink"], "officialYear": ["p3-enwiki-eastlink"], "status2026": ["fu4-en-ostl", "fu4-sv-ostl"], "summary": ["p3-enwiki-eastlink"]}, "countries": [{"country": "SE", "place": "Järna", "sourceId": "p3-svwiki-ostlanken"}, {"country": "SE", "place": "Linköping", "sourceId": "p3-svwiki-ostlanken"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.deltaMin": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "forecast": "our-judgement", "name": "display-label", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "poland_y": {"by": {"effects.0.maxSpeed": ["p2-wiki-pl-y"], "effects.0.statusText": ["p2-wiki-pl-y"], "effects.0.timeMin": ["p2-wiki-pl-y"], "effects.1.maxSpeed": ["p2-wiki-pl-y"], "effects.1.statusText": ["p2-wiki-pl-y"], "effects.1.timeMin": ["p2-wiki-pl-y"], "officialYear": ["p2-wiki-pl-y"], "status2026": ["p2-wiki-pl-y"], "summary": ["p2-wiki-pl-y"]}, "countries": [{"country": "PL", "place": "Warszawa", "sourceId": "p2-wiki-pl-y"}, {"country": "PL", "place": "Łódź", "sourceId": "p2-wiki-pl-y"}, {"country": "PL", "place": "Poznań", "sourceId": "p2-wiki-pl-y"}, {"country": "PL", "place": "Wrocław", "sourceId": "p2-wiki-pl-y"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "corrected", "effects.0.statusText": "rewritten", "effects.0.timeMin": "corrected", "effects.1.maxSpeed": "corrected", "effects.1.statusText": "rewritten", "effects.1.timeMin": "supported", "forecast": "our-judgement", "name": "display-label", "officialYear": "supported", "status2026": "supported", "summary": "rewritten"}}, "porto_lisbon": {"by": {"cost": ["p1-enwiki-pthsr"], "effects.0.maxSpeed": ["p1-enwiki-pthsr"], "effects.0.statusText": ["p1-enwiki-pthsr", "p1-ip-lav"], "effects.0.timeMin": ["p1-ip-lav"], "status2026": ["fu4-pt-lavpl"], "summary": ["p1-enwiki-pthsr", "p1-ip-lav"]}, "conflicts": {"officialYear": [{"quote": "A construção encontra-se prevista entre 2028 e 2032.", "sourceId": "p1-ip-lav", "value": "2032 (Oiã–Soure construction end)"}, {"quote": "The second phase between Soure and Carregado is to be completed by 2030, further reducing travel time by 40 minutes.", "sourceId": "p1-enwiki-pthsr", "value": 2030}]}, "countries": [{"country": "PT", "place": "Porto", "sourceId": "p1-enwiki-pthsr"}, {"country": "PT", "place": "Lisboa", "sourceId": "p1-ip-lav"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "display-label", "officialYear": "conflict", "status2026": "supported", "summary": "rewritten"}}, "porto_vigo": {"by": {"effects.0.maxSpeed": ["p2-wiki-en-pv"], "effects.0.statusText": ["p2-wiki-en-pv"], "effects.0.timeMin": ["p2-wiki-en-hspt"], "name": ["p2-wiki-en-pv"], "summary": ["p2-wiki-en-hspt"]}, "conflicts": {"officialYear": [{"quote": "Opening: by 2030", "sourceId": "p2-wiki-en-pv", "value": 2030}, {"quote": "There is no target date at this time, however.", "sourceId": "p2-wiki-en-hspt", "value": "no target date"}]}, "countries": [{"country": "PT", "place": "Porto", "sourceId": "p2-wiki-en-pv"}, {"country": "ES", "place": "Vigo", "sourceId": "p2-wiki-en-pv"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "supported", "effects.0.statusText": "supported", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "supported", "officialYear": "conflict", "status2026": "not-known", "summary": "supported"}}, "rail_baltica": {"by": {"effects.0.broken": ["p2-wiki-en-rb"], "effects.0.maxSpeed": ["p2-wiki-en-rb"], "effects.0.statusText": ["p2-wiki-en-rb"], "effects.0.timeMin": ["p2-rb-about"], "effects.1.broken": ["p2-wiki-en-rb"], "effects.1.maxSpeed": ["p2-wiki-en-rb"], "effects.1.statusText": ["p2-wiki-en-rb"], "effects.1.timeMin": ["p2-rb-about"], "effects.2.statusText": ["p2-wiki-en-rb"], "name": ["p2-wiki-en-rb"], "officialYear": ["fu3-en-railbaltica"], "status2026": ["p2-rb-about"], "summary": ["p2-rb-about", "p2-wiki-en-rb"]}, "countries": [{"country": "EE", "place": "Tallinn", "sourceId": "p2-rb-about"}, {"country": "LV", "place": "Rīga", "sourceId": "p2-rb-about"}, {"country": "LT", "place": "Vilnius", "sourceId": "p2-rb-about"}], "labels": {"officialYear": "phase 1, single track"}, "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.broken": "supported", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "supported", "effects.1.broken": "supported", "effects.1.maxSpeed": "supported", "effects.1.statusText": "rewritten", "effects.1.timeMin": "corrected", "effects.2.broken": "not-known", "effects.2.distKm": "not-known", "effects.2.maxSpeed": "not-known", "effects.2.statusText": "rewritten", "effects.2.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "rhine_danube_romania": {"by": {"status2026": ["p4-en-wiki-tunnels-romania", "p4-ro-wiki-teius-brasov"], "summary": ["p4-en-wiki-tunnels-romania", "p4-ro-wiki-teius-brasov"]}, "countries": [{"country": "RO", "place": "Sighișoara", "sourceId": "p4-en-wiki-cfr-line300"}, {"country": "RO", "place": "Brașov", "sourceId": "p4-en-wiki-tunnels-romania"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "not-known", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "not-known", "status2026": "rewritten", "summary": "rewritten"}}, "salerno_reggio": {"by": {"cost": ["p2-wiki-en-hsitaly"], "effects.0.statusText": ["p2-wiki-it-tirrmer"], "name": ["p2-wiki-en-hsitaly"], "officialYear": ["p2-wiki-en-hsitaly"], "status2026": ["p2-wiki-en-hsitaly", "p2-wiki-it-tirrmer"], "summary": ["p2-wiki-en-hsitaly"]}, "countries": [{"country": "IT", "place": "Salerno", "sourceId": "p2-wiki-en-hsitaly"}, {"country": "IT", "place": "Reggio Calabria", "sourceId": "p2-wiki-en-hsitaly"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "supported", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}, "semmering": {"by": {"cost": ["p1-enwiki-sbt"], "effects.0.maxSpeed": ["p1-enwiki-sbt"], "effects.0.statusText": ["p1-enwiki-sbt"], "effects.0.timeMin": ["p1-enwiki-sbt"], "name": ["p1-enwiki-sbt"], "status2026": ["fu4-de-semm", "fu4-en-semm"], "summary": ["p1-enwiki-sbt", "p1-enwiki-semrly", "p1-oebb-sbt"]}, "conflicts": {"officialYear": [{"quote": "the link is expected to enter operational service in 2029.", "sourceId": "p1-enwiki-sbt", "value": 2029}, {"quote": "From 2029, it will connect the town of Gloggnitz in Lower Austria with Mürzzuschlag in Styria.", "sourceId": "p1-oebb-sbt", "value": 2029}, {"quote": "2030 fahren die ersten Züge.", "sourceId": "p1-oebb-sbt", "value": 2030}]}, "countries": [{"country": "AT", "place": "Gloggnitz", "sourceId": "p1-oebb-sbt"}, {"country": "AT", "place": "Mürzzuschlag", "sourceId": "p1-oebb-sbt"}], "status": {"cost": "supported", "countries": "derived-sections", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "supported", "effects.0.timeMin": "supported", "forecast": "not-known", "name": "supported", "officialYear": "conflict", "status2026": "rewritten", "summary": "rewritten"}}, "stuttgart21": {"by": {"cost": ["p2-wiki-en-s21"], "effects.0.statusText": ["p2-wiki-en-s21"], "effects.1.statusText": ["p2-wiki-en-s21"], "officialYear": ["p2-wiki-en-s21"], "status2026": ["p2-wiki-en-s21"], "summary": ["p2-wiki-de-wu", "p2-wiki-en-s21"]}, "countries": [{"country": "DE", "place": "Stuttgart", "sourceId": "p2-wiki-en-s21"}], "status": {"cost": "corrected", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "effects.1.maxSpeed": "not-known", "effects.1.statusText": "rewritten", "effects.1.timeMin": "not-known", "forecast": "our-judgement", "name": "display-label", "officialYear": "supported", "status2026": "rewritten", "summary": "rewritten"}}, "terzo_valico": {"by": {"effects.0.maxSpeed": ["p1-enwiki-terzo"], "effects.0.statusText": ["p1-itwiki-terzo"], "name": ["p1-itwiki-terzo"], "status2026": ["fu4-it-terzo"], "summary": ["p1-itwiki-terzo"]}, "conflicts": {"cost": [{"quote": "la spesa complessiva è pari a 6,853 miliardi di euro", "sourceId": "p1-itwiki-terzo", "value": "€6.853B"}, {"quote": "The estimated cost for construction of the railway is €6.2 billion.", "sourceId": "p1-enwiki-terzo", "value": "€6.2B"}], "effects.0.timeMin": [{"quote": "from 1 hour and 39 minutes today to only 50 minutes", "sourceId": "p1-enwiki-terzo", "value": 50}, {"quote": "collegare Genova con Milano e Torino in un'ora", "sourceId": "p1-itwiki-terzo", "value": 60}], "officialYear": [{"quote": "sarà completata e attivata nel 2028", "sourceId": "p1-itwiki-terzo", "value": 2028}, {"quote": "is expected to be completed by 2026.", "sourceId": "p1-enwiki-terzo", "value": 2026}]}, "countries": [{"country": "IT", "place": "Genova", "sourceId": "p1-itwiki-terzo"}, {"country": "IT", "place": "Milano", "sourceId": "p1-itwiki-terzo"}], "status": {"cost": "conflict", "countries": "derived-sections", "effects.0.distKm": "not-known", "effects.0.maxSpeed": "supported", "effects.0.statusText": "rewritten", "effects.0.timeMin": "conflict", "forecast": "not-known", "name": "supported", "officialYear": "conflict", "status2026": "rewritten", "summary": "rewritten"}}, "vienna_bratislava_200": {"by": {"effects.0.statusText": ["p3-dewiki-marchegg"], "officialYear": ["fu3-de-marchegg"], "status2026": ["fu3-de-marchegg", "fu4-de-marchegg"], "summary": ["p3-dewiki-marchegg"]}, "countries": [{"country": "AT", "place": "Marchegg", "sourceId": "p3-dewiki-marchegg"}, {"country": "SK", "place": "Bratislava", "sourceId": "p3-dewiki-marchegg"}], "status": {"cost": "not-known", "countries": "derived-sections", "effects.0.maxSpeed": "not-known", "effects.0.statusText": "rewritten", "effects.0.timeMin": "not-known", "forecast": "not-known", "name": "display-label", "officialYear": "corrected", "status2026": "rewritten", "summary": "rewritten"}}};
+export const PROJECT_FORECAST_METHOD = 'Where the official date is sourced, p50Year, p80Year and pmf are our own judgement, not a published forecast: the years by which we judge a project 50% and 80% likely to open, and that judgement spread over the year buckets. They are set by hand, not computed from a model, and never precede the official date. officialYear is the sourced official date, or null when not known or when sources conflict. p50Year, p80Year and pmf are null when the official date is not known, conflicting, or was corrected by its source, because the judgement was anchored to the earlier year.';
+export const PROJECT_INDEX_METHOD = 'region and effect tier are our own display grouping, and links are reading links. A name marked display-label in PROJECT_FACTS is our neutral wording (place names only), not a quoted project name.';

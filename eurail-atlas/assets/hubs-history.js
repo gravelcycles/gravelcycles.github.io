@@ -33,27 +33,9 @@ function safeUrl(u) {
 }
 
 // Country names for a project's ISO codes (owner, 9 Dec 2026: "prefix each project with country/ies involved").
-// One table for every record; a code missing here is refused by normalizeHistory, never shown raw. Names follow
-// the rest of the atlas (Great Britain, Czechia).
-export const COUNTRY_NAMES = {
-  AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', BY: 'Belarus',
-  CH: 'Switzerland', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
-  FR: 'France', GB: 'Great Britain', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland', IT: 'Italy',
-  LI: 'Liechtenstein', LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro',
-  MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', RO: 'Romania', RS: 'Serbia',
-  SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', XK: 'Kosovo'
-};
-
-// "France / Spain": the record's countries in its own order. '' when it names none.
-export function countriesLabel(codes) {
-  return (Array.isArray(codes) ? codes : []).map(c => COUNTRY_NAMES[c]).filter(Boolean).join(' / ');
-}
-
-// The name shown everywhere a completed project appears: "Italy · Naples–Bari AV/AC".
-export function displayName(e) {
-  const c = countriesLabel(e && e.countries);
-  return c ? `${c} · ${e.name}` : String((e && e.name) ?? '');
-}
+// The country table, countriesLabel and displayName are shared with present and future projects (hubs-countries.js).
+import { COUNTRY_NAMES, countriesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
+export { COUNTRY_NAMES, countriesLabel, displayName };
 
 // Before → after fields a card may show (sourced only). value checks are deliberately narrow.
 export const CHANGE_FIELDS = {

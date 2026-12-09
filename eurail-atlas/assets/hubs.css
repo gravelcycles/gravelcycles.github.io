@@ -635,6 +635,16 @@ body.sidebar-closed #sidebar {
 .why-box.broken { border-left-color: var(--c-broken); }
 .why-box.upgraded { border-left-color: var(--c-upgraded); }
 
+/* Our estimate (hand-set judgement, not a statistical forecast) */
+.est-panel { margin-top: 6px; }
+.est-title { font-size: 11px; font-weight: 800; color: var(--text-1); }
+.est-note { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+.est-none { font-size: 10.5px; color: var(--text-2); margin-top: 4px; font-style: italic; }
+.est-code { font-size: 8.5px; color: var(--text-3); font-weight: 600; }
+.est-method { font-size: 10px; color: var(--text-3); margin-top: 4px; }
+.est-method summary { cursor: pointer; min-height: 24px; line-height: 24px; }
+.est-method div { line-height: 1.4; overflow-wrap: anywhere; }
+
 /* PMF Bar Chart */
 .pmf-chart {
   display: grid;
