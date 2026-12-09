@@ -1696,3 +1696,8 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
 .cf-row .cf-src a { color: var(--c-spd-1); }
 /* The value's line-keeping spans are part of the value, not the label (.eng-spec span is the label style). */
 .eng-spec strong .nw { display: inline; white-space: nowrap; font-size: inherit; color: inherit; text-transform: none; font-weight: inherit; }
+
+/* Completed-project pins (planning, 9 Dec): a dot for every project; the label beside it declutters. */
+.hist-pin-dot { fill: var(--c-upgraded); stroke: var(--bg-0, #0b1220); stroke-width: 1.6; }
+.hist-pin.just .hist-pin-dot, .hist-pin.sel .hist-pin-dot { stroke: #fff; }
+.hist-pin:focus-visible .hist-pin-dot { stroke: var(--accent); stroke-width: 2.4; }

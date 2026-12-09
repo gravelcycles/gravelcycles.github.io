@@ -932,6 +932,7 @@ function bootHubsApp() {
   let renderedCityMeta = [];
   let renderedPillMeta = [];
   let renderedSpeedMeta = [];
+  let renderedHistMeta = [];
 
   function svgToScreenMapper() {
     const rect = svgBox();
@@ -1118,6 +1119,58 @@ function bootHubsApp() {
       }
     }
 
+    // 4b. Completed-project labels (past mode): every dot stays; labels give way to city labels, dots, pills and each
+    // other. Full label where it fits, else the short one, else none. Only a selected project always gets one; a
+    // just-opened one is tried first.
+    if (renderedHistMeta.length) {
+      const sk = (1 / Math.max(0.25, scale)) * scale;
+      const dots = renderedHistMeta.map(m => {
+        const [sx, sy] = toScreen(+m.ux, +m.uy);
+        m.sx = sx; m.sy = sy + m.dy * sk;
+        return { x1: m.sx - 5 * sk, y1: m.sy - 5 * sk, x2: m.sx + 5 * sk, y2: m.sy + 5 * sk, owner: '__hdot' };
+      });
+      const taken = [...occupied, ...dots];
+      const order = [...renderedHistMeta].sort((a, b) => a.prio - b.prio);
+      for (const m of order) {
+        let done = null;
+        for (const text of [m.full, m.short]) {
+          const pw = Math.max(40, text.length * 5.2 + 16);
+          const w = pw * sk, h = 19 * sk, gap = 7 * sk;
+          // Right, left, above, below the dot (screen px), as label-unit offsets of the label's left/centre.
+          const cands = [];
+          for (const r of [1, 2.6]) {
+            const g2 = gap * r;
+            cands.push([m.sx + g2, m.sy - h / 2], [m.sx - g2 - w, m.sy - h / 2], [m.sx - w / 2, m.sy - g2 - h], [m.sx - w / 2, m.sy + g2],
+              [m.sx + g2 * 0.7, m.sy - g2 * 0.7 - h], [m.sx - g2 * 0.7 - w, m.sy - g2 * 0.7 - h], [m.sx + g2 * 0.7, m.sy + g2 * 0.7], [m.sx - g2 * 0.7 - w, m.sy + g2 * 0.7]);
+          }
+          for (const [bx, by] of cands) {
+            const box = { x1: bx, y1: by, x2: bx + w, y2: by + h, owner: '__hlbl' };
+            if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+            if (taken.some(o => boxesOverlap(box, o, 2))) continue;
+            done = { text, pw, box, ox: (bx - m.sx) / sk, oy: (by - m.sy) / sk + 9.5 };
+            break;
+          }
+          if (done) break;
+        }
+        if (!done && m.must) {
+          const pw = Math.max(40, m.full.length * 5.2 + 16);
+          done = { text: m.full, pw, box: { x1: m.sx + 7 * sk, y1: m.sy - 9.5 * sk, x2: m.sx + 7 * sk + pw * sk, y2: m.sy + 9.5 * sk }, ox: 7, oy: 0 };
+        }
+        if (done) {
+          if (m.t.textContent !== done.text) m.t.textContent = done.text;
+          m.rect.setAttribute('width', done.pw.toFixed(1));
+          m.t.setAttribute('x', (done.pw / 2).toFixed(1));
+          m.lg.setAttribute('transform', `translate(${done.ox.toFixed(1)}, ${done.oy.toFixed(1)})`);
+          m.lg.style.display = '';
+          m.g.dataset.label = done.text === m.full ? 'full' : 'short';
+          taken.push(done.box);
+        } else {
+          m.lg.style.display = 'none';
+          m.g.dataset.label = 'none';
+        }
+      }
+    }
+
     // 3b. Future-project speed changes: beside the line, above or below it, never over a station label, dot or pill.
     if (renderedSpeedMeta.length) {
       for (const pinG of layerProjects.children) {
@@ -1246,6 +1299,7 @@ function bootHubsApp() {
     renderedCityMeta = [];
     renderedPillMeta = [];
     renderedSpeedMeta = [];
+    renderedHistMeta = [];
 
     // Evolution Focus mode (auto-active on Play!): quiet unchanged tracks, embolden cumulative upgrades, flash brand-new arrivals!
     const evoMode = state.evolutionFocus && !hasFocus && state.year > 2026;
@@ -2020,7 +2074,7 @@ function bootHubsApp() {
       : hist.entries.filter(e => hist.mod.stateInYear(e, year)).sort((a, b) => b.openYear - a.openYear);
     const mapper = svgToScreenMapper();
     const k = 1 / Math.max(0.25, mapper.scale);
-    const placed = [], onTop = [];
+    const onTop = [];
     for (const e of shown) {
       const st = hist.mod.stateInYear(e, year) || 'full';
       const just = pastMode && (e.openYear === year || e.fullYear === year);
@@ -2033,31 +2087,36 @@ function bootHubsApp() {
       }
       const { ux, uy } = historyAnchor(e);
       const [sx, sy] = mapper.toScreen(ux, uy);
+      // Planning, 9 Dec: every completed project keeps its pin dot; only the labels declutter. A label is placed in
+      // layoutLabelsAndPills after the city labels (city labels win): the full "✓ Country · Name · year" where it
+      // fits, else the short "CC · Name" (planning: country code plus a short name), else none (the dot stays; hover shows the full name, a tap opens
+      // the card, and the "Completed by" list lists every project).
+      const yr = `${st === 'partial' && e.fullYear == null ? e.openYear : (e.fullYear ?? e.openYear)}${e.slip > 0 ? ` (+${e.slip})` : ''}`;
       const pre = hist.mod.countriesLabel(e.countries);
-      const nm = `${pre ? `${pre} · ` : ''}${e.name.length > 22 ? `${e.name.slice(0, 21).trim()}…` : e.name}`;
-      const lbl = `✓ ${nm} · ${st === 'partial' && e.fullYear == null ? e.openYear : (e.fullYear ?? e.openYear)}${e.slip > 0 ? ` (+${e.slip})` : ''}`;
-      const pw = Math.max(70, lbl.length * 5.2 + 16);
-      // The label is drawn at scale(k) in map units, so on screen it is pw * k * mapper.scale wide (wider than pw
-      // when the map is zoomed far out on a small phone): the overlap test uses that on-screen size.
-      const sk = k * mapper.scale;
-      const box = { x1: sx - (pw * sk) / 2, y1: sy - 10 * sk, x2: sx + (pw * sk) / 2, y2: sy + 10 * sk };
-      if (!histSel && !just && placed.some(o => boxesOverlap(box, o, 5))) continue;
-      placed.push(box);
+      const full = `✓ ${pre ? `${pre} · ` : ''}${e.name.length > 22 ? `${e.name.slice(0, 21).trim()}…` : e.name} · ${yr}`;
+      const codes = countryCodesLabel(e.countries);
+      const base = e.name.replace(/\s*\([^)]*\)/g, '').split(',')[0].trim();
+      const short = `${codes ? `${codes} · ` : ''}${base.length > 14 ? `${base.slice(0, 13).trim()}…` : base}`;
+      const dy = sel && historySections(e).length ? -24 : 0;
       const g = el('g', {
-        class: `proj-pin-g hist-pin${just ? ' just' : ''}`,
+        class: `proj-pin-g hist-pin${just ? ' just' : ''}${sel ? ' sel' : ''}`,
         'data-ux': ux.toFixed(1), 'data-uy': uy.toFixed(1), 'data-hist': e.id,
         // The selected project's label sits just above its section, so the highlighted stroke stays in view.
-        ...(sel && historySections(e).length ? { 'data-dy': '-24' } : {}),
+        ...(dy ? { 'data-dy': String(dy) } : {}),
         role: 'button', tabindex: '0', 'aria-label': `${hist.mod.displayName(e)}, completed project`,
-        transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${k.toFixed(3)})${sel && historySections(e).length ? ' translate(0, -24)' : ''}`
+        transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${k.toFixed(3)})${dy ? ` translate(0, ${dy})` : ''}`
       });
-      g.appendChild(el('rect', { x: (-pw / 2).toFixed(1), y: -9.5, width: pw.toFixed(1), height: 19, class: 'proj-pin-bg hist-pin-bg' }));
-      const t = el('text', { x: 0, y: 0.5, class: 'proj-pin-txt' });
-      t.textContent = lbl;
-      g.appendChild(t);
+      const tip = el('title', {}); tip.textContent = full.replace(/^✓ /, ''); g.appendChild(tip);
+      g.appendChild(el('circle', { r: 4.6, class: 'hist-pin-dot' }));
+      const lg = el('g', { class: 'hist-pin-lbl' });
+      const rect = el('rect', { x: 0, y: -9.5, width: 70, height: 19, class: 'proj-pin-bg hist-pin-bg' });
+      const t = el('text', { x: 35, y: 0.5, class: 'proj-pin-txt' });
+      t.textContent = full;
+      lg.appendChild(rect); lg.appendChild(t); g.appendChild(lg);
       const open = ev => { ev.stopPropagation(); if (state.playing) togglePlay(); selectHistory(e.id, true); };
       g.addEventListener('click', open);
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(ev); } });
+      renderedHistMeta.push({ g, lg, rect, t, full, short, ux, uy, dy, must: sel, prio: sel ? 0 : just ? 1 : 2 });
       // A just-opened or selected label is drawn after the others, so a longer neighbouring label never covers it.
       if (just || sel) onTop.push(g); else layerProjects.appendChild(g);
     }
