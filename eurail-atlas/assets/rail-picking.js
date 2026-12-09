@@ -5,26 +5,32 @@ import{segmentDistanceSquared}from'./atlas-core.js?v=937c7c3642f46010';
 // Building a vertex grid on every arriving geometry chunk creates millions of
 // allocations. Bboxes are already prepared in the data worker. Hover first
 // rejects distant routes, then checks the full vertices of nearby candidates.
+// The grid's cells are one flat array, not a Map with 'x,y' string keys: those keys were most of the index build
+// after a pinch-out re-mesh (4x CPU iPhone 13, HL16, 9 Dec).
 export class RouteIndex{
   constructor(edges){
     this.edges=edges;if(edges.length<500)return;
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-    for(const edge of edges){const b=edge._bbox;minX=Math.min(minX,b[0]);minY=Math.min(minY,b[1]);maxX=Math.max(maxX,b[2]);maxY=Math.max(maxY,b[3]);}
-    const size=Math.max(maxX-minX,maxY-minY)/Math.min(256,Math.max(1,Math.ceil(Math.sqrt(edges.length/12))));
+    // Each edge's _bbox is read once (the edge objects come in several shapes, so the reads are slow), here.
+    const boxes=new Float64Array(edges.length*4);
+    for(let i=0;i<edges.length;i++){const b=edges[i]._bbox,j=i*4;boxes[j]=b[0];boxes[j+1]=b[1];boxes[j+2]=b[2];boxes[j+3]=b[3];minX=Math.min(minX,boxes[j]);minY=Math.min(minY,boxes[j+1]);maxX=Math.max(maxX,boxes[j+2]);maxY=Math.max(maxY,boxes[j+3]);}
+    const divisions=Math.min(256,Math.max(1,Math.ceil(Math.sqrt(edges.length/12)))),size=Math.max(maxX-minX,maxY-minY)/divisions;
     if(!(size>0&&Number.isFinite(size)))return;
-    this.grid={size,minX,minY,cells:new Map(),wide:[]};
+    // Cells in one flat array, x*cols+y: every bbox corner lies within [0, divisions] cells of the origin.
+    const cols=divisions+1;this.grid={size,minX,minY,cols,cells:new Array(cols*cols),wide:[]};
     for(let index=0;index<edges.length;index++){
-      const b=edges[index]._bbox,x0=Math.floor((b[0]-minX)/size),x1=Math.floor((b[2]-minX)/size),y0=Math.floor((b[1]-minY)/size),y1=Math.floor((b[3]-minY)/size);
+      const j=index*4,x0=Math.floor((boxes[j]-minX)/size),x1=Math.floor((boxes[j+2]-minX)/size),y0=Math.floor((boxes[j+1]-minY)/size),y1=Math.floor((boxes[j+3]-minY)/size);
       // Long corridors remain in one overflow list; never index every vertex
       // or allocate an unbounded grid for a continent-spanning route box.
       if((x1-x0+1)*(y1-y0+1)>64){this.grid.wide.push(index);continue;}
-      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const key=x+','+y;let rows=this.grid.cells.get(key);if(!rows)this.grid.cells.set(key,rows=[]);rows.push(index);}
+      const cells=this.grid.cells;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const key=x*cols+y;const rows=cells[key];if(rows)rows.push(index);else cells[key]=[index];}
     }
   }
   candidates(wx,wy,padding){
     if(!this.grid)return this.edges;
-    const{size,minX,minY,cells,wide}=this.grid,indices=new Set(wide);
-    for(let x=Math.floor((wx-padding-minX)/size),endX=Math.floor((wx+padding-minX)/size);x<=endX;x++)for(let y=Math.floor((wy-padding-minY)/size),endY=Math.floor((wy+padding-minY)/size);y<=endY;y++)for(const index of cells.get(x+','+y)||[])indices.add(index);
+    const{size,minX,minY,cols,cells,wide}=this.grid,indices=new Set(wide);
+    // Only cells inside the grid were ever filled; clamping skips the others, so no key aliases another cell.
+    for(let x=Math.max(0,Math.floor((wx-padding-minX)/size)),endX=Math.min(cols-1,Math.floor((wx+padding-minX)/size));x<=endX;x++)for(let y=Math.max(0,Math.floor((wy-padding-minY)/size)),endY=Math.min(cols-1,Math.floor((wy+padding-minY)/size));y<=endY;y++)for(const index of cells[x*cols+y]||[])indices.add(index);
     return [...indices].sort((a,b)=>a-b).map(index=>this.edges[index]);
   }
   pick(x,y,view,radius=7.5,qualifies=()=>true,paintOrder=null){
