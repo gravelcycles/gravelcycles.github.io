@@ -1641,7 +1641,7 @@
     },
     "assets/buses.html": {
       "bytes": 9270,
-      "sha256": "085dbe2c39210ac36d48de0b6fb966e03bea2a84f95049fb0ba73afbee33daab"
+      "sha256": "de5f41b5e8a2c545ca15eb7b26a57354283e4f7d6405bf07084f4ebf745745b9"
     },
     "assets/canvas-budget.js": {
       "bytes": 1615,
@@ -1696,8 +1696,8 @@
       "sha256": "22209f81028baf6e6b942a06c47f5c026051fc34ef7cc72c7a4a377fdd06f689"
     },
     "assets/derived-builders.json": {
-      "bytes": 49013,
-      "sha256": "a9c00bb330c68076fed37394102fbd06013f59a13466c80fb708e5ed47aeffba"
+      "bytes": 49014,
+      "sha256": "c534ff022220f0cf349314c7b10150c73a14d76bca3bd145349be8445ae5190e"
     },
     "assets/detail-loading.js": {
       "bytes": 734,
@@ -1729,7 +1729,7 @@
     },
     "assets/explore-ideas.html": {
       "bytes": 78238,
-      "sha256": "fc21c611b9b643b952a9bbafe32b6171b85ba0b47afeeaa5bdc07026fa684150"
+      "sha256": "5c38dc5a7aaa72d3005da36fa01a5665d6bfed4a0bc43456f571b393c5380d7e"
     },
     "assets/explore-labels.js": {
       "bytes": 4337,
@@ -1769,7 +1769,7 @@
     },
     "assets/explore.html": {
       "bytes": 15898,
-      "sha256": "a1112c6f3de5ae483068f8c457864de9a2ad5da24f6d3a30cad63c82d8b21176"
+      "sha256": "74b86bffe42adf5e02c45034cc301a2d0944a803110acee48305912d99e16dc2"
     },
     "assets/explorer-core.js": {
       "bytes": 16775,
@@ -1820,8 +1820,8 @@
       "sha256": "09f11aa4abc1ab4fcd514fd8ff60ce074e6cf1829f25d10cfa19244df377f486"
     },
     "assets/hubs-speed.json": {
-      "bytes": 86918,
-      "sha256": "6403533c9ebcfd82717c4081e571c612390f250cba07872d48743d198c4e1ca1"
+      "bytes": 146717,
+      "sha256": "df62fe05d9e92a735477c16b94d2f4d371f4828eeaa2cea97d19a1b61f76ec6c"
     },
     "assets/hubs.css": {
       "bytes": 58538,
@@ -1829,7 +1829,7 @@
     },
     "assets/hubs.html": {
       "bytes": 19302,
-      "sha256": "ecdccda5bd5594d8649b7c062772f91538609c38685c434c73ca8a9667d50080"
+      "sha256": "754040b1065792640f5a0a3eeceb7caacb976992643f3fee7320bba32458633a"
     },
     "assets/infrastructure-context.js": {
       "bytes": 8836,
@@ -2028,8 +2028,8 @@
       "sha256": "bc3f0967ecc928fc662f99bb3fbd819437e49cb97ad560bff5b9cdf288b844e2"
     },
     "assets/rail-lite/inventory.json.gz": {
-      "bytes": 206515,
-      "sha256": "005b2b93cffeecfdc10da4f72a763fc638d9345ca9cc6d38f90abc3778c33bea"
+      "bytes": 206517,
+      "sha256": "ee19db332d7c11fd5e5d4a1162d675761124a8fad6d9ceb1471b48b5df09a00f"
     },
     "assets/rail-lod.js": {
       "bytes": 2190,
@@ -2329,7 +2329,7 @@
     },
     "assets/ui-assets.json": {
       "bytes": 6861,
-      "sha256": "414cec47a71a28f4eff28c1c7ecc7b3086edd63419c13651a302638ae9c9d508"
+      "sha256": "b5741241dab53e8ac9f837a52441eb2cfafbf69affe806a268d744eccd9e4a7f"
     },
     "assets/viewport-refresh.js": {
       "bytes": 1853,
@@ -36005,7 +36005,7 @@
     },
     "index.html": {
       "bytes": 607388,
-      "sha256": "0f458b63c106fd951ab81b35575a88dc4d6152e3bb7a49a78542bef4c7f76c31"
+      "sha256": "061e217e12b110e6f74d9b519a928b617dce2b60990e0763fcadebea89c2aa91"
     },
     "transit-data/assets.json.gz": {
       "bytes": 839229,
@@ -87604,7 +87604,7 @@
   "manifestSha256": "dea55ab7fb42fd55f9135c321ae3247be5a0e17c4b4568cb697bbd2881619795",
   "prefix": "eurail-atlas",
   "r2Pointer": {
-    "inventorySha256": "005b2b93cffeecfdc10da4f72a763fc638d9345ca9cc6d38f90abc3778c33bea",
+    "inventorySha256": "ee19db332d7c11fd5e5d4a1162d675761124a8fad6d9ceb1471b48b5df09a00f",
     "manifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "worker": "https://eurail-atlas-data.travels-journey-atlas.workers.dev"
   },
