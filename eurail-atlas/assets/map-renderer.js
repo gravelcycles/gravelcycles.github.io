@@ -27,6 +27,71 @@ export function carryStyleMemo(m,next,ahead=16){
   for(;j<n;j++)skipped.push(j);
   if(pending.length&&skipped.length){const old=new Map();for(const k of skipped)if(m.flags[k])old.set(a[k],k);if(old.size)for(const i of pending){const k=old.get(b[i]);if(k!==undefined)copy(i,k);}}
 }
+// The edge list in the order of a stable sort by weekly count ([...edges].sort((a,b)=>(a.weekly||0)-(b.weekly||0)),
+// or the list itself when it is already in that order), for the slot scan and the display lines. Each edge holds a
+// storage slot (slots, by sorted position) for its packed box and its display lines per zoom bucket (store.lines).
+// A new edge list mostly holds the previous list's edge objects (a detail chunk in or out): those keep their slot and
+// their place in the previous order, and only the new edges are read, sorted and merged in. Like the style memo
+// (carryStyleMemo), this trusts an edge object's weekly count, box and world not to change. The kept edges are checked
+// to be in the stable sort's order (weekly count, then index), else the list is sorted afresh. 4x CPU iPhone 13 (HL17):
+// the re-sort, a slot scan over the edges' own boxes and renderWorld's lookups were ~75 ms of the full frame after a
+// pinch-out.
+export function weeklyOrder(prev,edges,ahead=16){
+  const n=edges.length,w=new Float64Array(n),slotOf=new Int32Array(n).fill(-1);
+  let store=prev&&prev.store;
+  if(prev&&prev.edges.length){
+    // Each new index's old index, found in step as carryStyleMemo walks.
+    const a=prev.edges,m=a.length,from=slotOf,skipped=[],pending=[];let j=0;
+    for(let i=0;i<n;i++){
+      const edge=edges[i];if(j<m&&a[j]===edge){from[i]=j++;continue;}
+      let k=j+1;const end=Math.min(m,j+1+ahead);while(k<end&&a[k]!==edge)k++;
+      if(k<end){for(;j<k;j++)skipped.push(j);from[i]=j++;}else pending.push(i);
+    }
+    for(;j<m;j++)skipped.push(j);
+    if(pending.length>n/2){slotOf.fill(-1);store=null;}
+    else{
+      if(pending.length&&skipped.length){const old=new Map();for(const k of skipped)if(!old.has(a[k]))old.set(a[k],k);for(const i of pending){const k=old.get(edges[i]);if(k!==undefined){from[i]=k;old.delete(edges[i]);}}}
+      // Old index -> new index; the dropped edges' slots are freed with their display lines.
+      const toNew=new Int32Array(m).fill(-1),pw=prev.weekly,ps=prev.slotOf;let kc=0;
+      for(let i=0;i<n;i++){const k=from[i];if(k>=0){toNew[k]=i;w[i]=pw[k];slotOf[i]=ps[k];kc++;}}
+      const lists=[...store.lines.values()];
+      for(let k=0;k<m;k++)if(toNew[k]<0){const slot=ps[k];store.free.push(slot);for(const list of lists)list[slot]=undefined;}
+      // The kept edges in the previous sorted order (as new indices) must be in the stable sort's order.
+      const kept=new Int32Array(kc),po=prev.order,added=[];let c=0,merge=true;
+      for(let p=0;p<m;p++){const i=toNew[po[p]];if(i<0)continue;if(c){const h=kept[c-1];if(w[h]>w[i]||(w[h]===w[i]&&h>i)){merge=false;break;}}kept[c++]=i;}
+      for(let i=0;i<n;i++)if(slotOf[i]<0){w[i]=edges[i].weekly||0;added.push(i);place(i);}
+      if(merge){
+        added.sort((x,y)=>w[x]-w[y]||x-y);
+        const order=new Int32Array(n);let x=0,y=0;
+        for(let p=0;p<n;p++){
+          if(y>=added.length||(x<kc&&(w[kept[x]]<w[added[y]]||(w[kept[x]]===w[added[y]]&&kept[x]<added[y]))))order[p]=kept[x++];
+          else order[p]=added[y++];
+        }
+        return finish(order);
+      }
+      return finish(null);
+    }
+  }
+  // A new store: every edge is read.
+  store={boxes:new Float64Array(n*4),lines:new Map(),free:[],size:0};
+  for(let i=0;i<n;i++){w[i]=edges[i].weekly||0;place(i);}
+  return finish(null);
+  // A new edge's slot (a freed one first) and its box.
+  function place(i){
+    let slot=store.free.pop();
+    if(slot===undefined){slot=store.size++;if(slot*4>=store.boxes.length){const grown=new Float64Array(Math.max(64,store.boxes.length*2));grown.set(store.boxes);store.boxes=grown;}}
+    slotOf[i]=slot;const b=edges[i]._bbox,o=slot*4,boxes=store.boxes;boxes[o]=b[0];boxes[o+1]=b[1];boxes[o+2]=b[2];boxes[o+3]=b[3];
+  }
+  function finish(order){
+    if(!order){
+      order=new Int32Array(n);let inOrder=true;for(let i=0;i<n;i++){order[i]=i;if(i&&w[i-1]>w[i])inOrder=false;}
+      if(!inOrder)order=Int32Array.from(Array.from(order).sort((a,b)=>w[a]-w[b]||a-b));
+    }
+    const slots=new Int32Array(n),sorted=new Array(n);let identity=true;
+    for(let p=0;p<n;p++){const i=order[p];if(i!==p)identity=false;slots[p]=slotOf[i];sorted[p]=edges[i];}
+    return{edges,weekly:w,slotOf,order,slots,store,sorted:identity?edges:sorted};
+  }
+}
 export const sameCamera=(a,b)=>['width','height','zoom','scale','centerX','centerY'].every(key=>a[key]===b[key]);
 
 const intersects=(b,v,pad=12)=>b[2]>=v.centerX-(v.width/2+pad)/v.scale&&b[0]<=v.centerX+(v.width/2+pad)/v.scale&&b[3]>=v.centerY-(v.height/2+pad)/v.scale&&b[1]<=v.centerY+(v.height/2+pad)/v.scale;
@@ -297,18 +362,30 @@ export class RailRenderer{
   meshContains(view){const b=this.meshBounds;return b&&b[0]<=view.centerX-view.width/2/view.scale&&b[1]<=view.centerY-view.height/2/view.scale&&b[2]>=view.centerX+view.width/2/view.scale&&b[3]>=view.centerY+view.height/2/view.scale;}
   prepareGeometry(edges,view){
     const padded={...view,width:view.width*2,height:view.height*2};
-    if(this.sortedEdgesReference!==edges){let ordered=true;for(let i=1;i<edges.length;i++)if((edges[i-1].weekly||0)>(edges[i].weekly||0)){ordered=false;break;}this.sortedEdges=ordered?edges:[...edges].sort((a,b)=>(a.weekly||0)-(b.weekly||0));this.sortedEdgesReference=edges;}
-    const sorted=this.sortedEdges,slots=new Int32Array(sorted.length);let count=0;
+    if(this.sortedEdgesReference!==edges){this.weekly=weeklyOrder(this.weekly,edges);this.sortedEdges=this.weekly.sorted;this.sortedEdgesReference=edges;}
+    const sorted=this.sortedEdges,slots=new Int32Array(sorted.length),stored=this.weekly.slots,all=this.weekly.store.boxes;let count=0;
     // The boxes of the meshed edges are packed while the scan has them at hand, for the visible count of each frame
     // (countPainted), which then reads an edge itself only where its box straddles the view (4x CPU iPhone 13, HL17).
-    const boxes=new Float64Array(sorted.length*4);
-    for(let i=0;i<sorted.length;i++){const b=sorted[i]._bbox;if(intersects(b,padded)){boxes[count*4]=b[0];boxes[count*4+1]=b[1];boxes[count*4+2]=b[2];boxes[count*4+3]=b[3];slots[count++]=i;}}
+    // The scan reads the boxes weeklyOrder packed (by each sorted position's storage slot), with intersects' bounds.
+    const boxes=new Float64Array(sorted.length*4),pad=12,left=padded.centerX-(padded.width/2+pad)/padded.scale,right=padded.centerX+(padded.width/2+pad)/padded.scale,top=padded.centerY-(padded.height/2+pad)/padded.scale,bottom=padded.centerY+(padded.height/2+pad)/padded.scale;
+    for(let i=0;i<sorted.length;i++){const o=stored[i]*4,x0=all[o],y0=all[o+1],x1=all[o+2],y1=all[o+3];if(x1>=left&&x0<=right&&y1>=top&&y0<=bottom){boxes[count*4]=x0;boxes[count*4+1]=y0;boxes[count*4+2]=x1;boxes[count*4+3]=y1;slots[count++]=i;}}
     this.meshBoxes=boxes.subarray(0,count*4);this.meshSlots=slots.subarray(0,count);this.meshEdges=new Array(count);for(let i=0;i<count;i++)this.meshEdges[i]=sorted[slots[i]];
     this.meshBounds=[view.centerX-padded.width/2/view.scale,view.centerY-padded.height/2/view.scale,view.centerX+padded.width/2/view.scale,view.centerY+padded.height/2/view.scale];
     this.routeIndex=null;clearTimeout(this.indexTimer);this.buildIndexSoon();this.edgesReference=edges;this.styleCache.clear();this.canvasGroups.clear();this.currentStyleKey=null;
     this.lodBucket=Math.ceil(view.zoom);
-    if(this.raster){this.geometryEpoch++;this.raster.geometry(this.geometryEpoch,this.meshEdges.map(edge=>renderWorld(edge._world,view.zoom)),{compactPrimitives:this.meshEdges.length>0&&this.meshEdges.every(isPhysicalSection)});}
-    if(this.gpu&&!this.gpuLost)this.gpu.upload(this.meshEdges.map(edge=>({_world:renderWorld(edge._world,view.zoom)})),false,[view.centerX,view.centerY]);
+    // The display lines by sorted position (weeklyOrder lines): an array read for an edge a frame or the warm sweep
+    // already asked for, not renderWorld's lookup on the edge's world (4x CPU iPhone 13, HL17: ~20 ms after a pinch-out).
+    const lines=this.displayLines(this.lodBucket),world=new Array(count);
+    for(let c=0;c<count;c++){const at=slots[c],slot=stored[at];let line=lines[slot];if(line===undefined)line=lines[slot]=renderWorld(sorted[at]._world,view.zoom);world[c]=line;}
+    if(this.raster){this.geometryEpoch++;this.raster.geometry(this.geometryEpoch,world,{compactPrimitives:this.meshEdges.length>0&&this.meshEdges.every(isPhysicalSection)});}
+    if(this.gpu&&!this.gpuLost)this.gpu.upload(world.map(line=>({_world:line})),false,[view.centerX,view.centerY]);
+  }
+  // The display lines of the current edge list at a zoom bucket, by the edges' storage slots (weeklyOrder); the three
+  // latest buckets are kept.
+  displayLines(bucket){
+    const store=this.weekly.store,lines=store.lines;let list=lines.get(bucket);
+    if(!list){list=new Array(store.size);lines.set(bucket,list);if(lines.size>3)lines.delete(lines.keys().next().value);}
+    return list;
   }
   // Traffic styles never read stations (only the Italy view does), so the
   // station list arriving later does not restyle 700k physical sections.
@@ -327,7 +404,7 @@ export class RailRenderer{
   // would bring in are filled into the memo in short tasks, so the restyle after that pinch-out reuses them. Stopped
   // by the next full frame or gesture; edges already decided are skipped.
   warmStyles(data,view){
-    if(!this.sortedEdges||!this.meshSlots||data.state.mode==='traffic')return;const run=++this.warmRun,memo=this.styleMemo(data),sorted=this.sortedEdges;
+    if(!this.sortedEdges||!this.meshSlots||data.state.mode==='traffic')return;const run=++this.warmRun,memo=this.styleMemo(data),sorted=this.sortedEdges,order=this.weekly;
     const factor=2**(RAIL_PINCH_OUT_LOOKAHEAD+2),box={...view,width:view.width*factor,height:view.height*factor};let next=0;
     const step=()=>{
       if(run!==this.warmRun||this.memo!==memo||this.gesturing||this.zoomAnimating||this.styleMemoKey(data)!==memo.key||memo.dates!==data.dates)return;
@@ -339,9 +416,9 @@ export class RailRenderer{
     // Then the display lines of those edges at the two zoom buckets out (rail-lod.js renderWorld keeps them).
     const buckets=[Math.ceil(view.zoom)-1,Math.ceil(view.zoom)-2].filter(bucket=>bucket>=0);
     const geometry=()=>{
-      if(run!==this.warmRun||this.sortedEdges!==sorted||this.gesturing||this.zoomAnimating||!buckets.length)return;
-      const until=performance.now()+4;
-      for(let k=0;next<sorted.length;k++){if(!(k&15)&&performance.now()>until)break;const edge=sorted[next++];if(intersects(edge._bbox,box))for(const bucket of buckets)renderWorld(edge._world,bucket);}
+      if(run!==this.warmRun||this.sortedEdges!==sorted||!order||this.weekly!==order||this.gesturing||this.zoomAnimating||!buckets.length)return;
+      const until=performance.now()+4,lists=buckets.map(bucket=>this.displayLines(bucket)),stored=order.slots;
+      for(let k=0;next<sorted.length;k++){if(!(k&15)&&performance.now()>until)break;const at=next++,edge=sorted[at],slot=stored[at];if(intersects(edge._bbox,box))for(let b=0;b<buckets.length;b++){const list=lists[b];if(list[slot]===undefined)list[slot]=renderWorld(edge._world,buckets[b]);}}
       if(next<sorted.length)this.warmTimer=setTimeout(geometry,0);
     };
     clearTimeout(this.warmTimer);this.warmTimer=setTimeout(step,400);
