@@ -65,6 +65,8 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
         if (!v || !v.from || !v.to || !isLatLon(v.fromLatLon) || !isLatLon(v.toLatLon)) bad(`corridorSections ${k} needs from, to, fromLatLon and toLatLon`);
       }
     }
+    // Optional: true when one from/to spans separate built pieces; the map then draws no span for it.
+    if (raw.sectionsDisjoint != null && typeof raw.sectionsDisjoint !== 'boolean') bad('sectionsDisjoint must be true or false');
     if (raw.summary && String(raw.summary).length > 160) bad('summary is longer than 160 characters');
     const sources = Array.isArray(raw.sources) ? raw.sources : [];
     const sourceIds = new Set(sources.map(s => s && s.id));
@@ -119,6 +121,15 @@ export function historyFloor(entries, presentYear) {
   const ys = completedEntries(entries).map(e => e.openYear).filter(y => y < presentYear);
   if (!ys.length) return null;
   return Math.floor(Math.min(...ys) / 5) * 5;
+}
+
+// A route's completed projects: those on any of its corridors, newest opening first (the route panel's
+// "Show past projects" list; owner, 9 Dec 2026).
+export function routeCompleted(entries, corridorIds) {
+  const ids = new Set(corridorIds || []);
+  return completedEntries(entries)
+    .filter(e => (e.corridors || []).some(c => ids.has(c)))
+    .sort((a, b) => (b.fullYear ?? b.openYear) - (a.fullYear ?? a.openYear) || a.name.localeCompare(b.name));
 }
 
 export function slipText(e) {
@@ -247,7 +258,6 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
     <div class="card hist-card">
       <div class="card-title">
         <span style="color:var(--c-upgraded)">Completed Project</span>
-        <button class="chip-btn" id="btn-hist-exit" type="button" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
       </div>
       <div style="font-size:14px;font-weight:800;line-height:1.25">${esc(e.name)}${e.localName ? ` <span style="font-weight:600;color:var(--text-2);font-size:11.5px">(${esc(e.localName)})</span>` : ''}</div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">

@@ -267,8 +267,10 @@ export function tooltipHtmlFor(subject, net, { originId = null, reachData = null
 export const YEAR_MIN = 2026;
 export const YEAR_MAX = 2051;
 export const YEAR_MILESTONES = [2026, 2030, 2035, 2040, 2045, 2051];
-// The slider reaches back before 2026 once the completed-project history has loaded (hubs-history.js): the floor
-// is the earliest opening in that data, floored to five years. Without the data the slider starts at 2026.
+// The map shows the present and the future (owner, 9 Dec 2026: "map should just show present and future"). The
+// "Explore past projects" button enters past mode: only then does the slider reach back before 2026, to the earliest
+// opening in the completed-project history (hubs-history.js) floored to five years. Without the data, or outside
+// past mode, the slider starts at 2026.
 let yearFloor = YEAR_MIN;
 export function setYearFloor(y) { yearFloor = Number.isFinite(y) && y < YEAR_MIN ? Math.round(y) : YEAR_MIN; return yearFloor; }
 export function getYearFloor() { return yearFloor; }
@@ -315,6 +317,7 @@ export function buildShareParams(state, { embed = false } = {}) {
   if (state.theme !== 'dark') p.set('theme', state.theme);
   if (state.pillMode !== 'time') p.set('pill', state.pillMode);
   if (state.evolutionFocus) p.set('evo', '1');
+  if (state.pastMode && state.year >= YEAR_MIN && !state.selectedHistoryId) p.set('past', '1');
   if (state.selectedProjectId) p.set('project', state.selectedProjectId);
   else if (state.selectedHistoryId) p.set('hproject', state.selectedHistoryId);
   else if (state.projectsSpotlight) p.set('projects', '1');
@@ -341,6 +344,8 @@ function bootHubsApp() {
     selectedCorridorId: null,
     selectedProjectId: null,
     selectedHistoryId: null, // a completed project from the history data (hubs-history.js)
+    pastMode: false,         // "Explore past projects": the slider reaches back before 2026 (needs the history data)
+    routePastKey: null,      // 'origin|dest' of the route whose "Show past projects" list is open
     projectsSpotlight: false,
     evolutionFocus: false,
     playing: false,
@@ -558,7 +563,7 @@ function bootHubsApp() {
 
   const DEFAULT_VIEW = { x: -210, y: 92, w: 1320, h: 845 };
 
-  function zoomToCoords(latLonList, pad = 110) {
+  function zoomToCoords(latLonList, pad = 110, minSpanW = 300) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const [lat, lon] of latLonList) {
       const [x, y] = project(lon, lat);
@@ -567,8 +572,8 @@ function bootHubsApp() {
     }
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const spanW = Math.max(300, (maxX - minX) + pad * 2.2);
-    const spanH = Math.max(220, (maxY - minY) + pad * 2.0);
+    const spanW = Math.max(minSpanW, (maxX - minX) + pad * 2.2);
+    const spanH = Math.max(minSpanW * 0.73, (maxY - minY) + pad * 2.0);
     const ratio = PROJ.W / PROJ.H;
     let w = spanW, h = spanH;
     if (w / h > ratio) h = w / ratio; else w = h * ratio;
@@ -652,8 +657,9 @@ function bootHubsApp() {
       const lr = legEl.getBoundingClientRect();
       occupied.push({ x1: lr.left - 6, y1: lr.top - 6, x2: lr.right + 6, y2: lr.bottom + 6, owner: '__legend' });
     }
-    const keyEl = document.getElementById('map-key-btn');
-    if (keyEl && keyEl.offsetWidth > 0) {
+    for (const id of ['map-key-btn', 'btn-past']) {
+      const keyEl = document.getElementById(id);
+      if (!keyEl || keyEl.offsetWidth <= 0) continue;
       const kr = keyEl.getBoundingClientRect();
       occupied.push({ x1: kr.left - 6, y1: kr.top - 6, x2: kr.right + 6, y2: kr.bottom + 6, owner: '__legend' });
     }
@@ -790,7 +796,8 @@ function bootHubsApp() {
       const ux = pinG.getAttribute('data-ux');
       const uy = pinG.getAttribute('data-uy');
       if (ux && uy) {
-        pinG.setAttribute('transform', `translate(${ux}, ${uy}) scale(${pinScale})`);
+        const dy = pinG.getAttribute('data-dy');
+        pinG.setAttribute('transform', `translate(${ux}, ${uy}) scale(${pinScale})${dy ? ` translate(0, ${dy})` : ''}`);
       }
     }
   }
@@ -844,10 +851,17 @@ function bootHubsApp() {
     }
 
     const histSel = hist && state.selectedHistoryId ? hist.byId.get(state.selectedHistoryId) : null;
+    // A selected completed project highlights its whole Hubs line(s) (owner: "highlight the whole line (napoli -
+    // bari) and then maybe change the color ... for the actual impacted parts"); every other line greys out and
+    // the built sections are drawn on top in the completed-project green (renderHistoryLayer).
+    if (histSel) for (const c of histSel.corridors || []) if (CORRIDOR_BY_ID[c]) highlightEdgeIds.add(c);
     const hasFocus = highlightEdgeIds.size > 0 || !!histSel;
     // Before 2026 the map shows completed projects on today's lines: the lines recede, their 2026 times and trains
     // are hidden (they are not the past year's), and each opened project's section is drawn on its corridor.
-    const pastMode = !!hist && state.year < YEAR_MIN;
+    const pastMode = !!hist && state.pastMode && state.year < YEAR_MIN;
+    // A route's "Show past projects" toggle draws only that route's completed sections (any year).
+    const routePast = hist && !pastMode && activeRoute && state.routePastKey === routeKey()
+      ? hist.mod.routeCompleted(hist.entries, activeRoute.hops.map(h => h.edge.id)) : null;
 
     // Clear dynamic layers
     layerRails.innerHTML = '';
@@ -1090,7 +1104,7 @@ function bootHubsApp() {
       });
     }
 
-    if (hist && (pastMode || histSel)) renderHistoryLayer(pastMode, histSel);
+    if (hist && (pastMode || histSel || (routePast && routePast.length))) renderHistoryLayer(pastMode, histSel, routePast);
 
     // Render pop-in Arrival Callout Badges for projects unlocking THIS exact year during Evolution Focus!
     if (evoMode && !state.projectsSpotlight && !state.selectedProjectId) {
@@ -1198,6 +1212,7 @@ function bootHubsApp() {
 
   // Selection Handlers & Effortless Return to All Rail
   function clearSelection(resetCam = false) {
+    backStack.length = 0;
     const hadAny = !!(state.originId || state.destId || state.selectedCorridorId || state.selectedProjectId || state.selectedHistoryId || state.projectsSpotlight || state.evolutionFocus);
     state.selectedHistoryId = null;
     syncHistoryMarks();
@@ -1207,11 +1222,66 @@ function bootHubsApp() {
     state.selectedProjectId = null;
     state.projectsSpotlight = false;
     state.evolutionFocus = false;
+    state.routePastKey = null;
     const spBtn = document.getElementById('btn-proj-spotlight');
     if (spBtn) spBtn.classList.remove('active');
     syncDropdowns();
     if (resetCam) resetView();
     if (hadAny) renderMap();
+  }
+
+  // ---- "← Back": one level up, the same button at the top left of every panel (owner, 9 Dec 2026) ----
+  // Each step deeper from a selection remembers where it came from; without a remembered step the parent is
+  // derived: a route goes to its first city, anything else to all rail (in past mode, the past-projects list).
+  const backStack = [];
+  const snapView = () => ({ originId: state.originId, destId: state.destId, selectedCorridorId: state.selectedCorridorId,
+    selectedProjectId: state.selectedProjectId, selectedHistoryId: state.selectedHistoryId,
+    projectsSpotlight: state.projectsSpotlight, pastMode: state.pastMode, year: state.year });
+  const hasSelection = () => !!(state.originId || state.selectedProjectId || state.selectedHistoryId || state.projectsSpotlight);
+  function pushBack() {
+    if (!hasSelection()) return;
+    backStack.push(snapView());
+    if (backStack.length > 12) backStack.shift();
+  }
+  function backTarget() {
+    if (backStack.length) {
+      const v = backStack[backStack.length - 1];
+      if (v.selectedHistoryId && hist && hist.byId.has(v.selectedHistoryId)) return hist.byId.get(v.selectedHistoryId).name;
+      if (v.selectedProjectId && PROJECT_BY_ID[v.selectedProjectId]) return PROJECT_BY_ID[v.selectedProjectId].name.split('(')[0].trim();
+      if (v.projectsSpotlight) return 'all projects';
+      if (v.originId && v.destId) return `${CITY_BY_ID[v.originId]?.short || CITY_BY_ID[v.originId]?.name} ↔ ${CITY_BY_ID[v.destId]?.short || CITY_BY_ID[v.destId]?.name}`;
+      if (v.originId) return CITY_BY_ID[v.originId]?.name || v.originId;
+    }
+    if (state.originId && state.destId && !state.selectedProjectId && !state.selectedHistoryId && !state.projectsSpotlight) return CITY_BY_ID[state.originId]?.name || 'city';
+    return state.pastMode ? 'past projects' : 'all rail';
+  }
+  function backBarHtml() {
+    const to = backTarget();
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return `<div class="panel-back-bar"><button id="btn-panel-back" type="button" class="panel-back" aria-label="Back to ${esc(to)}"><span aria-hidden="true">←</span> Back <span class="pb-to">${esc(to)}</span></button></div>`;
+  }
+  function goBack() {
+    if (backStack.length) {
+      const v = backStack.pop();
+      if (v.pastMode !== state.pastMode) { if (state.playing) togglePlay(); state.pastMode = v.pastMode && !!hist; applyYearRange(); }
+      Object.assign(state, { originId: v.originId, destId: v.destId, selectedCorridorId: v.selectedCorridorId,
+        selectedProjectId: v.selectedProjectId, selectedHistoryId: v.selectedHistoryId, projectsSpotlight: v.projectsSpotlight });
+      state.year = clampYear(v.year);
+      document.getElementById('btn-proj-spotlight')?.classList.toggle('active', !!state.projectsSpotlight);
+      syncDropdowns(); syncHistoryMarks(); syncSliderVisual(); dismissCard();
+      renderMap();
+      return;
+    }
+    if (state.originId && state.destId && !state.selectedProjectId && !state.selectedHistoryId && !state.projectsSpotlight) {
+      state.destId = null; state.selectedCorridorId = null; state.routePastKey = null;
+      syncDropdowns(); renderMap();
+      return;
+    }
+    clearSelection(false);
+  }
+  function addBackBar() {
+    sbBody.insertAdjacentHTML('afterbegin', backBarHtml());
+    document.getElementById('btn-panel-back').addEventListener('click', goBack);
   }
 
   function updateClearFocusBar() {
@@ -1247,6 +1317,7 @@ function bootHubsApp() {
 
   function handleCityClick(cityId) {
     if (cardPinned) dismissCard();
+    backStack.length = 0;
     state.selectedCorridorId = null;
     state.selectedProjectId = null;
     state.selectedHistoryId = null;
@@ -1269,6 +1340,7 @@ function bootHubsApp() {
   function selectCorridor(edgeId) {
     const e = CORRIDOR_BY_ID[edgeId];
     if (!e) return;
+    if (state.selectedProjectId || state.selectedHistoryId || state.projectsSpotlight) pushBack();
     state.selectedProjectId = null;
     state.selectedHistoryId = null;
     syncHistoryMarks();
@@ -1350,7 +1422,7 @@ function bootHubsApp() {
 
   // ---- Completed projects (history data, loaded after the first draw; the page works the same without it) ----
   let hist = null; // { mod, entries, byId }
-  const pendingDeepLink = { year: null, hproject: null };
+  const pendingDeepLink = { year: null, hproject: null, past: false };
   const corridorLabel = id => {
     const c = CORRIDOR_BY_ID[id];
     if (!c) return id;
@@ -1368,7 +1440,7 @@ function bootHubsApp() {
   }
 
   async function loadHistory() {
-    const [mod, data] = await Promise.all([import('./hubs-history.js?v=d8b6a6de65407fc0'), import('./hubs-project-history.js?v=a86ef4a7b6460d9f')]);
+    const [mod, data] = await Promise.all([import('./hubs-history.js?v=54a1352b88ee9880'), import('./hubs-project-history.js?v=6ef633256530e519')]);
     const { entries, problems } = mod.normalizeHistory(data.default, {
       corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)), projectIds: new Set(Object.keys(PROJECT_BY_ID))
     });
@@ -1376,32 +1448,116 @@ function bootHubsApp() {
     const done = mod.completedEntries(entries);
     if (!done.length) return;
     hist = { mod, entries: done, byId: new Map(done.map(e => [e.id, e])), sections: new Map() };
-    const floor = mod.historyFloor(done, YEAR_MIN);
-    if (floor != null) {
-      setYearFloor(floor);
-      yearSlider.min = String(floor);
+    hist.floor = mod.historyFloor(done, YEAR_MIN);
+    if (hist.floor != null) {
+      // The floor chip exists from now on but shows only in past mode (CSS: body.past-mode).
       const row = document.querySelector('.tick-row');
-      if (row && !row.querySelector(`.year-tick[data-year="${floor}"]`)) {
+      if (row && !row.querySelector(`.year-tick[data-year="${hist.floor}"]`)) {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'year-tick past'; b.dataset.year = String(floor); b.textContent = String(floor);
+        b.type = 'button'; b.className = 'year-tick past'; b.dataset.year = String(hist.floor); b.textContent = String(hist.floor);
         b.setAttribute('aria-pressed', 'false');
-        b.setAttribute('aria-label', `${floor}: completed projects`);
+        b.setAttribute('aria-label', `${hist.floor}: completed projects`);
         b.addEventListener('click', () => setYear(b.dataset.year));
         row.insertBefore(b, row.firstChild);
         yearTicks.unshift(b);
       }
-      for (const t of yearTicks) t.style.setProperty('--at', yearAt(Number(t.dataset.year), floor).toFixed(4));
       document.body.classList.add('has-history');
-      thinYearTicks();
       window.addEventListener('resize', thinYearTicks, { passive: true });
-      const lbl = document.querySelector('label[for="year-slider"]');
-      if (lbl) lbl.textContent = `Year (${floor} to 2050+; before 2026: completed projects)`;
     }
+    // Deep links: a past year, ?past=1 or ?hproject= open past mode.
     let needRender = false;
-    if (pendingDeepLink.year != null) { state.year = clampYear(pendingDeepLink.year); needRender = true; }
+    if (hist.floor != null && (pendingDeepLink.year != null || pendingDeepLink.past)) {
+      enterPastMode({ render: false, year: pendingDeepLink.year != null ? pendingDeepLink.year : state.year });
+      needRender = true;
+    }
     if (pendingDeepLink.hproject && hist.byId.has(pendingDeepLink.hproject)) { selectHistory(pendingDeepLink.hproject, true); needRender = false; }
     syncSliderVisual();
-    if (needRender || state.year < YEAR_MIN || (state.selectedProjectId && hist.byId.has(state.selectedProjectId))) renderMap();
+    // A route panel that is open gains its "Show past projects" control; a merged project its history.
+    if (needRender || (state.originId && state.destId) || (state.selectedProjectId && hist.byId.has(state.selectedProjectId))) renderMap();
+  }
+
+  const routeKey = () => (state.originId && state.destId ? `${state.originId}|${state.destId}` : null);
+
+  // Past mode: the slider range, the floor chip, the tick positions and the button follow it.
+  function applyYearRange() {
+    const floor = state.pastMode && hist && hist.floor != null ? hist.floor : YEAR_MIN;
+    setYearFloor(floor);
+    yearSlider.min = String(floor);
+    for (const t of yearTicks) t.style.setProperty('--at', yearAt(Number(t.dataset.year), floor).toFixed(4));
+    document.body.classList.toggle('past-mode', state.pastMode);
+    const lbl = document.querySelector('label[for="year-slider"]');
+    if (lbl) lbl.textContent = state.pastMode ? `Year (${floor} to 2050+; before 2026: completed projects)` : 'Projection year (2026 to 2050+)';
+    const btn = document.getElementById('btn-past');
+    if (btn) {
+      btn.setAttribute('aria-pressed', state.pastMode ? 'true' : 'false');
+      btn.querySelector('.past-lbl').textContent = state.pastMode ? 'Back to present' : 'Explore past projects';
+      btn.querySelector('.past-ico').textContent = state.pastMode ? '⏩' : '🕰';
+    }
+    thinYearTicks();
+  }
+
+  function enterPastMode({ render = true, year = null } = {}) {
+    if (!hist || hist.floor == null) return;
+    if (state.playing) togglePlay();
+    state.pastMode = true;
+    state.routePastKey = null;
+    applyYearRange();
+    state.year = clampYear(year != null ? year : YEAR_MIN - 1);
+    syncSliderVisual();
+    if (!render) return;
+    // The past opens on the whole map: a route, city or project selection is let go.
+    Object.assign(state, { originId: null, destId: null, selectedCorridorId: null, selectedProjectId: null, selectedHistoryId: null, projectsSpotlight: false, evolutionFocus: false });
+    document.getElementById('btn-proj-spotlight')?.classList.remove('active');
+    syncDropdowns();
+    syncHistoryMarks();
+    dismissCard();
+    renderMap();
+  }
+
+  function exitPastMode() {
+    if (!state.pastMode) return;
+    if (state.playing) togglePlay();
+    state.pastMode = false;
+    state.selectedHistoryId = null;
+    backStack.length = 0;
+    syncHistoryMarks();
+    applyYearRange();
+    state.year = clampYear(state.year);
+    syncSliderVisual();
+    renderMap();
+  }
+
+  // The route panel's collapsed "Show past projects" card (hidden when the route has no completed project).
+  function renderRoutePastCard(route) {
+    if (!hist || !route) return;
+    const list = hist.mod.routeCompleted(hist.entries, route.hops.map(h => h.edge.id));
+    if (!list.length) return;
+    const open = state.routePastKey === routeKey();
+    const esc = hist.mod.esc;
+    const rows = open ? list.map(e => {
+      const yr = hist.mod.stateInYear(e, YEAR_MIN) === 'partial' ? `${e.openYear} (part)` : String(e.fullYear ?? e.openYear);
+      return `<div class="dest-row" data-hist-row="${esc(e.id)}" role="button" tabindex="0">
+        <div><div style="font-weight:700">${esc(e.name)}</div><div style="font-size:9.5px;color:var(--text-3)">${esc(hist.mod.typeLabel(e.type))}${e.slip > 0 ? ` · +${e.slip} yr${e.slip === 1 ? '' : 's'} late` : ''}</div></div>
+        <div class="mono" style="font-weight:800;color:var(--c-upgraded);flex-shrink:0">${esc(yr)}</div></div>`;
+    }).join('') : '';
+    const html = `<div class="route-past${open ? ' open' : ''}">
+      <button id="btn-route-past" type="button" class="route-past-btn" aria-expanded="${open}" aria-controls="route-past-list">
+        <span class="route-past-chev" aria-hidden="true">›</span><span class="route-past-lbl">${open ? 'Hide past projects' : 'Show past projects'} <span class="mono route-past-n">(${list.length})</span></span>
+      </button>
+      <div id="route-past-list" class="route-past-list"${open ? '' : ' hidden'}>${rows}
+        ${open ? '<div style="font-size:9.5px;color:var(--text-3);margin-top:2px">Completed on this route, drawn on today\'s lines.</div>' : ''}</div>
+    </div>`;
+    const first = sbBody.querySelector('.card');
+    if (first) first.insertAdjacentHTML('afterend', html); else sbBody.insertAdjacentHTML('beforeend', html);
+    document.getElementById('btn-route-past').addEventListener('click', () => {
+      state.routePastKey = open ? null : routeKey();
+      renderMap();
+    });
+    sbBody.querySelectorAll('.route-past [data-hist-row]').forEach(r => {
+      const go = () => selectHistory(r.dataset.histRow, true);
+      r.addEventListener('click', go);
+      r.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    });
   }
 
   // With a far-back floor the future ticks of the positioned (desktop) row crowd together: hide each one that
@@ -1426,6 +1582,8 @@ function bootHubsApp() {
   function historySections(e) {
     if (hist.sections.has(e.id)) return hist.sections.get(e.id);
     const out = [];
+    // One from/to that spans separate built pieces would paint the gaps as built: no coloured span for it.
+    if (e.sectionsDisjoint) { hist.sections.set(e.id, out); return out; }
     for (const cid of e.corridors || []) {
       const c = CORRIDOR_BY_ID[cid];
       if (!c) continue;
@@ -1448,10 +1606,11 @@ function bootHubsApp() {
     return { ux, uy };
   }
 
-  function renderHistoryLayer(pastMode, histSel) {
+  function renderHistoryLayer(pastMode, histSel, routePast) {
     const year = state.year;
     const shown = histSel
       ? [histSel]
+      : (!pastMode && routePast) ? routePast
       : hist.entries.filter(e => hist.mod.stateInYear(e, year)).sort((a, b) => b.openYear - a.openYear);
     const mapper = svgToScreenMapper();
     const k = 1 / Math.max(0.25, mapper.scale);
@@ -1459,10 +1618,12 @@ function bootHubsApp() {
     for (const e of shown) {
       const st = hist.mod.stateInYear(e, year) || 'full';
       const just = pastMode && (e.openYear === year || e.fullYear === year);
+      const sel = histSel === e;
       for (const wps of historySections(e)) {
         const d = buildPathD(wps);
-        layerHighlight.appendChild(el('path', { d, class: `hist-glow${just ? ' just' : ''}` }));
-        layerHighlight.appendChild(el('path', { d, class: `hist-core${st === 'partial' ? ' partial' : ''}` }));
+        if (sel) layerHighlight.appendChild(el('path', { d, class: 'hist-case' }));
+        layerHighlight.appendChild(el('path', { d, class: `hist-glow${just ? ' just' : ''}${sel ? ' sel' : ''}` }));
+        layerHighlight.appendChild(el('path', { d, class: `hist-core${st === 'partial' ? ' partial' : ''}${sel ? ' sel' : ''}`, 'data-hist-sec': e.id }));
       }
       const { ux, uy } = historyAnchor(e);
       const [sx, sy] = mapper.toScreen(ux, uy);
@@ -1475,8 +1636,10 @@ function bootHubsApp() {
       const g = el('g', {
         class: `proj-pin-g hist-pin${just ? ' just' : ''}`,
         'data-ux': ux.toFixed(1), 'data-uy': uy.toFixed(1), 'data-hist': e.id,
+        // The selected project's label sits just above its section, so the highlighted stroke stays in view.
+        ...(sel && historySections(e).length ? { 'data-dy': '-24' } : {}),
         role: 'button', tabindex: '0', 'aria-label': `${e.name}, completed project`,
-        transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${k.toFixed(3)})`
+        transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${k.toFixed(3)})${sel && historySections(e).length ? ' translate(0, -24)' : ''}`
       });
       g.appendChild(el('rect', { x: (-pw / 2).toFixed(1), y: -9.5, width: pw.toFixed(1), height: 19, class: 'proj-pin-bg hist-pin-bg' }));
       const t = el('text', { x: 0, y: 0.5, class: 'proj-pin-txt' });
@@ -1510,6 +1673,9 @@ function bootHubsApp() {
     const e = hist && hist.byId.get(id);
     if (!e) return;
     if (e.mergesWith) { selectProject(e.mergesWith, zoom); return; }
+    if (state.selectedHistoryId !== id) pushBack();
+    // A completed project is shown in past mode, at the year it opened unless a past year is already on screen.
+    if (!state.pastMode) enterPastMode({ render: false, year: state.year < YEAR_MIN ? state.year : (e.fullYear ?? e.openYear) });
     state.selectedHistoryId = id;
     state.selectedProjectId = null;
     state.projectsSpotlight = false;
@@ -1522,7 +1688,11 @@ function bootHubsApp() {
     document.body.classList.remove('sidebar-closed');
     syncHistoryMarks();
     renderMap();
-    if (zoom) zoomToCoords([e.section.fromLatLon, e.section.toLatLon], 130);
+    if (zoom) {
+      const pts = historySections(e).flat();
+      // A short section gets a closer view than a route, so the highlighted stroke reads at a glance.
+      zoomToCoords(pts.length >= 2 ? pts : [e.section.fromLatLon, e.section.toLatLon], 70, 170);
+    }
   }
 
   function renderHistoryListCard() {
@@ -1549,7 +1719,14 @@ function bootHubsApp() {
 
   function renderHistoryInspector(e) {
     sbBody.innerHTML = hist.mod.historyCardHtml(e, { corridorLabel, nowYear: state.year });
-    document.getElementById('btn-hist-exit')?.addEventListener('click', () => clearSelection(false));
+    // Never an approximate line: the card says what the map shows.
+    const onLine = (e.corridors || []).some(c => CORRIDOR_BY_ID[c]);
+    const note = historySections(e).length
+      ? '<div class="hist-legend"><span><span class="hl-line"></span> Bright: the whole Hubs line, in its speed colour</span><span><span class="hl-built"></span> Green: the part this project built</span></div>'
+      : e.sectionsDisjoint
+      ? `<div class="hist-nosec">Exact sections not drawn: the built pieces are separate stretches between ${hist.mod.esc(e.section.from)} and ${hist.mod.esc(e.section.to)}.${onLine ? ' The whole Hubs line is highlighted.' : ''}</div>`
+      : `<div class="hist-nosec">Section not drawn: it does not resolve on a Hubs line, so the map shows a pin at its location.${onLine ? ' The whole Hubs line is highlighted.' : ''}</div>`;
+    sbBody.querySelector('.hist-card')?.insertAdjacentHTML('beforeend', note);
     sbBody.querySelectorAll('[data-edge]').forEach(row => row.addEventListener('click', () => selectCorridor(row.dataset.edge)));
     const done = e.fullYear ?? e.openYear;
     if (state.year < done) {
@@ -1562,6 +1739,7 @@ function bootHubsApp() {
   function selectProject(projectId, zoom = true) {
     const p = PROJECT_BY_ID[projectId];
     if (!p) return;
+    if (state.selectedProjectId !== projectId) pushBack();
     state.selectedHistoryId = null;
     syncHistoryMarks();
     state.selectedProjectId = projectId;
@@ -1601,6 +1779,7 @@ function bootHubsApp() {
   }
 
   function selectPair(fromId, toId, zoom = true) {
+    if (state.selectedProjectId || state.selectedHistoryId || state.projectsSpotlight) pushBack();
     state.selectedHistoryId = null;
     syncHistoryMarks();
     state.selectedProjectId = null;
@@ -1731,30 +1910,35 @@ function bootHubsApp() {
     // CASE H: a completed project from the history data
     if (hist && state.selectedHistoryId && hist.byId.has(state.selectedHistoryId)) {
       renderHistoryInspector(hist.byId.get(state.selectedHistoryId));
+      addBackBar();
       return;
     }
 
     // CASE P: Single Megaproject Deep-Dive Inspector
     if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
       renderProjectInspector(net, PROJECT_BY_ID[state.selectedProjectId]);
+      addBackBar();
       return;
     }
 
     // CASE S: Megaprojects Spotlight Catalog
     if (state.projectsSpotlight) {
       renderProjectsSpotlightInspector(net);
+      addBackBar();
       return;
     }
 
     // CASE A: Route / Corridor Selected (Origin + Destination)
     if (state.originId && state.destId && activeRoute) {
       renderRouteInspector(net, activeRoute, baseRoute);
+      addBackBar();
       return;
     }
 
     // CASE B: Single City Selected (Reach Expansion Explorer)
     if (state.originId && reachData) {
       renderCityReachInspector(net, reachData, baseReachData);
+      addBackBar();
       return;
     }
 
@@ -1777,7 +1961,6 @@ function bootHubsApp() {
           <span style="color:${wCol}">Megaproject Deep-Dive</span>
           <div style="display:flex;gap:4px">
             <button class="chip-btn" id="btn-all-projs" style="padding:3px 7px;font-size:10px">✦ All 39</button>
-            <button class="chip-btn" id="btn-proj-exit" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
           </div>
         </div>
         <div style="font-size:14px;font-weight:800;line-height:1.25">${p.name}</div>
@@ -1854,7 +2037,6 @@ function bootHubsApp() {
     if (merged) {
       sbBody.insertAdjacentHTML('beforeend', hist.mod.historyCardHtml(merged, { corridorLabel, nowYear: state.year, compact: true }));
     }
-    document.getElementById('btn-proj-exit').addEventListener('click', () => clearSelection(false));
     document.getElementById('btn-all-projs').addEventListener('click', () => {
       state.selectedProjectId = null;
       state.projectsSpotlight = true;
@@ -1881,7 +2063,6 @@ function bootHubsApp() {
       <div class="card">
         <div class="card-title">
           <span>✦ Megaprojects Spotlight</span>
-          <button class="chip-btn" id="btn-sp-exit" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
         </div>
         <div class="kpi-grid">
           <div class="kpi-box"><div class="kpi-lbl">2026–30</div><div class="kpi-val mono" style="color:#10b981">${near}</div><div class="kpi-sub">Near-term</div></div>
@@ -1911,7 +2092,6 @@ function bootHubsApp() {
       </div>
     `;
 
-    document.getElementById('btn-sp-exit').addEventListener('click', () => clearSelection(false));
     document.getElementById('btn-open-roadmap').addEventListener('click', () => { renderProjectsDialog(); document.getElementById('projects-dialog').showModal(); });
     sbBody.querySelectorAll('[data-proj]').forEach(row => {
       row.addEventListener('click', () => selectProject(row.dataset.proj, true));
@@ -2047,7 +2227,6 @@ function bootHubsApp() {
       <div class="card">
         <div class="card-title">
           <span>${origin.name} Reach (${fmtYear(state.year)})</span>
-          <button class="chip-btn" id="btn-clear-city" style="padding:3px 7px;font-size:10px">All Europe</button>
         </div>
         <div class="kpi-grid">
           <div class="kpi-box">
@@ -2113,10 +2292,6 @@ function bootHubsApp() {
       </div>
     `;
 
-    document.getElementById('btn-clear-city').addEventListener('click', () => {
-      state.originId = null; state.destId = null; state.selectedCorridorId = null;
-      syncDropdowns(); resetView(); renderMap();
-    });
     sbBody.querySelectorAll('[data-dest]').forEach(row => {
       row.addEventListener('click', () => selectPair(origin.id, row.dataset.dest, true));
     });
@@ -2161,10 +2336,6 @@ function bootHubsApp() {
       <div class="card">
         <div class="card-title">
           <span>${origin.name} ↔ ${dest.name}</span>
-          <div style="display:flex;gap:4px">
-            <button class="chip-btn" id="btn-back-city" style="padding:3px 7px;font-size:10px">← ${origin.short || origin.name}</button>
-            <button class="chip-btn" id="btn-clear-route" style="padding:3px 7px;font-size:10px">✕ All Rail</button>
-          </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
           <div>
@@ -2337,14 +2508,8 @@ function bootHubsApp() {
     }
 
     sbBody.innerHTML = html;
+    renderRoutePastCard(route);
 
-    document.getElementById('btn-back-city').addEventListener('click', () => {
-      state.destId = null;
-      state.selectedCorridorId = null;
-      syncDropdowns();
-      renderMap();
-    });
-    document.getElementById('btn-clear-route').addEventListener('click', () => clearSelection(false));
     sbBody.querySelectorAll('[data-edge]').forEach(row => {
       row.addEventListener('click', () => selectCorridor(row.dataset.edge));
     });
@@ -2569,7 +2734,7 @@ function bootHubsApp() {
       // Auto-enable Evolution Focus so unchanged tracks softly recede while improvements build up vividly!
       state.evolutionFocus = true;
       if (state.year >= 2051) {
-        setYear(2026);
+        setYear(state.pastMode ? getYearFloor() : 2026);
       } else {
         renderMap();
       }
@@ -2692,13 +2857,19 @@ function bootHubsApp() {
     updateViewBox();
   }, { passive: false });
 
+  // "Explore past projects" / "Back to present" (shown once the history data has loaded)
+  document.getElementById('btn-past')?.addEventListener('click', () => { if (state.pastMode) exitPastMode(); else enterPastMode(); });
+
   // Wire floating "Show All Rail" button + Escape key shortcut
   document.getElementById('btn-clear-focus').addEventListener('click', () => clearSelection(false));
   window.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') {
       const dlg = document.getElementById('projects-dialog');
       if (dlg && dlg.open) return;
+      // Esc clears a selection first; with nothing selected it leaves past mode.
+      const hadSelection = !!(state.originId || state.destId || state.selectedProjectId || state.selectedHistoryId || state.projectsSpotlight);
       dismissCard();
+      if (!hadSelection && state.pastMode) { exitPastMode(); return; }
       clearSelection(false);
     }
   });
@@ -2712,6 +2883,7 @@ function bootHubsApp() {
     }
 
     selOrigin.addEventListener('change', () => {
+      backStack.length = 0;
       state.originId = selOrigin.value || null;
       state.selectedCorridorId = null;
       if (!state.originId) state.destId = null;
@@ -2719,6 +2891,7 @@ function bootHubsApp() {
       renderMap();
     });
     selDest.addEventListener('change', () => {
+      backStack.length = 0;
       state.destId = selDest.value || null;
       state.selectedCorridorId = null;
       if (state.originId && state.destId) selectPair(state.originId, state.destId, true);
@@ -2988,6 +3161,7 @@ function bootHubsApp() {
     state.year = Math.max(2026, Math.min(2051, Number(qp.get('year')) || 2026));
   }
   if (qp.get('hproject')) pendingDeepLink.hproject = qp.get('hproject');
+  if (qp.get('past') === '1') pendingDeepLink.past = true;
   syncSliderVisual();
   if (qp.get('pill') && ['time','speed','off'].includes(qp.get('pill'))) {
     state.pillMode = qp.get('pill');

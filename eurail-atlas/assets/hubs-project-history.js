@@ -4077,6 +4077,7 @@ export default {
     ],
     "km": 55
    },
+   "sectionsDisjoint": true,
    "type": "new_hsl",
    "designSpeedKmh": null,
    "operatingSpeedKmh": null,

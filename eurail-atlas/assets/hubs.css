@@ -1056,6 +1056,80 @@ dialog#projects-dialog::backdrop {
 body.sidebar-closed #speed-legend { max-width: calc(100vw - 90px); }
 /* Key chip: phones only (see the phone block); the desktop key above is always shown */
 .map-key-btn { display: none; }
+/* Bottom left of the map: "Explore past projects" (desktop), next to the Key chip on phones. It appears once the
+   completed-project history has loaded; it floats over the map, so its arrival moves nothing. */
+#map-left-dock {
+  position: fixed;
+  left: 360px;
+  bottom: 106px;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  transition: left 0.26s ease;
+}
+#map-left-dock > * { pointer-events: auto; }
+body.sidebar-closed #map-left-dock { left: 12px; }
+.past-btn {
+  display: none;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  color: var(--text-1);
+  background: var(--ui-bg-strong);
+  white-space: nowrap;
+}
+body.has-history .past-btn { display: inline-flex; animation: past-btn-in 0.28s ease-out; }
+.past-btn:hover { border-color: var(--c-upgraded); }
+.past-btn .past-ico { font-size: 13px; line-height: 1; }
+body.past-mode .past-btn { color: var(--accent); border-color: var(--accent); }
+@keyframes past-btn-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Narrow desktops: the speed key wraps so it never runs under the button */
+@media (min-width: 1021px) and (max-width: 1180px) {
+  body.has-history:not(.sidebar-closed) #speed-legend { max-width: calc(100vw - 640px); }
+}
+/* A route's "Show past projects": one quiet row with a chevron and the count, right after the route's own card */
+.route-past { flex-shrink: 0; margin-top: -4px; }
+.route-past-btn {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border: 0; border-top: 1px solid var(--ui-border); border-bottom: 1px solid var(--ui-border);
+  background: transparent; color: var(--text-2);
+  font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.route-past-btn:hover, .route-past-btn:focus-visible { color: var(--text-1); background: var(--ui-subtle); }
+.route-past-chev { display: inline-block; width: 12px; font-size: 15px; line-height: 1; color: var(--c-upgraded); transition: transform 0.18s ease; }
+.route-past.open .route-past-chev { transform: rotate(90deg); }
+.route-past-n { color: var(--text-3); font-weight: 700; }
+.route-past-list { display: flex; flex-direction: column; gap: 5px; padding: 8px 2px 2px; animation: route-past-in 0.2s ease-out; }
+.route-past-list[hidden] { display: none; }
+@keyframes route-past-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* "← Back": the same button at the top left of every panel, one level up */
+.panel-back-bar {
+  position: sticky; top: -11px; z-index: 3; flex-shrink: 0;
+  margin: -11px -12px 0; padding: 8px 12px 6px; background: var(--ui-bg-strong);
+}
+.panel-back {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 5px 12px 5px 10px;
+  border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-bg); color: var(--text-1);
+  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.panel-back:hover, .panel-back:focus-visible { border-color: var(--accent); color: var(--accent); }
+.panel-back .pb-to { color: var(--text-3); font-weight: 600; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* The selected completed project: a strong cased stroke on the section it changed */
+.hist-case {
+  fill: none; stroke: rgba(4, 10, 20, 0.85); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; pointer-events: none;
+}
+.hist-glow.sel { stroke-width: 20; }
+.hist-core.sel { stroke-width: 6.5; stroke: #34f5b0; }
+.hist-legend { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 10.5px; color: var(--text-2); }
+.hist-legend .hl-line, .hist-legend .hl-built { display: inline-block; width: 18px; height: 5px; border-radius: 3px; vertical-align: middle; }
+.hist-legend .hl-line { background: linear-gradient(90deg, var(--c-spd-1) 0 25%, var(--c-spd-2) 25% 50%, var(--c-spd-3) 50% 75%, var(--c-spd-4) 75%); }
+.hist-legend .hl-built { background: #34f5b0; box-shadow: 0 0 0 2px rgba(4, 10, 20, 0.85); }
+.hist-nosec { margin-top: 8px; font-size: 10.5px; color: var(--text-2); padding: 6px 8px; border-left: 3px solid var(--text-3); background: var(--ui-subtle); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .route-past-list, .route-past-chev { animation: none; transition: none; } }
 .key-swatch {
   display: inline-block; width: 16px; height: 8px; border-radius: 2px; flex-shrink: 0;
   background: linear-gradient(90deg, var(--c-spd-1) 0 25%, var(--c-spd-2) 25% 50%, var(--c-spd-3) 50% 75%, var(--c-spd-4) 75%);
@@ -1306,7 +1380,8 @@ dialog#projects-dialog { width: min(980px, calc(100vw - 28px)); max-height: min(
 @media (prefers-reduced-motion: reduce) {
   .pulse-ring,
   .evo-just-opened-bloom,
-  .evo-arrival-pin {
+  .evo-arrival-pin,
+  .past-btn {
     animation: none !important;
   }
   #sidebar, .land-main, .chip-btn, .ext-link {
@@ -1364,6 +1439,8 @@ dialog#projects-dialog { width: min(980px, calc(100vw - 28px)); max-height: min(
 .hist-mark.open { background: var(--c-upgraded); box-shadow: 0 0 6px var(--c-upgraded); }
 .hist-mark.ghost { background: transparent; border-left: 2px dashed var(--text-3); opacity: 0.8; }
 .year-tick.past { color: var(--c-upgraded); }
+/* The map shows the present and the future; the floor chip shows only in past mode (owner, 9 Dec 2026) */
+body:not(.past-mode) .year-tick.past { display: none; }
 .year-tick.tick-crowded { display: none; }
 /* Scenarios are about the future: before 2026 they recede */
 body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
@@ -1394,8 +1471,8 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
 .hist-sources .ext-link { display: inline-flex; }
 .hist-src-meta { display: block; color: var(--text-3); font-size: 9.5px; margin-top: 1px; }
 @media (max-width: 720px) {
-  /* With the history floor chip the row keeps five chips: floor, 2026, 2030, 2040, 2050+ */
-  body.has-history .year-tick[data-year="2035"] { display: none; }
+  /* In past mode the row keeps five chips: floor, 2026, 2030, 2040, 2050+ */
+  body.past-mode .year-tick[data-year="2035"] { display: none; }
 }
 
 /* Phones: portrait up to 720 px wide, or landscape up to 500 px tall (hubs-app.js uses the same query
@@ -1434,12 +1511,14 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
   /* Map key: a Key chip just above the timeline dock opens the speed bands as a column above it */
   .map-key-btn {
     display: inline-flex;
-    position: fixed;
-    left: 8px;
-    bottom: calc(var(--dock-h, 150px) + 16px + env(safe-area-inset-bottom));
-    z-index: 30;
     background: var(--ui-bg-strong);
   }
+  #map-left-dock, body.sidebar-closed #map-left-dock {
+    left: 8px;
+    bottom: calc(var(--dock-h, 150px) + 16px + env(safe-area-inset-bottom));
+  }
+  .past-btn { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .panel-back { min-height: 44px; }
   #speed-legend { display: none; }
   body.key-open #speed-legend {
     display: flex;
