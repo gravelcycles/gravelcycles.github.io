@@ -1258,7 +1258,7 @@ function bootHubsApp() {
   function backBarHtml() {
     const to = backTarget();
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    return `<div class="panel-back-bar"><button id="btn-panel-back" type="button" class="panel-back" aria-label="Back to ${esc(to)}"><span aria-hidden="true">←</span> Back <span class="pb-to">${esc(to)}</span></button></div>`;
+    return `<div class="panel-back-bar"><button id="btn-panel-back" type="button" class="panel-back" aria-label="Back to ${esc(to)}"><span aria-hidden="true">←</span> <span class="pb-lab">Back to</span> <span class="pb-to">${esc(to)}</span></button></div>`;
   }
   function goBack() {
     if (backStack.length) {
@@ -1440,7 +1440,7 @@ function bootHubsApp() {
   }
 
   async function loadHistory() {
-    const [mod, data] = await Promise.all([import('./hubs-history.js?v=54a1352b88ee9880'), import('./hubs-project-history.js?v=6ef633256530e519')]);
+    const [mod, data] = await Promise.all([import('./hubs-history.js?v=3b72067834b42151'), import('./hubs-project-history.js?v=8f881d539ed8f5eb')]);
     const { entries, problems } = mod.normalizeHistory(data.default, {
       corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)), projectIds: new Set(Object.keys(PROJECT_BY_ID))
     });
@@ -1579,18 +1579,26 @@ function bootHubsApp() {
   }
 
   // The drawn sections of a completed project: the part of each of its Hubs corridors between its section ends.
+  // A phased project (sections[]) draws each section that had opened by the timeline year, never the gaps.
   function historySections(e) {
-    if (hist.sections.has(e.id)) return hist.sections.get(e.id);
+    const phased = Array.isArray(e.sections) && e.sections.length;
+    const key = phased ? `${e.id}|${state.year}` : e.id;
+    if (hist.sections.has(key)) return hist.sections.get(key);
     const out = [];
     // One from/to that spans separate built pieces would paint the gaps as built: no coloured span for it.
-    if (e.sectionsDisjoint) { hist.sections.set(e.id, out); return out; }
-    for (const cid of e.corridors || []) {
-      const c = CORRIDOR_BY_ID[cid];
-      if (!c) continue;
-      const sec = hist.mod.corridorSection(e, cid, c.waypoints);
-      if (sec && sec.waypoints) out.push(sec.waypoints);
+    if (e.sectionsDisjoint && !phased) { hist.sections.set(key, out); return out; }
+    const pieces = phased
+      ? e.sections.filter(x => x.opened != null && hist.mod.yearOf(x.opened) <= state.year).map(x => ({ section: x }))
+      : [e];
+    for (const piece of pieces) {
+      for (const cid of e.corridors || []) {
+        const c = CORRIDOR_BY_ID[cid];
+        if (!c) continue;
+        const sec = hist.mod.corridorSection(piece, cid, c.waypoints);
+        if (sec && sec.waypoints) { out.push(sec.waypoints); if (phased) break; }
+      }
     }
-    hist.sections.set(e.id, out);
+    hist.sections.set(key, out);
     return out;
   }
 
@@ -1675,7 +1683,9 @@ function bootHubsApp() {
     if (e.mergesWith) { selectProject(e.mergesWith, zoom); return; }
     if (state.selectedHistoryId !== id) pushBack();
     // A completed project is shown in past mode, at the year it opened unless a past year is already on screen.
-    if (!state.pastMode) enterPastMode({ render: false, year: state.year < YEAR_MIN ? state.year : (e.fullYear ?? e.openYear) });
+    // A phased project opens at its latest opened section, so every piece built so far is drawn.
+    const phasedYear = (e.sections || []).map(x => (x.opened != null ? hist.mod.yearOf(x.opened) : null)).filter(y => y != null).sort((a, b) => b - a)[0];
+    if (!state.pastMode) enterPastMode({ render: false, year: state.year < YEAR_MIN ? state.year : (phasedYear ?? e.fullYear ?? e.openYear) });
     state.selectedHistoryId = id;
     state.selectedProjectId = null;
     state.projectsSpotlight = false;
@@ -1722,7 +1732,9 @@ function bootHubsApp() {
     // Never an approximate line: the card says what the map shows.
     const onLine = (e.corridors || []).some(c => CORRIDOR_BY_ID[c]);
     const note = historySections(e).length
-      ? '<div class="hist-legend"><span><span class="hl-line"></span> Bright: the whole Hubs line, in its speed colour</span><span><span class="hl-built"></span> Green: the part this project built</span></div>'
+      ? `<div class="hist-legend"><span><span class="hl-line"></span> Bright: the whole Hubs line, in its speed colour</span><span><span class="hl-built"></span> Green: ${(e.sections || []).length ? `the sections open by ${state.year}` : 'the part this project built'}</span></div>`
+      : (e.sections || []).length
+      ? `<div class="hist-nosec">No section of this project had opened by ${state.year}.${onLine ? ' The whole Hubs line is highlighted.' : ''}</div>`
       : e.sectionsDisjoint
       ? `<div class="hist-nosec">Exact sections not drawn: the built pieces are separate stretches between ${hist.mod.esc(e.section.from)} and ${hist.mod.esc(e.section.to)}.${onLine ? ' The whole Hubs line is highlighted.' : ''}</div>`
       : `<div class="hist-nosec">Section not drawn: it does not resolve on a Hubs line, so the map shows a pin at its location.${onLine ? ' The whole Hubs line is highlighted.' : ''}</div>`;
@@ -1812,8 +1824,18 @@ function bootHubsApp() {
   // tap on it opens the Hubs panel on that corridor. It goes away when the panel opens, on a tap or click on the
   // empty map, and on Escape.
   let cardPinned = false;
+  // Hover cards are for a mouse only. A tap's emulated mouse events, a device without hover, or a phone whose panel
+  // covers the map never show one (owner, 4 Dec: "when opening the hubs panel, the time card doesn't go away"); a
+  // tap pins the time card instead (pinCorridorCard).
+  let touchInput = false;
+  window.addEventListener('pointerdown', ev => { touchInput = ev.pointerType === 'touch' || ev.pointerType === 'pen'; }, true);
+  const noHover = () => !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+  function hoverCardsOff() {
+    return cardPinned || mapGesture || touchInput || noHover()
+      || (isPhoneLayout() && !document.body.classList.contains('sidebar-closed'));
+  }
   function showCorridorTooltip(ev, e) {
-    if (cardPinned || mapGesture) return; // no hover cards while a finger or the mouse moves the map
+    if (hoverCardsOff()) return; // nor while a finger or the mouse moves the map
     tooltipSubject = { kind: 'corridor', id: e.id };
     tooltip.innerHTML = corridorTooltipHtml(e, speedCompact(e.id));
     tooltip.style.display = 'block';
@@ -1836,7 +1858,7 @@ function bootHubsApp() {
   }
 
   function showCityTooltip(ev, city, reachMin, baseMin) {
-    if (cardPinned || mapGesture) return;
+    if (hoverCardsOff()) return;
     tooltipSubject = { kind: 'city', id: city.id };
     tooltip.innerHTML = cityTooltipHtml(city, state.originId, reachMin, baseMin);
     tooltip.style.display = 'block';
@@ -1847,6 +1869,7 @@ function bootHubsApp() {
   // tooltip from the new network (new year, scenario or origin), or close it when its subject is gone.
   function refreshTooltip(net, reachData, baseReachData) {
     if (!tooltipSubject || tooltip.style.display !== 'block') return;
+    if (!cardPinned && hoverCardsOff()) { dismissCard(); return; }
     let html = tooltipHtmlFor(tooltipSubject, net, { originId: state.originId, reachData, baseReachData });
     if (html != null && tooltipSubject.kind === 'corridor') html = corridorTooltipHtml(net.edges[tooltipSubject.id], speedCompact(tooltipSubject.id));
     if (html == null) { dismissCard(); return; }
@@ -1859,10 +1882,13 @@ function bootHubsApp() {
     const dock = document.getElementById('timeline-dock');
     const dockTop = dock && dock.getBoundingClientRect().height ? dock.getBoundingClientRect().top : window.innerHeight;
     const maxY = Math.max(8, Math.min(window.innerHeight, dockTop) - h - 8);
-    let x = Math.min(window.innerWidth - w - 8, cx + 14);
+    // Never over the open panel (desktop: the card goes to the map side of it).
+    const sb = document.getElementById('sidebar');
+    const minX = !document.body.classList.contains('sidebar-closed') && sb && !isPhoneLayout() ? sb.getBoundingClientRect().right + 8 : 8;
+    let x = Math.min(window.innerWidth - w - 8, Math.max(minX, cx + 14));
     let y = cy + 14;
     if (y > maxY) y = Math.max(8, Math.min(maxY, cy - h - 14));
-    tooltip.style.left = `${Math.max(8, x)}px`;
+    tooltip.style.left = `${Math.max(minX, x)}px`;
     tooltip.style.top = `${y}px`;
   }
   function moveTooltip(ev) { if (!cardPinned) placeTooltip(ev.clientX, ev.clientY); }

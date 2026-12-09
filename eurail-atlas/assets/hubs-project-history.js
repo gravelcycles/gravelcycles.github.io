@@ -2,7 +2,7 @@
 // Do not edit by hand: change the dataset and run the script.
 export default {
  "format": "hubs-project-history-v1",
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "projects": [
   {
    "id": "hauenstein_base_tunnel_1916",
@@ -25,7 +25,10 @@ export default {
      47.43,
      7.84
     ],
-    "km": 8.1
+    "km": 8.1,
+    "kmSourceIds": [
+     "hb_wp_hauenstein"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -35,29 +38,20 @@ export default {
      "kind": "construction_start",
      "date": "1912",
      "sourceIds": [
-      "struct"
+      "natmus"
      ]
     },
     {
      "kind": "opened",
      "date": "1916-01-08",
      "sourceIds": [
-      "lotsberg"
+      "lotsberg",
+      "natmus"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "8.1 km double-track base tunnel on the Basel-Olten line, built 1912-1916; the first Swiss base tunnel, under renovation in the 2020s.",
    "sources": [
-    {
-     "id": "struct",
-     "title": "Hauenstein Base Tunnel",
-     "publisher": "Structurae",
-     "url": "https://structurae.net/de/bauwerke/hauenstein-basistunnel",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "natmus",
      "title": "Hauenstein Base Tunnel",
@@ -71,9 +65,49 @@ export default {
      "publisher": "lotsberg.net",
      "url": "https://www.lotsberg.net/data/sveits/rail.html",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hb_wp_hauenstein",
+     "title": "Hauenstein Base Tunnel",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hauenstein_Base_Tunnel",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "An 8.1 km base tunnel took long-distance Basel–Olten trains off the steep 1858 summit line",
+    "sourceIds": [
+     "natmus",
+     "hb_wp_hauenstein"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "old Hauenstein line via Läufelfingen summit tunnel",
+     "sourceIds": [
+      "hb_wp_hauenstein"
+     ],
+     "note": "summit line has 26.3 per mille grades; freight needed bank engines"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Tunnel is 8,135 m long; ground broken 31 Jan 1912, breakthrough 10 Jul 1914, 18 months ahead of contract",
+     "sourceIds": [
+      "natmus"
+     ]
+    },
+    {
+     "text": "Built by Julius Berger Tiefbau AG of Berlin; heavy water ingress strained pumps and halted some north-side work",
+     "sourceIds": [
+      "natmus"
+     ]
+    }
+   ],
+   "nameSourceIds": [
+    "hb_wp_hauenstein"
+   ]
   },
   {
    "id": "belgrade_bar_railway",
@@ -96,7 +130,10 @@ export default {
      42.1,
      19.09
     ],
-    "km": 476
+    "km": 476,
+    "kmSourceIds": [
+     "wbr"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -111,15 +148,12 @@ export default {
     },
     {
      "kind": "full_opening",
-     "date": "1977-12",
+     "date": "1977",
      "sourceIds": [
       "wbr"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Mountain main line with 254 tunnels; opened 28 May 1976, electrified by end-1977; EIB-backed Montenegrin upgrade is the first in about 40 years.",
    "sources": [
     {
@@ -137,7 +171,42 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 476 km single-track electric mountain line linking Belgrade with the Adriatic port of Bar, opened 1976.",
+    "sourceIds": [
+     "wbr"
+    ]
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "wbr"
+     ],
+     "note": "whole length, completed end-1977"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Mala Rijeka Viaduct is Europe's highest railway bridge; it was the world's highest until 2001.",
+     "sourceIds": [
+      "eib"
+     ]
+    },
+    {
+     "text": "About one third of the Montenegrin section runs in tunnels or on viaducts.",
+     "sourceIds": [
+      "eib"
+     ]
+    },
+    {
+     "text": "EUR 45m Montenegrin upgrade (EUR 20m EIB loan, EUR 20m EU grant) replaces 1976-era signalling.",
+     "sourceIds": [
+      "eib"
+     ]
+    }
+   ]
   },
   {
    "id": "direttissima_florence_rome",
@@ -160,7 +229,10 @@ export default {
      41.9,
      12.5
     ],
-    "km": 254
+    "km": 254,
+    "kmSourceIds": [
+     "dd_webuild"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -195,9 +267,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Europe's first high-speed line to open: Rome–Città della Pieve in 1977, completed via Arezzo–Valdarno in 1992; 3 kV DC, 250 km/h.",
    "sources": [
     {
@@ -206,9 +275,70 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Florence%E2%80%93Rome_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "dd_webuild",
+     "title": "Rome-Florence Direttissima High Speed Railway",
+     "publisher": "Webuild",
+     "url": "https://www.webuildgroup.com/en/projects/railways-metros/the-direttissima-rome-florence-railway-line/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "dirett_wk2",
+     "title": "Ferrovia Firenze-Roma",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Firenze-Roma",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A new 254 km Rome–Florence line, 60 km shorter than the older line, which stayed in use alongside it",
+    "sourceIds": [
+     "dd_webuild"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "older, 60 km longer Rome–Florence line",
+     "sourceIds": [
+      "dd_webuild"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 100,
+     "sourceIds": [
+      "dirett_wk2"
+     ],
+     "note": "old Florence–Rome line: generally up to 100 km/h, except on some stretches"
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "dd_webuild"
+     ],
+     "note": "builder: speeds up to 250 km/h"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Builder's Lot 1 alone has 9 tunnels totalling 19 km, 14 viaducts and two bridges over the Tiber",
+     "sourceIds": [
+      "dd_webuild"
+     ]
+    },
+    {
+     "text": "Paglia viaduct is 5,375 m long: 205 spans of 25 m plus five arched spans of 50 m",
+     "sourceIds": [
+      "wp"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "wp"
+   ]
   },
   {
    "id": "hannover_wuerzburg_nbs",
@@ -231,7 +361,10 @@ export default {
      49.8,
      9.94
     ],
-    "km": 327
+    "km": 327,
+    "kmSourceIds": [
+     "db-hw19"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -241,7 +374,8 @@ export default {
      "kind": "construction_start",
      "date": "1973-08",
      "sourceIds": [
-      "w-han"
+      "w-han",
+      "db-hw19"
      ]
     },
     {
@@ -266,8 +400,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Fulda–Würzburg (IC)",
@@ -286,6 +418,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Hanover%E2%80%93W%C3%BCrzburg_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "db-hw19",
+     "title": "Faktenblatt Strecke Hannover–Würzburg: Kompletterneuerung",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/resource/blob/6859522/de313dca686141b90c555326ecb9269d/MP-Bauen-Faktenblatt-Hannover-Wuerzburg_122019-data.pdf",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "high",
@@ -302,7 +441,45 @@ export default {
       9.68
      ]
     }
-   }
+   },
+   "whatChanged": {
+    "text": "327 km new high-speed line through Lower Saxony, Hesse and Bavaria with 63 tunnels and 49 bridges, opened fully 2 June 1991",
+    "sourceIds": [
+     "db-hw19"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 280,
+     "sourceIds": [
+      "db-hw19"
+     ],
+     "note": "passenger trains; freight max 160 km/h"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "63 tunnels and 49 bridges on 327 km",
+     "sourceIds": [
+      "db-hw19"
+     ]
+    },
+    {
+     "text": "About 110 long-distance and 26 freight trains a day (2019)",
+     "sourceIds": [
+      "db-hw19"
+     ]
+    },
+    {
+     "text": "2019–2023 renewal: 557 km of track, 235 switches, about 700,000 sleepers and 1 million t of ballast",
+     "sourceIds": [
+      "db-hw19"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "w-han"
+   ]
   },
   {
    "id": "lgv_sud_est",
@@ -326,7 +503,10 @@ export default {
      45.82,
      4.88
     ],
-    "km": 409
+    "km": 409,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -361,9 +541,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "First French TGV line: Saint-Florentin–Lyon opened Sept 1981, Paris section Sept 1983; 409 km, no tunnels, gradients up to 3.5%.",
    "sources": [
     {
@@ -372,9 +549,84 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/LGV_Sud-Est",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "lse_wp_stflorentin",
+     "title": "Saint-Florentin, Yonne (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Saint-Florentin,_Yonne",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 409 km high-speed line Paris–Lyon bypassing Dijon, replacing the 512 km classic line for TGV services",
+    "sourceIds": [
+     "w"
+    ]
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   },
+   "sections": [
+    {
+     "from": "Saint-Florentin",
+     "to": "Sathonay-Camp (Lyon)",
+     "fromLatLon": [
+      48.0,
+      3.73
+     ],
+     "toLatLon": [
+      45.82,
+      4.88
+     ],
+     "opened": "1981-09-22",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    {
+     "from": "Combs-la-Ville (Paris)",
+     "to": "Saint-Florentin",
+     "fromLatLon": [
+      48.65,
+      2.56
+     ],
+     "toLatLon": [
+      48.0,
+      3.73
+     ],
+     "opened": "1983-09-25",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   ],
+   "engFacts": [
+    {
+     "text": "No tunnels on the line: gradients of up to 3.5% were used instead, against 0.8% on the classic line",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    {
+     "text": "Route is 87 km shorter than the 512 km classic line, mainly by avoiding Dijon and other built-up areas",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "mannheim_stuttgart_nbs",
@@ -397,7 +649,10 @@ export default {
      48.78,
      9.18
     ],
-    "km": 99
+    "km": 99,
+    "kmSourceIds": [
+     "ms_db_fakten_2019"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -407,6 +662,7 @@ export default {
      "kind": "construction_start",
      "date": "1976",
      "sourceIds": [
+      "v_dewiki_man",
       "w-man"
      ]
     },
@@ -425,16 +681,25 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Mannheim–Stuttgart",
-     "before": "1:30",
-     "after": "0:44",
+     "before": "1:17",
+     "after": "0:40",
      "sourceIds": [
+      "v_dewiki_man",
       "w-man"
-     ]
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "v_dewiki_man",
+       "w-man"
+      ],
+      "after": [
+       "w-man",
+       "v_dewiki_man"
+      ]
+     }
     }
    ],
    "summary": "About 99 km mixed-traffic line with 15 tunnels and max gradient 1.25%; first section 1987, commercial opening May 1991 (ICE from 2 June 1991).",
@@ -445,9 +710,80 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Mannheim%E2%80%93Stuttgart_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ms_db_fakten_2019",
+     "title": "Faktenblatt Schnellfahrstrecke Mannheim–Stuttgart (Dec 2019)",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/resource/blob/6859508/f9754eb25ebbed20ea68b4e1ff7dfbfe/MP-Bauen-Faktenblatt-SFS-Mannheim-Stuttgart-data.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_dewiki_man",
+     "title": "Schnellfahrstrecke Mannheim–Stuttgart",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Mannheim%E2%80%93Stuttgart",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "99 km new high-speed line through Baden-Württemberg hills, replacing slow valley routes; Mannheim–Stuttgart 77 to 40 min",
+    "sourceIds": [
+     "ms_db_fakten_2019",
+     "w-man",
+     "v_dewiki_man"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 280,
+     "sourceIds": [
+      "ms_db_fakten_2019"
+     ],
+     "note": "passenger max; freight max 160 km/h"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "99 km route: 22 km on embankments, 38 km in cuttings, 90 bridges and 15 tunnels",
+     "sourceIds": [
+      "ms_db_fakten_2019"
+     ]
+    },
+    {
+     "text": "Carries about 185 long-distance trains and 24 freight trains a day (2019)",
+     "sourceIds": [
+      "ms_db_fakten_2019"
+     ]
+    },
+    {
+     "text": "2020 renewal: 190 km of track and 54 switches replaced in a 205-day full closure",
+     "sourceIds": [
+      "ms_db_fakten_2019"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w-man"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-man"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.before",
+      "journeyEffect.0.after",
+      "whatChanged"
+     ],
+     "text": "v_dewiki_man: 77 → 40 min (1991); w-man: 90 → 44 min (1991)",
+     "sourceIds": [
+      "w-man",
+      "v_dewiki_man"
+     ]
+    }
+   ]
   },
   {
    "id": "lgv_atlantique",
@@ -470,7 +806,10 @@ export default {
      47.39,
      0.69
     ],
-    "km": 232
+    "km": 232,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -505,9 +844,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Paris–Le Mans branch opened Sept 1989 and Courtalain–Tours branch Sept 1990; trunk later extended by LGV SEA to Bordeaux.",
    "sources": [
     {
@@ -518,7 +854,38 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 300 km/h line from Paris Montparnasse splitting at Courtalain for Le Mans (1989) and Tours (1990)",
+    "sourceIds": [
+     "w"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "TVM-300",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Villejust tunnel, 4,805 m, south of Massy",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    {
+     "text": "World speed record of 515.3 km/h set on the line on 18 May 1990",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "ecml_electrification",
@@ -540,7 +907,10 @@ export default {
      55.95,
      -3.19
     ],
-    "km": 632
+    "km": 632,
+    "kmSourceIds": [
+     "wp-ecml"
+    ]
    },
    "type": "electrification",
    "designSpeedKmh": null,
@@ -554,9 +924,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "25 kV overhead electrification of the ECML to Edinburgh completed in 1991.",
    "sources": [
     {
@@ -565,9 +932,77 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/East_Coast_Main_Line",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ecml_hansard_1991",
+     "title": "East Coast Line (Electrification), HC Deb 27 November 1991 vol 199 c505W",
+     "publisher": "UK Parliament (Hansard)",
+     "url": "https://api.parliament.uk/historic-hansard/written-answers/1991/nov/27/east-coast-line-electrification",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "ecml_hansard_1990",
+     "title": "East Coast Electrification, HC Deb 22 October 1990 vol 178 cc61-2W",
+     "publisher": "UK Parliament (Hansard)",
+     "url": "https://api.parliament.uk/historic-hansard/written-answers/1990/oct/22/east-coast-electrification",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "ecml_avanti",
+     "title": "Exploring UK rail electrification",
+     "publisher": "Avanti West Coast",
+     "url": "https://www.avantiwestcoast.co.uk/railway-200/uk-locomotives/exploring-uk-rail-electrification",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "25 kV overhead wiring King's Cross-Edinburgh (1976-1991) let electric InterCity 225 trains replace diesel HSTs on the whole route",
+    "sourceIds": [
+     "wp-ecml",
+     "ecml_hansard_1991"
+    ]
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV AC overhead",
+     "sourceIds": [
+      "wp-ecml"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Public electric services over the whole newly electrified line began 8 July 1991",
+     "sourceIds": [
+      "ecml_hansard_1991"
+     ]
+    },
+    {
+     "text": "By Oct 1990 wiring reached Leeds, beyond York to Northallerton, and Edinburgh-Berwick",
+     "sourceIds": [
+      "ecml_hansard_1990"
+     ]
+    },
+    {
+     "text": "Aug 1991: a heat-expanded return conductor shorted the overhead line at Portobello, Edinburgh",
+     "sourceIds": [
+      "ecml_hansard_1991"
+     ]
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 201,
+     "sourceIds": [
+      "wp-ecml"
+     ],
+     "note": "max speed of HSTs on the ECML before electrification"
+    }
+   },
+   "operatingSpeedSourceIds": [
+    "wp-ecml"
+   ]
   },
   {
    "id": "madrid_seville_ave",
@@ -589,11 +1024,14 @@ export default {
      37.39,
      -5.98
     ],
-    "km": 471
+    "km": 471,
+    "kmSourceIds": [
+     "wp-hsr-es"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 250,
-   "operatingSpeedKmh": 250,
+   "designSpeedKmh": 300,
+   "operatingSpeedKmh": 300,
    "milestones": [
     {
      "kind": "opened",
@@ -604,9 +1042,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "First Spanish standard-gauge high-speed line, opened April 1992 ahead of Expo '92; 471 km.",
    "sources": [
     {
@@ -622,9 +1057,69 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Spain",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "es_vl_25hs",
+     "title": "Vía Libre Special: 25 Years of Spanish High Speed Rail (p.15, Madrid–Seville)",
+     "publisher": "Vía Libre (Fundación de los Ferrocarriles Españoles)",
+     "url": "https://www.vialibre.org/vldigital/VL617Special25HS/files/basic-html/page15.html",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 474 km standard-gauge high-speed line from Madrid via Ciudad Real and Córdoba to Seville (NAFA), first in Spain.",
+    "sourceIds": [
+     "es_vl_25hs"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "es_vl_25hs"
+     ],
+     "note": "designed for 300; raised from 250 to 300 by later camber works"
+    },
+    "electrification": {
+     "value": "1x25 kV 50 Hz AC",
+     "sourceIds": [
+      "es_vl_25hs"
+     ]
+    },
+    "signalling": {
+     "value": "LZB and ASFA 200",
+     "sourceIds": [
+      "es_vl_25hs"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "17 tunnels totalling 16,030 m and 32 viaducts totalling 8,355 m.",
+     "sourceIds": [
+      "es_vl_25hs"
+     ]
+    },
+    {
+     "text": "LZB gave continuous two-way track-train data, allowing automatic driving.",
+     "sourceIds": [
+      "es_vl_25hs"
+     ]
+    },
+    {
+     "text": "Renfe Serie 100 trains, the first in Spain to exceed 300 km/h, opened service on 21 April 1992.",
+     "sourceIds": [
+      "alstom-ave30"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "es_vl_25hs"
+   ],
+   "operatingSpeedSourceIds": [
+    "es_vl_25hs"
+   ]
   },
   {
    "id": "lgv_rhone_alpes",
@@ -647,7 +1142,10 @@ export default {
      44.99,
      4.98
     ],
-    "km": 115
+    "km": 115,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -675,9 +1173,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Southward extension of the Paris–Lyon line past Lyon: 42 km opened Dec 1992, remaining 73 km to the Valence area in July 1994.",
    "sources": [
     {
@@ -688,7 +1183,27 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A 115 km high-speed bypass east of Lyon, extending the Paris–Lyon LGV south from Montanay to Valence TGV",
+    "sourceIds": [
+     "w"
+    ]
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   },
+   "designSpeedSourceIds": [
+    "w"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "lgv_nord",
@@ -711,23 +1226,22 @@ export default {
      50.63,
      3.07
     ],
-    "km": 333
+    "km": 333,
+    "kmSourceIds": [
+     "wp-lgvn"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
    "operatingSpeedKmh": 300,
    "milestones": [
     {
      "kind": "opened",
-     "date": "1993-12",
+     "date": "1993",
      "sourceIds": [
       "wp-lgvn"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "French high-speed line from Paris towards Lille, the Channel Tunnel and Belgium, opened in 1993.",
    "sources": [
     {
@@ -736,9 +1250,33 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/LGV_Nord",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "senat93",
+     "title": "Avis budgétaire 1993-1994, transports terrestres (n° 103, tome 18)",
+     "publisher": "Sénat",
+     "url": "https://www.senat.fr/rap/1993-1994/i1993_1994_0103_18.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New high-speed line from Gonesse (Paris) to Lille, the Channel Tunnel and Belgium; TGV Nord served Lille from 23 May 1993",
+    "sourceIds": [
+     "senat93"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "TGV Haute-Picardie station sited in open country at Ablaincourt-Pressoir, halfway between Amiens and Saint-Quentin",
+     "sourceIds": [
+      "senat93"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-lgvn"
+   ]
   },
   {
    "id": "channel_tunnel",
@@ -762,7 +1300,10 @@ export default {
      50.93,
      1.78
     ],
-    "km": 50
+    "km": 50,
+    "kmSourceIds": [
+     "ct_getlink_30y"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -773,7 +1314,7 @@ export default {
      "date": "1994-05-06",
      "sourceIds": [
       "hist-ch",
-      "hans-ch94"
+      "v_wct"
      ]
     }
    ],
@@ -787,7 +1328,6 @@ export default {
     }
    ],
    "slipYears": 1,
-   "journeyEffect": [],
    "summary": "50 km undersea rail tunnel formally opened 6 May 1994; opening had slipped about a year from the 1993 target.",
    "sources": [
     {
@@ -810,9 +1350,61 @@ export default {
      "publisher": "Christian Science Monitor",
      "url": "https://csmonitor.com/1989/1113/otun.html",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ct_getlink_30y",
+     "title": "Channel Tunnel 30 years anniversary press kit (6 May 2024)",
+     "publisher": "Getlink",
+     "url": "https://press.getlinkgroup.com/assets/press-kit-30-years-anniversary-060524-pdf-0a9a-0791e.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_wct",
+     "title": "Channel Tunnel",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Channel_Tunnel",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Fixed rail link under the Channel: two single-track rail tunnels plus a service tunnel, Folkestone–Coquelles",
+    "sourceIds": [
+     "ct_getlink_30y"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "ct_getlink_30y"
+     ],
+     "note": "two single-track one-way rail tunnels plus a service tunnel"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "50.5 km long, of which 37 km is under the sea",
+     "sourceIds": [
+      "ct_getlink_30y"
+     ]
+    },
+    {
+     "text": "Dug by 11 tunnel boring machines; first French TBM ('Brigitte') started down the Sangatte shaft, 40 m below ground",
+     "sourceIds": [
+      "ct_getlink_30y"
+     ]
+    },
+    {
+     "text": "First Franco-British junction under the Channel made in the service tunnel on 1 December 1990",
+     "sourceIds": [
+      "ct_getlink_30y"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "v_wct"
+   ]
   },
   {
    "id": "milan_bologna_av",
@@ -835,10 +1427,12 @@ export default {
      44.51,
      11.34
     ],
-    "km": 214
+    "km": 214,
+    "kmSourceIds": [
+     "wp"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
    "operatingSpeedKmh": 300,
    "milestones": [
     {
@@ -860,19 +1454,6 @@ export default {
      "date": "2008-12-13",
      "sourceIds": [
       "wp"
-     ]
-    }
-   ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [
-    {
-     "pair": "Milan–Rome",
-     "before": "3:50",
-     "after": "2:59",
-     "sourceIds": [
-      "vn09",
-      "vn09b"
      ]
     }
    ],
@@ -898,9 +1479,48 @@ export default {
      "publisher": "VareseNews",
      "url": "https://www.varesenews.it/2009/10/dal-13-dicembre-milano-roma-sotto-le-tre-ore/165503/",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "mb_rfi_linea",
+     "title": "Linea Milano–Bologna (works notice)",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/it/rete/i-nostri-progetti/principali-interventi-lavori-programmati/linea-milano---bologna.html",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 182 km high-speed line beside the old Milan–Bologna route, freeing it for regional and freight trains",
+    "sourceIds": [
+     "mb_rfi_linea"
+    ]
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "wp"
+     ],
+     "note": "3 kV DC on the end sections near Milan and Bologna"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "182 km main line with 40 switches and 8 interconnections (28 km) to the conventional network",
+     "sourceIds": [
+      "mb_rfi_linea"
+     ]
+    },
+    {
+     "text": "Replacement switches on the line are about 140 m long and weigh 200 tonnes each",
+     "sourceIds": [
+      "mb_rfi_linea"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "wp"
+   ]
   },
   {
    "id": "belgium_hsl1",
@@ -923,7 +1543,10 @@ export default {
      50.84,
      4.35
     ],
-    "km": 71
+    "km": 71,
+    "kmSourceIds": [
+     "wp-hsl1"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -937,12 +1560,10 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
-     "pair": "Paris–Brussels",
-     "before": "3:00",
+     "pair": "Paris–Brussels, 1996 → Dec 1997",
+     "before": "2:07",
      "after": "1:25",
      "sourceIds": [
       "wp-thalys"
@@ -964,9 +1585,67 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Thalys",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hsl1_vda",
+     "title": "10 years of renovation for the Brussels-Paris high-speed line",
+     "publisher": "Voyages d'Affaires",
+     "url": "https://www.voyages-d-affaires.com/en/renovating-the-brussels-paris-high-speed-line",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "wp-hsl1",
+     "title": "HSL 1",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/HSL_1",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Belgium's first high-speed line, Brussels to the French border, opened in 1997 for 300 km/h running",
+    "sourceIds": [
+     "hsl1_vda",
+     "wp-hsl1"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "hsl1_vda"
+     ]
+    },
+    "signalling": {
+     "value": "TVM-430 cab signalling",
+     "sourceIds": [
+      "wp-hsl1"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Carries around 100 trains a day; renewal runs to 2035 with a budget of 310 million",
+     "sourceIds": [
+      "hsl1_vda"
+     ]
+    },
+    {
+     "text": "2024 renewal phase planned 35.2 km of new rail, about 30,000 sleepers and 5,500 t of ballast",
+     "sourceIds": [
+      "hsl1_vda"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wp-thalys"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-hsl1"
+   ],
+   "nameSourceIds": [
+    "wp-hsl1"
+   ]
   },
   {
    "id": "hannover_berlin_hsl",
@@ -989,7 +1668,10 @@ export default {
      52.52,
      13.37
     ],
-    "km": 258
+    "km": 258,
+    "kmSourceIds": [
+     "w-hb"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 250,
@@ -1017,8 +1699,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Hannover–Berlin",
@@ -1037,9 +1717,78 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Hanover%E2%80%93Berlin_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hb_signal_1998",
+     "title": "Neubaustrecke Berlin–Hannover in Betrieb (SIGNAL 08-09/1998)",
+     "publisher": "IGEB / signalarchiv.de",
+     "url": "https://signalarchiv.de/pdf/10003844.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "hb_signal_2005",
+     "title": "2006 nur noch eingeschränkter Ausbau? (SIGNAL 03/2005)",
+     "publisher": "IGEB / signalarchiv.de",
+     "url": "https://signalarchiv.de/pdf/10002724.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "New and upgraded line via Stendal and Wolfsburg; the hourly ICE Berlin–Düsseldorf left the route via Magdeburg and Potsdam",
+    "sourceIds": [
+     "hb_signal_1998"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "via Potsdam and Magdeburg",
+     "sourceIds": [
+      "hb_signal_1998"
+     ]
+    }
+   },
+   "after": {
+    "route": {
+     "value": "new/upgraded line via Wolfsburg and Stendal",
+     "sourceIds": [
+      "hb_signal_1998"
+     ]
+    },
+    "trainsPerHour": {
+     "value": 1,
+     "sourceIds": [
+      "hb_signal_1998"
+     ],
+     "note": "ICE line 10 Berlin-Düsseldorf hourly; 17 pairs/day, previously 9"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "First German line built mostly on slab (ballastless) track; Elbe bridge at Hämerten is 812 m long",
+     "sourceIds": [
+      "w-hb"
+     ]
+    },
+    {
+     "text": "At opening ICE 2 trains were limited to 200 km/h when running driving-trailer first",
+     "sourceIds": [
+      "hb_signal_1998"
+     ]
+    },
+    {
+     "text": "Line speeds: Lehrte-Wolfsburg 200 km/h; 180 km new line Berlin-Wolfsburg 250 km/h",
+     "sourceIds": [
+      "hb_signal_2005"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w-hb"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-hb"
+   ]
   },
   {
    "id": "cologne_rhine_main_hsl",
@@ -1062,7 +1811,10 @@ export default {
      50.11,
      8.66
     ],
-    "km": 180
+    "km": 180,
+    "kmSourceIds": [
+     "w-cf"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -1097,9 +1849,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "180 km line for 300 km/h, up to 4% gradient; airport station opened 1999, line inaugurated July 2002 with regular ICE 3 service from August 2002.",
    "sources": [
     {
@@ -1108,9 +1857,69 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Cologne%E2%80%93Frankfurt_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "db_mischbetrieb",
+     "title": "Mischbetrieb",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/de/Mischbetrieb-7032850",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New passenger-only 180 km line Cologne–Frankfurt for 300 km/h, bypassing the winding Rhine valley route.",
+    "sourceIds": [
+     "db_mischbetrieb",
+     "w-cf"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "db_mischbetrieb",
+      "w-cf"
+     ],
+     "note": "Germany's first line designed for 300 km/h",
+     "sourceIdsBy": {
+      "value": [
+       "db_mischbetrieb",
+       "w-cf"
+      ],
+      "note": [
+       "db_mischbetrieb"
+      ]
+     }
+    },
+    "signalling": {
+     "value": "LZB",
+     "sourceIds": [
+      "w-cf"
+     ],
+     "note": "ETCS Level 2 planned from 2028"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Gradients up to 4%, possible because only high-speed trains are allowed on the line.",
+     "sourceIds": [
+      "db_mischbetrieb"
+     ]
+    },
+    {
+     "text": "Germany's first line designed for 300 km/h, opened 2002.",
+     "sourceIds": [
+      "db_mischbetrieb"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "db_mischbetrieb"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-cf"
+   ]
   },
   {
    "id": "oresund_bridge",
@@ -1134,7 +1943,10 @@ export default {
      55.56,
      12.95
     ],
-    "km": 16
+    "km": 16,
+    "kmSourceIds": [
+     "or_facts"
+    ]
    },
    "type": "bridge",
    "designSpeedKmh": null,
@@ -1144,7 +1956,9 @@ export default {
      "kind": "construction_start",
      "date": "1995",
      "sourceIds": [
-      "wwb"
+      "hist",
+      "wl",
+      "or_facts"
      ]
     },
     {
@@ -1152,13 +1966,10 @@ export default {
      "date": "2000-07-01",
      "sourceIds": [
       "hist",
-      "wl"
+      "or_facts"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Combined rail and road bridge and tunnel between Denmark and Sweden; opened 1 July 2000; rail trip Copenhagen–Malmö about 35–40 minutes.",
    "sources": [
     {
@@ -1181,9 +1992,71 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://www.wikiwand.com/en/%C3%98resund_Bridge",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "or_facts",
+     "title": "Facts about Øresundsbron",
+     "publisher": "Øresundsbron",
+     "url": "https://www.oresundsbron.com/en/about-oresundsbron/about-us/facts-about-oresundsbron",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "or_rail",
+     "title": "The Railway",
+     "publisher": "Øresundsbron",
+     "url": "https://www.oresundsbron.com/en/about-oresundsbron/about-us/facts-about-oresundsbron/the-railway",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A 15.9 km fixed bridge, island and tunnel link with a double-track railway between Copenhagen Airport and Lernacken (Malmö)",
+    "sourceIds": [
+     "or_facts",
+     "or_rail"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "or_rail"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "or_rail"
+     ],
+     "note": "coast-to-coast track built for up to 200 km/h"
+    },
+    "signalling": {
+     "value": "two systems, Swedish and Danish, switching on Peberholm",
+     "sourceIds": [
+      "or_rail"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "7,845 m bridge, 4,055 m artificial island Peberholm and 4,050 m immersed tunnel; cost DKK 30.1bn (2000 prices)",
+     "sourceIds": [
+      "or_facts"
+     ]
+    },
+    {
+     "text": "The immersed tunnel is built from 20 elements; the first was towed to Drogden on 8 August 1997",
+     "sourceIds": [
+      "hist"
+     ]
+    },
+    {
+     "text": "Trains switch between Swedish and Danish railway systems on Peberholm at full speed",
+     "sourceIds": [
+      "or_rail"
+     ]
+    }
+   ]
   },
   {
    "id": "lgv_mediterranee",
@@ -1206,24 +2079,26 @@ export default {
      43.3,
      5.38
     ],
-    "km": 250
+    "km": 250,
+    "kmSourceIds": [
+     "w",
+     "elysee01"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 320,
    "operatingSpeedKmh": 320,
    "milestones": [
     {
      "kind": "opened",
      "date": "2001-06-10",
      "sourceIds": [
-      "w",
       "ina"
      ]
     }
    ],
    "plannedOpenings": [
     {
-     "announced": "1994-05",
+     "announced": "1999-08",
      "target": "2001-06",
      "sourceIds": [
       "an"
@@ -1231,7 +2106,6 @@ export default {
     }
    ],
    "slipYears": 0,
-   "journeyEffect": [],
    "summary": "Valence–Marseille high-speed line, inaugurated 7 June 2001 and in commercial service from 10 June 2001; main line about 250 km, 320 km/h.",
    "sources": [
     {
@@ -1254,9 +2128,58 @@ export default {
      "publisher": "Assemblée nationale",
      "url": "https://questions.assemblee-nationale.fr/dyn/11/questions/QANR5L11QE28787.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "elysee01",
+     "title": "Discours de M. Jacques Chirac sur le TGV, Avignon, 7 juin 2001",
+     "publisher": "Élysée",
+     "url": "https://www.elysee.fr/jacques-chirac/2001/06/07/discours-de-m-jacques-chirac-president-de-la-republique-sur-le-tgv-son-role-dans-lamenagement-du-territoire-dans-la-construction-europeenne-et-dans-la-protection-de-lenvironnement-la-modernisation-du-reseau-ferre-francais-et-la-necessite-damelio",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "About 250 km of new high-speed line from Valence to Marseille and Nîmes, extending the TGV Sud-Est toward the Mediterranean",
+    "sourceIds": [
+     "an",
+     "w"
+    ],
+    "sourceIdsBy": {
+     "text": [
+      "an",
+      "w"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "About 500 bridges and other structures along the new line",
+     "sourceIds": [
+      "elysee01"
+     ]
+    },
+    {
+     "text": "Declared of public utility June 1994; civil works from 1995; last Rhône crossing at Caderousse due to finish summer 1999",
+     "sourceIds": [
+      "an"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "section.km"
+     ],
+     "text": "w infobox: 216 + 28 = 244 km (derived sum); w text and elysee01 (2001): 250 km",
+     "sourceIds": [
+      "w",
+      "elysee01"
+     ]
+    }
+   ]
   },
   {
    "id": "belgium_hsl2",
@@ -1278,7 +2201,10 @@ export default {
      50.66,
      5.51
     ],
-    "km": 65
+    "km": 66,
+    "kmSourceIds": [
+     "be_wp_hsl2"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -1292,9 +2218,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Leuven–Liège high-speed line, opened in 2002.",
    "sources": [
     {
@@ -1303,9 +2226,73 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Belgium",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "be_ertms_infrabel",
+     "title": "INFRABEL, Belgium (member profile)",
+     "publisher": "ERTMS Users Group",
+     "url": "https://ertms.be/members/infrabel-belgium",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "be_wp_hsl2",
+     "title": "HSL 2",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/HSL_2",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New Leuven–Ans high-speed line alongside the E40, used by Eurostar (ex-Thalys), ICE and fast InterCity trains towards Liège and Germany",
+    "sourceIds": [
+     "be_wp_hsl2"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "be_ertms_infrabel"
+     ]
+    },
+    "signalling": {
+     "value": "ETCS Level 1 (since end 2017)",
+     "sourceIds": [
+      "be_ertms_infrabel"
+     ],
+     "note": "migrated to ETCS L1 at end of 2017; TBL2 earlier"
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "be_wp_hsl2"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Infrabel lists line L2 Leuven–Ans as 64 km, opened 2002, migrated to ETCS Level 1 (Baseline 2.3.0d) at 300 km/h in 2017",
+     "sourceIds": [
+      "be_ertms_infrabel"
+     ]
+    },
+    {
+     "text": "Feeder Brussels–Leuven line 36/36N: 28 km of four tracks, ETCS L1 for 200 km/h since March 2012",
+     "sourceIds": [
+      "be_ertms_infrabel"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "be_wp_hsl2"
+   ],
+   "operatingSpeedSourceIds": [
+    "be_wp_hsl2"
+   ],
+   "nameSourceIds": [
+    "be_ertms_infrabel"
+   ]
   },
   {
    "id": "hs1_section_1",
@@ -1328,10 +2315,12 @@ export default {
      51.4,
      0.3
     ],
-    "km": 74
+    "km": 74,
+    "kmSourceIds": [
+     "wp-hs1"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
    "operatingSpeedKmh": 300,
    "milestones": [
     {
@@ -1342,12 +2331,9 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "London–Paris",
-     "before": "2:56",
      "after": "2:35",
      "sourceIds": [
       "wp-hs1"
@@ -1369,9 +2355,60 @@ export default {
      "publisher": "Institution of Civil Engineers",
      "url": "https://www.ice.org.uk/what-is-civil-engineering/what-do-civil-engineers-do/high-speed-one-and-st-pancras-station",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hs1_nr_2003",
+     "title": "Network Rail takes control of CTRL phase 1 high speed rail link (29 Sep 2003)",
+     "publisher": "Network Rail",
+     "url": "https://www.networkrailmediacentre.co.uk/news/network-rail-takes-control-of-ctrl-phase-1-high-speed-rail-link",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "74 km new 300 km/h line from the Channel Tunnel to Fawkham Junction; Eurostar left slower existing Kent lines",
+    "sourceIds": [
+     "hs1_nr_2003",
+     "wp-hs1"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "hs1_nr_2003"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Cost £1.9bn for 46 miles (74 km); Britain's first major new railway in over a century",
+     "sourceIds": [
+      "hs1_nr_2003"
+     ]
+    },
+    {
+     "text": "Includes a tunnel under the North Downs and a viaduct over the River Medway",
+     "sourceIds": [
+      "hs1_nr_2003"
+     ]
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "wp-hs1"
+     ],
+     "note": "Eurostar max speed on existing tracks from London Waterloo to the Channel"
+    }
+   },
+   "operatingSpeedSourceIds": [
+    "hs1_nr_2003"
+   ],
+   "nameSourceIds": [
+    "wp-hs1"
+   ]
   },
   {
    "id": "madrid_barcelona_hsl",
@@ -1393,7 +2430,10 @@ export default {
      41.38,
      2.14
     ],
-    "km": 621
+    "km": 621,
+    "kmSourceIds": [
+     "wp-mad-bcn"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -1403,8 +2443,7 @@ export default {
      "kind": "partial_opening",
      "date": "2003-10-11",
      "sourceIds": [
-      "wp-mad-bcn",
-      "wp-hsr-es"
+      "wp-mad-bcn"
      ]
     },
     {
@@ -1425,29 +2464,31 @@ export default {
    ],
    "plannedOpenings": [
     {
-     "announced": "2003-07",
+     "announced": "2003",
      "target": "2004",
      "sourceIds": [
-      "ara-15"
-     ]
-    },
-    {
-     "announced": "2003-07",
-     "target": "2005",
-     "sourceIds": [
-      "ara-15"
-     ]
+      "wp-mad-bcn",
+      "v_eswiki"
+     ],
+     "sourceIdsBy": {
+      "target": [
+       "wp-mad-bcn",
+       "v_eswiki"
+      ],
+      "announced": [
+       "v_eswiki"
+      ]
+     }
     },
     {
      "announced": "2007",
      "target": "2007-12",
      "sourceIds": [
-      "ara-15"
+      "v_eswiki"
      ]
     }
    ],
    "slipYears": 4,
-   "journeyEffect": [],
    "summary": "Opened in stages 2003-2008; arrival in Barcelona was targeted for 2004, then 2005, then Dec 2007, and service began 20 Feb 2008.",
    "sources": [
     {
@@ -1465,21 +2506,146 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "rg-mad-bcn",
-     "title": "Civils and signals block speed-up on world's fastest line",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/news/civils-and-signals-block-speed-up-on-worlds-fastest-line/27355.article",
-     "accessed": "2026-12-08"
-    },
-    {
      "id": "ara-15",
      "title": "15 anys de l'AVE Barcelona-Madrid",
      "publisher": "Ara",
      "url": "https://es.ara.cat/sociedad/movilidad/15-anos-ave-barcelona-madrid-cronica-llegada-esperada_130_4631335.html",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "mb_wp_lleida",
+     "title": "Lleida Pirineus railway station (coordinates)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Lleida_Pirineus_railway_station",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "mb_wp_camp",
+     "title": "Camp de Tarragona railway station (coordinates)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Camp_de_Tarragona_railway_station",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_eswiki",
+     "title": "Línea de alta velocidad Madrid-Zaragoza-Barcelona-Frontera francesa",
+     "publisher": "Wikipedia (es)",
+     "url": "https://es.wikipedia.org/wiki/L%C3%ADnea_de_alta_velocidad_Madrid-Zaragoza-Barcelona-Frontera_francesa",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 621 km high-speed line Madrid–Zaragoza–Barcelona, opened in stages 2003–2008; Madrid–Barcelona now about 2 h 30",
+    "sourceIds": [
+     "wp-mad-bcn",
+     "wp-hsr-es"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "wp-mad-bcn"
+     ],
+     "note": "maximum since 7 May 2007; 200 km/h at opening in 2003"
+    }
+   },
+   "sections": [
+    {
+     "from": "Madrid Atocha",
+     "to": "Lleida",
+     "fromLatLon": [
+      40.41,
+      -3.69
+     ],
+     "toLatLon": [
+      41.62,
+      0.63
+     ],
+     "km": 442,
+     "opened": "2003-10-11",
+     "sourceIds": [
+      "wp-mad-bcn",
+      "mb_wp_lleida",
+      "v_eswiki"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "wp-mad-bcn",
+       "mb_wp_lleida",
+       "v_eswiki"
+      ],
+      "opened": [
+       "wp-mad-bcn",
+       "v_eswiki"
+      ]
+     }
+    },
+    {
+     "from": "Lleida",
+     "to": "Camp de Tarragona",
+     "fromLatLon": [
+      41.62,
+      0.63
+     ],
+     "toLatLon": [
+      41.19,
+      1.27
+     ],
+     "opened": "2006-12-19",
+     "sourceIds": [
+      "wp-mad-bcn",
+      "mb_wp_camp",
+      "v_eswiki"
+     ]
+    },
+    {
+     "from": "Camp de Tarragona",
+     "to": "Barcelona Sants",
+     "fromLatLon": [
+      41.19,
+      1.27
+     ],
+     "toLatLon": [
+      41.38,
+      2.14
+     ],
+     "opened": "2008-02-20",
+     "sourceIds": [
+      "wp-mad-bcn"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wp-mad-bcn"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-mad-bcn"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "sections.0.opened"
+     ],
+     "text": "wp-mad-bcn: commercial service began 11 Oct 2003; v_eswiki: Madrid–Lérida inaugurated 10 Oct 2003",
+     "sourceIds": [
+      "wp-mad-bcn",
+      "v_eswiki"
+     ]
+    },
+    {
+     "fields": [
+      "sections.1.opened"
+     ],
+     "text": "wp-mad-bcn: AVE to Camp de Tarragona 18 Dec 2006; mb_wp_camp and v_eswiki: opened 19 Dec 2006",
+     "sourceIds": [
+      "wp-mad-bcn",
+      "mb_wp_camp",
+      "v_eswiki"
+     ]
+    }
+   ]
   },
   {
    "id": "hamburg_berlin_230_upgrade",
@@ -1501,7 +2667,10 @@ export default {
      52.52,
      13.37
     ],
-    "km": 263
+    "km": 263,
+    "kmSourceIds": [
+     "w-bh"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": 230,
@@ -1522,8 +2691,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Hamburg–Berlin",
@@ -1542,9 +2709,87 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Berlin-Hamburg_line",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hb230_signal_2005",
+     "title": "BestZeit und HöchstPreis: Ausbaustrecke Berlin–Hamburg für Hochgeschwindigkeit in Betrieb genommen (SIGNAL 01/2005)",
+     "publisher": "IGEB / signalarchiv.de",
+     "url": "https://signalarchiv.de/pdf/10002669.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "Existing line via Wittenberge rebuilt from 160 to 230 km/h with LZB, the first German upgraded line at 230 km/h",
+    "sourceIds": [
+     "hb230_signal_2005"
+    ]
+   },
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "hb230_signal_2005"
+     ],
+     "note": "after the 1990s VDE 2 upgrade"
+    },
+    "route": {
+     "value": "existing line via Wittenberge",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 230,
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    },
+    "route": {
+     "value": "same line via Wittenberge",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    },
+    "signalling": {
+     "value": "LZB (type CE 72 II)",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ],
+     "note": "560 km of cable loop laid"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "56 level crossings removed for speeds above 160 km/h; 517 km of catenary rebuilt or renewed (type Re 200 mod)",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    },
+    {
+     "text": "Work on 263 of 287 route-km; Nauen-Wittenberge fully closed 14 Jul-27 Sep 2003; 11 km of boggy ground stabilised",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    },
+    {
+     "text": "About EUR 650m for the 230 km/h stage, decided Feb 2000 when Transrapid was dropped; EUR 2.46bn since 1991 overall",
+     "sourceIds": [
+      "hb230_signal_2005"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "hb230_signal_2005"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-bh"
+   ],
+   "nameSourceIds": [
+    "w-bh"
+   ]
   },
   {
    "id": "mattstetten_rothrist_nbs",
@@ -1568,7 +2813,10 @@ export default {
      47.31,
      7.89
     ],
-    "km": 45
+    "km": 45,
+    "kmSourceIds": [
+     "admin04"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 200,
@@ -1578,14 +2826,10 @@ export default {
      "kind": "opened",
      "date": "2004-12-12",
      "sourceIds": [
-      "wikiolten",
-      "admin04"
+      "wikiolten"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "About 45 km new line between Bern and Olten area, Switzerland's first 200 km/h line; opened with the 12 Dec 2004 timetable (Rail 2000 first stage).",
    "sources": [
     {
@@ -1597,8 +2841,8 @@ export default {
     },
     {
      "id": "admin04",
-     "title": "Federal statement on start of operations, Oct 2004",
-     "publisher": "Swiss Federal Administration",
+     "title": "SBB media conference speech on the start of operations, 12 Oct 2004",
+     "publisher": "SBB (Swiss Federal Administration news service)",
      "url": "https://www.newsd.admin.ch/newsd/message/attachments/666.pdf",
      "accessed": "2026-12-08"
     },
@@ -1610,7 +2854,58 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 45 km double-track line Mattstetten–Rothrist, the CHF 1.68bn backbone of Rail 2000, bypassing the old Bern–Olten line.",
+    "sourceIds": [
+     "admin04"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "ETCS Level 2",
+     "sourceIds": [
+      "wiki"
+     ],
+     "note": "in use from 18 Mar 2007; 200 km/h from Dec 2007"
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "wiki"
+     ],
+     "note": "max speed; 160 km/h at the ETCS L2 start in March 2007, 200 km/h from Dec 2007"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "At CHF 1.68bn the 45 km new line was by far the largest single Rail 2000 construction project.",
+     "sourceIds": [
+      "admin04"
+     ]
+    },
+    {
+     "text": "Operation at 2-minute train headways was tested before the December 2004 opening.",
+     "sourceIds": [
+      "admin04"
+     ]
+    },
+    {
+     "text": "Maintenance was concentrated into 42 night closures a year, falling to 16 from 2007.",
+     "sourceIds": [
+      "admin04"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wiki"
+   ],
+   "operatingSpeedSourceIds": [
+    "wiki"
+   ],
+   "nameSourceIds": [
+    "wiki"
+   ]
   },
   {
    "id": "rome_naples_av",
@@ -1633,7 +2928,10 @@ export default {
      40.85,
      14.27
     ],
-    "km": 204.6
+    "km": 204.6,
+    "kmSourceIds": [
+     "wp"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -1661,9 +2959,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "25 kV AC line with ETCS Level 2, first section Rome–Gricignano 2005, Gricignano–Naples completed Dec 2009; about 70 min Rome–Naples.",
    "sources": [
     {
@@ -1672,9 +2967,37 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Rome%E2%80%93Naples_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "v_wiki2",
+     "title": "High-speed rail in Italy",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A 204.6 km 300 km/h line from Rome to Gricignano, with a link into Napoli Centrale, cutting the trip to about 70 min",
+    "sourceIds": [
+     "wp"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "ETCS Level 2",
+     "sourceIds": [
+      "wp"
+     ],
+     "note": "first in the world in normal operation"
+    }
+   },
+   "designSpeedSourceIds": [
+    "wp"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp"
+   ]
   },
   {
    "id": "turin_milan_av",
@@ -1697,7 +3020,10 @@ export default {
      45.49,
      9.2
     ],
-    "km": 125
+    "km": 125,
+    "kmSourceIds": [
+     "wp"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -1728,7 +3054,6 @@ export default {
     }
    ],
    "slipYears": 0,
-   "journeyEffect": [],
    "summary": "25 kV AC line: Turin–Novara (about 85 km) opened 10 Feb 2006 for the Winter Olympics; Novara–Milan opened 5 Dec 2009.",
    "sources": [
     {
@@ -1744,9 +3069,46 @@ export default {
      "publisher": "VareseNews",
      "url": "https://www.varesenews.it/2005/09/alta-velocita-tutti-i-dati-della-ricerca/271405/",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "rfi-tar26",
+     "title": "Allegato 4: Approfondimenti e integrazioni sulle linee selezionate del perimetro (sistema tariffario 2025-2029)",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/content/dam/rfi/offerta/sistema-tariffario-2025-2029/meccanismi-premi-penalita/31-07-2026/Allegato%204_Approfondimenti%20e%20integrazioni%20sulle%20linee%20selezionate%20del%20perimetro.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_wiki2",
+     "title": "High-speed rail in Italy",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New high-speed line Turin–Milan alongside the motorway, opened Turin–Novara 2006 and Novara–Milan 2009",
+    "sourceIds": [
+     "wp"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Santhià viaduct, 3.8 km, is among the line's most important structures",
+     "sourceIds": [
+      "wp"
+     ]
+    },
+    {
+     "text": "RFI lists the Torino–Milano AV/AC section at 132 km with a weighted average line speed of 253 km/h",
+     "sourceIds": [
+      "rfi-tar26"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "v_wiki2"
+   ]
   },
   {
    "id": "nuremberg_ingolstadt_hsl",
@@ -1769,19 +3131,15 @@ export default {
      48.76,
      11.43
     ],
-    "km": 78
+    "km": 78,
+    "kmSourceIds": [
+     "w-ni"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
    "operatingSpeedKmh": 300,
    "milestones": [
-    {
-     "kind": "construction_start",
-     "date": "1999-05-18",
-     "sourceIds": [
-      "w-ni"
-     ]
-    },
     {
      "kind": "opened",
      "date": "2006-05-13",
@@ -1807,14 +3165,14 @@ export default {
    "plannedOpenings": [
     {
      "announced": "1992",
-     "target": "1998-12",
+     "target": "1998",
      "sourceIds": [
       "w-ni"
      ]
     },
     {
      "announced": "1998",
-     "target": "2003-06",
+     "target": "2003",
      "sourceIds": [
       "w-ni"
      ]
@@ -1839,9 +3197,57 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Nuremberg%E2%80%93Ingolstadt_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ni_bt_15_5972",
+     "title": "Bericht zum Ausbau der Schienenwege 2005 (Drucksache 15/5972), project 23",
+     "publisher": "Deutscher Bundestag / Federal Government",
+     "url": "https://dserver.bundestag.de/btd/15/059/1505972.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 300 km/h line Nuremberg–Ingolstadt beside the A9 plus upgraded Ingolstadt–Munich, cutting Nuremberg–Munich to about an hour",
+    "sourceIds": [
+     "ni_bt_15_5972"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "ni_bt_15_5972"
+     ],
+     "note": "design speed of the new Nuremberg–Ingolstadt section"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Nine tunnels totalling 27.0 km and 120 railway bridges on the Nuremberg–Ingolstadt–Munich project",
+     "sourceIds": [
+      "ni_bt_15_5972"
+     ]
+    },
+    {
+     "text": "Plans were changed to ballastless slab track (Feste Fahrbahn) instead of ballast on the new section",
+     "sourceIds": [
+      "ni_bt_15_5972"
+     ]
+    },
+    {
+     "text": "Forecast total cost 3,346 million euros (2005); Danube crossing at Ingolstadt widened to three tracks",
+     "sourceIds": [
+      "ni_bt_15_5972"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "ni_bt_15_5972"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-ni"
+   ]
   },
   {
    "id": "berlin_hbf_north_south",
@@ -1867,7 +3273,10 @@ export default {
      52.48,
      13.37
     ],
-    "km": 9
+    "km": 9,
+    "kmSourceIds": [
+     "v_wiki_nsml"
+    ]
    },
    "type": "station",
    "designSpeedKmh": null,
@@ -1875,7 +3284,7 @@ export default {
    "milestones": [
     {
      "kind": "construction_start",
-     "date": "1998-09-09",
+     "date": "1995",
      "sourceIds": [
       "w-bhf"
      ]
@@ -1912,7 +3321,6 @@ export default {
     }
    ],
    "slipYears": 3,
-   "journeyEffect": [],
    "summary": "Central station and Tiergarten tunnels (built 1995-2005) opened 28 May 2006; commissioning slipped from 2003 to 2006. Km is approximate.",
    "sources": [
     {
@@ -1921,9 +3329,56 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "bhf_berlin_2006",
+     "title": "Der neue Glaspalast an der Spree",
+     "publisher": "Land Berlin (berlin.de)",
+     "url": "https://www.berlin.de/aktuell/ausgaben/2006/dezember/ereignisse/artikel.223559.php",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_dewiki",
+     "title": "Berlin Hauptbahnhof",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Berlin_Hauptbahnhof",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_wiki_nsml",
+     "title": "Berlin North–South mainline",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Berlin_North%E2%80%93South_mainline",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New central station with an underground north–south line; long-distance trains left Zoo station for Hbf, Gesundbrunnen, Südkreuz",
+    "sourceIds": [
+     "bhf_berlin_2006"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Five levels linked by 54 escalators and 16 lifts; east–west line on the upper level, north–south underground",
+     "sourceIds": [
+      "v_dewiki"
+     ]
+    },
+    {
+     "text": "Glass roof shortened from 430 m to 321 m to meet the 2006 World Cup deadline",
+     "sourceIds": [
+      "v_dewiki"
+     ]
+    },
+    {
+     "text": "Station and adjoining section financed in 1997 at €700 million; DB put the final cost at €1.2 billion",
+     "sourceIds": [
+      "v_dewiki"
+     ]
+    }
+   ]
   },
   {
    "id": "milan_treviglio_brescia_av",
@@ -1945,42 +3400,57 @@ export default {
     "toLatLon": [
      45.53,
      10.21
-    ],
-    "km": 66.6
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
    "operatingSpeedKmh": 300,
    "milestones": [
     {
      "kind": "partial_opening",
-     "date": "2007",
+     "date": "2007-06-10",
      "sourceIds": [
-      "rg"
+      "wp-mi-vr"
      ]
     },
     {
      "kind": "opened",
      "date": "2016-12-11",
      "sourceIds": [
-      "rg"
+      "fs-tvbs"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
-   "summary": "27 km Milan–Treviglio cut-off in service since 2007; 39.6 km Treviglio–Brescia opened 11 Dec 2016, giving Milan–Brescia in 36 min.",
+   "summary": "About 30 km Milan–Treviglio in service since 10 June 2007; 39.6 km Treviglio–Brescia opened 11 Dec 2016, giving Milan–Brescia in 36 min.",
    "sources": [
     {
-     "id": "rg",
-     "title": "High speed network grows as Brescia–Treviglio route opens",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/europe/high-speed-network-grows-as-brescia-treviglio-route-opens/43654.article",
-     "accessed": "2026-12-08"
+     "id": "wp-mi-vr",
+     "title": "Milan–Verona high-speed railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Milan%E2%80%93Verona_high-speed_railway",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "fs-tvbs",
+     "title": "Linea AV/AC Treviglio – Brescia, il viaggio prova",
+     "publisher": "Ferrovie dello Stato Italiane",
+     "url": "https://www.fsitaliane.it/content/fsitaliane/it/media/comunicati-stampa/2016/10/17/Linea-AV-AC-Treviglio--Brescia-il-viaggio-prova.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "wp-hsr-it",
+     "title": "High-speed rail in Italy",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "summarySourceIds": [
+    "wp-mi-vr"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-hsr-it"
+   ]
   },
   {
    "id": "lgv_est_phase_1",
@@ -2003,7 +3473,10 @@ export default {
      48.97,
      6.53
     ],
-    "km": 300
+    "km": 300,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -2027,29 +3500,17 @@ export default {
      "kind": "opened",
      "date": "2007-06-10",
      "sourceIds": [
-      "w",
-      "rg"
+      "w"
      ]
     }
    ],
-   "plannedOpenings": [
-    {
-     "announced": "2006-03",
-     "target": "2007-06",
-     "sourceIds": [
-      "st"
-     ]
-    }
-   ],
-   "slipYears": 0,
    "journeyEffect": [
     {
      "pair": "Paris–Strasbourg",
      "before": "4:00",
      "after": "2:20",
      "sourceIds": [
-      "w",
-      "rg"
+      "w"
      ]
     }
    ],
@@ -2061,23 +3522,56 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/LGV_Est",
      "accessed": "2026-12-08"
-    },
-    {
-     "id": "rg",
-     "title": "LGV Est phase 2 opening completes Paris-Strasbourg high-speed line",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/high-speed/lgv-est-phase-2-opening-completes-paris-strasbourg-high-speed-line/42754.article",
-     "accessed": "2026-12-08"
-    },
-    {
-     "id": "st",
-     "title": "LGV Est européenne: construction timeline (original date Feb 2006)",
-     "publisher": "Structurae",
-     "url": "https://structurae.net/en/structures/tgv-east-europe",
-     "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "300 km new high-speed line Vaires-sur-Marne-Baudrecourt cut Paris-Strasbourg from about 4h00 to 2h20",
+    "sourceIds": [
+     "w"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 320,
+     "sourceIds": [
+      "w"
+     ],
+     "note": "designed for 350 km/h, operated at 320"
+    },
+    "signalling": {
+     "value": "TVM 430 and ETCS Level 2",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "On 3 April 2007 a TGV set the world rail speed record of 574.8 km/h on this line",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    {
+     "text": "Built 2002-2007; Paris-Frankfurt fell from 6h15 to 3h50 and Paris-Stuttgart from 6h10 to 3h40",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ],
+   "nameSourceIds": [
+    "w"
+   ],
+   "localNameSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "loetschberg_base_tunnel",
@@ -2100,7 +3594,10 @@ export default {
      46.31,
      7.8
     ],
-    "km": 34.6
+    "km": 34.6,
+    "kmSourceIds": [
+     "bls"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": 250,
@@ -2118,14 +3615,11 @@ export default {
      "kind": "full_opening",
      "date": "2007-12-09",
      "sourceIds": [
-      "bls17"
+      "bls"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
-   "summary": "34.6 km base tunnel (scaled back from 41 km), apex 828 m; opened 15 Jun 2007, about two thirds single-bore; full double-track upgrade approved 2024.",
+   "summary": "34.6 km base tunnel (scaled back from 41 km), apex 828 m; opened 15 Jun 2007, about 21 km of it single-track only; full double-track upgrade approved 2024.",
    "sources": [
     {
      "id": "bls",
@@ -2156,7 +3650,56 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Near-35 km base tunnel Frutigen–Raron bypasses the Lötschberg mountain route, bringing Valais over an hour closer to the Mittelland.",
+    "sourceIds": [
+     "bls17"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "Lötschberg mountain line (now the diversion route)",
+     "sourceIds": [
+      "bls17"
+     ]
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "wiki"
+     ],
+     "note": "passenger operating speed; 250 km/h technical maximum"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "21 of the tunnel's roughly 35 km are single-track only; a further 14 km bore exists in shell form.",
+     "sourceIds": [
+      "bls17"
+     ]
+    },
+    {
+     "text": "Monitored by 146 video cameras and 2,200 detectors, remotely controlled from Spiez.",
+     "sourceIds": [
+      "bls17"
+     ]
+    },
+    {
+     "text": "Daily Lötschberg crossings rose from 7,600 people before the tunnel to over 13,000 by 2017.",
+     "sourceIds": [
+      "bls17"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wiki"
+   ],
+   "operatingSpeedSourceIds": [
+    "wiki"
+   ]
   },
   {
    "id": "hs1_section_2",
@@ -2179,23 +3722,22 @@ export default {
      51.53,
      -0.13
     ],
-    "km": 39.4
+    "km": 39.4,
+    "kmSourceIds": [
+     "wp-hs1"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
-   "operatingSpeedKmh": 300,
+   "operatingSpeedKmh": 230,
    "milestones": [
     {
      "kind": "opened",
      "date": "2007-11-14",
      "sourceIds": [
-      "wp-hs1",
-      "ice-hs1"
+      "wp-hs1"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "London–Paris",
@@ -2221,9 +3763,80 @@ export default {
      "publisher": "Institution of Civil Engineers",
      "url": "https://www.ice.org.uk/what-is-civil-engineering/what-do-civil-engineers-do/high-speed-one-and-st-pancras-station",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hs1_guide",
+     "title": "HS1 New Operator Guide, February 2013",
+     "publisher": "HS1 Ltd",
+     "url": "https://stpancras-highspeed.com/wp-content/uploads/2025/03/2013-february-hs1-new-operator-guide-1.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "39.4 km of new high-speed line from Ebbsfleet into a rebuilt St Pancras; Eurostar left the suburban lines into Waterloo",
+    "sourceIds": [
+     "wp-hs1"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "HS1 section 1, then existing suburban lines to Waterloo",
+     "sourceIds": [
+      "wp-hs1"
+     ],
+     "note": "existing tracks limited to 160 km/h and shared with local trains"
+    },
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "wp-hs1"
+     ],
+     "note": "max speed of Eurostar on existing tracks into London Waterloo before HS1"
+    }
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV",
+     "sourceIds": [
+      "hs1_guide"
+     ],
+     "note": "nominal voltage in HS1 infrastructure table"
+    },
+    "signalling": {
+     "value": "TVM 430; KVB and colour lights at St Pancras",
+     "sourceIds": [
+      "hs1_guide"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 230,
+     "sourceIds": [
+      "hs1_guide"
+     ],
+     "note": "max speed Ebbsfleet–St Pancras (tunnels), below the 300 km/h of section 1"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "HS1 includes 25 km of tunnels beneath London, with special track to cut ground-borne noise for homes above",
+     "sourceIds": [
+      "hs1_guide"
+     ]
+    },
+    {
+     "text": "Domestic high-speed trains reach St Pancras from Ebbsfleet in 17 minutes",
+     "sourceIds": [
+      "hs1_guide"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "hs1_guide"
+   ],
+   "nameSourceIds": [
+    "wp-hs1"
+   ]
   },
   {
    "id": "madrid_valladolid_guadarrama",
@@ -2245,7 +3858,10 @@ export default {
      41.64,
      -4.72
     ],
-    "km": 179
+    "km": 179,
+    "kmSourceIds": [
+     "wp-mad-vall"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -2255,30 +3871,35 @@ export default {
      "kind": "partial_opening",
      "date": "2007-12-22",
      "sourceIds": [
-      "moncloa-0712"
+      "wp-mad-vall"
      ]
     },
     {
      "kind": "opened",
      "date": "2007-12-23",
      "sourceIds": [
-      "wp-guad",
-      "wp-mad-vall",
       "moncloa-0712"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Madrid–Valladolid",
-     "before": "2:30",
+     "before": "2:25",
      "after": "0:56",
      "sourceIds": [
-      "wp-guad",
+      "moncloa-0712",
       "wp-mad-vall"
-     ]
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "moncloa-0712"
+      ],
+      "after": [
+       "wp-mad-vall",
+       "moncloa-0712"
+      ]
+     }
     }
    ],
    "summary": "Inaugurated 22 Dec 2007, commercial service from 23 Dec; includes 28.4 km Guadarrama tunnel; Madrid–Valladolid 2:30 to 0:56.",
@@ -2312,7 +3933,74 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 179.5 km high-speed line via the Guadarrama tunnels, 68.5 km shorter than the old line; Madrid–Valladolid in 56 min, 1.5 h faster",
+    "sourceIds": [
+     "moncloa-0712"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "conventional line, 68.5 km longer",
+     "sourceIds": [
+      "moncloa-0712"
+     ]
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "moncloa-0712"
+     ],
+     "note": "max speed of AVE trains at opening; Alvia 200 km/h rising to 250"
+    },
+    "route": {
+     "value": "new HSL via Segovia and the Guadarrama tunnels",
+     "sourceIds": [
+      "moncloa-0712"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Guadarrama: twin 28.4 km tubes 30 m apart, cross galleries every 250 m, up to 992 m cover under Peñalara",
+     "sourceIds": [
+      "moncloa-0712"
+     ]
+    },
+    {
+     "text": "500 m emergency hall midway in the tunnels holds more than 1,200 people",
+     "sourceIds": [
+      "moncloa-0712"
+     ]
+    },
+    {
+     "text": "Arroyo del Valle viaduct: 1,755 m long with a 120 m central arch and piers up to 80 m high",
+     "sourceIds": [
+      "moncloa-0712"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wp-mad-vall"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-mad-vall"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.before"
+     ],
+     "text": "moncloa-0712: 2:25 (2004) → 0:56 (2007); wp-mad-vall: Talgo 2:23 → AVE 0:54 (table), 2½ h → 56 min (text)",
+     "sourceIds": [
+      "wp-mad-vall",
+      "moncloa-0712"
+     ]
+    }
+   ]
   },
   {
    "id": "wcml_modernisation",
@@ -2335,7 +4023,10 @@ export default {
      55.86,
      -4.26
     ],
-    "km": 645
+    "km": 642,
+    "kmSourceIds": [
+     "wcml_m_wk4"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": null,
@@ -2345,24 +4036,21 @@ export default {
      "kind": "full_opening",
      "date": "2008-12",
      "sourceIds": [
-      "wp-wcml",
-      "nao-wcml"
+      "wp-wcml"
      ]
     }
    ],
    "plannedOpenings": [
     {
-     "announced": "1998",
      "target": "2005",
      "sourceIds": [
-      "wp-wcml"
+      "wcml_m_wk4"
      ]
     },
     {
-     "announced": "2003",
      "target": "2008",
      "sourceIds": [
-      "nao-wcml"
+      "wcml_m_wk4"
      ]
     }
    ],
@@ -2370,10 +4058,8 @@ export default {
    "journeyEffect": [
     {
      "pair": "London–Manchester",
-     "before": "2:41",
      "after": "2:06",
      "sourceIds": [
-      "bte-2006",
       "vt-2008"
      ]
     }
@@ -2403,10 +4089,17 @@ export default {
     },
     {
      "id": "vt-2008",
-     "title": "Virgin Trains December 2008 timetable press release",
+     "title": "Virgin Trains press release on the December 2008 timetable (12 May 2009)",
      "publisher": "Virgin Trains",
      "url": "https://www.mynewsdesk.com/uk/virgintrains/pressreleases/faster-frequent-new-better-cheaper-quicker-simpler-866123",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "wcml_m_wk4",
+     "title": "West Coast Main Line",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/West_Coast_Main_Line",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -2435,7 +4128,63 @@ export default {
       -2.23
      ]
     }
-   }
+   },
+   "whatChanged": {
+    "text": "Rebuild of the West Coast Main Line for 125 mph tilting trains, renewing infrastructure from the 1950s-70s modernisation",
+    "sourceIds": [
+     "nao-wcml",
+     "wcml_m_wk4"
+    ]
+   },
+   "before": {
+    "trainsPerHour": {
+     "value": 1,
+     "sourceIds": [
+      "vt-2008"
+     ],
+     "note": "London–Manchester Virgin trains before Sept 2004 (then 2/h)"
+    },
+    "lineSpeedKmh": {
+     "value": 177,
+     "sourceIds": [
+      "wcml_m_wk4"
+     ],
+     "note": "previous maximum line speed on the WCML before modernisation"
+    }
+   },
+   "after": {
+    "trainsPerHour": {
+     "value": 3,
+     "sourceIds": [
+      "vt-2008"
+     ],
+     "note": "London–Manchester and London–Birmingham Virgin trains, Dec 2008 timetable"
+    },
+    "lineSpeedKmh": {
+     "value": 201,
+     "sourceIds": [
+      "wcml_m_wk4"
+     ],
+     "note": "max line speed after modernisation (Pendolinos only)"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "About £350m was spent developing new technology that was later dropped from the scheme",
+     "sourceIds": [
+      "nao-wcml"
+     ]
+    },
+    {
+     "text": "The 1998 agreement had targeted 140 mph running from mid-2002",
+     "sourceIds": [
+      "nao-wcml"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "wcml_m_wk4"
+   ]
   },
   {
    "id": "belgium_hsl3",
@@ -2457,7 +4206,10 @@ export default {
      50.71,
      6.07
     ],
-    "km": 42
+    "km": 42,
+    "kmSourceIds": [
+     "wp-hsl3"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 260,
@@ -2478,12 +4230,9 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Liège–Cologne",
-     "before": "1:23",
      "after": "1:01",
      "sourceIds": [
       "wp-hsl3"
@@ -2512,9 +4261,68 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Thalys",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "hsl3_vinci_soumagne",
+     "title": "Soumagne Tunnel",
+     "publisher": "VINCI Construction Grands Projets",
+     "url": "https://www.vinci-construction-projets.com/en/realisations/soumagne-tunnel/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_frwiki",
+     "title": "LGV 3",
+     "publisher": "Wikipedia (fr)",
+     "url": "https://fr.wikipedia.org/wiki/LGV_3",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New high-speed line Liège–German border with Belgium's longest rail tunnel at Soumagne, bypassing the slow classic line",
+    "sourceIds": [
+     "hsl3_vinci_soumagne",
+     "wp-hsl3"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "ETCS Level 2",
+     "sourceIds": [
+      "wp-hsl3"
+     ],
+     "note": "ETCS L2 problems delayed first trains to June 2009"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Soumagne Tunnel dug with the New Austrian Tunnelling Method, 110 m² excavated section, 1.7% slope",
+     "sourceIds": [
+      "hsl3_vinci_soumagne"
+     ]
+    },
+    {
+     "text": "Tunnel works May 2001–Aug 2005: 670,000 m³ earthworks, 290,000 m³ concrete, 10,000 t steel",
+     "sourceIds": [
+      "hsl3_vinci_soumagne"
+     ]
+    },
+    {
+     "text": "High-speed trains are limited to 200 km/h in the Soumagne Tunnel",
+     "sourceIds": [
+      "hsl3_vinci_soumagne"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "v_frwiki"
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-hsl3"
+   ],
+   "nameSourceIds": [
+    "wp-hsl3"
+   ]
   },
   {
    "id": "hsl_zuid",
@@ -2536,46 +4344,45 @@ export default {
      51.43,
      4.66
     ],
-    "km": 125
+    "km": 125,
+    "kmSourceIds": [
+     "wp-hslzuid"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 300,
    "operatingSpeedKmh": null,
    "milestones": [
     {
      "kind": "partial_opening",
      "date": "2009-09-07",
      "sourceIds": [
-      "wp-hslzuid",
-      "rg-fyra"
+      "wp-hslzuid"
      ]
     },
     {
      "kind": "full_opening",
      "date": "2009-12-13",
      "sourceIds": [
-      "wp-hslzuid"
+      "wp-nl-hslzuid"
      ]
     }
    ],
    "plannedOpenings": [
     {
-     "announced": "2007",
+     "announced": "2005",
      "target": "2007-12",
      "sourceIds": [
-      "rg-hslz07"
+      "wp-nl-hslzuid"
      ]
     },
     {
-     "announced": "2009",
-     "target": "2009-07",
+     "target": "2009-07-01",
      "sourceIds": [
-      "rg-fyra"
+      "wp-nl-hslzuid"
      ]
     }
    ],
    "slipYears": 2,
-   "journeyEffect": [],
    "summary": "Opened 7 Sept 2009 with 160 km/h interim service; target had slipped from Dec 2007 to July 2009; Fyra V250 suspended in 2013.",
    "sources": [
     {
@@ -2586,21 +4393,18 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "rg-hslz07",
-     "title": "Eurlings puts back HSL-Zuid go date",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/news/eurlings-puts-back-hsl-zuid-go-date/32411.article",
-     "accessed": "2026-12-08"
-    },
-    {
-     "id": "rg-fyra",
-     "title": "Fyra launch delayed again",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/news/fyra-launch-delayed-again/35104.article",
-     "accessed": "2026-12-08"
+     "id": "wp-nl-hslzuid",
+     "title": "HSL-Zuid",
+     "publisher": "Wikipedia (nl)",
+     "url": "https://nl.wikipedia.org/wiki/HSL-Zuid",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "summarySourceIds": [
+    "wp-hslzuid",
+    "wp-nl-hslzuid"
+   ]
   },
   {
    "id": "liege_guillemins_station",
@@ -2622,7 +4426,10 @@ export default {
      50.62,
      5.57
     ],
-    "km": 0.5
+    "km": 0.5,
+    "kmSourceIds": [
+     "lg_earch"
+    ]
    },
    "type": "station",
    "designSpeedKmh": null,
@@ -2636,17 +4443,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [
-    {
-     "announced": "2008",
-     "target": "2008",
-     "sourceIds": [
-      "wp-hsr-be"
-     ]
-    }
-   ],
-   "slipYears": 1,
-   "journeyEffect": [],
    "summary": "Calatrava-designed replacement station officially opened 18 September 2009, after a late-2008 expected completion.",
    "sources": [
     {
@@ -2662,9 +4458,36 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Belgium",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "lg_earch",
+     "title": "Liège-Guillemins TGV Railway Station, Belgium",
+     "publisher": "e-architect",
+     "url": "https://www.e-architect.com/belgium/liege-guillemins-tgv-railway-station",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Calatrava's arched steel-and-glass station replaced the old Guillemins station, judged unfit for high-speed traffic",
+    "sourceIds": [
+     "lg_earch"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Steel-and-glass roof 410 m long and 160 m wide, spanning up to 158 m between supports; 33,000 m2 of glass",
+     "sourceIds": [
+      "lg_earch"
+     ]
+    },
+    {
+     "text": "Five platforms; roof extends 145 m beyond the 200 m terminal building; 488 m overall",
+     "sourceIds": [
+      "lg_earch"
+     ]
+    }
+   ]
   },
   {
    "id": "bologna_florence_av",
@@ -2687,7 +4510,10 @@ export default {
      43.78,
      11.25
     ],
-    "km": 78.5
+    "km": 78.5,
+    "kmSourceIds": [
+     "wp"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -2702,8 +4528,9 @@ export default {
     },
     {
      "kind": "construction_start",
-     "date": "1996-07",
+     "date": "1995-12-06",
      "sourceIds": [
+      "v_itwiki",
       "wp"
      ]
     },
@@ -2715,8 +4542,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Bologna–Florence",
@@ -2742,9 +4567,56 @@ export default {
      "publisher": "ferrovie.it",
      "url": "https://www.ferrovie.it/portale/articoli/1143/pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "bf_webuild",
+     "title": "Bologna-Florence high-speed railway",
+     "publisher": "Webuild",
+     "url": "https://www.webuildgroup.com/en/projects/railways-underground/bologna-florence-high-speed-railway/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_itwiki",
+     "title": "Ferrovia Bologna-Firenze (alta velocità)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Bologna-Firenze_(alta_velocit%C3%A0)",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 79 km high-speed line almost entirely in tunnel under the Apennines, quadrupling capacity beside the 1934 Direttissima.",
+    "sourceIds": [
+     "bf_webuild"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "ETCS Level 2",
+     "sourceIds": [
+      "wp",
+      "v_itwiki"
+     ],
+     "note": "no lineside signal fallback"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Of about 79 km, 72 km run in bored tunnels and 1.8 km in cut-and-cover; bridges and viaducts total 1.2 km.",
+     "sourceIds": [
+      "bf_webuild"
+     ]
+    },
+    {
+     "text": "Two junctions with the existing line add 9.5 km of interconnections.",
+     "sourceIds": [
+      "bf_webuild"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "v_itwiki"
+   ]
   },
   {
    "id": "malmo_citytunnel",
@@ -2767,7 +4639,10 @@ export default {
      55.56,
      12.97
     ],
-    "km": 11
+    "km": 11,
+    "kmSourceIds": [
+     "wm"
+    ]
    },
    "type": "city_link",
    "designSpeedKmh": null,
@@ -2777,21 +4652,17 @@ export default {
      "kind": "construction_start",
      "date": "2005",
      "sourceIds": [
-      "str"
+      "wm"
      ]
     },
     {
      "kind": "opened",
      "date": "2010-12-04",
      "sourceIds": [
-      "sr",
       "wm"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Rail tunnel under central Malmö linking Malmö C with Hyllie and the Øresund Bridge; opened 4 December 2010; one source says it finished ahead of schedule.",
    "sources": [
     {
@@ -2809,14 +4680,63 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "str",
-     "title": "Malmö City Tunnel general information",
-     "publisher": "Structurae",
-     "url": "https://structurae.net/en/structures/malmo-city-tunnel-2010-malmo",
-     "accessed": "2026-12-08"
+     "id": "mc_tv",
+     "title": "Citytunneln",
+     "publisher": "Trafikverket",
+     "url": "https://www.trafikverket.se/resa-och-trafik/jarnvag/sveriges-jarnvagsnat/citytunneln/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "mc_impl",
+     "title": "Malmö Citytunnel Lot E201 (reference sheet)",
+     "publisher": "Implenia",
+     "url": "https://implenia.com/en/references/detail/ref/malmoe-citytunnel-lot-e201/pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A 17 km double-track electrified link from Malmö C to Lockarp, in tunnel via a new underground Triangeln station",
+    "sourceIds": [
+     "mc_tv",
+     "mc_impl"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "mc_tv"
+     ]
+    },
+    "electrification": {
+     "value": "electrified (voltage not stated)",
+     "sourceIds": [
+      "mc_tv"
+     ]
+    },
+    "route": {
+     "value": "Malmö C–Triangeln–Hyllie–Lockarp, through the tunnel",
+     "sourceIds": [
+      "mc_tv",
+      "mc_impl"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Main tunnel: two single-track tubes of 4.6 km each, bored by two 8.93 m EPB TBMs, linked by 13 cross-passages",
+     "sourceIds": [
+      "mc_impl"
+     ]
+    },
+    {
+     "text": "Triangeln station is a 280 m long, 28 m wide rock cavern dug through bryozoan limestone",
+     "sourceIds": [
+      "mc_impl"
+     ]
+    }
+   ]
   },
   {
    "id": "haut_bugey_renovation",
@@ -2839,7 +4759,10 @@ export default {
      46.11,
      5.82
     ],
-    "km": 65
+    "km": 65,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "electrification",
    "designSpeedKmh": null,
@@ -2869,8 +4792,7 @@ export default {
      "before": "3:35",
      "after": "3:05",
      "sourceIds": [
-      "w",
-      "rg"
+      "w"
      ]
     }
    ],
@@ -2882,16 +4804,15 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Ligne_du_Haut-Bugey",
      "accessed": "2026-12-08"
-    },
-    {
-     "id": "rg",
-     "title": "Haut-Bugey line inaugurated",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/infrastructure/haut-bugey-line-inaugurated/35523.article",
-     "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "summarySourceIds": [
+    "w"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "madrid_valencia_hsl",
@@ -2913,10 +4834,12 @@ export default {
      39.46,
      -0.38
     ],
-    "km": 391
+    "km": 391,
+    "kmSourceIds": [
+     "wp-mad-val"
+    ]
    },
    "type": "new_hsl",
-   "designSpeedKmh": 350,
    "operatingSpeedKmh": 300,
    "milestones": [
     {
@@ -2928,9 +4851,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "High-speed line opened in December 2010; today part of the Madrid–Valencia corridor.",
    "sources": [
     {
@@ -2946,9 +4866,64 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Spain",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "mv_moncloa_2020",
+     "title": "Inauguración de la exposición conmemorativa del décimo aniversario del AVE Madrid-València (19 Dec 2020)",
+     "publisher": "La Moncloa (Spanish Government)",
+     "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transportes/paginas/2020/191220ave.aspx",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "mv_eib_2009",
+     "title": "Spain: EIB finances Madrid-Valencia high-speed line (13 Mar 2009)",
+     "publisher": "European Investment Bank",
+     "url": "https://www.eib.org/en/press/all/2009-040-spain-eib-finances-madrid-valencia-high-speed-line",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 391 km high-speed line via Cuenca replacing a 500 km, 3h+ classic route; Madrid–Valencia now about 100 minutes",
+    "sourceIds": [
+     "mv_moncloa_2020"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "EIB-financed project: 363.8 km of new line between Madrid and Valencia, with new Cuenca and Utiel-Requena stations",
+     "sourceIds": [
+      "mv_eib_2009"
+     ]
+    },
+    {
+     "text": "Investment 6,600 million euros, of which about 2,000 million was EU aid",
+     "sourceIds": [
+      "mv_moncloa_2020"
+     ]
+    },
+    {
+     "text": "Non-stop commercial speed 231 km/h, second only to Madrid–Zaragoza–Barcelona in Spain (248 km/h)",
+     "sourceIds": [
+      "mv_moncloa_2020"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "wp-hsr-es"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "milestones.0.date"
+     ],
+     "text": "wp-mad-val: entered service 19 Dec 2010 (infobox: opened 18 Dec); wp-hsr-es: commercial trips from 18 Dec 2010",
+     "sourceIds": [
+      "wp-mad-val",
+      "wp-hsr-es"
+     ]
+    }
+   ]
   },
   {
    "id": "perpignan_figueres",
@@ -2974,7 +4949,10 @@ export default {
      42.27,
      2.96
     ],
-    "km": 44.4
+    "km": 44.4,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -2982,9 +4960,10 @@ export default {
    "milestones": [
     {
      "kind": "construction_start",
-     "date": "2004-02-17",
+     "date": "2005-07-19",
      "sourceIds": [
-      "w"
+      "w",
+      "pt"
      ]
     },
     {
@@ -3008,7 +4987,6 @@ export default {
      "announced": "2004-02",
      "target": "2009-02",
      "sourceIds": [
-      "st",
       "aq"
      ]
     }
@@ -3016,12 +4994,11 @@ export default {
    "slipYears": 1,
    "journeyEffect": [
     {
-     "pair": "Paris–Barcelona",
-     "before": "7:25",
-     "after": "6:25",
+     "pair": "Paris–Barcelona, Dec 2010 (before derived: 7:25 + 1:15)",
+     "before": "8:40",
+     "after": "7:25",
      "sourceIds": [
-      "w",
-      "cn"
+      "w"
      ]
     }
    ],
@@ -3049,21 +5026,82 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "st",
-     "title": "LGV Perpignan–Figueras (completion listed 17 Feb 2009)",
-     "publisher": "Structurae",
-     "url": "https://structurae.net/fr/ouvrages/lgv-perpignan-figueras",
-     "accessed": "2026-12-08"
-    },
-    {
      "id": "aq",
      "title": "Question 78907 (concession required works within sixty months)",
      "publisher": "Assemblée nationale",
      "url": "https://questions.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE78907.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "pf_sener",
+     "title": "International High Speed Line: Figueras–Perpignan (Spain–France)",
+     "publisher": "SENER",
+     "url": "https://www.group.sener/wp-content/uploads/proyectos/international-high-speed-line-figueras-perpignan-spain-france.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "44.4 km cross-border standard-gauge line through the Perthus Tunnel; ended the forced change of train at the border",
+    "sourceIds": [
+     "pf_sener",
+     "cn"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "change of train near the border (Figueres–Perpignan)",
+     "sourceIds": [
+      "cn"
+     ],
+     "note": "from Dec 2010 Figueres connected to a TGV to Paris"
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "w",
+      "pf_sener"
+     ],
+     "note": "design speed 350 km/h (pf_sener)",
+     "sourceIdsBy": {
+      "value": [
+       "w"
+      ],
+      "note": [
+       "w",
+       "pf_sener"
+      ]
+     }
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Le Perthus tunnel under the Pyrenees is 8.4 km long, per its designer SENER",
+     "sourceIds": [
+      "pf_sener"
+     ]
+    },
+    {
+     "text": "First international rail link built under a PPP; private concessionaire certified it for high speed",
+     "sourceIds": [
+      "pf_sener"
+     ]
+    },
+    {
+     "text": "Maximum design speed 350 km/h",
+     "sourceIds": [
+      "pf_sener"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "lgv_rhin_rhone_east",
@@ -3086,7 +5124,10 @@ export default {
      47.55,
      6.95
     ],
-    "km": 140
+    "km": 140,
+    "kmSourceIds": [
+     "an"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -3108,16 +5149,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [
-    {
-     "announced": "2011",
-     "target": "2011-12",
-     "sourceIds": [
-      "an"
-     ]
-    }
-   ],
-   "slipYears": 0,
    "journeyEffect": [
     {
      "pair": "Belfort–Paris",
@@ -3145,7 +5176,28 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "First 140 km of the Rhin-Rhône high-speed line, Villers-les-Pots to Petit-Croix, opened for trains at up to 320 km/h",
+    "sourceIds": [
+     "an",
+     "w"
+    ]
+   },
+   "after": {
+    "route": {
+     "value": "new line Villers-les-Pots–Petit-Croix (near Dijon–Belfort)",
+     "sourceIds": [
+      "an"
+     ]
+    }
+   },
+   "operatingSpeedSourceIds": [
+    "w"
+   ],
+   "nameSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "unterinntal_4_track",
@@ -3168,24 +5220,25 @@ export default {
      47.3,
      11.55
     ],
-    "km": 41
+    "km": 41,
+    "kmSourceIds": [
+     "eib"
+    ]
    },
    "type": "upgrade",
-   "designSpeedKmh": 220,
+   "designSpeedKmh": 250,
    "operatingSpeedKmh": null,
    "milestones": [
     {
      "kind": "opened",
-     "date": "2012-12",
+     "date": "2012",
      "sourceIds": [
       "wikiw",
-      "eib"
+      "eib",
+      "oebb"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "41 km new two-track line beside the existing one, giving four tracks; in service by the Dec 2012 timetable; Schaftenau-Radfeld still being built.",
    "sources": [
     {
@@ -3208,9 +5261,65 @@ export default {
      "publisher": "OeBB Infrastruktur",
      "url": "https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/brenner-line-kufstein-brenner/upgrade-kundl-baumkirchen",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "unteri_wk3",
+     "title": "Neue Unterinntalbahn",
+     "publisher": "Wikipedia",
+     "url": "https://de.wikipedia.org/wiki/Neue_Unterinntalbahn",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New two-track line, mostly in tunnel, beside the old one made Kundl/Radfeld-Baumkirchen four-track and split freight from passengers",
+    "sourceIds": [
+     "eib",
+     "oebb"
+    ]
+   },
+   "before": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "eib"
+     ],
+     "note": "freight and passenger trains shared one two-track line"
+    }
+   },
+   "after": {
+    "tracks": {
+     "value": 4,
+     "sourceIds": [
+      "eib"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 220,
+     "sourceIds": [
+      "unteri_wk3"
+     ],
+     "note": "max speed on Kundl–Baumkirchen (design 250); Railjets at 220 since 2013/14"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "About 34 km of the roughly 40 km new line runs in tunnels",
+     "sourceIds": [
+      "oebb",
+      "unteri_wk3"
+     ]
+    },
+    {
+     "text": "Built over nine years; EIB lent EUR 1 billion, its largest loan in Austria at the time",
+     "sourceIds": [
+      "eib"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "unteri_wk3"
+   ]
   },
   {
    "id": "katzenberg_tunnel",
@@ -3232,7 +5341,10 @@ export default {
      47.74,
      7.55
     ],
-    "km": 9.385
+    "km": 9.385,
+    "kmSourceIds": [
+     "w-kat"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": 300,
@@ -3255,7 +5367,7 @@ export default {
    ],
    "plannedOpenings": [
     {
-     "announced": "2003-07",
+     "announced": "2003",
      "target": "2007",
      "sourceIds": [
       "w-kat"
@@ -3263,7 +5375,6 @@ export default {
     }
    ],
    "slipYears": 5,
-   "journeyEffect": [],
    "summary": "9.4 km twin-bore tunnel on the Karlsruhe–Basel line; works began Sept 2003, service from 9 Dec 2012 after a December 2011 target slipped.",
    "sources": [
     {
@@ -3272,9 +5383,59 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Katzenberg_Tunnel",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "kat_hk",
+     "title": "Katzenberg Tunnel (reference project)",
+     "publisher": "Herrenknecht AG",
+     "url": "https://herrenknecht.com/en/references/referencesdetail/katzenberg-tunnel",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "9.4 km twin-bore tunnel on the upgraded Karlsruhe–Basel line, bypassing the old Rhine valley route near Efringen-Kirchen.",
+    "sourceIds": [
+     "kat_hk",
+     "w-kat"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "kat_hk"
+     ],
+     "note": "speed for trains on the finished line per builder page"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "w-kat"
+     ],
+     "note": "two single-track tubes"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Bored by two 11.12 m EPB shields, 'Marion' and 'Inken', from 2005; breakthrough at Bad Bellingen in autumn 2007.",
+     "sourceIds": [
+      "kat_hk"
+     ]
+    },
+    {
+     "text": "About 17,968 m of tunnelling, lined with 63,000 segments, up to 110 m below ground in limestone, sandstone and marl.",
+     "sourceIds": [
+      "kat_hk"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w-kat"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-kat"
+   ]
   },
   {
    "id": "westbahn_wien_st_poelten_nbs",
@@ -3296,8 +5457,7 @@ export default {
     "toLatLon": [
      48.21,
      15.63
-    ],
-    "km": 60
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 250,
@@ -3307,32 +5467,21 @@ export default {
      "kind": "opened",
      "date": "2012-12-09",
      "sourceIds": [
-      "rg",
-      "noe"
+      "oebb-ots"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Wien–St. Poelten",
-     "before": "0:40",
      "after": "0:25",
      "sourceIds": [
-      "rg"
+      "oebb-ots"
      ]
     }
    ],
-   "summary": "About 60 km line with Wienerwald and Lainzer tunnels; opened 9 Dec 2012, cutting Vienna-St. Poelten from 40 to 25 min.",
+   "summary": "About 60 km line with Wienerwald and Lainzer tunnels; opened 9 Dec 2012: Vienna–St. Pölten in 25 min, 15 min faster.",
    "sources": [
-    {
-     "id": "rg",
-     "title": "Openings increase speeds and capacity",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/infrastructure/openings-increase-speeds-and-capacity/37606.article",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "noe",
      "title": "Bahnhistorie seit den 1990er Jahren",
@@ -3341,21 +5490,52 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "orflain",
-     "title": "Lainzer Tunnel nach 13 Jahren fertig",
-     "publisher": "ORF Wien",
-     "url": "https://wien.orf.at/v2/news/stories/2537074/",
-     "accessed": "2026-12-08"
-    },
-    {
      "id": "wiki",
      "title": "Wienerwald Tunnel",
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Wienerwaldtunnel",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ww_impl",
+     "title": "Wienerwaldtunnel (reference sheet)",
+     "publisher": "Implenia",
+     "url": "https://implenia.com/referenzen/detail/ref/wienerwaldtunnel/pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "oebb-ots",
+     "title": "Neue Zeitrechnung auf der Weststrecke: Wien – St. Pölten in 25 Minuten",
+     "publisher": "ÖBB (via APA-OTS)",
+     "url": "https://www.ots.at/presseaussendung/OTS_20120912_OTS0144/neue-zeitrechnung-auf-der-weststrecke-wien-st-poelten-in-25-minuten",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A new Vienna–St. Pölten line through the Wienerwald tunnel, with a new Tullnerfeld station, opened December 2012",
+    "sourceIds": [
+     "noe",
+     "ww_impl"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Wienerwald tunnel is about 13 km long: twin 10.77 km single-track TBM tubes and a 2,356 m double-track section",
+     "sourceIds": [
+      "ww_impl"
+     ]
+    },
+    {
+     "text": "The two hard-rock TBMs had 10.69 m shields and bored uphill at a 0.3% gradient, under 6 to 190 m of cover",
+     "sourceIds": [
+      "ww_impl"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "oebb-ots"
+   ]
   },
   {
    "id": "wien_hauptbahnhof",
@@ -3380,8 +5560,7 @@ export default {
     "toLatLon": [
      48.19,
      16.38
-    ],
-    "km": 0
+    ]
    },
    "type": "station",
    "designSpeedKmh": null,
@@ -3398,7 +5577,7 @@ export default {
      "kind": "partial_opening",
      "date": "2012-12-09",
      "sourceIds": [
-      "orf12"
+      "dewiki-wien-hbf"
      ]
     },
     {
@@ -3416,9 +5595,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Through station replacing Wien Sued and Ost termini; local services from 9 Dec 2012, long-distance trains from Dec 2014, formally opened Oct 2014.",
    "sources": [
     {
@@ -3429,21 +5605,18 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "orf12",
-     "title": "Hauptbahnhof Teilbetrieb",
-     "publisher": "ORF Wien",
-     "url": "https://wien.orf.at/v2/news/stories/2562375/",
-     "accessed": "2026-12-08"
-    },
-    {
-     "id": "orf14",
-     "title": "Hauptbahnhof: Fernzuege ab Dezember",
-     "publisher": "ORF Wien",
-     "url": "https://wien.orf.at/v2/news/stories/2651809/",
-     "accessed": "2026-12-08"
+     "id": "dewiki-wien-hbf",
+     "title": "Wien Hauptbahnhof",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Wien_Hauptbahnhof",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "summarySourceIds": [
+    "dewiki-wien-hbf",
+    "wiki"
+   ]
   },
   {
    "id": "barcelona_figueres_hsl",
@@ -3465,23 +5638,23 @@ export default {
      42.3,
      2.94
     ],
-    "km": 132
+    "km": 131,
+    "kmSourceIds": [
+     "wp-hsr-es"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
-   "operatingSpeedKmh": 300,
+   "operatingSpeedKmh": 290,
    "milestones": [
     {
      "kind": "opened",
      "date": "2013-01-09",
      "sourceIds": [
-      "uic-fig"
+      "v_wpb"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Standard-gauge extension of the Madrid–Barcelona line towards France; commercial service began 9 January 2013.",
    "sources": [
     {
@@ -3504,9 +5677,25 @@ export default {
      "publisher": "Catalan News",
      "url": "https://www.catalannews.com/society-science/item/high-speed-train-from-barcelona-to-france-now-delayed-until-the-end-of-2013",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "v_wpb",
+     "title": "Perpignan–Barcelona high-speed rail line",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Perpignan%E2%80%93Barcelona_high-speed_rail_line",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "summarySourceIds": [
+    "v_wpb"
+   ],
+   "designSpeedSourceIds": [
+    "v_wpb"
+   ],
+   "operatingSpeedSourceIds": [
+    "v_wpb"
+   ]
   },
   {
    "id": "bologna_centrale_av_station",
@@ -3529,8 +5718,7 @@ export default {
     "toLatLon": [
      44.51,
      11.34
-    ],
-    "km": 0
+    ]
    },
    "type": "station",
    "designSpeedKmh": null,
@@ -3544,9 +5732,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Underground through-platforms for high-speed trains at Bologna Centrale, opened 8 June 2013 per the Milan–Bologna line article.",
    "sources": [
     {
@@ -3555,9 +5740,45 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Milan%E2%80%93Bologna_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "bo_rfi_av",
+     "title": "Bologna Centrale AV",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/it/stazioni/pagine-stazioni/nodi-intermodali-e-poli-di-attrazione/architetture/bologna-centrale-av.html",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Underground 4-track high-speed station 23 m below Bologna Centrale, freeing surface tracks for regional and metro trains",
+    "sourceIds": [
+     "bo_rfi_av"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 4,
+     "sourceIds": [
+      "bo_rfi_av"
+     ],
+     "note": "underground high-speed platform tracks"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Station box ('camerone') 640 m long, 41 m wide and 23 m deep, one of Europe's largest urban open-cut digs",
+     "sourceIds": [
+      "bo_rfi_av"
+     ]
+    },
+    {
+     "text": "Three levels: high-speed platforms, an intermediate hall and a kiss-and-ride level",
+     "sourceIds": [
+      "bo_rfi_av"
+     ]
+    }
+   ]
   },
   {
    "id": "cmk_200kmh_upgrade",
@@ -3579,10 +5800,13 @@ export default {
      50.49,
      19.42
     ],
-    "km": 80
+    "km": 80,
+    "kmSourceIds": [
+     "hsp"
+    ]
    },
    "type": "upgrade",
-   "designSpeedKmh": 200,
+   "designSpeedKmh": 250,
    "operatingSpeedKmh": 200,
    "milestones": [
     {
@@ -3593,9 +5817,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Pendolino services began 14 Dec 2014; 200 km/h running on an 80 km stretch of the CMK, with ETCS Level 1.",
    "sources": [
     {
@@ -3606,7 +5827,31 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "ETCS Level 1 let new Pendolinos run at 200 km/h on part of the 1970s CMK trunk line, up from 160 km/h",
+    "sourceIds": [
+     "hsp"
+    ]
+   },
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "hsp"
+     ],
+     "note": "commercial service limited to 160 km/h before Dec 2014"
+    }
+   },
+   "designSpeedSourceIds": [
+    "hsp"
+   ],
+   "operatingSpeedSourceIds": [
+    "hsp"
+   ],
+   "nameSourceIds": [
+    "hsp"
+   ]
   },
   {
    "id": "e65_warsaw_gdansk",
@@ -3628,7 +5873,10 @@ export default {
      54.52,
      18.54
     ],
-    "km": 330
+    "km": 350,
+    "kmSourceIds": [
+     "alstom"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": 200,
@@ -3663,8 +5911,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Warsaw–Gdańsk",
@@ -3692,7 +5938,50 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Warsaw-Gdynia line rebuilt in stages and fitted with ETCS Level 2 and GSM-R so trains can run at up to 200 km/h",
+    "sourceIds": [
+     "alstom"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "alstom"
+     ]
+    },
+    "signalling": {
+     "value": "ETCS Level 2 with GSM-R",
+     "sourceIds": [
+      "alstom"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Signalling upgrade covered about 350 km and 35 stations, with eight integrated control rooms upgraded",
+     "sourceIds": [
+      "alstom"
+     ]
+    },
+    {
+     "text": "Polish safety authority's approval of 200 km/h under ETCS Level 2 was the first such decision in Poland",
+     "sourceIds": [
+      "alstom"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "hsp"
+   ],
+   "operatingSpeedSourceIds": [
+    "hsp"
+   ],
+   "nameSourceIds": [
+    "alstom"
+   ]
   },
   {
    "id": "vde8_erfurt_leipzig_halle",
@@ -3715,7 +6004,10 @@ export default {
      51.35,
      12.38
     ],
-    "km": 121
+    "km": 121,
+    "kmSourceIds": [
+     "w-el"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -3746,7 +6038,7 @@ export default {
    "plannedOpenings": [
     {
      "announced": "1993",
-     "target": "1999",
+     "target": "2000",
      "sourceIds": [
       "w-el"
      ]
@@ -3759,7 +6051,7 @@ export default {
      ]
     }
    ],
-   "slipYears": 16,
+   "slipYears": 15,
    "journeyEffect": [
     {
      "pair": "Erfurt–Leipzig",
@@ -3786,9 +6078,70 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Erfurt%E2%80%93Leipzig/Halle_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "db_vde8_etcs",
+     "title": "VDE 8: Leit- und Sicherungstechnik und Signalgebung (ESTW und ETCS) brochure",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/resource/blob/266112/b9202b36ea8599af981edfdbc4a6df77/VDE8_Broschuere_ETCS-data.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 300 km/h line Erfurt–Leipzig/Halle, Germany's first in continuous ETCS Level 2 without lineside signals; Dresden–Frankfurt 1 h faster.",
+    "sourceIds": [
+     "db_vde8_etcs"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    },
+    "signalling": {
+     "value": "ETCS Level 2 without signals (L2oS)",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ],
+     "note": "first continuous use in Germany, Dec 2015"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Four ETCS radio block centres and 15 new or upgraded GSM-R base stations; balises at least every 1,000 m.",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    },
+    {
+     "text": "Opening cut the Dresden–Frankfurt journey by one hour.",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    },
+    {
+     "text": "Test runs reached 330 km/h with an ICE-S between the Bibra and Finne tunnels.",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w-el"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-el"
+   ],
+   "nameSourceIds": [
+    "w-el"
+   ],
+   "localNameSourceIds": [
+    "w-el",
+    "db_vde8_etcs"
+   ]
   },
   {
    "id": "hallandsas_tunnel",
@@ -3810,7 +6163,10 @@ export default {
      56.43,
      12.85
     ],
-    "km": 8.7
+    "km": 8.7,
+    "kmSourceIds": [
+     "wh"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -3827,7 +6183,6 @@ export default {
      "kind": "opened",
      "date": "2015-12-13",
      "sourceIds": [
-      "rg",
       "wh"
      ]
     }
@@ -3842,7 +6197,6 @@ export default {
     }
    ],
    "slipYears": 20,
-   "journeyEffect": [],
    "summary": "Twin-bore rail tunnel on the West Coast Line through the Hallandsås ridge; started 1992 with a 1995 target, opened to traffic Dec 2015 after repeated setbacks.",
    "sources": [
     {
@@ -3853,14 +6207,52 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "rg",
-     "title": "Hallandsås Tunnel inaugurated at last",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/infrastructure/hallandsås-tunnel-inaugurated-at-last/41765.article",
-     "accessed": "2026-12-08"
+     "id": "ha_tv",
+     "title": "Tio år av lärdomar – och en viktig del av framtidens järnväg",
+     "publisher": "Trafikverket",
+     "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/skane/2025/december/tio-ar-av-lardomar--och-en-viktig-del-av-framtidens-jarnvag/",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Two parallel 8.7 km tunnels under the Hallandsås ridge, Sweden's longest rail tunnel; trains rose from 2 an hour (2006) to 5 (2025)",
+    "sourceIds": [
+     "ha_tv"
+    ]
+   },
+   "before": {
+    "trainsPerHour": {
+     "value": 2,
+     "sourceIds": [
+      "ha_tv"
+     ],
+     "note": "2006, all trains (35 a day, 7 freight); direction not stated"
+    }
+   },
+   "after": {
+    "trainsPerHour": {
+     "value": 5,
+     "sourceIds": [
+      "ha_tv"
+     ],
+     "note": "2025, all trains through tunnel (74 a day); direction not stated"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Two parallel 8.7 km tubes linked by 19 cross tunnels for evacuation and railway equipment",
+     "sourceIds": [
+      "ha_tv"
+     ]
+    },
+    {
+     "text": "Building it ran into hard geology, strict environmental requirements, crises and long delays",
+     "sourceIds": [
+      "ha_tv"
+     ]
+    }
+   ]
   },
   {
    "id": "gotthard_base_tunnel",
@@ -3883,7 +6275,10 @@ export default {
      46.4,
      8.91
     ],
-    "km": 57
+    "km": 57,
+    "kmSourceIds": [
+     "sbbbook"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": 250,
@@ -3893,8 +6288,7 @@ export default {
      "kind": "construction_start",
      "date": "1999",
      "sourceIds": [
-      "wiki",
-      "sbbbook"
+      "wiki"
      ]
     },
     {
@@ -3902,7 +6296,7 @@ export default {
      "date": "2016-06-01",
      "sourceIds": [
       "sbbbook",
-      "adm"
+      "wiki"
      ]
     },
     {
@@ -3923,22 +6317,21 @@ export default {
      ]
     },
     {
-     "announced": "2007-06",
-     "target": "2017-12",
+     "announced": "2007",
+     "target": "2017",
      "sourceIds": [
       "nad10"
      ]
     },
     {
      "announced": "2010",
-     "target": "2016-12",
+     "target": "2016",
      "sourceIds": [
       "nad10"
      ]
     }
    ],
    "slipYears": 5,
-   "journeyEffect": [],
    "summary": "57 km twin-tube base tunnel; 2000 handover target 2011 slid to end-2017 by 2007, pulled back to Dec 2016; opened 1 Jun 2016, service 11 Dec 2016.",
    "sources": [
     {
@@ -3977,7 +6370,75 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "57 km twin-tube flat base tunnel Erstfeld–Bodio replaced the climb over the Gotthard summit line for through trains",
+    "sourceIds": [
+     "sbbbook"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "traditional Gotthard mountain route",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "sbbbook"
+     ],
+     "note": "max for passenger trains; timetabled up to 200 km/h"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "sbbbook"
+     ],
+     "note": "two single-track tubes"
+    },
+    "signalling": {
+     "value": "ETCS Level 2",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    },
+    "route": {
+     "value": "Gotthard Base Tunnel, Erstfeld–Bodio",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Rock overburden up to 2,300 m, the deepest rail tunnel in the world; 152 km of tunnels in total",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    },
+    {
+     "text": "80% bored by TBMs, 20% blasted; 28.2 million tonnes excavated; cross cuts every 325 m",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    },
+    {
+     "text": "Cost CHF 9.7bn at 1998 prices (CHF 12.2bn effective); capacity up to 260 freight and 65 passenger trains a day",
+     "sourceIds": [
+      "sbbbook"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "sbbbook"
+   ],
+   "operatingSpeedSourceIds": [
+    "sbbbook"
+   ]
   },
   {
    "id": "lgv_est_phase_2",
@@ -4000,7 +6461,10 @@ export default {
      48.66,
      7.7
     ],
-    "km": 106
+    "km": 106,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -4008,8 +6472,9 @@ export default {
    "milestones": [
     {
      "kind": "construction_start",
-     "date": "2010-06",
+     "date": "2010-08",
      "sourceIds": [
+      "v_frwiki",
       "w"
      ]
     },
@@ -4017,21 +6482,17 @@ export default {
      "kind": "opened",
      "date": "2016-07-03",
      "sourceIds": [
-      "w",
-      "rg"
+      "w"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Paris–Strasbourg",
      "before": "2:20",
-     "after": "1:46",
+     "after": "1:45",
      "sourceIds": [
-      "w",
-      "rg"
+      "w"
      ]
     }
    ],
@@ -4045,14 +6506,38 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "rg",
-     "title": "LGV Est phase 2 opening completes Paris-Strasbourg high-speed line",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/high-speed/lgv-est-phase-2-opening-completes-paris-strasbourg-high-speed-line/42754.article",
-     "accessed": "2026-12-08"
+     "id": "v_frwiki",
+     "title": "LGV Est européenne",
+     "publisher": "Wikipedia (fr)",
+     "url": "https://fr.wikipedia.org/wiki/LGV_Est_europ%C3%A9enne",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "w"
+     ],
+     "note": "normal max speed of the Metz–Strasbourg line used by TGVs before phase 2"
+    }
+   },
+   "summarySourceIds": [
+    "w"
+   ],
+   "designSpeedSourceIds": [
+    "v_frwiki"
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ],
+   "nameSourceIds": [
+    "w"
+   ],
+   "localNameSourceIds": [
+    "v_frwiki"
+   ]
   },
   {
    "id": "naples_bari_av_first_sections",
@@ -4075,9 +6560,11 @@ export default {
      41.25,
      15.34
     ],
-    "km": 55
+    "km": 55,
+    "kmSourceIds": [
+     "nb_fsnews_2026_07"
+    ]
    },
-   "sectionsDisjoint": true,
    "type": "new_hsl",
    "designSpeedKmh": null,
    "operatingSpeedKmh": null,
@@ -4100,13 +6587,14 @@ export default {
      "kind": "partial_opening",
      "date": "2026-07-01",
      "sourceIds": [
+      "nb_fsnews_2026_07",
       "wv"
      ]
     }
    ],
    "plannedOpenings": [
     {
-     "announced": "2025-07",
+     "announced": "2026-02",
      "target": "2026",
      "sourceIds": [
       "rfi26"
@@ -4131,7 +6619,7 @@ export default {
      ]
     }
    ],
-   "summary": "Cervaro–Bovino (2017), Cancello–Dugenta (15 Feb 2026) and Napoli–Cancello (15.6 km, ~1 Jul 2026) open; about 55 km of new line operational.",
+   "summary": "Cervaro–Bovino (2017), Cancello–Dugenta (15 Feb 2026) and Napoli–Cancello (15.6 km, 1 Jul 2026) open; about 55 km of new line in service.",
    "sources": [
     {
      "id": "rfi26",
@@ -4153,9 +6641,471 @@ export default {
      "publisher": "FS Italiane",
      "url": "https://fsitaliane.it/content/dam/fsitaliane/Documents/old-media-ed-eventi/eventi/2017/mese-giugno/2017_06_28_CS_Inaugurazione_Cervaro_Bovino.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "nb_rfi_2026_05",
+     "title": "Linea AV/AC Napoli-Bari: lavori per l'attivazione della nuova tratta Napoli-Cancello (11 May 2026)",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/it/news-e-media/comunicati-stampa-e-news/2026/5/11/rfi---linea-av-ac-napoli-bari--lavori-di-potenziamento-tecnologi.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_rfi_2026_01",
+     "title": "Lavori di potenziamento sulla linea Napoli-Cancello-Caserta-Foggia (15 Jan 2026)",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/it/news-e-media/comunicati-stampa-e-news/2026/1/15/rfi---lavori-di-potenziamento-sulla-linea-napoli-cancello-casert.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_rfi_2026_07",
+     "title": "Linea AV/AC Napoli-Bari: lavori per la nuova stazione di Casalnuovo (24 Jul 2026)",
+     "publisher": "RFI",
+     "url": "https://www.rfi.it/it/news-e-media/comunicati-stampa-e-news/2026/7/24/rfi---linea-av-ac-napoli-bari--lavori-di-potenziamento-infrastru.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_fsnews_2026_07",
+     "title": "Alta Velocità Napoli-Bari, al via il Frecciarossa Lecce-Bari-Napoli (1 Jul 2026)",
+     "publisher": "FS News (FS Italiane)",
+     "url": "https://www.fsnews.it/it/focus-on/servizi/2026/7/1/av-frecciarossa-lecce-bari-napoli.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_fs_2026_05",
+     "title": "FS Cantieri Parlanti: linea AV/AC Napoli-Bari, ultimato lo scavo della galleria Rocchetta (5 May 2026)",
+     "publisher": "FS Italiane",
+     "url": "https://www.fsitaliane.it/content/dam/fsitaliane/Documents/media/comunicati-stampa/2026/maggio/2026_05_05_CS_FS_Cantieri_Parlanti_Linea_AV-AC_Napoli-Bari_scavo_Galleria_Rocchetta.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_fs_proj",
+     "title": "Strategic projects: Napoli - Bari (lot status and activation years)",
+     "publisher": "FS Italiane",
+     "url": "https://www.fsitaliane.it/en/strategic-projects/napoli-bari-.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_fs_2025_11",
+     "title": "FS, linea AV/AC Napoli-Bari: avanzamento lavori Apice-Hirpinia (11 Nov 2025)",
+     "publisher": "FS Italiane",
+     "url": "https://www.fsitaliane.it/it/media/comunicati-stampa/2025/11/11/fs-linea-napoli-bari-avanzamento-lavori.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_camera_2026",
+     "title": "PNRR monitoring sheet, high-speed rail measures (lot lengths Napoli-Bari), 30 Jun 2026",
+     "publisher": "Camera dei deputati",
+     "url": "https://www.camera.it/temiap/allegati/2026/06/30/OCD177-9094.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_webuild_2021",
+     "title": "Webuild Group best bidder for Orsara-Hirpinia section of Naples-Bari high-speed railway (21 Jun 2021)",
+     "publisher": "Webuild",
+     "url": "https://www.webuildgroup.com/en/media/press-releases/sustainable-mobility-in-southern-italy-webuild-group-best-bidder-for-orsara-hirpinia-section-of-naples-bari-high-speed-railway/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_tuttotreno_2026",
+     "title": "RFI: attivata la Variante Cancello della AV/AC Foggia-Napoli (30 Jun 2026)",
+     "publisher": "tuttoTRENO",
+     "url": "https://blog.tuttotreno.it/55783-rfi-attivata-la-napoli-cancello-tratta-finale-del-avav-foggia-napoli/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_mite_apice",
+     "title": "Itinerario Napoli-Bari, raddoppio Apice-Orsara, I lotto Apice-Hirpinia: relazione tecnica di esercizio (progetto definitivo)",
+     "publisher": "RFI / Italferr (via MASE VIA portal)",
+     "url": "https://va.mite.gov.it/File/Documento/211224",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_wiki_cancello",
+     "title": "Stazione di Cancello (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Stazione_di_Cancello",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_wiki_frasso",
+     "title": "Stazione di Frasso Telesino-Dugenta (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Stazione_di_Frasso_Telesino-Dugenta",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_wiki_telese",
+     "title": "Stazione di Telese-Cerreto (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Stazione_di_Telese-Cerreto",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_wiki_orsara",
+     "title": "Stazione di Orsara di Puglia (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Stazione_di_Orsara_di_Puglia",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "nb_wiki_cervaro",
+     "title": "Stazione di Cervaro (coordinates only)",
+     "publisher": "Wikipedia",
+     "url": "https://it.wikipedia.org/wiki/Stazione_di_Cervaro",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Three new double-track AV/AC sections (about 55 km) replace parts of the old Naples–Foggia line; direct Naples–Bari now about 3h30.",
+    "sourceIds": [
+     "nb_fsnews_2026_07",
+     "nb_rfi_2026_05",
+     "wv",
+     "rfi26"
+    ]
+   },
+   "before": {
+    "lineSpeedKmh": {
+     "value": 150,
+     "sourceIds": [
+      "rfi17"
+     ],
+     "note": "Cervaro–Bovino stretch before the 2017 doubling"
+    },
+    "tracks": {
+     "value": 1,
+     "sourceIds": [
+      "nb_mite_apice"
+     ],
+     "note": "Apice–Ariano Irpino stretch of the old line"
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "sourceIds": [
+      "nb_mite_apice"
+     ],
+     "note": "Apice–Ariano Irpino stretch"
+    },
+    "route": {
+     "value": "old line Napoli–Cancello–Caserta–Foggia",
+     "sourceIds": [
+      "nb_rfi_2026_01",
+      "rfi17"
+     ],
+     "note": "RFI line name; trains also ran via Benevento (rfi17)",
+     "sourceIdsBy": {
+      "note": [
+       "nb_rfi_2026_01",
+       "rfi17"
+      ]
+     }
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "rfi17",
+      "nb_fs_2025_11"
+     ],
+     "note": "Cervaro–Bovino from Sept 2017; full line max 250 (nb_fs_2025_11)",
+     "sourceIdsBy": {
+      "value": [
+       "rfi17"
+      ],
+      "note": [
+       "rfi17",
+       "nb_fs_2025_11"
+      ]
+     }
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "rfi26",
+      "nb_fsnews_2026_07"
+     ],
+     "note": "new sections are double track"
+    },
+    "signalling": {
+     "value": "ACC-M multi-station interlocking with SCMT",
+     "sourceIds": [
+      "rfi26",
+      "rfi17"
+     ]
+    },
+    "route": {
+     "value": "new AV/AC line Napoli–Cancello–Dugenta and Cervaro–Bovino",
+     "sourceIds": [
+      "nb_fs_proj",
+      "wv"
+     ],
+     "note": "final target Naples–Bari about 2h (nb_fs_proj, wv)"
+    }
+   },
+   "sections": [
+    {
+     "from": "Napoli",
+     "to": "Cancello",
+     "fromLatLon": [
+      40.85,
+      14.27
+     ],
+     "toLatLon": [
+      40.99,
+      14.42
+     ],
+     "km": 15.6,
+     "opened": "2026-07-01",
+     "note": "activated 30 Jun 2026 (Tuttotreno); first service 1 Jul 2026 (FS News)",
+     "sourceIds": [
+      "nb_fs_2026_05",
+      "nb_fsnews_2026_07",
+      "wv",
+      "nb_tuttotreno_2026"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "nb_fs_2026_05",
+       "wv"
+      ],
+      "opened": [
+       "nb_fsnews_2026_07",
+       "nb_tuttotreno_2026"
+      ],
+      "note": [
+       "nb_fsnews_2026_07",
+       "nb_tuttotreno_2026"
+      ]
+     }
+    },
+    {
+     "from": "Cancello",
+     "to": "Frasso Telesino-Dugenta",
+     "fromLatLon": [
+      40.99,
+      14.42
+     ],
+     "toLatLon": [
+      41.14,
+      14.46
+     ],
+     "km": 16.5,
+     "opened": "2026-02-15",
+     "note": "RFI gives about 18 km (rfi26)",
+     "sourceIds": [
+      "rfi26",
+      "nb_fs_2026_05",
+      "nb_wiki_frasso"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "rfi26",
+       "nb_fs_2026_05"
+      ],
+      "opened": [
+       "rfi26",
+       "nb_fs_2026_05",
+       "nb_wiki_frasso"
+      ],
+      "note": [
+       "rfi26"
+      ]
+     }
+    },
+    {
+     "from": "Frasso Telesino-Dugenta",
+     "to": "Telese",
+     "fromLatLon": [
+      41.14,
+      14.46
+     ],
+     "toLatLon": [
+      41.21,
+      14.53
+     ],
+     "km": 11,
+     "status": "under_construction",
+     "expected": "2028",
+     "sourceIds": [
+      "nb_fs_proj",
+      "nb_camera_2026",
+      "rfi26"
+     ],
+     "note": "RFI targeted Dec 2026 (rfi26, Feb 2026); the FS project page gives 2028",
+     "sourceIdsBy": {
+      "km": [
+       "nb_camera_2026"
+      ],
+      "expected": [
+       "nb_fs_proj",
+       "rfi26"
+      ],
+      "note": [
+       "nb_fs_proj",
+       "rfi26"
+      ]
+     }
+    },
+    {
+     "from": "Telese",
+     "to": "Vitulano",
+     "km": 19,
+     "status": "under_construction",
+     "expected": "2028",
+     "note": "via San Lorenzo Maggiore; from 2028 in phases; 3 km opened Feb 2026",
+     "sourceIds": [
+      "nb_fs_proj",
+      "nb_camera_2026",
+      "rfi26"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "nb_camera_2026"
+      ],
+      "expected": [
+       "nb_fs_proj"
+      ],
+      "note": [
+       "nb_fs_proj",
+       "rfi26"
+      ]
+     }
+    },
+    {
+     "from": "Apice",
+     "to": "Hirpinia",
+     "km": 19,
+     "status": "under_construction",
+     "expected": "2030",
+     "note": "Camera sheet also gives 12 km (PNRR share)",
+     "sourceIds": [
+      "nb_fs_proj",
+      "nb_camera_2026"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "nb_camera_2026"
+      ],
+      "expected": [
+       "nb_fs_proj"
+      ],
+      "note": [
+       "nb_camera_2026"
+      ]
+     }
+    },
+    {
+     "from": "Hirpinia",
+     "to": "Orsara",
+     "km": 28,
+     "status": "under_construction",
+     "expected": "2030",
+     "note": "about 28 km, 27 km in the Hirpinia tunnel",
+     "sourceIds": [
+      "nb_fs_proj",
+      "nb_webuild_2021"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "nb_webuild_2021"
+      ],
+      "expected": [
+       "nb_fs_proj"
+      ],
+      "note": [
+       "nb_webuild_2021"
+      ]
+     }
+    },
+    {
+     "from": "Orsara",
+     "to": "Bovino",
+     "fromLatLon": [
+      41.24,
+      15.28
+     ],
+     "toLatLon": [
+      41.25,
+      15.34
+     ],
+     "km": 11.8,
+     "status": "under_construction",
+     "expected": "2028",
+     "sourceIds": [
+      "nb_fs_proj",
+      "nb_webuild_2021"
+     ],
+     "sourceIdsBy": {
+      "km": [
+       "nb_webuild_2021"
+      ],
+      "expected": [
+       "nb_fs_proj"
+      ]
+     }
+    },
+    {
+     "from": "Bovino",
+     "to": "Cervaro",
+     "fromLatLon": [
+      41.25,
+      15.34
+     ],
+     "toLatLon": [
+      41.4,
+      15.6
+     ],
+     "km": 23,
+     "opened": "2017-06-28",
+     "sourceIds": [
+      "rfi17"
+     ]
+    }
+   ],
+   "engFacts": [
+    {
+     "text": "Hirpinia tunnel: about 27 km of the 28 km Hirpinia–Orsara lot runs underground.",
+     "sourceIds": [
+      "nb_webuild_2021"
+     ]
+    },
+    {
+     "text": "Rocchetta tunnel (6.5 km, Apice–Hirpinia) bored by TBM Futura in 18 months, 16 m/day average, peaks over 29 m.",
+     "sourceIds": [
+      "nb_fs_2026_05"
+     ]
+    },
+    {
+     "text": "Cancello–Dugenta section includes the ~4 km Monte Aglio tunnel and eight viaducts; 13 level crossings removed.",
+     "sourceIds": [
+      "rfi26"
+     ]
+    }
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "sections.1.km"
+     ],
+     "text": "nb_fs_2026_05: about 16.5 km (May 2026); rfi26: about 18 km (Feb 2026)",
+     "sourceIds": [
+      "rfi26",
+      "nb_fs_2026_05"
+     ]
+    },
+    {
+     "fields": [
+      "sections.2.expected"
+     ],
+     "text": "nb_fs_proj: 2028 (page updated after Jun 2026); rfi26: Dec 2026 (Feb 2026 release)",
+     "sourceIds": [
+      "nb_fs_proj",
+      "rfi26"
+     ]
+    }
+   ]
   },
   {
    "id": "lgv_sud_europe_atlantique",
@@ -4178,7 +7128,10 @@ export default {
      44.83,
      -0.56
     ],
-    "km": 302
+    "km": 302,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -4210,7 +7163,7 @@ export default {
    "plannedOpenings": [
     {
      "announced": "2011-06",
-     "target": "2017-07",
+     "target": "2017",
      "sourceIds": [
       "w"
      ]
@@ -4232,7 +7185,16 @@ export default {
      "sourceIds": [
       "w",
       "an"
-     ]
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "w"
+      ],
+      "after": [
+       "w",
+       "an"
+      ]
+     }
     }
    ],
    "summary": "302 km new line Tours–Bordeaux under a 50-year concession (June 2011); commercial service began 2 July 2017, close to the contractual date.",
@@ -4252,7 +7214,66 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "302 km new high-speed line Tours–Bordeaux built by concession; Paris–Bordeaux cut from 3h14 to 2h04",
+    "sourceIds": [
+     "an"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Investment €7.8bn excluding connections to the classic line; €3.8bn from the private partner",
+     "sourceIds": [
+      "an"
+     ]
+    },
+    {
+     "text": "Opened 2 July 2017, almost a month ahead of the contractual date",
+     "sourceIds": [
+      "an"
+     ]
+    },
+    {
+     "text": "Opening plan: 18.5 fastest TGV return trips a day Paris–Bordeaux, 33.5 with Île-de-France in total",
+     "sourceIds": [
+      "an"
+     ]
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 220,
+     "sourceIds": [
+      "w"
+     ],
+     "note": "max TGV speed on the existing Tours–Bordeaux line"
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 320,
+     "sourceIds": [
+      "w"
+     ],
+     "note": "max operating speed on the new line"
+    }
+   },
+   "operatingSpeedSourceIds": [
+    "w"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.before"
+     ],
+     "text": "w: Paris–Bordeaux 3h00 (2007 table); an: 3h14 \"aujourd'hui\" (2016, before opening)",
+     "sourceIds": [
+      "w",
+      "an"
+     ]
+    }
+   ]
   },
   {
    "id": "stockholm_citybanan",
@@ -4275,7 +7296,10 @@ export default {
      59.31,
      18.06
     ],
-    "km": 6
+    "km": 6,
+    "kmSourceIds": [
+     "tvc"
+    ]
    },
    "type": "city_link",
    "designSpeedKmh": null,
@@ -4283,41 +7307,74 @@ export default {
    "milestones": [
     {
      "kind": "construction_start",
-     "date": "2009-01",
+     "date": "2009-01-24",
      "sourceIds": [
-      "rgs"
+      "wp-sv-cb"
      ]
     },
     {
      "kind": "opened",
      "date": "2017-07-10",
      "sourceIds": [
-      "rgs",
       "wsc"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Twin-track commuter rail tunnel under central Stockholm with Stockholm City and Odenplan stations; revenue service began 10 July 2017.",
    "sources": [
-    {
-     "id": "rgs",
-     "title": "Stockholm Citybanan to open in July 2017",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/passenger/stockholm-citybanan-to-open-in-july-2017/43467.article",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "wsc",
      "title": "Stockholm City Line",
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Stockholm_City_Line",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "tvc",
+     "title": "Citybanan",
+     "publisher": "Trafikverket",
+     "url": "https://www.trafikverket.se/resa-och-trafik/jarnvag/sveriges-jarnvagsnat/citybanan/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "wp-sv-cb",
+     "title": "Citybanan",
+     "publisher": "Wikipedia (sv)",
+     "url": "https://sv.wikipedia.org/wiki/Citybanan",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A 6 km double-track commuter tunnel gave Stockholm's commuter trains their own tracks off the two-track Wasp's Waist",
+    "sourceIds": [
+     "tvc",
+     "wsc"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "tvc"
+     ],
+     "note": "Citybanan tunnel, commuter trains only"
+    },
+    "route": {
+     "value": "Citybanan tunnel via Odenplan and Stockholm City",
+     "sourceIds": [
+      "tvc"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "6 km tunnel from Tomteboda to Stockholm Södra with two new underground stations",
+     "sourceIds": [
+      "tvc"
+     ]
+    }
+   ]
   },
   {
    "id": "nimes_montpellier_bypass",
@@ -4341,7 +7398,10 @@ export default {
      43.57,
      3.9
     ],
-    "km": 60
+    "km": 60,
+    "kmSourceIds": [
+     "w"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -4351,8 +7411,7 @@ export default {
      "kind": "partial_opening",
      "date": "2017-12-10",
      "sourceIds": [
-      "w",
-      "an"
+      "w"
      ]
     },
     {
@@ -4370,17 +7429,9 @@ export default {
      "sourceIds": [
       "w"
      ]
-    },
-    {
-     "announced": "2015-12",
-     "target": "2017",
-     "sourceIds": [
-      "pf"
-     ]
     }
    ],
    "slipYears": 0,
-   "journeyEffect": [],
    "summary": "60 km mixed-traffic line: freight from 10 Dec 2017, passengers to Montpellier Sud de France from 7 July 2018; passenger speed 220 km/h for now.",
    "sources": [
     {
@@ -4403,9 +7454,63 @@ export default {
      "publisher": "Préfecture région Occitanie",
      "url": "https://www.prefectures-regions.gouv.fr/occitanie/Grands-dossiers/Contournement-Nimes-Montpellier",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "cnm_rff_2012",
+     "title": "RFF signe avec Oc'via le contrat de PPP du Contournement de Nîmes et Montpellier (dossier de presse, 28 June 2012)",
+     "publisher": "RFF / Oc'via (hosted by EIB)",
+     "url": "https://www.eib.org/files/press/dp-rff-ocvia-signature-ppp-cnm-28-06-2012.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 60 km mixed freight/high-speed line bypassing Nîmes and Montpellier, relieving the saturated classic line (230 trains/day)",
+    "sourceIds": [
+     "cnm_rff_2012"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "classic line through Nîmes and Montpellier",
+     "sourceIds": [
+      "cnm_rff_2012"
+     ],
+     "note": "230 freight and passenger trains a day, near saturation (2012)"
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 220,
+     "sourceIds": [
+      "cnm_rff_2012"
+     ],
+     "note": "high-speed trains 220 km/h then 300; freight 100-120 km/h (2012 plan)"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "80 km of new track: 60 km main line Manduel-Lattes, 10 km link to the Rhône right-bank line, 10 km of connections",
+     "sourceIds": [
+      "cnm_rff_2012"
+     ]
+    },
+    {
+     "text": "145 standard structures, 7 viaducts and a cut-and-cover at Manduel: one structure every 450 m",
+     "sourceIds": [
+      "cnm_rff_2012"
+     ]
+    },
+    {
+     "text": "Gradients kept gentle for freight; track raised at least 1.5 m above flood level",
+     "sourceIds": [
+      "cnm_rff_2012"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "w"
+   ]
   },
   {
    "id": "vde8_ebensfeld_erfurt",
@@ -4428,7 +7533,10 @@ export default {
      50.97,
      11.04
     ],
-    "km": 107
+    "km": 107,
+    "kmSourceIds": [
+     "w-ne"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 300,
@@ -4484,17 +7592,15 @@ export default {
     {
      "pair": "Erfurt–Nuremberg",
      "before": "2:15",
-     "after": "1:20",
      "sourceIds": [
       "w-ne"
      ]
     },
     {
-     "pair": "Munich–Berlin (ICE Sprinter)",
+     "pair": "Berlin–Munich, before the 10 Dec 2017 opening",
      "before": "6:00",
-     "after": "3:55",
      "sourceIds": [
-      "bt-spr"
+      "v_wiki_bm"
      ]
     }
    ],
@@ -4513,9 +7619,71 @@ export default {
      "publisher": "Business Traveller",
      "url": "https://www.businesstraveller.com/mobil/zug/ab-dezember-in-vier-stunden-mit-der-bahn-von-muenchen-nach-berlin/",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "db_vde8_etcs",
+     "title": "VDE 8: Leit- und Sicherungstechnik und Signalgebung (ESTW und ETCS) brochure",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/resource/blob/266112/b9202b36ea8599af981edfdbc4a6df77/VDE8_Broschuere_ETCS-data.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_wiki_bm",
+     "title": "Berlin–Munich high-speed railway",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Berlin%E2%80%93Munich_high-speed_railway",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 107 km line Ebensfeld–Erfurt through the Thuringian Forest, completing VDE 8 and cutting Munich–Berlin to about 4 hours.",
+    "sourceIds": [
+     "db_vde8_etcs",
+     "w-ne"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "db_vde8_etcs"
+     ],
+     "note": "VDE 8 maximum"
+    },
+    "signalling": {
+     "value": "ETCS Level 2 without signals (L2oS)",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "22 tunnels totalling 41 km and 29 viaducts totalling about 12 km; longest bridge the 1,681 m Ilm Viaduct.",
+     "sourceIds": [
+      "w-ne"
+     ]
+    },
+    {
+     "text": "Whole VDE 8 Nuremberg–Erfurt–Leipzig/Halle–Berlin programme: about 500 km, investment almost EUR 10 billion.",
+     "sourceIds": [
+      "db_vde8_etcs"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "w-ne"
+   ],
+   "operatingSpeedSourceIds": [
+    "w-ne"
+   ],
+   "nameSourceIds": [
+    "db_vde8_etcs"
+   ],
+   "localNameSourceIds": [
+    "db_vde8_etcs"
+   ]
   },
   {
    "id": "kallidromo_othrys_tunnels",
@@ -4537,7 +7705,10 @@ export default {
      39.1,
      22.3
     ],
-    "km": 9
+    "km": 9,
+    "kmSourceIds": [
+     "yp"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -4547,39 +7718,49 @@ export default {
      "kind": "opened",
      "date": "2018-02",
      "sourceIds": [
-      "rgg",
-      "gr"
+      "tornos"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "New alignment with the ~9 km Kallidromo and ~6.4 km Othrys tunnels, replacing a slow single-track mountain route; opened early 2018.",
    "sources": [
-    {
-     "id": "rgg",
-     "title": "New alignment opens with the longest railway tunnel in the Balkans",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/infrastructure/new-alignment-opens-with-the-longest-railway-tunnel-in-the-balkans/45939.article",
-     "accessed": "2026-12-08"
-    },
-    {
-     "id": "gr",
-     "title": "Longest Balkan Railway Tunnel Opens in Greece",
-     "publisher": "Greek Reporter",
-     "url": "https://greekreporter.com/2018/02/16/longest-balkan-railway-tunnel-opens-in-greece-video/",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "yp",
      "title": "Othrys rail tunnel (6.4 km)",
      "publisher": "ypodomes.com",
      "url": "https://ypodomes.com/greece-s-railway-tunnels-equal-to-athens-metro-network-total-length/",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "tornos",
+     "title": "Longest Balkan railway tunnel opens in central Greece",
+     "publisher": "Tornos News",
+     "url": "https://www.tornosnews.gr/en/transport/30157-longest-balkan-railway-tunnel-opens-in-central-greece-video.html",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "A new Tithorea–Domokos alignment through the twin-tube Kallidromo (9 km) and Othrys (6.4 km) tunnels",
+    "sourceIds": [
+     "yp"
+    ]
+   },
+   "engFacts": [
+    {
+     "text": "Kallidromo is a 9 km twin-tube tunnel; first works began in 1997 and it was fully dug on 22 May 2013",
+     "sourceIds": [
+      "yp",
+      "tornos"
+     ]
+    },
+    {
+     "text": "Othrys tunnel on Lianokladi–Domokos is 6.4 km, also twin-tube with one bore per direction",
+     "sourceIds": [
+      "yp"
+     ]
+    }
+   ]
   },
   {
    "id": "copenhagen_ringsted",
@@ -4601,42 +7782,84 @@ export default {
      55.44,
      11.79
     ],
-    "km": 60
+    "km": 60,
+    "kmSourceIds": [
+     "copenh_wk3"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 250,
-   "operatingSpeedKmh": 180,
+   "operatingSpeedKmh": 200,
    "milestones": [
     {
      "kind": "opened",
      "date": "2019-05-31",
      "sourceIds": [
-      "uic",
-      "rgz"
+      "copenh_wk3"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "60 km double-track line via Køge Nord, inaugurated 31 May 2019; designed for 250 km/h, opened with 180 km/h running speed.",
    "sources": [
     {
-     "id": "uic",
-     "title": "Denmark launches Copenhagen–Ringsted high-speed line",
-     "publisher": "UIC",
-     "url": "https://css0.uic.org/com/enews/nr/650/article/denmark-launches-copenhagen-ringsted-high-speed-line",
-     "accessed": "2026-12-08"
+     "id": "ts-vvm",
+     "title": "Miljøredegørelse hæfte 5: Salbyvej, Ejby–Ringsted Station",
+     "publisher": "Trafikstyrelsen / Banedanmark",
+     "url": "https://www.banedanmark.dk/Borger/-/media/1DCD74BB40C247FDAB639B58C7DAE8FA.ashx",
+     "accessed": "2026-12-09"
     },
     {
-     "id": "rgz",
-     "title": "Crown Prince inaugurates København–Ringsted line",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/europe/crown-prince-inaugurates-københavn-ringsted-line/48627.article",
-     "accessed": "2026-12-08"
+     "id": "copenh_wk3",
+     "title": "Copenhagen–Ringsted Line",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Copenhagen%E2%80%93Ringsted_Line",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 60 km double-track line Copenhagen–Køge Nord–Ringsted built for 250 km/h, bypassing the busy Roskilde junction",
+    "sourceIds": [
+     "ts-vvm",
+     "copenh_wk3"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "ts-vvm"
+     ],
+     "note": "double track per the planning environmental statement"
+    },
+    "route": {
+     "value": "new line via Køge Nord along the motorways",
+     "sourceIds": [
+      "ts-vvm"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "copenh_wk3"
+     ],
+     "note": "current maximum line speed"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Route follows the Holbæk, Køge Bugt and West motorways out of Copenhagen to Fjællebro",
+     "sourceIds": [
+      "ts-vvm"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "copenh_wk3"
+   ],
+   "operatingSpeedSourceIds": [
+    "copenh_wk3"
+   ]
   },
   {
    "id": "ceneri_base_tunnel",
@@ -4659,7 +7882,10 @@ export default {
      46.03,
      8.93
     ],
-    "km": 15.4
+    "km": 15.4,
+    "kmSourceIds": [
+     "ceneri_wk6"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": 250,
@@ -4676,8 +7902,7 @@ export default {
      "kind": "full_opening",
      "date": "2020-12",
      "sourceIds": [
-      "swissinfo",
-      "moneycab"
+      "ceneri_wk6"
      ]
     }
    ],
@@ -4699,7 +7924,6 @@ export default {
     }
    ],
    "slipYears": 1,
-   "journeyEffect": [],
    "summary": "15.4 km twin-tube tunnel south of Bellinzona; start-up moved from Dec 2019 to Dec 2020 after contract-award appeals; inaugurated Sep 2020.",
    "sources": [
     {
@@ -4729,9 +7953,97 @@ export default {
      "publisher": "Swiss Parliament, NEAT oversight delegation",
      "url": "https://www.parlament.ch/centers/documents/de/jahresbericht-nad-2010-d.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "cbt_factsheet",
+     "title": "Projektkennzahlen Rohbau / Bahntechnik Ceneri-Basistunnel (Ceneri 2020 Faktenblatt, Aug 2019)",
+     "publisher": "Swiss Federal Administration (admin.ch news service)",
+     "url": "https://www.newsd.admin.ch/newsd/message/attachments/58201.pdf",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "cbt_uvek_2020",
+     "title": "Der Ceneri-Basistunnel ist eröffnet",
+     "publisher": "UVEK (Swiss Federal Department of Transport)",
+     "url": "https://www.uvek.admin.ch/de/der-ceneri-basistunnel-ist-eroeffnet",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "ceneri_wk6",
+     "title": "Ceneri Base Tunnel",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Ceneri_Base_Tunnel",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "15.4 km flat twin-tube base tunnel Camorino–Vezia under Monte Ceneri, completing the Gotthard flat route (NEAT)",
+    "sourceIds": [
+     "cbt_factsheet",
+     "cbt_uvek_2020",
+     "ceneri_wk6"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "cbt_factsheet",
+      "ceneri_wk6"
+     ],
+     "note": "two single-track tubes (east 15.452 km, west 15.289 km)",
+     "sourceIdsBy": {
+      "value": [
+       "ceneri_wk6"
+      ],
+      "note": [
+       "cbt_factsheet",
+       "ceneri_wk6"
+      ]
+     }
+    },
+    "signalling": {
+     "value": "ETCS with Radio Block Centre",
+     "sourceIds": [
+      "cbt_factsheet"
+     ],
+     "note": "fact sheet lists ETCS stop markers and one RBC shared with Giubiasco"
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "ceneri_wk6"
+     ],
+     "note": "passenger operating speed (technical 250, authorised 230)"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "48 cross-passages at 325 m spacing link two tubes normally 40 m apart; max rock cover 1,040 m",
+     "sourceIds": [
+      "cbt_factsheet"
+     ]
+    },
+    {
+     "text": "Mostly drill and blast: 37.49 km excavated by blasting vs 2.32 km by TBM; 7.9 Mt of rock removed",
+     "sourceIds": [
+      "cbt_factsheet"
+     ]
+    },
+    {
+     "text": "Max gradient in the tunnel 6.8 per mille; south portal Vezia 112.5 m higher than north portal Camorino",
+     "sourceIds": [
+      "cbt_factsheet"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "ceneri_wk6"
+   ],
+   "operatingSpeedSourceIds": [
+    "ceneri_wk6"
+   ]
   },
   {
    "id": "munich_lindau_electrification",
@@ -4754,7 +8066,10 @@ export default {
      47.55,
      9.69
     ],
-    "km": 155
+    "km": 197,
+    "kmSourceIds": [
+     "munich_wk6"
+    ]
    },
    "type": "electrification",
    "designSpeedKmh": null,
@@ -4765,12 +8080,10 @@ export default {
      "date": "2020-12-13",
      "sourceIds": [
       "rcn",
-      "bg"
+      "munich_wk5"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Zürich–München",
@@ -4788,13 +8101,6 @@ export default {
      "title": "Munich-Zurich rail journey more attractive to business travellers",
      "publisher": "Business Traveller",
      "url": "https://www.businesstraveller.com/business-travel/2020/07/08/munich-zurich-rail-journey-more-attractive-to-business-travellers/",
-     "accessed": "2026-12-08"
-    },
-    {
-     "id": "rg",
-     "title": "Munchen-Zurich: an island no longer",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/in-depth/munchen-zurich-an-island-no-longer/58847.article",
      "accessed": "2026-12-08"
     },
     {
@@ -4817,9 +8123,45 @@ export default {
      "publisher": "SBB",
      "url": "https://www.bahnonline.ch/wp-content/uploads/2020/08/Faktenblatt-Zuerich-Fahrplanwechsel-12-2020_SBB-CFF-FFS_26-8-20.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "munich_wk5",
+     "title": "Munich–Lindau railway",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Munich%E2%80%93Lindau_railway",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "munich_wk6",
+     "title": "Ausbaustrecke München–Lindau",
+     "publisher": "Wikipedia",
+     "url": "https://de.wikipedia.org/wiki/Ausbaustrecke_M%C3%BCnchen%E2%80%93Lindau",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "munich_wk5"
+     ],
+     "note": "max speed on upgraded Buchloe–Lindau sections for tilting trains, from 2011"
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "sourceIds": [
+      "munich_wk6"
+     ],
+     "note": "max speed of ETR 610 tilting trains on the upgraded line"
+    }
+   },
+   "summarySourceIds": [
+    "munich_wk5",
+    "munich_wk6"
+   ]
   },
   {
    "id": "belgrade_novi_sad_hsr",
@@ -4841,7 +8183,10 @@ export default {
      45.26,
      19.84
     ],
-    "km": 80
+    "km": 75,
+    "kmSourceIds": [
+     "wbb"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": 200,
@@ -4856,9 +8201,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "About 80 km, 200 km/h line, first part of the Serbia–Hungary railway; opened to traffic in March 2022 (19 March per one source).",
    "sources": [
     {
@@ -4883,7 +8225,43 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "The Belgrade–Novi Sad line was rebuilt for 200 km/h; the trip now takes 33 minutes",
+    "sourceIds": [
+     "gs",
+     "wbb"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "wbb"
+     ],
+     "note": "design speed 'up to 200 km/h'"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Belgrade–Stara Pazova (34.5 km) cost $350.1m, funded by a China Exim Bank loan",
+     "sourceIds": [
+      "wbb"
+     ]
+    },
+    {
+     "text": "Includes the new Čortanovci tunnel, construction started September 2017",
+     "sourceIds": [
+      "wbb"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wbb"
+   ],
+   "operatingSpeedSourceIds": [
+    "wbb"
+   ]
   },
   {
    "id": "venta_banos_burgos_hsl",
@@ -4905,7 +8283,10 @@ export default {
      42.34,
      -3.66
     ],
-    "km": 86.5
+    "km": 86.5,
+    "kmSourceIds": [
+     "moncloa-bur"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 350,
@@ -4913,34 +8294,81 @@ export default {
    "milestones": [
     {
      "kind": "opened",
-     "date": "2022-07-22",
+     "date": "2022-07",
      "sourceIds": [
-      "rg-burgos",
-      "moncloa-bur"
+      "moncloa-bur",
+      "v_wphsr"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "New standard-gauge section to Burgos, passenger services from 22 July 2022; design speed 350 km/h; operating speed not sourced.",
    "sources": [
-    {
-     "id": "rg-burgos",
-     "title": "High speed line to Burgos opens",
-     "publisher": "Railway Gazette",
-     "url": "https://railwaygazette.com/high-speed/high-speed-line-to-burgos-opens/62183.article",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "moncloa-bur",
      "title": "Dossier LAV Venta de Baños–Burgos",
      "publisher": "La Moncloa",
      "url": "https://www.lamoncloa.gob.es/presidente/actividades/Documents/2022/210722_Dossier_LAV_Venta-Banos_Burgos.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "v_wphsr",
+     "title": "High-speed rail in Spain",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Spain",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "86.5 km single-track standard-gauge high-speed line brought AVE trains to Burgos; Madrid-Burgos 1h33 with one stop",
+    "sourceIds": [
+     "moncloa-bur"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 1,
+     "sourceIds": [
+      "moncloa-bur"
+     ],
+     "note": "single track, standard gauge"
+    },
+    "signalling": {
+     "value": "ERTMS Level 2",
+     "sourceIds": [
+      "moncloa-bur"
+     ]
+    },
+    "electrification": {
+     "value": "electrified (voltage not stated)",
+     "sourceIds": [
+      "moncloa-bur"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Twelve viaducts totalling 4.6 km; the longest, 1.3 km, crosses the Pisuerga river and the A-62 motorway",
+     "sourceIds": [
+      "moncloa-bur"
+     ]
+    },
+    {
+     "text": "Two tunnels totalling 1.3 km, the longest the 818 m Almendro tunnel; investment EUR 759m",
+     "sourceIds": [
+      "moncloa-bur"
+     ]
+    },
+    {
+     "text": "A gauge changer at Burgos station lets variable-gauge trains continue to the Basque Country on the classic line",
+     "sourceIds": [
+      "moncloa-bur"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "moncloa-bur"
+   ]
   },
   {
    "id": "wendlingen_ulm_nbs",
@@ -4963,7 +8391,10 @@ export default {
      48.4,
      9.98
     ],
-    "km": 59.6
+    "km": 59.6,
+    "kmSourceIds": [
+     "w-wu"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": null,
@@ -4984,8 +8415,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Stuttgart–Ulm",
@@ -5004,9 +8433,53 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Wendlingen%E2%80%93Ulm_high-speed_railway",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "wu_db_fs",
+     "title": "Faktenblatt Neubaustrecke Wendlingen–Ulm: Schneller ans Ziel (Stand 12/2022)",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www1.deutschebahn.com/resource/blob/9912054/5388f09c80a0a3249159057034ff099e/Faktenblatt_Neubaustrecke_Wendlingen-Ulm-data.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "New 60 km 250 km/h line over the Swabian Jura, largely beside the A8; cuts Stuttgart–Ulm by about 15 minutes.",
+    "sourceIds": [
+     "wu_db_fs"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "wu_db_fs"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "12 tunnels with 61 km of tunnel tubes and 37 bridges; longest the 8,806 m Boßler Tunnel.",
+     "sourceIds": [
+      "wu_db_fs"
+     ]
+    },
+    {
+     "text": "Filstal Bridge: 485 m long and 85 m high, Germany's third-highest railway bridge, twin parallel decks over the A8.",
+     "sourceIds": [
+      "wu_db_fs"
+     ]
+    },
+    {
+     "text": "Climbs from 271 m at the Neckar bridge near Wendlingen to 746 m on the Alb plateau.",
+     "sourceIds": [
+      "wu_db_fs"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "w-wu"
+   ]
   },
   {
    "id": "follo_line",
@@ -5028,7 +8501,10 @@ export default {
      59.72,
      10.84
     ],
-    "km": 22
+    "km": 22,
+    "kmSourceIds": [
+     "wfl"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 250,
@@ -5038,23 +8514,12 @@ export default {
      "kind": "opened",
      "date": "2022-12-11",
      "sourceIds": [
-      "rgf",
       "wfl"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
-   "summary": "New double-track line with a ~20 km tunnel from Oslo to Ski; opened 11 Dec 2022, about a year after the Dec 2021 target.",
+   "summary": "New double-track line with a 19 km tunnel from Oslo to Ski; opened 11 Dec 2022, about a year after the Dec 2021 target.",
    "sources": [
-    {
-     "id": "rgf",
-     "title": "King opens Norway's longest railway tunnel",
-     "publisher": "Railway Gazette",
-     "url": "https://www.railwaygazette.com/infrastructure/king-opens-norways-longest-railway-tunnel/63158.article",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "wfl",
      "title": "Follo Line",
@@ -5063,14 +8528,54 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "gov",
-     "title": "The Follo Line project",
-     "publisher": "Norwegian Government",
-     "url": "https://www.regjeringen.no/contentassets/7879baae83d04d699715c6ba0f827f80/the-follo-line-project.pdf",
-     "accessed": "2026-12-08"
+     "id": "fl_acc",
+     "title": "Follo Line railway tunnels",
+     "publisher": "Acciona",
+     "url": "https://www.acciona.com/projects/follo-line-railway-tunnels",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "fl_acc22",
+     "title": "King of Norway inaugurates Follo Line project",
+     "publisher": "Acciona",
+     "url": "https://acciona.com/updates/articles/king-norway-inaugurates-follo-line-project-travelling-first-train-cover-route",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "An Oslo–Ski line built for 250 km/h, mostly in a twin-tube tunnel, that halved the journey from 22 to 11 minutes",
+    "sourceIds": [
+     "wfl",
+     "fl_acc"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "wfl"
+     ],
+     "note": "permitted line speed Oslo–Ski"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Four double-shield TBMs, each 150 m long and 2,400 t, bored two separate 18.5 km tubes of 8.75 m inner diameter",
+     "sourceIds": [
+      "fl_acc"
+     ]
+    },
+    {
+     "text": "Tunnel boring was completed in February 2019",
+     "sourceIds": [
+      "fl_acc"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "wfl"
+   ]
   },
   {
    "id": "koralm",
@@ -5093,7 +8598,10 @@ export default {
      46.62,
      14.31
     ],
-    "km": 130
+    "km": 130,
+    "kmSourceIds": [
+     "oebb"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 250,
@@ -5103,6 +8611,7 @@ export default {
      "kind": "construction_start",
      "date": "2008",
      "sourceIds": [
+      "v_wkr",
       "wikitun"
      ]
     },
@@ -5118,15 +8627,14 @@ export default {
      "kind": "opened",
      "date": "2025-12-12",
      "sourceIds": [
-      "orf",
-      "oebb"
+      "wikitun"
      ]
     },
     {
      "kind": "full_opening",
      "date": "2025-12-14",
      "sourceIds": [
-      "oebbtt"
+      "wikitun"
      ]
     }
    ],
@@ -5164,10 +8672,10 @@ export default {
    "journeyEffect": [
     {
      "pair": "Graz–Klagenfurt",
-     "before": "2:50",
+     "before": "3:00",
      "after": "0:41",
      "sourceIds": [
-      "struct"
+      "v_wkr"
      ]
     },
     {
@@ -5175,15 +8683,7 @@ export default {
      "before": "3:55",
      "after": "3:10",
      "sourceIds": [
-      "oebbtt"
-     ]
-    },
-    {
-     "pair": "Wien–Venezia",
-     "before": "7:40",
-     "after": "7:10",
-     "sourceIds": [
-      "oebbtt"
+      "v_wkr"
      ]
     }
    ],
@@ -5239,14 +8739,67 @@ export default {
      "accessed": "2026-12-08"
     },
     {
-     "id": "struct",
-     "title": "Koralmtunnel",
-     "publisher": "Structurae",
-     "url": "https://structurae.net/de/bauwerke/koralmtunnel",
-     "accessed": "2026-12-08"
+     "id": "v_wkr",
+     "title": "Koralm Railway",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Koralm_Railway",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New double-track electrified high-speed line Graz–Klagenfurt with 32.9 km Koralm Tunnel; cuts fastest trip from about 3 h to 45 min",
+    "sourceIds": [
+     "rh25",
+     "oebb"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "rh25"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "rh25"
+     ]
+    },
+    "route": {
+     "value": "Koralmbahn via Koralm Tunnel",
+     "sourceIds": [
+      "rh25"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Koralm Tunnel: 32.9 km, two single-track tubes with cross passages every 500 m and a mid-tunnel emergency stop",
+     "sourceIds": [
+      "rh25"
+     ]
+    },
+    {
+     "text": "About 50 km of the line in tunnels, over 100 bridges",
+     "sourceIds": [
+      "oebb"
+     ]
+    },
+    {
+     "text": "Total cost forecast EUR 6.139bn; the tunnel alone EUR 2.783bn (45%)",
+     "sourceIds": [
+      "rh25"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "rh25"
+   ],
+   "operatingSpeedSourceIds": [
+    "v_wkr"
+   ]
   },
   {
    "id": "gradistea_bridge",
@@ -5268,25 +8821,24 @@ export default {
      43.9,
      25.97
     ],
-    "km": 0
+    "km": 12.02,
+    "kmSourceIds": [
+     "cfr"
+    ]
    },
    "type": "bridge",
    "designSpeedKmh": null,
-   "operatingSpeedKmh": 100,
+   "operatingSpeedKmh": 120,
    "milestones": [
     {
      "kind": "opened",
      "date": "2024-06-01",
      "sourceIds": [
       "pt",
-      "agp",
-      "cfr"
+      "agp"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Rebuilt Argeș river bridge at Grădiștea, lost in the August 2005 flood; direct Bucharest–Giurgiu trains resumed on 1 June 2024.",
    "sources": [
     {
@@ -5311,7 +8863,61 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New Argeș bridge and 12 km rebuilt line Vidra–Comana, restoring the direct Bucharest–Giurgiu route instead of a detour via Videle",
+    "sourceIds": [
+     "cfr",
+     "pt"
+    ]
+   },
+   "before": {
+    "route": {
+     "value": "detour via Videle (~120 km instead of 70 km)",
+     "sourceIds": [
+      "pt"
+     ]
+    }
+   },
+   "after": {
+    "route": {
+     "value": "direct line via Vidra, Grădiștea and Comana",
+     "sourceIds": [
+      "cfr",
+      "pt"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 120,
+     "sourceIds": [
+      "pt"
+     ],
+     "note": "on the rehabilitated Vidra–Comana section; 100 km/h elsewhere"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Main Argeș bridge with two access viaducts totals 1,362.10 m; new bridges also over the Sabar (two) and Neajlov",
+     "sourceIds": [
+      "cfr"
+     ]
+    },
+    {
+     "text": "EUR 120.07m action, 85% of eligible cost (EUR 102.06m) from the EU Connecting Europe Facility via the Cohesion Fund",
+     "sourceIds": [
+      "cfr"
+     ]
+    },
+    {
+     "text": "Ten further bridges and structures built to protect wildlife in Comana Natural Park; new Comana and Grădiștea stations",
+     "sourceIds": [
+      "cfr"
+     ]
+    }
+   ],
+   "operatingSpeedSourceIds": [
+    "pt"
+   ]
   },
   {
    "id": "riedbahn_generalsanierung",
@@ -5333,7 +8939,10 @@ export default {
      49.48,
      8.47
     ],
-    "km": 70
+    "km": 70,
+    "kmSourceIds": [
+     "db-ried"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": null,
@@ -5347,9 +8956,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Five-month full closure of Frankfurt–Mannheim (about 111 track-km, 152 switches renewed); officially reopened 14 Dec 2024.",
    "sources": [
     {
@@ -5358,9 +8964,60 @@ export default {
      "publisher": "Deutsche Bahn",
      "url": "https://www.deutschebahn.com/de/presse/pressestart_zentrales_uebersicht/Nach-fuenf-Monaten-Generalsanierung-DB-nimmt-Riedbahn-zwischen-Frankfurt-Main-und-Mannheim-wieder-in-Betrieb--13195996",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "riedba_wk1",
+     "title": "Mannheim–Frankfurt railway",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Mannheim%E2%80%93Frankfurt_railway",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "Five-month full closure renewed track, switches, signals, catenary and 20 stations on the Frankfurt–Mannheim Riedbahn",
+    "sourceIds": [
+     "db-ried"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "new interlockings; ETCS in stages",
+     "sourceIds": [
+      "db-ried"
+     ],
+     "note": "Mannheim-Waldhof–Biblis first; rest Q2 2025"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Renewed 111 km of track, 152 switches, 619 signals and about 130 km of contact wire in five months",
+     "sourceIds": [
+      "db-ried"
+     ]
+    },
+    {
+     "text": "About 20,000 long-distance trains ran on diversion routes between 15 July and 8 Dec 2024",
+     "sourceIds": [
+      "db-ried"
+     ]
+    },
+    {
+     "text": "DB expects operational disruptions on the line to fall by up to 80%",
+     "sourceIds": [
+      "db-ried"
+     ]
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "riedba_wk1"
+     ],
+     "note": "max speed on a 15 km southern section (since 1998), before the 2024 renovation"
+    }
+   }
   },
   {
    "id": "varberg_tunnel",
@@ -5382,7 +9039,10 @@ export default {
      57.05,
      12.3
     ],
-    "km": 9
+    "km": 9,
+    "kmSourceIds": [
+     "tvb"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": null,
@@ -5413,7 +9073,6 @@ export default {
     }
    ],
    "slipYears": 0,
-   "journeyEffect": [],
    "summary": "About 9 km of new double track with a rock and concrete tunnel under Varberg; trains started using it on 14 July 2025 after a delay from a December 2024 target.",
    "sources": [
     {
@@ -5443,9 +9102,81 @@ export default {
      "publisher": "SVT",
      "url": "https://www.svt.se/nyheter/lokalt/halland/oppningen-av-varbergstunneln-forsenas-mer-an-ett-halva",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "tvp",
+     "title": "Varbergstunneln (project page)",
+     "publisher": "Trafikverket",
+     "url": "https://www.trafikverket.se/vara-projekt/projekt-i-hallands-lan/varbergstunneln/",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "varb_info",
+     "title": "Varbergstunneln informationsblad",
+     "publisher": "Trafikverket",
+     "url": "https://bransch.trafikverket.se/contentassets/a6d328b1b6b44c23a2861e760bd98c38/infomaterial/infoblad_a4_varbergstunneln_webb.pdf",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Double track in a tunnel under central Varberg replaced the last single-track stretch of the West Coast Line in Halland",
+    "sourceIds": [
+     "varb_info",
+     "tvp"
+    ]
+   },
+   "before": {
+    "tracks": {
+     "value": 1,
+     "sourceIds": [
+      "varb_info"
+     ],
+     "note": "Varberg–Hamra the only single-track stretch left in Halland"
+    },
+    "route": {
+     "value": "old surface line through central Varberg",
+     "sourceIds": [
+      "tvp"
+     ]
+    }
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "tvb",
+      "tvp"
+     ]
+    },
+    "route": {
+     "value": "tunnel under central Varberg, new station",
+     "sourceIds": [
+      "tvb",
+      "tvp"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "About 2.8 km rock tunnel, plus about 300 m concrete tunnel and about 900 m open concrete trough",
+     "sourceIds": [
+      "tvb"
+     ]
+    },
+    {
+     "text": "Cost SEK 8.6 billion (2021 prices); ten level crossings replaced by bridges or underpasses",
+     "sourceIds": [
+      "tvp"
+     ]
+    },
+    {
+     "text": "Capacity through Varberg rises from six to up to ten trains per hour per direction",
+     "sourceIds": [
+      "tvp"
+     ]
+    }
+   ]
   },
   {
    "id": "novi_sad_subotica_hsr",
@@ -5467,7 +9198,10 @@ export default {
      46.1,
      19.67
     ],
-    "km": 108.7
+    "km": 108.1,
+    "kmSourceIds": [
+     "ns_mgsi_2025"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": 200,
@@ -5477,8 +9211,7 @@ export default {
      "kind": "opened",
      "date": "2025-10-03",
      "sourceIds": [
-      "tj",
-      "pd"
+      "tj"
      ]
     }
    ],
@@ -5492,7 +9225,6 @@ export default {
     }
    ],
    "slipYears": 1,
-   "journeyEffect": [],
    "summary": "About 108.7 km section; in May 2024 the minister gave a 30 July 2024 completion date. Inaugurated 3 Oct 2025, regular service days later.",
    "sources": [
     {
@@ -5515,9 +9247,65 @@ export default {
      "publisher": "Government of the Republic of Serbia",
      "url": "https://www.srbija.gov.rs/vest/en/224041/construction-of-fast-railway-belgrade-budapest-essentially-changing-serbias-appearance.php",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "ns_mgsi_2025",
+     "title": "Hungarian-Serbian railways project: Belgrade-Novi Sad-Subotica-Kelebija",
+     "publisher": "Ministry of Construction, Transport and Infrastructure (Serbia)",
+     "url": "https://mgsi.gov.rs/en/node/29240",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "Old single-track Novi Sad-Subotica line rebuilt and doubled for mixed traffic at up to 200 km/h",
+    "sourceIds": [
+     "ns_mgsi_2025"
+    ]
+   },
+   "before": {
+    "tracks": {
+     "value": 1,
+     "sourceIds": [
+      "ns_mgsi_2025"
+     ]
+    }
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "ns_mgsi_2025"
+     ]
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "ns_mgsi_2025"
+     ],
+     "note": "stated for the whole Belgrade-Kelebija route"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Novi Sad-Subotica-border section 108.1 km; works began 1 Jul 2022; built by JV CRIC-CCCC",
+     "sourceIds": [
+      "ns_mgsi_2025"
+     ]
+    },
+    {
+     "text": "Cost USD 1.16bn, 85% loaned by China Exim Bank; supervision by DB Engineering & Consulting",
+     "sourceIds": [
+      "ns_mgsi_2025"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "ns_mgsi_2025"
+   ],
+   "operatingSpeedSourceIds": [
+    "tj"
+   ]
   },
   {
    "id": "marchegg_line_electrification",
@@ -5541,7 +9329,10 @@ export default {
      48.28,
      16.91
     ],
-    "km": 37
+    "km": 36,
+    "kmSourceIds": [
+     "v_dewiki_mo"
+    ]
    },
    "type": "electrification",
    "designSpeedKmh": null,
@@ -5551,31 +9342,68 @@ export default {
      "kind": "opened",
      "date": "2025-10-11",
      "sourceIds": [
-      "rpro"
+      "v_dewiki_mo"
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Austrian 37 km section electrified and double-tracked; electric Vienna-Bratislava services resumed 11 Oct 2025 after the Slovak side was finished.",
    "sources": [
-    {
-     "id": "rpro",
-     "title": "Vienna-Bratislava rail link reopens with full electrification",
-     "publisher": "RailwayPro",
-     "url": "https://www.railwaypro.com/wp/vienna-bratislava-rail-link-reopens-with-full-electrification/",
-     "accessed": "2026-12-08"
-    },
     {
      "id": "oebb",
      "title": "Ausbau Marchegger Ostbahn",
      "publisher": "OeBB Infrastruktur",
      "url": "https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/greater-vienna/ausbau-marchegger-ostbahn",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "mo_noe",
+     "title": "NÖ Bahnhistorie seit den 1990er Jahren",
+     "publisher": "Land Niederösterreich",
+     "url": "https://www.noe.gv.at/noe/Bahninfrastruktur/Bahnhistorie.html",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "v_dewiki_mo",
+     "title": "Marchegger Ostbahn",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Marchegger_Ostbahn",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "About 36 km Wien Stadlau–Marchegg line double-tracked and electrified; nine modern stations, no level crossings in Lower Austria.",
+    "sourceIds": [
+     "oebb",
+     "mo_noe",
+     "v_dewiki_mo"
+    ]
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "mo_noe"
+     ],
+     "note": "Stadlau–Marchegg double-track throughout since 2025"
+    },
+    "electrification": {
+     "value": "electrified (system not stated)",
+     "sourceIds": [
+      "oebb",
+      "mo_noe"
+     ],
+     "note": "incl. Marchegg–Devínska Nová Ves border section"
+    }
+   },
+   "engFacts": [
+    {
+     "text": "All level crossings on the Lower Austrian section replaced by underpasses and bridges.",
+     "sourceIds": [
+      "oebb"
+     ]
+    }
+   ]
   },
   {
    "id": "dresdner_bahn_berlin_blankenfelde",
@@ -5597,7 +9425,10 @@ export default {
      52.32,
      13.4
     ],
-    "km": 16
+    "km": 16,
+    "kmSourceIds": [
+     "db-dre"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": 200,
@@ -5611,8 +9442,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
    "journeyEffect": [
     {
      "pair": "Berlin Hbf–BER Airport (FEX)",
@@ -5633,7 +9462,52 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "db-dre"
+     ],
+     "note": "new long-distance tracks, beside the existing S-Bahn"
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "db-dre"
+     ],
+     "note": "160 km/h in Berlin; 200 km/h from the state border"
+    },
+    "signalling": {
+     "value": "electronic interlocking",
+     "sourceIds": [
+      "db-dre"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "All nine level crossings were replaced by rail or road overpasses",
+     "sourceIds": [
+      "db-dre"
+     ]
+    },
+    {
+     "text": "Cost about €1.1bn; construction officially began 5 Feb 2019 on a line first opened in 1875",
+     "sourceIds": [
+      "db-dre"
+     ]
+    }
+   ],
+   "summarySourceIds": [
+    "db-dre"
+   ],
+   "designSpeedSourceIds": [
+    "db-dre"
+   ],
+   "operatingSpeedSourceIds": [
+    "db-dre"
+   ]
   },
   {
    "id": "hamburg_berlin_generalsanierung",
@@ -5655,7 +9529,10 @@ export default {
      52.52,
      13.37
     ],
-    "km": 286
+    "km": 287,
+    "kmSourceIds": [
+     "hambur_wk4"
+    ]
    },
    "type": "upgrade",
    "designSpeedKmh": null,
@@ -5683,9 +9560,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "Full closure from 1 Aug 2025; Hamburg–Hagenow reopened 15 May 2026, whole line 14 June 2026, six weeks after the original 30 Apr 2026 target.",
    "sources": [
     {
@@ -5701,9 +9575,67 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Berlin-Hamburg_line",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "db-hb26",
+     "title": "Bahnstrecke Hamburg – Berlin nach Korridorsanierung wieder in Betrieb",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/de/presse/pressestart_zentrales_uebersicht/Bahnstrecke-Hamburg-Berlin-nach-Korridorsanierung-wieder-in-Betrieb-13949376",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "db-hb26n",
+     "title": "Nach Korridorsanierung: DB nimmt Nordabschnitt der Strecke Hamburg – Berlin wieder in Betrieb",
+     "publisher": "Deutsche Bahn",
+     "url": "https://www.deutschebahn.com/de/presse/pressestart_zentrales_uebersicht/Nach-Korridorsanierung-DB-nimmt-Nordabschnitt-der-Strecke-Hamburg-Berlin-wieder-in-Betrieb-13880542",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "hambur_wk4",
+     "title": "Bahnstrecke Berlin–Hamburg",
+     "publisher": "Wikipedia",
+     "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Berlin%E2%80%93Hamburg",
+     "accessed": "2026-12-09"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "Full-closure corridor renewal of the 278 km Hamburg–Berlin line: 165 km new track, 249 switches, 28 stations, ETCS-ready",
+    "sourceIds": [
+     "db-hb26"
+    ]
+   },
+   "after": {
+    "signalling": {
+     "value": "interlockings prepared for ETCS (not yet fitted)",
+     "sourceIds": [
+      "db-hb26"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "165 km of new track and 249 new switches laid during the closure",
+     "sourceIds": [
+      "db-hb26"
+     ]
+    },
+    {
+     "text": "Line carries about 470 long-distance, regional and freight train runs a day",
+     "sourceIds": [
+      "db-hb26"
+     ]
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 230,
+     "sourceIds": [
+      "hambur_wk4"
+     ],
+     "note": "max speed before the general renovation"
+    }
+   }
   },
   {
    "id": "halkali_kapikule_cerkezkoy_kapikule",
@@ -5725,7 +9657,10 @@ export default {
      41.72,
      26.36
     ],
-    "km": 153
+    "km": 153,
+    "kmSourceIds": [
+     "ts"
+    ]
    },
    "type": "new_hsl",
    "designSpeedKmh": 200,
@@ -5743,15 +9678,14 @@ export default {
      "kind": "partial_opening",
      "date": "2026-10-09",
      "sourceIds": [
-      "bta",
       "ts"
      ]
     }
    ],
    "plannedOpenings": [
     {
-     "announced": "2020-05",
-     "target": "2024",
+     "announced": "2020-08",
+     "target": "2022",
      "sourceIds": [
       "rgh"
      ]
@@ -5764,8 +9698,7 @@ export default {
      ]
     }
    ],
-   "slipYears": 2,
-   "journeyEffect": [],
+   "slipYears": 4,
    "summary": "153 km double-track 200 km/h section opened 9 Oct 2026; Halkalı–Çerkezköy part still under construction. Targets of 2024 and 2025 were missed.",
    "sources": [
     {
@@ -5804,7 +9737,77 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "whatChanged": {
+    "text": "New 153 km double-track electrified 200 km/h line Çerkezköy–Kapıkule to the Bulgarian border; Istanbul–border ~4h to ~1.5h",
+    "sourceIds": [
+     "ts"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "ts"
+     ],
+     "note": "design speed"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "ts"
+     ]
+    },
+    "electrification": {
+     "value": "electrified (voltage not stated)",
+     "sourceIds": [
+      "ts"
+     ]
+    },
+    "signalling": {
+     "value": "Level 1",
+     "sourceIds": [
+      "ts"
+     ],
+     "note": "source says 'Level 1' without naming the system"
+    }
+   },
+   "sections": [
+    {
+     "from": "Çerkezköy",
+     "to": "Kapıkule",
+     "fromLatLon": [
+      41.29,
+      28.0
+     ],
+     "toLatLon": [
+      41.72,
+      26.36
+     ],
+     "km": 153,
+     "opened": "2026-10-09",
+     "sourceIds": [
+      "ts"
+     ]
+    }
+   ],
+   "engFacts": [
+    {
+     "text": "EU contributed EUR 275m: the largest project to date under Türkiye–EU financial cooperation",
+     "sourceIds": [
+      "ts"
+     ]
+    },
+    {
+     "text": "Kapıkule border station enlarged from 253,000 to 660,000 m2 and from 23 to 42 tracks",
+     "sourceIds": [
+      "ts"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "dsb"
+   ]
   },
   {
    "id": "rastatt_tunnel",
@@ -5826,7 +9829,10 @@ export default {
      48.84,
      8.21
     ],
-    "km": 16
+    "km": 16,
+    "kmSourceIds": [
+     "db-ras"
+    ]
    },
    "type": "tunnel",
    "designSpeedKmh": 250,
@@ -5847,9 +9853,6 @@ export default {
      ]
     }
    ],
-   "plannedOpenings": [],
-   "slipYears": null,
-   "journeyEffect": [],
    "summary": "4.27 km twin-tube tunnel in a ~16 km new section; an Aug 2017 collapse added about four years; opened 4 Dec 2026, trains scheduled from 13 Dec.",
    "sources": [
     {
@@ -5860,7 +9863,54 @@ export default {
      "accessed": "2026-12-08"
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "whatChanged": {
+    "text": "4.27 km twin-tube tunnel in a 16 km new section; Karlsruhe–Offenburg now four-track, with room above for regional trains",
+    "sourceIds": [
+     "db-ras"
+    ]
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 250,
+     "sourceIds": [
+      "db-ras"
+     ]
+    },
+    "tracks": {
+     "value": 4,
+     "sourceIds": [
+      "db-ras"
+     ],
+     "note": "Karlsruhe–Offenburg continuously four-track"
+    },
+    "signalling": {
+     "value": "ETCS",
+     "sourceIds": [
+      "db-ras"
+     ]
+    }
+   },
+   "engFacts": [
+    {
+     "text": "Tunnel is 4,270 m long, in two single-track tubes",
+     "sourceIds": [
+      "db-ras"
+     ]
+    },
+    {
+     "text": "A collapse at the east tube on 12 Aug 2017 added about four years; originally due end of 2022",
+     "sourceIds": [
+      "db-ras"
+     ]
+    }
+   ],
+   "designSpeedSourceIds": [
+    "db-ras"
+   ],
+   "operatingSpeedSourceIds": [
+    "db-ras"
+   ]
   }
  ]
 };

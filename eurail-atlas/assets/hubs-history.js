@@ -32,6 +32,16 @@ function safeUrl(u) {
   try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : null; } catch (_) { return null; }
 }
 
+// Before → after fields a card may show (sourced only). value checks are deliberately narrow.
+export const CHANGE_FIELDS = {
+  lineSpeedKmh: { label: 'Line speed', valid: v => Number.isInteger(v) && v >= 20 && v <= 400, rule: 'needs a whole km/h between 20 and 400', fmt: v => `${v} km/h` },
+  tracks: { label: 'Tracks', valid: v => Number.isInteger(v) && v >= 1 && v <= 6, rule: 'needs a whole number of tracks from 1 to 6', fmt: v => (v === 1 ? 'single track' : v === 2 ? 'double track' : `${v} tracks`) },
+  electrification: { label: 'Power', valid: v => typeof v === 'string' && !!v.trim() && v.length <= 60, rule: 'needs text up to 60 characters', fmt: v => v },
+  signalling: { label: 'Signalling', valid: v => typeof v === 'string' && !!v.trim() && v.length <= 60, rule: 'needs text up to 60 characters', fmt: v => v },
+  trainsPerHour: { label: 'Trains per hour', valid: v => Number.isFinite(v) && v > 0 && v <= 60, rule: 'needs a number above 0 and up to 60', fmt: v => `${v} per hour` },
+  route: { label: 'Route', valid: v => typeof v === 'string' && !!v.trim() && v.length <= 60, rule: 'needs text up to 60 characters', fmt: v => v }
+};
+const SECTION_STATUS = { under_construction: 'under construction', planned: 'planned' };
 const isLatLon = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180;
 
 // Read the dataset. Returns { entries, problems }: entries are only the records that pass; every problem is named.
@@ -68,6 +78,8 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
     // Optional: true when one from/to spans separate built pieces; the map then draws no span for it.
     if (raw.sectionsDisjoint != null && typeof raw.sectionsDisjoint !== 'boolean') bad('sectionsDisjoint must be true or false');
     if (raw.summary && String(raw.summary).length > 160) bad('summary is longer than 160 characters');
+    // A summary is shown only on a card without whatChanged; when it states a number or date it cites its sources.
+    if (raw.summarySourceIds != null && !Array.isArray(raw.summarySourceIds)) bad('summarySourceIds is not a list');
     const sources = Array.isArray(raw.sources) ? raw.sources : [];
     const sourceIds = new Set(sources.map(s => s && s.id));
     if (!sources.length) bad('no sources');
@@ -76,6 +88,24 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
       if (!Array.isArray(ids) || !ids.length) return bad(`${what} cites no source`);
       for (const sid of ids) if (!sourceIds.has(sid)) bad(`${what} cites unknown source ${sid}`);
     };
+    // Every numeric or dated field cites its own sources (planning, 9 Dec): section km, speeds, and a name or local
+    // name with a number in it. A record-level source is not enough.
+    if (sec.km != null) cite(sec.kmSourceIds, 'section.km');
+    if (raw.operatingSpeedKmh != null) cite(raw.operatingSpeedSourceIds, 'operatingSpeedKmh');
+    if (raw.designSpeedKmh != null) cite(raw.designSpeedSourceIds, 'designSpeedKmh');
+    if (/\d/.test(String(raw.name ?? ''))) cite(raw.nameSourceIds, 'name');
+    if (/\d/.test(String(raw.localName ?? ''))) cite(raw.localNameSourceIds, 'localName');
+    if ((/\d/.test(String(sec.from ?? '')) || /\d/.test(String(sec.to ?? '')))) cite(sec.sourceIds, 'section ends');
+    // Where cited sources disagree on a value, the card says so: { fields, text, sourceIds } per conflict.
+    if (raw.conflicts != null) {
+      if (!Array.isArray(raw.conflicts)) bad('conflicts is not a list');
+      else raw.conflicts.forEach((c, i) => {
+        if (!c || !Array.isArray(c.fields) || !c.fields.length || typeof c.text !== 'string' || !c.text.trim() || c.text.length > 120) bad(`conflicts[${i}] needs fields and text up to 120 characters`);
+        cite(c && c.sourceIds, `conflicts[${i}]`);
+      });
+    }
+    if (raw.summary && !raw.whatChanged && /\d/.test(String(raw.summary))) cite(raw.summarySourceIds, 'summary');
+    else if (Array.isArray(raw.summarySourceIds) && raw.summarySourceIds.length) cite(raw.summarySourceIds, 'summary');
     const milestones = Array.isArray(raw.milestones) ? raw.milestones : [];
     for (const m of milestones) {
       if (!MILESTONE_KINDS.includes(m.kind)) bad(`unknown milestone kind ${m.kind}`);
@@ -88,6 +118,56 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
       cite(p.sourceIds, 'planned opening');
     }
     for (const j of raw.journeyEffect || []) cite(j.sourceIds, `journey effect ${j.pair}`);
+    // The card's explanation (owner, 9 Dec): what changed, sourced before → after values, the built sections of
+    // a phased project and a few engineering facts. All optional; every value cites a source and a missing
+    // value stays absent (the card says "not known"). A computed value must say so (derived: true and a note).
+    if (raw.lineSpeed != null) bad('lineSpeed is replaced by before.lineSpeedKmh and after.lineSpeedKmh');
+    const wc = raw.whatChanged;
+    if (wc != null) {
+      if (!wc || typeof wc.text !== 'string' || !wc.text.trim() || wc.text.length > 140) bad('whatChanged needs text up to 140 characters');
+      cite(wc && wc.sourceIds, 'whatChanged');
+    }
+    for (const side of ['before', 'after']) {
+      const o = raw[side];
+      if (o == null) continue;
+      if (typeof o !== 'object' || Array.isArray(o)) { bad(`${side} is not an object`); continue; }
+      for (const [k, v] of Object.entries(o)) {
+        const ok = CHANGE_FIELDS[k];
+        if (!ok) { bad(`${side} has an unknown field ${k}`); continue; }
+        if (!v || typeof v !== 'object' || !ok.valid(v.value)) { bad(`${side}.${k} ${ok.rule}`); continue; }
+        if (v.note != null && (typeof v.note !== 'string' || v.note.length > 80)) bad(`${side}.${k}.note must be text up to 80 characters`);
+        if (v.derived != null && v.derived !== true) bad(`${side}.${k}.derived must be true when present`);
+        if (v.derived && !v.note) bad(`${side}.${k} is derived and needs a note saying how`);
+        cite(v.sourceIds, `${side}.${k}`);
+      }
+    }
+    if (raw.sections != null) {
+      if (!Array.isArray(raw.sections) || !raw.sections.length) bad('sections must be a non-empty list');
+      else raw.sections.forEach((x, i) => {
+        const w = `sections[${i}]`;
+        if (!x || !x.from || !x.to) return bad(`${w} needs from and to`);
+        // An opened section is drawn, so it needs both ends; an unopened one may be listed without coordinates.
+        const placed = isLatLon(x.fromLatLon) && isLatLon(x.toLatLon);
+        if (x.opened != null && !placed) bad(`${w} is open and needs fromLatLon and toLatLon`);
+        if (!placed && (x.fromLatLon != null || x.toLatLon != null)) bad(`${w} has an invalid fromLatLon or toLatLon`);
+        if (x.note != null && (typeof x.note !== 'string' || x.note.length > 80)) bad(`${w}.note must be text up to 80 characters`);
+        if (x.km != null && !(Number.isFinite(x.km) && x.km > 0 && x.km < 2000)) bad(`${w}.km must be a positive number`);
+        const hasOpened = x.opened != null, hasStatus = x.status != null;
+        if (hasOpened === hasStatus) bad(`${w} needs either opened or status`);
+        if (hasOpened && yearOf(x.opened) == null) bad(`${w}.opened is not a valid date`);
+        if (hasStatus && !SECTION_STATUS[x.status]) bad(`${w}.status must be under_construction or planned`);
+        if (x.expected != null && (hasOpened || yearOf(x.expected) == null)) bad(`${w}.expected must be a date on an unopened section`);
+        cite(x.sourceIds, w);
+      });
+      if (raw.sectionsDisjoint) bad('sections replaces sectionsDisjoint: drop sectionsDisjoint');
+    }
+    if (raw.engFacts != null) {
+      if (!Array.isArray(raw.engFacts) || raw.engFacts.length > 3) bad('engFacts must be a list of up to 3');
+      else raw.engFacts.forEach((f, i) => {
+        if (!f || typeof f.text !== 'string' || !f.text.trim() || f.text.length > 120) bad(`engFacts[${i}] needs text up to 120 characters`);
+        cite(f && f.sourceIds, `engFacts[${i}]`);
+      });
+    }
     if (problems.length > before) continue;
 
     const yearsOf = kinds => milestones.filter(m => kinds.includes(m.kind)).map(m => yearOf(m.date)).sort((a, b) => a - b);
@@ -239,20 +319,110 @@ export function historyTimelineHtml(e, nowYear) {
 }
 
 // The project card (the panel's history deep-dive). corridorLabel(id) names a Hubs corridor.
+// The honest opening status: a phased project (sections[]) is "Partly open" until every section has opened.
+export function phaseStatus(e) {
+  const secs = Array.isArray(e.sections) ? e.sections : [];
+  if (secs.length) {
+    const yrs = secs.filter(x => x.opened != null).map(x => yearOf(x.opened)).filter(y => y != null).sort((p, q) => p - q);
+    const span = yrs.length ? (yrs[0] === yrs.at(-1) ? `${yrs[0]}` : `${yrs[0]}–${yrs.at(-1)}`) : '';
+    const n = secs.length, k = yrs.length;
+    if (!k) return { label: 'Not open yet', partial: true };
+    if (k === n) return { label: n === 1 ? `Opened ${span}` : `Opened in ${n} sections, ${span}`, partial: false };
+    return { label: `Partly open: ${k} of ${n} sections, ${span}`, partial: true };
+  }
+  const label = e.partialYear != null && e.fullYear != null && e.fullYear !== e.partialYear
+    ? `Opened ${e.partialYear}–${e.fullYear}` : `Opened ${e.fullYear ?? e.openYear}`;
+  return { label, partial: false };
+}
+
+// "Before → after": a row per sourced field (either side); a missing side reads "not known"; a derived value says so.
+export function changeCardHtml(e, cite = () => '') {
+  const rows = [];
+  // A note may name another source by its id ("full line max 250 (nb_fs)"): shown as that source's [n] link.
+  const ids = (e.sources || []).map(x => x.id).filter(Boolean).sort((p, q) => q.length - p.length);
+  const noteHtml = t => {
+    let h = esc(t);
+    for (const id of ids) h = h.split(esc(id)).join(`\u0000${id}\u0000`);
+    return h.replace(/\u0000([^\u0000]+)\u0000/g, (_, id) => cite([id])).replace(/\(\s*(<a [^)]*?<\/a>(?:,?\s*<a [^)]*?<\/a>)*)\s*\)/g, '$1');
+  };
+  const side = (v, f, cls) => v
+    ? `<span class="hs-v ${typeof v.value === 'number' ? 'mono' : 'txt'} ${cls}">${esc(f.fmt(v.value))}</span>${v.derived ? ' <span class="hs-der">derived</span>' : ''} ${cite(v.sourceIds)}${v.note ? `<span class="hs-note">${noteHtml(v.note)}</span>` : ''}`
+    : '<span class="hs-unk">not known</span>';
+  for (const [k, f] of Object.entries(CHANGE_FIELDS)) {
+    const b = (e.before || {})[k], a = (e.after || {})[k];
+    if (!b && !a) continue;
+    rows.push(`<div class="hs-row" data-change="${k}"><span class="hs-k">${esc(f.label)}</span><span class="hs-side">${side(b, f, 'before')}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="hs-side">${side(a, f, 'after')}</span></div>`);
+  }
+  for (const j of e.journeyEffect || []) {
+    rows.push(`<div class="hs-row" data-change="journey"><span class="hs-k">${esc(j.pair)}</span><span class="hs-side">${j.before ? `<span class="mono hs-v before">${esc(j.before)}</span>` : '<span class="hs-unk">not known</span>'}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="hs-side">${j.after ? `<span class="mono hs-v after">${esc(j.after)}</span>` : '<span class="hs-unk">not known</span>'} ${cite(j.sourceIds)}</span></div>`);
+  }
+  return `
+    <div class="card hist-change">
+      <div class="card-title">Before → After</div>
+      ${rows.length ? rows.join('') : '<div class="hs-what">Not known: no sourced before and after values yet.</div>'}
+    </div>`;
+}
+
+// A phased project's sections, in opening order, each with its own status.
+export function sectionsCardHtml(e, cite = () => '') {
+  const secs = Array.isArray(e.sections) ? e.sections : [];
+  if (!secs.length) return '';
+  const key = x => (x.opened != null ? `0${x.opened}` : `1${x.expected ?? '9999'}`);
+  const st = phaseStatus(e);
+  return `
+    <div class="card hist-sections">
+      <div class="card-title"><span>Sections</span><span class="mono" style="color:var(--text-3)">${esc(st.label)}</span></div>
+      ${[...secs].sort((p, q) => key(p).localeCompare(key(q))).map(x => {
+        const open = x.opened != null;
+        const when = open ? `opened ${esc(x.opened)}` : `${esc(SECTION_STATUS[x.status])}${x.expected ? `, expected ${esc(x.expected)}` : ''}`;
+        return `<div class="hsec-row ${open ? 'open' : 'todo'}"><span class="hsec-dot" aria-hidden="true"></span><span class="hsec-name">${esc(x.from)} → ${esc(x.to)}${Number.isFinite(x.km) ? ` <span class="mono hsec-km">${esc(x.km)} km</span>` : ''}</span><span class="mono hsec-when">${when} ${cite(x.sourceIds)}</span>${x.note ? `<span class="hsec-note">${esc(x.note)}</span>` : ''}</div>`;
+      }).join('')}
+    </div>`;
+}
+
+// Text naming record sources by id ("w-man: 90 → 44 min"): each whole id is shown as that source's [n] link.
+function idsAsCites(e, t, cite) {
+  const ids = new Set((e.sources || []).map(x => x.id).filter(Boolean));
+  return String(t ?? '').split(/([A-Za-z0-9_-]+)/).map(w => (ids.has(w) ? cite([w]) : esc(w))).join('');
+}
+
+// Values on which the cited sources disagree: each names the sources and what they give (never a silent pick).
+export function conflictsHtml(e, cite = () => '') {
+  const c = Array.isArray(e.conflicts) ? e.conflicts : [];
+  if (!c.length) return '';
+  return `
+    <div class="card hist-conflicts">
+      <div class="card-title">Where Sources Differ</div>
+      <ul>${c.map(x => `<li data-conflict="${esc(x.fields.join(' '))}">${idsAsCites(e, x.text, cite)}</li>`).join('')}</ul>
+    </div>`;
+}
+
+// One to three sourced engineering facts, collapsible (open at first).
+export function engFactsHtml(e, cite = () => '') {
+  const f = Array.isArray(e.engFacts) ? e.engFacts : [];
+  if (!f.length) return '';
+  return `
+    <details class="card hist-eng" open>
+      <summary class="card-title">Engineering Facts <span class="mono" style="color:var(--text-3)">${f.length}</span></summary>
+      <ul>${f.map(x => `<li>${esc(x.text)} ${cite(x.sourceIds)}</li>`).join('')}</ul>
+    </details>`;
+}
+
 export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, mergedNote = '', compact = false } = {}) {
   const srcById = new Map((e.sources || []).map(s => [s.id, s]));
   const cite = ids => (ids || []).map(id => {
     const s = srcById.get(id); const n = (e.sources || []).indexOf(s) + 1;
     return s ? `<a class="hist-cite" href="#hist-src-${esc(e.id)}-${n}" title="${esc(s.title)}">[${n}]</a>` : '';
   }).join('');
-  const slip = slipText(e);
+  const phased = Array.isArray(e.sections) && e.sections.length > 0;
+  const status = phaseStatus(e);
+  // A partly open project has no completion to slip against; its sections card gives each piece's date.
+  const slip = status.partial ? null : slipText(e);
   const speeds = [
-    e.operatingSpeedKmh ? `${esc(e.operatingSpeedKmh)} km/h operating` : null,
-    e.designSpeedKmh ? `${esc(e.designSpeedKmh)} km/h design` : null
+    e.operatingSpeedKmh ? `${esc(e.operatingSpeedKmh)} km/h operating ${cite(e.operatingSpeedSourceIds)}` : null,
+    e.designSpeedKmh ? `${esc(e.designSpeedKmh)} km/h design ${cite(e.designSpeedSourceIds)}` : null
   ].filter(Boolean).join(' · ');
   const sec = e.section || {};
-  const openBadge = e.partialYear != null && e.fullYear != null && e.fullYear !== e.partialYear
-    ? `OPENED ${e.partialYear}–${e.fullYear}` : `OPENED ${e.fullYear ?? e.openYear}`;
   const milestones = [...(e.milestones || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const head = compact ? '' : `
     <div class="card hist-card">
@@ -261,13 +431,15 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
       </div>
       <div style="font-size:14px;font-weight:800;line-height:1.25">${esc(e.name)}${e.localName ? ` <span style="font-weight:600;color:var(--text-2);font-size:11.5px">(${esc(e.localName)})</span>` : ''}</div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">
-        <span class="mono badge badge-up">${openBadge}</span>
+        <span class="mono badge ${status.partial ? 'badge-part' : 'badge-up'}">${esc(status.label.toUpperCase())}</span>
         <span class="badge badge-fast">${esc(typeLabel(e.type))}</span>
         ${speeds ? `<span class="mono" style="font-size:10.5px;color:var(--text-2);font-weight:700">${speeds}</span>` : ''}
       </div>
-      ${e.summary ? `<div style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${esc(e.summary)}</div>` : ''}
+      ${e.whatChanged ? `<div class="hist-what">${esc(e.whatChanged.text)} ${cite(e.whatChanged.sourceIds)}</div>` : ''}
+      ${/* With whatChanged the old summary repeats the same facts: show it only for a record without one. */ ''}
+      ${e.summary && !e.whatChanged ? `<div class="hist-summary" style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${esc(e.summary)} ${cite(e.summarySourceIds)}</div>` : ''}
       <div class="mono" style="font-size:10.5px;color:var(--text-2);margin-top:6px">
-        ${esc(sec.from)} → ${esc(sec.to)}${Number.isFinite(sec.km) ? ` · ${esc(sec.km)} km` : ''}${(e.countries || []).length ? ` · ${e.countries.map(esc).join(', ')}` : ''}
+        ${phased ? `${e.sections.length} sections` : `${esc(sec.from)} → ${esc(sec.to)}${Number.isFinite(sec.km) ? ` · ${esc(sec.km)} km ${cite(sec.kmSourceIds)}` : ''}`}${(e.countries || []).length ? ` · ${e.countries.map(esc).join(', ')}` : ''}
       </div>
       ${slip ? `<div class="hist-slip${e.slip > 0 ? ' late' : ''}">${esc(slip)}</div>` : ''}
       ${mergedNote}
@@ -281,20 +453,10 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
         ${e.plans.map(p => `<div class="hist-ms-row plan"><span class="mono">${p.announced ?? '—'}</span><span>Planned opening ${p.target} ${cite(p.sourceIds)}</span></div>`).join('')}
       </div>
     </div>
-    ${(e.journeyEffect || []).length ? `
-      <div class="card">
-        <div class="card-title">Journey Effect</div>
-        <div style="display:flex;flex-direction:column;gap:5px">
-          ${e.journeyEffect.map(j => `
-            <div class="dest-row">
-              <div style="font-weight:700">${esc(j.pair)} ${cite(j.sourceIds)}</div>
-              <div class="mono" style="text-align:right;flex-shrink:0">
-                <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${esc(j.before)}</div>
-                <div style="font-weight:800;color:var(--c-upgraded)">${esc(j.after)}</div>
-              </div>
-            </div>`).join('')}
-        </div>
-      </div>` : ''}
+    ${changeCardHtml(e, cite)}
+    ${conflictsHtml(e, cite)}
+    ${sectionsCardHtml(e, cite)}
+    ${engFactsHtml(e, cite)}
     ${(e.corridors || []).length ? `
       <div class="card">
         <div class="card-title">On These Hubs Lines</div>
@@ -303,7 +465,7 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
         </div>
       </div>` : ''}
     <div class="card">
-      <div class="card-title">Sources</div>
+      <div class="card-title">Sources to Explore</div>
       <ol class="hist-sources">
         ${(e.sources || []).map((s, i) => {
           const u = safeUrl(s.url);
