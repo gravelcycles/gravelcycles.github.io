@@ -58,6 +58,30 @@ export function scenarioYear(proj, scenario) {
   return proj.p50Year;
 }
 
+// A future project's speed change on each line it touches (owner, 9 Dec: "the speed change: let's show it
+// above/below the line (for future projects)"). The before speed is the line's speed just before the project opens:
+// the corridor's 2026 top speed raised by any earlier project on it (the same rule as evaluateNetwork); the after
+// speed is the project's own maxSpeed. A step appears only when both are in the data and the speed rises; a missing
+// side gives no step, never a guess.
+export function projectSpeedSteps(proj, scenario = 'p50', projects = PROJECTS, corridorById = CORRIDOR_BY_ID) {
+  const steps = [];
+  if (!proj) return steps;
+  const order = projects.map((p, i) => ({ p, i, y: scenarioYear(p, scenario) }));
+  const me = order.find(o => o.p === proj);
+  if (!me) return steps;
+  for (const ef of proj.effects || []) {
+    const c = corridorById[ef.edgeId];
+    if (!c || !Number.isFinite(c.maxSpeed) || !Number.isFinite(ef.maxSpeed)) continue;
+    let prev = c.maxSpeed;
+    for (const o of order) {
+      if (o.p === proj || !(o.y < me.y || (o.y === me.y && o.i < me.i))) continue;
+      for (const f of o.p.effects || []) if (f.edgeId === ef.edgeId && Number.isFinite(f.maxSpeed)) prev = Math.max(prev, f.maxSpeed);
+    }
+    if (ef.maxSpeed > prev) steps.push({ edgeId: ef.edgeId, from: prev, to: ef.maxSpeed });
+  }
+  return steps;
+}
+
 // Evaluate every corridor at a given year & scenario
 export function fmtYear(yr) { return yr >= 2051 ? '2050+' : String(yr); }
 
@@ -615,6 +639,7 @@ function bootHubsApp() {
   // Dynamic Screen-Space Zero-Overlap Collision Engine for City Labels & Corridor Pills!
   let renderedCityMeta = [];
   let renderedPillMeta = [];
+  let renderedSpeedMeta = [];
 
   function svgToScreenMapper() {
     const rect = svgBox();
@@ -800,6 +825,60 @@ function bootHubsApp() {
         pinG.setAttribute('transform', `translate(${ux}, ${uy}) scale(${pinScale})${dy ? ` translate(0, ${dy})` : ''}`);
       }
     }
+
+    // 3b. Future-project speed changes: beside the line, above or below it, never over a station label, dot or pill.
+    if (renderedSpeedMeta.length) {
+      for (const pinG of layerProjects.children) {
+        const r = pinG.getBoundingClientRect();
+        if (r.width > 0) occupied.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom, owner: '__pin' });
+      }
+    }
+    for (const sm of renderedSpeedMeta) {
+      let done = false;
+      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+        const [ux, uy] = pointAlongPolyline(sm.pts, t);
+        const [ax, ay] = pointAlongPolyline(sm.pts, Math.max(0, t - 0.03));
+        const [bx, by] = pointAlongPolyline(sm.pts, Math.min(1, t + 0.03));
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = -(by - ay) / len, ny = (bx - ax) / len;
+        const [sx, sy] = toScreen(ux, uy);
+        for (const off of [-15, 15, -27, 27]) {
+          // Far enough from the line that the label never covers it or its time pill.
+          const cx = sx + nx * off, cy = sy + ny * off;
+          const box = { x1: cx - sm.w / 2, y1: cy - 8, x2: cx + sm.w / 2, y2: cy + 8, owner: '__speed' };
+          if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+          if (occupied.some(o => boxesOverlap(box, o, 3))) continue;
+          sm.g.setAttribute('transform', `translate(${(ux + (nx * off) / scale).toFixed(1)}, ${(uy + (ny * off) / scale).toFixed(1)}) scale(${(1 / scale).toFixed(3)})`);
+          sm.g.style.display = '';
+          occupied.push(box);
+          done = true;
+          break;
+        }
+        if (done) break;
+      }
+      // A selected project's own pin sits on its line and can leave no room beside it at continent zoom (phones):
+      // the label then hangs just below or above that pin, still only where it clears every label and dot.
+      if (!done && sm.sel) {
+        const pin = [...layerProjects.children].find(g => g.dataset.project === sm.project);
+        const pr = pin && pin.getBoundingClientRect();
+        if (pr && pr.width > 0) {
+          const cx = (pr.left + pr.right) / 2;
+          for (const dy of [pr.bottom - pr.top, -(pr.bottom - pr.top)]) {
+            const cy = (pr.top + pr.bottom) / 2 + dy;
+            const box = { x1: cx - sm.w / 2, y1: cy - 8, x2: cx + sm.w / 2, y2: cy + 8, owner: '__speed' };
+            if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+            if (occupied.some(o => o.owner !== '__pin' && boxesOverlap(box, o, 3))) continue;
+            const ux = pin.getAttribute('data-ux'), uy = pin.getAttribute('data-uy'), ddy = pin.getAttribute('data-dy');
+            sm.g.setAttribute('transform', `translate(${ux}, ${uy}) scale(${pinScale})${ddy ? ` translate(0, ${ddy})` : ''} translate(0, ${(dy / (pinScale * scale)).toFixed(1)})`);
+            sm.g.style.display = '';
+            occupied.push(box);
+            done = true;
+            break;
+          }
+        }
+      }
+      if (!done) sm.g.style.display = 'none';
+    }
   }
 
   // Render Corridors, Cities, Pills, Highlight Path & Train Sprites
@@ -874,6 +953,7 @@ function bootHubsApp() {
     trainSprites = [];
     renderedCityMeta = [];
     renderedPillMeta = [];
+    renderedSpeedMeta = [];
 
     // Evolution Focus mode (auto-active on Play!): quiet unchanged tracks, embolden cumulative upgrades, flash brand-new arrivals!
     const evoMode = state.evolutionFocus && !hasFocus && state.year > 2026;
@@ -1185,6 +1265,7 @@ function bootHubsApp() {
 
         const pinG = el('g', {
           class: 'proj-pin-g',
+          'data-project': p.id,
           'data-ux': ux.toFixed(1),
           'data-uy': uy.toFixed(1),
           transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${(1 / Math.max(0.25, mapper.scale)).toFixed(3)})`
@@ -1201,6 +1282,24 @@ function bootHubsApp() {
           selectProject(p.id, true);
         });
         layerProjects.appendChild(pinG);
+      }
+      // The speed change of each shown future project, as a label beside its line (placed in layoutLabelsAndPills,
+      // above or below the line, only where it clears station labels, dots and pills).
+      for (const p of pinsToShow) {
+        for (const st of projectSpeedSteps(p, state.scenario)) {
+          const c = CORRIDOR_BY_ID[st.edgeId];
+          if (!c || !Array.isArray(c.waypoints) || c.waypoints.length < 2) continue;
+          const txt = `${st.from} → ${st.to} km/h`;
+          const w = Math.max(54, txt.length * 5.4 + 12);
+          const g = el('g', { class: 'speed-step-g', 'data-project': p.id, 'data-edge': st.edgeId, 'aria-hidden': 'true' });
+          g.appendChild(el('rect', { x: (-w / 2).toFixed(1), y: -7.5, width: w.toFixed(1), height: 15, rx: 7.5, class: 'speed-step-bg' }));
+          const t = el('text', { x: 0, y: 0.5, class: 'speed-step-txt' });
+          t.textContent = txt;
+          g.appendChild(t);
+          g.style.display = 'none';
+          layerPills.appendChild(g);
+          renderedSpeedMeta.push({ g, pts: polylinePoints(c.waypoints), w, sel: !!state.selectedProjectId, project: p.id });
+        }
       }
     }
 
@@ -1246,7 +1345,7 @@ function bootHubsApp() {
   function backTarget() {
     if (backStack.length) {
       const v = backStack[backStack.length - 1];
-      if (v.selectedHistoryId && hist && hist.byId.has(v.selectedHistoryId)) return hist.byId.get(v.selectedHistoryId).name;
+      if (v.selectedHistoryId && hist && hist.byId.has(v.selectedHistoryId)) return hist.mod.displayName(hist.byId.get(v.selectedHistoryId));
       if (v.selectedProjectId && PROJECT_BY_ID[v.selectedProjectId]) return PROJECT_BY_ID[v.selectedProjectId].name.split('(')[0].trim();
       if (v.projectsSpotlight) return 'all projects';
       if (v.originId && v.destId) return `${CITY_BY_ID[v.originId]?.short || CITY_BY_ID[v.originId]?.name} ↔ ${CITY_BY_ID[v.destId]?.short || CITY_BY_ID[v.destId]?.name}`;
@@ -1292,7 +1391,7 @@ function bootHubsApp() {
       lbl.textContent = `Project: ${PROJECT_BY_ID[state.selectedProjectId].name.split('(')[0].trim()}`;
       bar.style.display = 'inline-flex';
     } else if (hist && state.selectedHistoryId && hist.byId.has(state.selectedHistoryId)) {
-      lbl.textContent = `Completed: ${hist.byId.get(state.selectedHistoryId).name}`;
+      { const he = hist.byId.get(state.selectedHistoryId); lbl.textContent = `${hist.mod.phaseStatus(he).partial ? 'Partly open' : 'Completed'}: ${hist.mod.displayName(he)}`; }
       bar.style.display = 'inline-flex';
     } else if (state.projectsSpotlight) {
       lbl.textContent = `Megaprojects Spotlight (${PROJECTS.length} projects)`;
@@ -1440,7 +1539,7 @@ function bootHubsApp() {
   }
 
   async function loadHistory() {
-    const [mod, data] = await Promise.all([import('./hubs-history.js?v=3b72067834b42151'), import('./hubs-project-history.js?v=8f881d539ed8f5eb')]);
+    const [mod, data] = await Promise.all([import('./hubs-history.js?v=a039bf3d51966fa0'), import('./hubs-project-history.js?v=9d5968dbb11da331')]);
     const { entries, problems } = mod.normalizeHistory(data.default, {
       corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)), projectIds: new Set(Object.keys(PROJECT_BY_ID))
     });
@@ -1537,7 +1636,7 @@ function bootHubsApp() {
     const rows = open ? list.map(e => {
       const yr = hist.mod.stateInYear(e, YEAR_MIN) === 'partial' ? `${e.openYear} (part)` : String(e.fullYear ?? e.openYear);
       return `<div class="dest-row" data-hist-row="${esc(e.id)}" role="button" tabindex="0">
-        <div><div style="font-weight:700">${esc(e.name)}</div><div style="font-size:9.5px;color:var(--text-3)">${esc(hist.mod.typeLabel(e.type))}${e.slip > 0 ? ` · +${e.slip} yr${e.slip === 1 ? '' : 's'} late` : ''}</div></div>
+        <div><div style="font-weight:700">${esc(hist.mod.displayName(e))}</div><div style="font-size:9.5px;color:var(--text-3)">${esc(hist.mod.typeLabel(e.type))}${e.slip > 0 ? ` · +${e.slip} yr${e.slip === 1 ? '' : 's'} late` : ''}</div></div>
         <div class="mono" style="font-weight:800;color:var(--c-upgraded);flex-shrink:0">${esc(yr)}</div></div>`;
     }).join('') : '';
     const html = `<div class="route-past${open ? ' open' : ''}">
@@ -1622,7 +1721,7 @@ function bootHubsApp() {
       : hist.entries.filter(e => hist.mod.stateInYear(e, year)).sort((a, b) => b.openYear - a.openYear);
     const mapper = svgToScreenMapper();
     const k = 1 / Math.max(0.25, mapper.scale);
-    const placed = [];
+    const placed = [], onTop = [];
     for (const e of shown) {
       const st = hist.mod.stateInYear(e, year) || 'full';
       const just = pastMode && (e.openYear === year || e.fullYear === year);
@@ -1635,10 +1734,14 @@ function bootHubsApp() {
       }
       const { ux, uy } = historyAnchor(e);
       const [sx, sy] = mapper.toScreen(ux, uy);
-      const nm = e.name.length > 22 ? `${e.name.slice(0, 21).trim()}…` : e.name;
+      const pre = hist.mod.countriesLabel(e.countries);
+      const nm = `${pre ? `${pre} · ` : ''}${e.name.length > 22 ? `${e.name.slice(0, 21).trim()}…` : e.name}`;
       const lbl = `✓ ${nm} · ${st === 'partial' && e.fullYear == null ? e.openYear : (e.fullYear ?? e.openYear)}${e.slip > 0 ? ` (+${e.slip})` : ''}`;
       const pw = Math.max(70, lbl.length * 5.2 + 16);
-      const box = { x1: sx - pw / 2, y1: sy - 10, x2: sx + pw / 2, y2: sy + 10 };
+      // The label is drawn at scale(k) in map units, so on screen it is pw * k * mapper.scale wide (wider than pw
+      // when the map is zoomed far out on a small phone): the overlap test uses that on-screen size.
+      const sk = k * mapper.scale;
+      const box = { x1: sx - (pw * sk) / 2, y1: sy - 10 * sk, x2: sx + (pw * sk) / 2, y2: sy + 10 * sk };
       if (!histSel && !just && placed.some(o => boxesOverlap(box, o, 5))) continue;
       placed.push(box);
       const g = el('g', {
@@ -1646,7 +1749,7 @@ function bootHubsApp() {
         'data-ux': ux.toFixed(1), 'data-uy': uy.toFixed(1), 'data-hist': e.id,
         // The selected project's label sits just above its section, so the highlighted stroke stays in view.
         ...(sel && historySections(e).length ? { 'data-dy': '-24' } : {}),
-        role: 'button', tabindex: '0', 'aria-label': `${e.name}, completed project`,
+        role: 'button', tabindex: '0', 'aria-label': `${hist.mod.displayName(e)}, completed project`,
         transform: `translate(${ux.toFixed(1)}, ${uy.toFixed(1)}) scale(${k.toFixed(3)})${sel && historySections(e).length ? ' translate(0, -24)' : ''}`
       });
       g.appendChild(el('rect', { x: (-pw / 2).toFixed(1), y: -9.5, width: pw.toFixed(1), height: 19, class: 'proj-pin-bg hist-pin-bg' }));
@@ -1656,8 +1759,10 @@ function bootHubsApp() {
       const open = ev => { ev.stopPropagation(); if (state.playing) togglePlay(); selectHistory(e.id, true); };
       g.addEventListener('click', open);
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(ev); } });
-      layerProjects.appendChild(g);
+      // A just-opened or selected label is drawn after the others, so a longer neighbouring label never covers it.
+      if (just || sel) onTop.push(g); else layerProjects.appendChild(g);
     }
+    for (const g of onTop) layerProjects.appendChild(g);
   }
 
   // Slider marks for the selected completed project: a ghost tick at the originally planned year, a solid one at
@@ -1712,7 +1817,7 @@ function bootHubsApp() {
       const st = hist.mod.stateInYear(e, state.year);
       const yr = st === 'partial' ? `${e.openYear} (part)` : String(e.fullYear ?? e.openYear);
       return `<div class="dest-row" data-hist-row="${esc(e.id)}" role="button" tabindex="0">
-        <div><div style="font-weight:700">${esc(e.name)}</div><div style="font-size:9.5px;color:var(--text-3)">${esc(hist.mod.typeLabel(e.type))}${e.slip > 0 ? ` · +${e.slip} yr${e.slip === 1 ? '' : 's'} late` : ''}</div></div>
+        <div><div style="font-weight:700">${esc(hist.mod.displayName(e))}</div><div style="font-size:9.5px;color:var(--text-3)">${esc(hist.mod.typeLabel(e.type))}${e.slip > 0 ? ` · +${e.slip} yr${e.slip === 1 ? '' : 's'} late` : ''}</div></div>
         <div class="mono" style="font-weight:800;color:var(--c-upgraded);flex-shrink:0">${esc(yr)}</div></div>`;
     }).join('');
     sbBody.insertAdjacentHTML('afterbegin', `<div class="card hist-list">

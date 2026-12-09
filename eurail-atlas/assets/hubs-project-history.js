@@ -2400,7 +2400,8 @@ export default {
      "sourceIds": [
       "wp-hs1"
      ],
-     "note": "Eurostar max speed on existing tracks from London Waterloo to the Channel"
+     "note": "Eurostar max speed on existing tracks from London Waterloo to the Channel",
+     "stretch": "existing tracks from London Waterloo to the Channel"
     }
    },
    "operatingSpeedSourceIds": [
@@ -3792,7 +3793,8 @@ export default {
      "sourceIds": [
       "wp-hs1"
      ],
-     "note": "max speed of Eurostar on existing tracks into London Waterloo before HS1"
+     "note": "max speed of Eurostar on existing tracks into London Waterloo before HS1",
+     "stretch": "existing tracks into London Waterloo"
     }
    },
    "after": {
@@ -3814,7 +3816,8 @@ export default {
      "sourceIds": [
       "hs1_guide"
      ],
-     "note": "max speed Ebbsfleet–St Pancras (tunnels), below the 300 km/h of section 1"
+     "note": "max speed Ebbsfleet–St Pancras (tunnels), below the 300 km/h of section 1",
+     "stretch": "Ebbsfleet–St Pancras"
     }
    },
    "engFacts": [
@@ -4142,7 +4145,8 @@ export default {
      "sourceIds": [
       "vt-2008"
      ],
-     "note": "London–Manchester Virgin trains before Sept 2004 (then 2/h)"
+     "note": "London–Manchester Virgin trains before Sept 2004 (then 2/h)",
+     "stretch": "London–Manchester"
     },
     "lineSpeedKmh": {
      "value": 177,
@@ -4158,7 +4162,8 @@ export default {
      "sourceIds": [
       "vt-2008"
      ],
-     "note": "London–Manchester and London–Birmingham Virgin trains, Dec 2008 timetable"
+     "note": "London–Manchester and London–Birmingham Virgin trains, Dec 2008 timetable",
+     "stretch": "London–Manchester and London–Birmingham"
     },
     "lineSpeedKmh": {
      "value": 201,
@@ -6771,14 +6776,16 @@ export default {
      "sourceIds": [
       "rfi17"
      ],
-     "note": "Cervaro–Bovino stretch before the 2017 doubling"
+     "note": "Cervaro–Bovino stretch before the 2017 doubling",
+     "stretch": "Cervaro–Bovino"
     },
     "tracks": {
      "value": 1,
      "sourceIds": [
       "nb_mite_apice"
      ],
-     "note": "Apice–Ariano Irpino stretch of the old line"
+     "note": "Apice–Ariano Irpino stretch of the old line",
+     "stretch": "Apice–Ariano Irpino"
     },
     "electrification": {
      "value": "3 kV DC",
@@ -6818,7 +6825,8 @@ export default {
        "rfi17",
        "nb_fs_2025_11"
       ]
-     }
+     },
+     "stretch": "Cervaro–Bovino"
     },
     "tracks": {
      "value": 2,
@@ -6826,7 +6834,8 @@ export default {
       "rfi26",
       "nb_fsnews_2026_07"
      ],
-     "note": "new sections are double track"
+     "note": "new sections are double track",
+     "stretch": "new sections"
     },
     "signalling": {
      "value": "ACC-M multi-station interlocking with SCMT",
@@ -8146,7 +8155,8 @@ export default {
      "sourceIds": [
       "munich_wk5"
      ],
-     "note": "max speed on upgraded Buchloe–Lindau sections for tilting trains, from 2011"
+     "note": "max speed on upgraded Buchloe–Lindau sections for tilting trains, from 2011",
+     "stretch": "upgraded Buchloe–Lindau sections"
     }
    },
    "after": {
@@ -8155,7 +8165,8 @@ export default {
      "sourceIds": [
       "munich_wk6"
      ],
-     "note": "max speed of ETR 610 tilting trains on the upgraded line"
+     "note": "max speed of ETR 610 tilting trains on the upgraded line",
+     "stretch": "upgraded line"
     }
    },
    "summarySourceIds": [

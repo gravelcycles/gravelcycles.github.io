@@ -32,6 +32,29 @@ function safeUrl(u) {
   try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : null; } catch (_) { return null; }
 }
 
+// Country names for a project's ISO codes (owner, 9 Dec 2026: "prefix each project with country/ies involved").
+// One table for every record; a code missing here is refused by normalizeHistory, never shown raw. Names follow
+// the rest of the atlas (Great Britain, Czechia).
+export const COUNTRY_NAMES = {
+  AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', BY: 'Belarus',
+  CH: 'Switzerland', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
+  FR: 'France', GB: 'Great Britain', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland', IT: 'Italy',
+  LI: 'Liechtenstein', LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro',
+  MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', RO: 'Romania', RS: 'Serbia',
+  SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', XK: 'Kosovo'
+};
+
+// "France / Spain": the record's countries in its own order. '' when it names none.
+export function countriesLabel(codes) {
+  return (Array.isArray(codes) ? codes : []).map(c => COUNTRY_NAMES[c]).filter(Boolean).join(' / ');
+}
+
+// The name shown everywhere a completed project appears: "Italy · Naples–Bari AV/AC".
+export function displayName(e) {
+  const c = countriesLabel(e && e.countries);
+  return c ? `${c} · ${e.name}` : String((e && e.name) ?? '');
+}
+
 // Before → after fields a card may show (sourced only). value checks are deliberately narrow.
 export const CHANGE_FIELDS = {
   lineSpeedKmh: { label: 'Line speed', valid: v => Number.isInteger(v) && v >= 20 && v <= 400, rule: 'needs a whole km/h between 20 and 400', fmt: v => `${v} km/h` },
@@ -60,6 +83,9 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
     if (seen.has(id)) bad('duplicate id');
     seen.add(id);
     if (!raw.name) bad('no name');
+    // Every name carries its country prefix, so a record names at least one known country.
+    if (!Array.isArray(raw.countries) || !raw.countries.length) bad('countries must list at least one ISO code');
+    else for (const c of raw.countries) if (!COUNTRY_NAMES[c]) bad(`unknown country code ${c}`);
     if (!PROJECT_TYPES.includes(raw.type)) bad(`unknown type ${raw.type}`);
     if (!Array.isArray(raw.corridors)) bad('corridors is not a list');
     for (const c of raw.corridors || []) if (!corridorIds.has(c)) bad(`unknown Hubs corridor ${c}`);
@@ -137,6 +163,9 @@ export function normalizeHistory(doc, { corridorIds = new Set(), projectIds = ne
         if (!v || typeof v !== 'object' || !ok.valid(v.value)) { bad(`${side}.${k} ${ok.rule}`); continue; }
         if (v.note != null && (typeof v.note !== 'string' || v.note.length > 80)) bad(`${side}.${k}.note must be text up to 80 characters`);
         if (v.derived != null && v.derived !== true) bad(`${side}.${k}.derived must be true when present`);
+        // The stretch a value describes when it is not the whole section (batch 32). A before and an after value
+        // are compared only when they describe the same stretch.
+        if (v.stretch != null && (typeof v.stretch !== 'string' || !v.stretch.trim() || v.stretch.length > 60)) bad(`${side}.${k}.stretch must be text up to 60 characters`);
         if (v.derived && !v.note) bad(`${side}.${k} is derived and needs a note saying how`);
         cite(v.sourceIds, `${side}.${k}`);
       }
@@ -335,9 +364,64 @@ export function phaseStatus(e) {
   return { label, partial: false };
 }
 
-// "Before → after": a row per sourced field (either side); a missing side reads "not known"; a derived value says so.
+// The card's top label, from the opening status (planning, 9 Dec): never "completed" while the status is partial.
+export function cardKindLabel(status) {
+  if (!status || !status.partial) return 'Completed Project';
+  return /^Partly open/.test(status.label) ? 'Partly Open Project' : 'Project in Progress';
+}
+
+// A note that only repeats its own value or stretch label adds nothing and is not shown (planning, 9 Dec:
+// "Tracks · new sections · double track" over "new sections are double track"). Source ids count as content.
+const FILLER = new Set(['a', 'an', 'the', 'is', 'are', 'was', 'were', 'of', 'on', 'in', 'and', 'stretch', 'section', 'sections']);
+export function noteAddsInfo(note, shown = []) {
+  let t = ` ${String(note ?? '').toLowerCase()} `;
+  for (const x of shown) if (x) t = t.split(String(x).toLowerCase()).join(' ');
+  return t.split(/[^\p{L}\p{N}_]+/u).some(w => w && !FILLER.has(w));
+}
+
+// Minutes in an "h:mm" journey time, or null.
+function journeyMinutes(t) {
+  const m = /^(\d{1,2}):([0-5]\d)$/.exec(String(t ?? '').trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+// The time a journey change saved, worked out from its two quoted times: "−30 min", "−2 h 42 min", "+5 min".
+// null when either time is missing or not "h:mm", or nothing changed.
+export function journeySaving(j) {
+  const b = journeyMinutes(j && j.before), a = journeyMinutes(j && j.after);
+  if (b == null || a == null || a === b) return null;
+  const d = Math.abs(a - b), sign = a < b ? '−' : '+';
+  return d < 60 ? `${sign}${d} min` : `${sign}${Math.floor(d / 60)} h${d % 60 ? ` ${d % 60} min` : ''}`;
+}
+
+// A before and an after value describe the same stretch: both the whole section, or the same named stretch.
+export function sameStretch(b, a) {
+  return !!b && !!a && (b.stretch ?? null) === (a.stretch ?? null);
+}
+
+// How the card splits a record's before/after values (batch 32; owner, 9 Dec: "the before after is kinda junk").
+// journeys: city-pair times known on both sides. pairs: fields known on both sides for the same stretch.
+// today: values known only after (or for another stretch than the before value); before: values known only before.
+export function changeParts(e) {
+  const journeys = [], pairs = [], today = [], before = [];
+  for (const j of e.journeyEffect || []) {
+    if (j.before && j.after) journeys.push(j);
+    else if (j.after) today.push({ journey: j });
+    else if (j.before) before.push({ journey: j });
+  }
+  for (const [k, f] of Object.entries(CHANGE_FIELDS)) {
+    const b = (e.before || {})[k], a = (e.after || {})[k];
+    if (sameStretch(b, a)) { pairs.push({ k, f, b, a }); continue; }
+    if (a) today.push({ k, f, v: a });
+    if (b) before.push({ k, f, v: b });
+  }
+  return { journeys, pairs, today, before };
+}
+
+// The card's before/after: travel time first, then only rows known on both sides for the same stretch, then the
+// line as it is today and what is known only of before. A part with nothing in it is left out; a record with no
+// journey change and no paired row has no comparison at all. Never a "not known" cell.
 export function changeCardHtml(e, cite = () => '') {
-  const rows = [];
   // A note may name another source by its id ("full line max 250 (nb_fs)"): shown as that source's [n] link.
   const ids = (e.sources || []).map(x => x.id).filter(Boolean).sort((p, q) => q.length - p.length);
   const noteHtml = t => {
@@ -345,22 +429,32 @@ export function changeCardHtml(e, cite = () => '') {
     for (const id of ids) h = h.split(esc(id)).join(`\u0000${id}\u0000`);
     return h.replace(/\u0000([^\u0000]+)\u0000/g, (_, id) => cite([id])).replace(/\(\s*(<a [^)]*?<\/a>(?:,?\s*<a [^)]*?<\/a>)*)\s*\)/g, '$1');
   };
-  const side = (v, f, cls) => v
-    ? `<span class="hs-v ${typeof v.value === 'number' ? 'mono' : 'txt'} ${cls}">${esc(f.fmt(v.value))}</span>${v.derived ? ' <span class="hs-der">derived</span>' : ''} ${cite(v.sourceIds)}${v.note ? `<span class="hs-note">${noteHtml(v.note)}</span>` : ''}`
-    : '<span class="hs-unk">not known</span>';
-  for (const [k, f] of Object.entries(CHANGE_FIELDS)) {
-    const b = (e.before || {})[k], a = (e.after || {})[k];
-    if (!b && !a) continue;
-    rows.push(`<div class="hs-row" data-change="${k}"><span class="hs-k">${esc(f.label)}</span><span class="hs-side">${side(b, f, 'before')}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="hs-side">${side(a, f, 'after')}</span></div>`);
-  }
-  for (const j of e.journeyEffect || []) {
-    rows.push(`<div class="hs-row" data-change="journey"><span class="hs-k">${esc(j.pair)}</span><span class="hs-side">${j.before ? `<span class="mono hs-v before">${esc(j.before)}</span>` : '<span class="hs-unk">not known</span>'}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="hs-side">${j.after ? `<span class="mono hs-v after">${esc(j.after)}</span>` : '<span class="hs-unk">not known</span>'} ${cite(j.sourceIds)}</span></div>`);
-  }
-  return `
+  const val = (v, f, cls) => `<span class="hs-v ${typeof v.value === 'number' ? 'mono' : 'txt'} ${cls}">${esc(f.fmt(v.value))}</span>${v.derived ? ' <span class="hs-der">derived</span>' : ''} ${cite(v.sourceIds)}${v.note && noteAddsInfo(v.note, [f.fmt(v.value), v.stretch]) ? `<span class="hs-note">${noteHtml(v.note)}</span>` : ''}`;
+  const stretch = s => (s ? ` <span class="hs-stretch">${esc(s)}</span>` : '');
+  const { journeys, pairs, today, before } = changeParts(e);
+  const out = [];
+  if (journeys.length || pairs.length) {
+    const jrows = journeys.map(j => {
+      const sv = journeySaving(j);
+      return `<div class="hs-journey" data-change="journey"><span class="hs-jpair">${esc(j.pair)}</span><span class="hs-jtimes"><span class="mono hs-v before">${esc(j.before)}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="mono hs-v after">${esc(j.after)}</span>${sv ? ` <span class="mono hs-save" title="worked out from the two times">(${esc(sv)})</span>` : ''} ${cite(j.sourceIds)}</span></div>`;
+    }).join('');
+    const prow = pairs.map(({ k, f, b, a }) => `<div class="hs-row" data-change="${k}"><span class="hs-k">${esc(f.label)}${stretch(b.stretch)}</span><span class="hs-side">${val(b, f, 'before')}</span><span class="hs-arrow" aria-hidden="true">→</span><span class="hs-side">${val(a, f, 'after')}</span></div>`).join('');
+    out.push(`
     <div class="card hist-change">
       <div class="card-title">Before → After</div>
-      ${rows.length ? rows.join('') : '<div class="hs-what">Not known: no sourced before and after values yet.</div>'}
-    </div>`;
+      ${jrows}${prow}
+    </div>`);
+  }
+  const list = (items, title, cls, side) => (items.length ? `
+    <div class="card ${cls}">
+      <div class="card-title">${title}</div>
+      <ul class="hs-spec">${items.map(x => (x.journey
+        ? `<li data-${side}="journey"><span class="hs-k">${esc(x.journey.pair)}</span> <span class="mono hs-v ${side}">${esc(x.journey[side])}</span> ${cite(x.journey.sourceIds)}</li>`
+        : `<li data-${side}="${x.k}"><span class="hs-k">${esc(x.f.label)}${stretch(x.v.stretch)}</span> ${val(x.v, x.f, side)}</li>`)).join('')}</ul>
+    </div>` : '');
+  out.push(list(today, 'The Line Today', 'hist-today', 'after'));
+  out.push(list(before, 'Before', 'hist-before', 'before'));
+  return out.join('');
 }
 
 // A phased project's sections, in opening order, each with its own status.
@@ -427,9 +521,9 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
   const head = compact ? '' : `
     <div class="card hist-card">
       <div class="card-title">
-        <span style="color:var(--c-upgraded)">Completed Project</span>
+        <span class="hist-kind" style="color:${status.partial ? '#f59e0b' : 'var(--c-upgraded)'}">${esc(cardKindLabel(status))}</span>
       </div>
-      <div style="font-size:14px;font-weight:800;line-height:1.25">${esc(e.name)}${e.localName ? ` <span style="font-weight:600;color:var(--text-2);font-size:11.5px">(${esc(e.localName)})</span>` : ''}</div>
+      <div class="hist-name" style="font-size:14px;font-weight:800;line-height:1.25">${esc(displayName(e))}${e.localName ? ` <span style="font-weight:600;color:var(--text-2);font-size:11.5px">(${esc(e.localName)})</span>` : ''}</div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center">
         <span class="mono badge ${status.partial ? 'badge-part' : 'badge-up'}">${esc(status.label.toUpperCase())}</span>
         <span class="badge badge-fast">${esc(typeLabel(e.type))}</span>
@@ -439,7 +533,7 @@ export function historyCardHtml(e, { corridorLabel = id => id, nowYear = 2026, m
       ${/* With whatChanged the old summary repeats the same facts: show it only for a record without one. */ ''}
       ${e.summary && !e.whatChanged ? `<div class="hist-summary" style="font-size:11.5px;line-height:1.48;color:var(--text-1);margin-top:8px">${esc(e.summary)} ${cite(e.summarySourceIds)}</div>` : ''}
       <div class="mono" style="font-size:10.5px;color:var(--text-2);margin-top:6px">
-        ${phased ? `${e.sections.length} sections` : `${esc(sec.from)} → ${esc(sec.to)}${Number.isFinite(sec.km) ? ` · ${esc(sec.km)} km ${cite(sec.kmSourceIds)}` : ''}`}${(e.countries || []).length ? ` · ${e.countries.map(esc).join(', ')}` : ''}
+        ${phased ? `${e.sections.length} sections` : `${esc(sec.from)} → ${esc(sec.to)}${Number.isFinite(sec.km) ? ` · ${esc(sec.km)} km ${cite(sec.kmSourceIds)}` : ''}`}
       </div>
       ${slip ? `<div class="hist-slip${e.slip > 0 ? ' late' : ''}">${esc(slip)}</div>` : ''}
       ${mergedNote}
