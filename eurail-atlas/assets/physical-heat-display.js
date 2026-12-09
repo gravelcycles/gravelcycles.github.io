@@ -4,8 +4,8 @@
  * geometry, in spatial order. Section ids live in 256 small shards keyed by
  * two id characters; a section carries a provisional "#<display index>" id
  * until it is picked or deep linked and its real id is read from one shard. */
-import{worldPoint}from'./atlas-core.js?v=8af4db9c687b74df';
-import{PHYSICAL_HEAT_FORMAT,validateCohorts}from'./physical-heat.js?v=8af4db9c687b74df';
+import{worldPoint}from'./atlas-core.js?v=937c7c3642f46010';
+import{PHYSICAL_HEAT_FORMAT,validateCohorts}from'./physical-heat.js?v=937c7c3642f46010';
 import{PHYSICAL_TRANSFER_FORMAT}from'./physical-transfer.js?v=6fb8cdb72e48d964';
 import{fetchWithTransientRetry}from'./transient-fetch.js?v=9d23a925010a53c8';
 

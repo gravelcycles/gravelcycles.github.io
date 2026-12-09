@@ -1,4 +1,4 @@
-import{selectedDays}from'./atlas-core.js?v=8af4db9c687b74df';
+import{selectedDays}from'./atlas-core.js?v=937c7c3642f46010';
 
 // A wrapper can cover only exact dates. Presence alone does not mean the
 // selected trains have clocks; native frequencies and operating dates persist.

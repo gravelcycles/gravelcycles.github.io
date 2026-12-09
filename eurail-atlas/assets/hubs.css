@@ -1317,6 +1317,87 @@ dialog#projects-dialog { width: min(980px, calc(100vw - 28px)); max-height: min(
 /* Scenario labels: full on wide screens, short codes on phones */
 .sc-short { display: none; }
 
+/* Average vs moving speed (assets/hubs-speed.json): a stacked bar, moving time by speed band, stopped time grey */
+.spd-compact { margin-top: 5px; }
+.spd-bar {
+  display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: var(--ui-subtle);
+  border: 1px solid var(--ui-border); margin-top: 4px;
+}
+.spd-seg { display: block; height: 100%; min-width: 1px; }
+.spd-seg.stop {
+  background: repeating-linear-gradient(135deg, rgba(148,163,184,0.55) 0 3px, rgba(148,163,184,0.28) 3px 6px);
+}
+.spd-line { font-size: 10px; color: var(--text-2); margin-top: 3px; font-weight: 700; }
+.spd-dir { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border); }
+.spd-dir:first-of-type { border-top: 0; padding-top: 0; }
+.spd-dir-head { font-size: 11.5px; font-weight: 800; }
+.spd-n { font-weight: 600; color: var(--text-3); font-size: 10px; }
+.spd-row { margin-top: 5px; }
+.spd-row-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-1); font-weight: 700; }
+.spd-times { color: var(--text-3); font-weight: 600; }
+.spd-svc { color: var(--text-3); font-weight: 600; font-size: 9.5px; }
+.spd-stations { color: var(--text-3); font-size: 9.5px; margin-top: 1px; overflow-wrap: anywhere; }
+.spd-shares { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 5px; font-size: 9.5px; color: var(--text-2); }
+.spd-shares i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+.spd-shares i.stop { background: rgba(148,163,184,0.5); }
+.spd-note { font-size: 9.5px; line-height: 1.45; color: var(--text-3); margin-top: 8px; }
+/* Completed projects (history data): sections drawn on today's lines, pins, slider marks and the project card */
+.hist-glow {
+  fill: none; stroke: var(--c-upgraded-glow); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; pointer-events: none;
+}
+.hist-glow.just { stroke-width: 13; animation: evo-arrival-bloom 1.5s ease-out 2 alternate; }
+.hist-core {
+  fill: none; stroke: var(--c-upgraded); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; pointer-events: none;
+}
+.hist-core.partial { stroke-dasharray: 7 4; }
+.hist-pin-bg { stroke: var(--c-upgraded); }
+.hist-pin.just .hist-pin-bg { stroke-width: 2.2; }
+.hist-pin:focus-visible { outline: none; }
+.hist-pin:focus-visible .hist-pin-bg { stroke: var(--accent); stroke-width: 2.4; }
+.hist-marks { position: relative; height: 0; pointer-events: none; }
+.hist-mark {
+  position: absolute; top: -9px; width: 2px; height: 10px; border-radius: 1px;
+  left: calc(0.575rem + (100% - 1.15rem) * var(--at, 0)); transform: translateX(-50%);
+}
+.hist-mark.open { background: var(--c-upgraded); box-shadow: 0 0 6px var(--c-upgraded); }
+.hist-mark.ghost { background: transparent; border-left: 2px dashed var(--text-3); opacity: 0.8; }
+.year-tick.past { color: var(--c-upgraded); }
+.year-tick.tick-crowded { display: none; }
+/* Scenarios are about the future: before 2026 they recede */
+body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
+.hist-track { overflow: visible; }
+.hist-dot {
+  position: absolute; top: 4px; width: 8px; height: 8px; border-radius: 50%; transform: translateX(-50%);
+  background: var(--text-3); border: 1.5px solid var(--ui-bg-strong);
+}
+.hist-dot.partial { background: var(--c-spd-2); }
+.hist-dot.open { background: var(--c-upgraded); width: 10px; height: 10px; top: 3px; border-color: #fff; box-shadow: 0 0 6px var(--c-upgraded); }
+.hist-ghost {
+  position: absolute; top: 1px; bottom: 1px; width: 0; transform: translateX(-50%);
+  border-left: 2px dashed var(--text-3); opacity: 0.55;
+}
+.hist-ghost.first { opacity: 0.9; }
+.hist-axis { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-3); margin-top: 2px; }
+.hist-slip {
+  margin-top: 6px; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  background: var(--ui-bg); border: 1px solid var(--ui-border); color: var(--text-1);
+}
+.hist-slip.late { border-left: 3px solid var(--c-spd-3); }
+.hist-ms { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 10.5px; }
+.hist-ms-row { display: grid; grid-template-columns: 78px 1fr; gap: 6px; color: var(--text-1); }
+.hist-ms-row .mono { color: var(--text-2); }
+.hist-ms-row.plan { color: var(--text-3); }
+.hist-cite { color: var(--accent); text-decoration: none; font-size: 9.5px; font-weight: 700; }
+.hist-sources { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 10.5px; }
+.hist-sources .ext-link { display: inline-flex; }
+.hist-src-meta { display: block; color: var(--text-3); font-size: 9.5px; margin-top: 1px; }
+@media (max-width: 720px) {
+  /* With the history floor chip the row keeps five chips: floor, 2026, 2030, 2040, 2050+ */
+  body.has-history .year-tick[data-year="2035"] { display: none; }
+}
+
 /* Phones: portrait up to 720 px wide, or landscape up to 500 px tall (hubs-app.js uses the same query
    to start with the panel closed). Every control is at least 44 px, nothing overlaps and the page
    never scrolls sideways. */

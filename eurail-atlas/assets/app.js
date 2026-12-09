@@ -1,16 +1,16 @@
 import{stitchThrough,stitchKey}from'./through-stitch.js?v=dd73c12af2eb1e17';
 import{detailLoadingPolicy,boundedDetailQueue}from'./detail-loading.js?v=3e375e5d17bc704e';
 import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
-import{startBasemap,staticBasemapOptions}from'./basemap.js?v=b565af73895bca83';
-import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=8af4db9c687b74df';
-import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=bd4747613e6802b8';
-import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=f412953400f9aa28';
+import{startBasemap,staticBasemapOptions}from'./basemap.js?v=de562364f2af6cbd';
+import{singleSourceCredit,itemSourceLabel,MODES,PASS_MODES,europeFrame,panelHistoryAction,ITALY_BOUNDS,capFramePadding,normalize,escapeHTML as esc,selectedDays,sumDays,effectivePass,usesHubConnections,qualifiesEdge,edgeCount,passPolicyMetrics,perDay,threshold,readState,serializeState,formatNumber as fmt,dateLabel,dateRangeLabels,searchStations,publicTrainLabels,journeyPublicTrainLines,prepareEdge,isItaly,aggregateMapPairs,MapPairIndex,indexedJourneyFiles,reviewedCount,conditionalCount,validMapLocation,stationMapPoint,CHARGE_BITS,edgeMetrics,normalizeCharge,chargeFiltered,chargeDescription,serviceVisible,isTemporaryReplacement,inferredRailPath,inferredAlignment,stationDisplayMode,FREQUENCY_COLORS,frequencyBand,noLicenceNotice,routeLinkIdFor,linkedRoute,ABOUT_SECTIONS,aboutParam,shownCounts,shownCountText,overlapRows}from'./atlas-core.js?v=937c7c3642f46010';
+import{lineInformation,connectionFrequencyInformation}from'./line-information.js?v=43cf3161f4e360c7';
+import{replacementHTML,serviceBreakdownHTML,replacementRailCorridor}from'./replacement-service.js?v=c967fcdc33d02e53';
 import{needsSourceRefresh,reconcileSourceSelection,sameManifestAsset}from'./source-selection.js?v=73c71ac8c1b9e56f';
-import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=4516ff38ccfcd426';
+import{decodePassPolicies,createPassPolicyAttacher}from'./pass-policies.js?v=8347f7f71c82c78b';
 import{decodeThroughServices}from'./through-services.js?v=3375195fb82a06be';
 import{decodeContinuationGeometry,createContinuationEdgeMerger,stationWithContinuationSources,continuationAvailabilityNote,deduplicateContinuationAvailability,continuationMetrics,continuationPolicyText}from'./through-continuations.js?v=41eac11a0eaff5fb';
-import{RailRenderer,renderStyles}from'./map-renderer.js?v=e609ecb26d8351d8';
-import{createFilteredLayer}from'./traffic-filtered-layer.js?v=3ed85206862ce430';
+import{RailRenderer,renderStyles}from'./map-renderer.js?v=2d1f872fc0046f2b';
+import{createFilteredLayer}from'./traffic-filtered-layer.js?v=17ca88fddb6f37a7';
 import{documentCanvasPixels,surfacePixelCap}from'./canvas-budget.js?v=4651c3870ca78129';
 import{createPromiseCache,createChunkRows}from'./bounded-caches.js?v=0ac2bbdcaa254538';
 import{resolveAssetURL,resolveAssetPath}from'./data-codec.js?v=190f1ebfe7c130e8';
@@ -19,46 +19,46 @@ import{atlasFramePadding}from'./frame-padding.js?v=6a488201ceec4256';
 import{fetchWithTransientRetry}from'./transient-fetch.js?v=9d23a925010a53c8';
 import{railFetch,railR2Live,activeRailR2,railR2Installed,DetailUnavailable,DEGRADED_EVENT}from'./rail-r2.js?v=970e2e82b6bc93a9';
 import{setupLiteNotice,subscribeRailLite}from'./lite-notice.js?v=b6478ebc9c1d9beb';
-import{showWeekEnded}from'./week-ended.js?v=5bc355bbc7cba01e';
+import{showWeekEnded}from'./week-ended.js?v=871aed6e1e8a216e';
 // The R2 notice in place of a generic failure: a refused or failed detail says why.
 function detailNotice(error,text){return error instanceof DetailUnavailable?error.message:text;}
 import{takeTrafficPrefetch}from'./traffic-prefetch.js?v=adffa5aa90725ac9';
 import{startupManifestURL,usableManifest,createManifestPartLoader}from'./manifest-parts.js?v=757b70a5a2ccb669';
-import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=47adb8fae5710b12';
-import{setupViewportRefresh}from'./viewport-refresh.js?v=fc7b4b0f92e9c37f';
+import{AtlasDataLoader,createPageHydrator,relayedRailLite}from'./data-loader.js?v=e9aa96becadbe856';
+import{setupViewportRefresh,createGestureHold}from'./viewport-refresh.js?v=bea4a18ccd313c92';
 import{installSmoothWheelZoom}from'./wheel-zoom.js?v=82a72b31dfdf9254';
 import{setupCoverage}from'./coverage-panel.js?v=c7ec107dd9a05368';
 import{createCompletePairMerger}from'./network-view.js?v=1864f106e15edfad';
-import{setupServiceContext}from'./service-context.js?v=bddd6b8c259aae3f';
-import{setupInfrastructureContext}from'./infrastructure-context.js?v=29a7f2b4c11e9d80';
-import{setupOperatingTransfers}from'./operating-transfers.js?v=fadc599614cb1756';
-import{setupBorderLinks}from'./border-links.js?v=d412127ad53f1e8d';
-import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=8a65912ea6fb3c6f';
-import{setupTrainInspector}from'./train-inspector.js?v=e6e50e5024eacf2d';
-import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=a1c757989a4c2200';
+import{setupServiceContext}from'./service-context.js?v=db6418af3ac2d325';
+import{setupInfrastructureContext}from'./infrastructure-context.js?v=581c5baf7c3fb8c8';
+import{setupOperatingTransfers}from'./operating-transfers.js?v=ff5046bc269e9a3a';
+import{setupBorderLinks}from'./border-links.js?v=6b6e4e32d2edb685';
+import{mergeSleepServices,serviceSleepHTML,publicTrainSleepNote}from'./sleep-service.js?v=7981e9c66b006bf6';
+import{setupTrainInspector}from'./train-inspector.js?v=64ccc623c834b0e1';
+import{createSupplementalAvailabilityLoader}from'./supplemental-availability.js?v=23d20321cad5fd53';
 import{highlightedStack,stationRouteHits,createGroupIdCache}from'./station-route-pick.js?v=71be72a471649967';
-import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=b74a932187930f75';
+import{routeFocusIds,callId,passengerCall,groupStationRoutes,journeyDaily,filteredServiceMetadata,routeStationFocus,journeyForQuery,stationDuplicateSources,betweenJourneys}from'./train-services.js?v=ec96a0e7ec0579f5';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
-import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=974d1575fbbaf010';
+import{setupStationSearch,nearbyStationRecords}from'./station-search.js?v=2d61f0bdcc21e183';
 import{stationPanelURL,validStationPanel,stationPanelBlobURL,stationPanelRuns}from'./station-panel.js?v=89ff574697bc0598';
 import{LoadCard,PanelLoads,describeTraffic,describeHubs,describePanel,describeEmptyView,bytesText,elapsedText,readWhileListing,settleWithin}from'./load-status.js?v=27740d4d0baddf8e';
-import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=c27cc308221c6c19';
-import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=6d673e7f1253387a';
-import{mainHubStations}from'./hub-stations.js?v=47dc00d93ee98e16';
-import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=850f89bd273fed61';
+import{cityAreaOptions,cityAreaRadius,cityAreaBounds,cityAreaStationIds,cityAreaHasService}from'./city-areas.js?v=26c6a02cdec69d90';
+import{StationMarkers,stationZoomForViewport}from'./station-markers.js?v=58b1d6236ef8da87';
+import{mainHubStations}from'./hub-stations.js?v=1a4e2bc8d8b119c6';
+import{StationCatalog,stationMemberIds,stationSources,stationSourceSelected,stationSourceLabel,stationBoardingAreas}from'./station-identity.js?v=7b3038e1bacaea98';
 import{createReviewedStationPositionLoader}from'./reviewed-station-positions.js?v=683c862133b72db7';
-import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=8af4db9c687b74df';
-import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=a0c31b20d71c7b93';
-import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=6ef7194572b5086b';
-import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=0a4c488bd22ae83c';
+import{isPhysicalSection,decodePhysicalHeat,applyPhysicalSourceAvailability,supportingConnectionMatches,supportingMapPairId,physicalDetailsPath,physicalSectionDetails}from'./physical-heat.js?v=937c7c3642f46010';
+import{physicalSectionInformation,physicalSectionChart,physicalSectionLocation}from'./physical-heat-inspector.js?v=51e770418e00c5f7';
+import{overviewBuckets,overviewBucketFor,overviewVariant,overviewEntry,decodeOverviewSliced,overviewIsExactFor,overviewExactBelowZoom,staticLayerFor,staticLayerBytes,trafficPhoneHold,trafficStaticPlan,staticLayerWanted}from'./physical-heat-overview.js?v=21b3be9752043d34';
+import{PHYSICAL_DISPLAY_INDEX,displayIndexMatches,displayIndexProblem,displayTilePath,tilesForBounds,tileForDisplayIndex,tilesToEvict,trafficMergePlan,displayShardPath,displayAssetURL,isProvisionalSectionId,provisionalIndex,keyForDisplayIndex,sectionIdKey,shardLookup,gunzipBytes}from'./physical-heat-display.js?v=7635257b272caf6b';
 import{applyProjectScope,stationInScope,edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
-import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=2a30b67e0d8f22cc';
+import{countryMatches,countryEdge,countryBounds,countryContextBounds,cityConnectionEdges,cityHubTier,hubCountLabel,hubCitiesWithoutRailCalls}from'./explorer-core.js?v=f6bc5c7a6f8c9dd9';
 import{setupMobileSheets,MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
 import{createCityHubsLoader}from'./city-hubs-loader.js?v=a7fadd336a6a6848';
-import{setupFrequencyFilter}from'./frequency-filter.js?v=888bd97818254c77';
+import{setupFrequencyFilter}from'./frequency-filter.js?v=7e8ea609f54ab7c9';
 import{createNativePublicNumberLoader,nativePublicTrainLabels}from'./native-public-numbers.js?v=14d15b0f7fa61736';
-import{fillAboutGuide}from'./about-guide.js?v=d3528fa9365973cd';
-import{watchAboutVisuals}from'./about-guide.js?v=d3528fa9365973cd';
+import{fillAboutGuide}from'./about-guide.js?v=bfa9d6b5dfb69f0b';
+import{watchAboutVisuals}from'./about-guide.js?v=bfa9d6b5dfb69f0b';
 // The JSON response cache (json(), below); declared first, like the cache it replaces.
 const JSON_CACHE_MAX=64,jsonCache=createPromiseCache(JSON_CACHE_MAX,(url,options)=>dataLoader.load(url,options));
 import{shippedDuplicatesURL,validDuplicates,duplicatesMatchDelivery,createDuplicateIndex,duplicateNote,duplicateMethodText,DUPLICATE_SCOPE}from'./rail-duplicates.js?v=aa4926a6f24093f0';
@@ -98,7 +98,8 @@ function syncDuplicates(){
 }
 const countedJourneys=journeys=>state.duplicates?state.duplicates.journeyList(journeys):journeys;
 function duplicateSourceNote(sourceIds){return sourceIds?.length?`<p class="helper duplicate-note">${esc(duplicateNote(sourceIds.map(sourceName)))}</p>`:'';}
-const mapPairIndex=new MapPairIndex(),dataLoader=new AtlasDataLoader(),chunkRequests=new Map(),pauseWork=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0)),workSlicer=(budget=8)=>{let start=performance.now();return{due:()=>performance.now()-start>=budget,pause:async()=>{await pauseWork();start=performance.now();}};};
+const gestureHold=createGestureHold();
+const mapPairIndex=new MapPairIndex(),dataLoader=new AtlasDataLoader(),chunkRequests=new Map(),pauseWork=()=>gestureHold.pending()||(globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0))),workSlicer=(budget=8)=>{let start=performance.now();return{due:()=>performance.now()-start>=budget,pause:async()=>{await pauseWork();start=performance.now();}};};
 const mergeCompletePairs=createCompletePairMerger();
 let chunkPaintTimer=0;
 let selectedStation=null,stationMarkers=null,stationMarkerLoad=null,stationSearch=null,stationFocus=null,stationFocusGeneration=0;
@@ -418,7 +419,7 @@ function currentEdges(){
     if(key!==cityEdgesKey){cityEdgesKey=key;cityEdges=cityConnectionEdges(cityDocument,state,dates,{overview:cityOverview()});}
     return cityEdges;
   }
-  if(pairVersion!==edgeVersion){const real=mapPairIndex.values();if(completeNetworkLoaded)pairEdges=mergeCompletePairs(displayPairs,real,hydratedNetworkPairs);else{const ids=new Set(real.map(e=>e.id));pairEdges=[...displayPairs.filter(e=>!ids.has(e.id)),...real];}pairEdges=pairEdges.map(attachPassPolicy);pairVersion=edgeVersion;}
+  if(pairVersion!==edgeVersion){const real=mapPairIndex.values();if(completeNetworkLoaded)pairEdges=mergeCompletePairs(displayPairs,real,hydratedNetworkPairs);else{const ids=new Set(real.map(e=>e.id));pairEdges=[...displayPairs.filter(e=>!ids.has(e.id)),...real];}pairEdges=policyAttacher.attachAll(pairEdges);pairVersion=edgeVersion;}
   const through=throughEdgesForView(),available=mergeContinuationEdges(pairEdges,state.duplicates?state.duplicates.logicalEdges(through):through);
   if(state.mode!=='countries'||trainFocus||selectedStation)return available;
   const key=JSON.stringify([pairVersion,state.duplicateRevision||0,state.country,stationList.length,continuationEdges.length]);
@@ -475,7 +476,7 @@ addEventListener('popstate',event=>{
 // What's new (its module and packet) is requested only when About opens;
 // ?about=new lands on its list (id aboutWhatsNew in ABOUT_SECTIONS).
 function scrollAboutSection(){const id=ABOUT_SECTIONS[state.about],node=id&&document.getElementById(id);if(node&&!node.hidden&&$('methodDialog').open)node.scrollIntoView({block:'start'});}
-function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=becf1f89032142d1').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=8c394846dab8aee1').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
+function method(section){const d=$('methodDialog');if(!d.open)d.showModal();state.about=typeof section==='string'&&aboutParam(section)?section:aboutParam(state.about)||'1';saveURL();scrollAboutSection();import('./weeks.js?v=76f4d53428d6e4cb').then(module=>module.showWeeks(document).then(scrollAboutSection)).catch(()=>{});import('./whats-new.js?v=8d60bb3c88fdb763').then(module=>module.showWhatsNew(document).then(scrollAboutSection)).catch(()=>{const box=$('whatsNewBody');if(box&&!box.dataset.state)box.innerHTML='<p class="helper whats-new-empty">No recent changes are listed for this edition.</p>';});ensureManifest().then(()=>{updateMethod();scrollAboutSection();loadPublicDownloads().then(scrollAboutSection,()=>{});
   return ensureManifestPart(manifest,'provenance',{keys:METHOD_PROVENANCE,startupURL:startupManifestHref}).then(loaded=>{if(!loaded)return;const downloads=$('publicDownloads');updateMethod();if(downloads)$('methodContent').appendChild(downloads);scrollAboutSection();});
 }).catch(error=>toast(detailNotice(error,'Source details could not load. Please retry.')));}
 function reconcileSources(){
@@ -1157,7 +1158,7 @@ function setupMapControls(){
 }
 
 function initMap(){
-  map=L.map('map',{boxZoom:false,zoomControl:false,attributionControl:false,zoomSnap:.25,zoomDelta:1,minZoom:3,maxZoom:19,touchZoom:true,maxBounds:[[-5,-55],[85,90]],maxBoundsViscosity:.6,preferCanvas:true});map.on('zoomend',cityZoomChanged);cityZoomChanged();
+  map=L.map('map',{boxZoom:false,zoomControl:false,attributionControl:false,zoomSnap:.25,zoomDelta:1,minZoom:3,maxZoom:19,touchZoom:true,maxBounds:[[-5,-55],[85,90]],maxBoundsViscosity:.6,preferCanvas:true});map.on('zoomend',cityZoomChanged);gestureHold.attach(map);cityZoomChanged();
   // The compact country layer is an offline fallback beneath the detailed map.
   map.createPane('countryFallback').style.zIndex=150;
   if(state.center)map.setView(state.center.slice(0,2),state.center[2]);else if(state.mode==='italy')map.fitBounds(ITALY_BOUNDS,mapFramePadding());else{const frame=europeFrame(map.getSize(),mapFramePadding());map.fitBounds(frame.bounds,frame.padding);}
@@ -2076,4 +2077,4 @@ if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser){initMap();setTimeou
 // Clips beside the About steps: fetched only once About is open (about-guide.js).
 if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser)watchAboutVisuals(document,{phone:()=>matchMedia(MOBILE_LAYOUT).matches,reducedMotion:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
 // ?week=<hex prefix>: a dismissable notice when the named week is not the one on the map (weeks.js).
-if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=becf1f89032142d1').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});
+if(!window.busPageRedirect&&!window.atlasUnsupportedBrowser&&new URLSearchParams(location.search).has('week'))import('./weeks.js?v=76f4d53428d6e4cb').then(module=>module.showWeekNotice(document,location.search)).catch(()=>{});

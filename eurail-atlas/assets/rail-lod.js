@@ -1,4 +1,4 @@
-import{segmentDistanceSquared}from'./atlas-core.js?v=8af4db9c687b74df';
+import{segmentDistanceSquared}from'./atlas-core.js?v=937c7c3642f46010';
 
 const worlds=new WeakMap();
 

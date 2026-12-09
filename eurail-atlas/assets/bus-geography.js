@@ -1,4 +1,4 @@
-import{escapeHTML as esc}from'./atlas-core.js?v=8af4db9c687b74df';
+import{escapeHTML as esc}from'./atlas-core.js?v=937c7c3642f46010';
 import{BUS_LIMITS}from'./bus-core.js?v=f8ee7ad568982a08';
 
 export function cityArea(city,radiusKm=15){

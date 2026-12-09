@@ -3,7 +3,7 @@
 // list is `whats-new.json`, which the build generates for every release from
 // the release entries (rail_data/whats_new.py, reports/releases/) and the
 // publisher binds to them. It is requested only when About opens.
-import{escapeHTML as esc}from'./atlas-core.js?v=8af4db9c687b74df';
+import{escapeHTML as esc}from'./atlas-core.js?v=937c7c3642f46010';
 import{uiAssetURLIfPresent}from'./ui-assets.js?v=0df7139e1d582466';
 
 export const WHATS_NEW_FORMAT='euro-rail-whats-new-v1';

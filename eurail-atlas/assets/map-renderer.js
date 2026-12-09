@@ -1,15 +1,15 @@
-import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=8af4db9c687b74df';
+import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=937c7c3642f46010';
 import{RailGPU,rgb,frequencyPriority}from'./rail-gpu.js?v=2d741c97dcff71de';
-import{RouteIndex}from'./rail-picking.js?v=b4d0a455b62bc25e';
-import{renderWorld}from'./rail-lod.js?v=b649573e6cbe7052';
+import{RouteIndex}from'./rail-picking.js?v=a642daa4ab2a1f83';
+import{renderWorld}from'./rail-lod.js?v=bcf22be66902c2c4';
 import{cappedPixelRatio,releaseCanvas}from'./canvas-budget.js?v=4651c3870ca78129';
 import{RasterClient}from'./raster-client.js?v=b692c1f47602db66';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
-import{isPhysicalSection}from'./physical-heat.js?v=8af4db9c687b74df';
+import{isPhysicalSection}from'./physical-heat.js?v=937c7c3642f46010';
 import{edgeInScope}from'./project-scope.js?v=8c7b2615d6ad6c45';
-import{createPhysicalCountCache}from'./physical-count-cache.js?v=efd580b798fe7f7e';
-import{supplementalFocusItems}from'./supplemental-availability.js?v=a1c757989a4c2200';
-import{staticLayerNear}from'./physical-heat-overview.js?v=6ef7194572b5086b';
+import{createPhysicalCountCache}from'./physical-count-cache.js?v=b9b2203ba84603dd';
+import{supplementalFocusItems}from'./supplemental-availability.js?v=23d20321cad5fd53';
+import{staticLayerNear}from'./physical-heat-overview.js?v=21b3be9752043d34';
 
 export const sameCamera=(a,b)=>['width','height','zoom','scale','centerX','centerY'].every(key=>a[key]===b[key]);
 
@@ -127,6 +127,10 @@ export function paintedRouteOrder(pixels,index,highlight=null){
   return pixels[offset+4]?{pass:pass+(highlight?(highlight.selected?4:2):0),priority:pixels[offset+7],width:highlight?highlight.width:pixels[offset+3]/255*16,order:index}:null;
 }
 
+export const RAIL_PINCH_OUT_LOOKAHEAD=1.5;
+// A lookahead frame is shown magnified until the view reaches it, so it is painted at pixel ratio 1 (the basemap's
+// gesture renders do the same): a quarter of the pixels at a phone's ratio 2, and the next frame comes sooner.
+export const RAIL_LOOKAHEAD_PIXEL_RATIO=1;
 function canvas(){const c=document.createElement('canvas');c.className='atlas-canvas leaflet-zoom-animated';c.style.transformOrigin='0 0';c.setAttribute('aria-hidden','true');return c;}
 
 export class RailRenderer{
@@ -159,7 +163,7 @@ export class RailRenderer{
     // During a pinch, wheel zoom or drag the worker's frames are shown as they arrive, each aligned from the camera
     // it was painted for, so lines follow the gesture instead of stretching until it ends (owner, 27 November).
     // The exact level-of-detail redraw still runs when the gesture ends.
-    map.on('movestart zoomstart',()=>{this.gesturing=true;});map.on('moveend zoomend',()=>{this.gesturing=false;});
+    map.on('movestart zoomstart',()=>{this.gesturing=true;this.zoomingOut=false;this.gestureZoom=map.getZoom();});map.on('moveend zoomend',()=>{this.gesturing=false;});
     map.on('wheelzoomstart',()=>{this.wheelZooming=true;this.gesturing=true;this.clearHover();this.surface.style.transition='none';});map.on('wheelzoomend',()=>{this.wheelZooming=false;this.gesturing=false;this.schedule();});
     map.on('move',()=>this.pan());map.on('moveend resize',()=>this.schedule());
     map.on('zoomanim',event=>this.zoomAnimation(event));map.on('zoomend',()=>{this.zoomAnimating=false;this.surface.style.transition='none';if(this.raster)this.alignBitmap(this.view());else{this.surface.style.transform='';this.placeBackdrop(this.view());}this.schedule();});
@@ -208,7 +212,8 @@ export class RailRenderer{
   view(){const size=this.map.getSize(),zoom=this.map.getZoom(),center=this.map.project(this.map.getCenter(),0);return{width:size.x,height:size.y,zoom,scale:2**zoom,centerX:center.x,centerY:center.y};}
   clearHover(){if(this.hoverFrame)cancelAnimationFrame(this.hoverFrame);this.hoverFrame=0;this.map.getContainer().style.cursor='';}
   pan(){
-    this.clearHover();if(this.zoomAnimating)return;this.panSurface();this.placeBackdrop(this.view());
+    const zoom=this.map.getZoom();if(this.gestureZoom!=null&&Math.abs(zoom-this.gestureZoom)>1e-6){this.zoomingOut=zoom<this.gestureZoom;this.gestureZoom=zoom;}
+    this.lastMove=performance.now();this.clearHover();if(this.zoomAnimating)return;this.panSurface();this.placeBackdrop(this.view());
   }
   panSurface(){
     if(this.wheelZooming){this.alignBitmap(this.view());if(this.raster&&this.meshEdges)this.scheduleView();return;}
@@ -238,11 +243,16 @@ export class RailRenderer{
     this.dpr=dpr;
   }
   drawView(){
-    if(this.raster&&this.meshEdges&&this.lastPixels&&!this.zoomAnimating){const view=this.view();this.alignBitmap(view);this.queueRaster(view,{geometryReused:true,styleReused:true,meshMs:0,cpuSubmitMs:0,panFrame:true,staticOnly:!this.frameEdges});return;}
+    if(this.raster&&this.meshEdges&&this.lastPixels&&!this.zoomAnimating){const view=this.view();this.alignBitmap(view);this.queueRaster(view,{geometryReused:true,styleReused:true,meshMs:0,cpuSubmitMs:0,panFrame:true,staticOnly:!this.frameEdges},this.gesturing&&this.zoomingOut?this.lookaheadView(view):view);return;}
     if(!this.gpu||this.gpuLost||!this.meshEdges||this.zoomAnimating)return;
     const view=this.view();this.resize(view);this.gpu.draw(view,this.reviewOn,{staticLayer:!!this.frameStatic,edges:this.frameEdges});this.paintView=view;
     this.canvas.dataset.frame=String((Number(this.canvas.dataset.frame)||0)+1);
   }
+  // A pinch-out's follow frame is painted RAIL_PINCH_OUT_LOOKAHEAD zoom levels further out than the view (the
+  // basemap's PINCH_OUT_LOOKAHEAD), so it still covers the screen while the next frame is painted. Owner, iPhone
+  // (4 Dec): gaps while zooming out. Beyond the prepared mesh it paints what a frame at the view would: no edges
+  // there until the full frame after the gesture.
+  lookaheadView(view,lookahead=RAIL_PINCH_OUT_LOOKAHEAD){const zoom=view.zoom-lookahead;return{...view,zoom,scale:2**zoom};}
   meshContains(view){const b=this.meshBounds;return b&&b[0]<=view.centerX-view.width/2/view.scale&&b[1]<=view.centerY-view.height/2/view.scale&&b[2]>=view.centerX+view.width/2/view.scale&&b[3]>=view.centerY+view.height/2/view.scale;}
   prepareGeometry(edges,view){
     const padded={...view,width:view.width*2,height:view.height*2};
@@ -259,6 +269,14 @@ export class RailRenderer{
   filterKey({state,stations,focusIds},zoom){const layers=serviceLayers(state);return JSON.stringify([state.scopeRevision||0,state.duplicateRevision||0,state.mode,state.day,state.pass,state.review,state.charge,state.chargeMatch,state.included,layers.trains,layers.replacements,state.alternatives,state.schematic,state.aligned,state.inferred,state.sources?[...state.sources].sort():null,[...state.altSourceIds||[]].sort(),zoom<5,zoomStrokeBoost(zoom),state.mode==='traffic'?0:stations.size,focusIds?idSetToken(focusIds):null]);}
   draw(){
     if(this.zoomAnimating||this.wheelZooming)return;
+    // While a drag or pinch is moving, the presented frame follows it (drawView), so a full frame (re-mesh,
+    // restyle) asked for meanwhile, such as by a detail chunk arriving, waits for moveend, which schedules one.
+    // 4x CPU iPhone 13 (HL13, 8 Dec): those frames were 150-700 ms long tasks inside drags. Only where a
+    // follow path exists (the worker raster or WebGL with a mesh); a hold without movement waits at most ~0.5 s.
+    if(this.gesturing&&this.meshEdges&&(this.raster||this.gpu&&!this.gpuLost)&&performance.now()-(this.lastMove||0)<400){
+      clearTimeout(this.deferredDraw);this.deferredDraw=setTimeout(()=>this.schedule(),450);return;
+    }
+    clearTimeout(this.deferredDraw);
     const started=performance.now(),data=this.getData(),view=this.view();if(!(view.width>0&&view.height>0))return;this.resize(view);if(!this.raster)this.surface.style.transform='';
     // This frame's static layer: cleared in the very frame whose edges make it unnecessary, never before.
     const staticLayer=this.staticLayer&&data.staticLayerWanted!==false?this.staticLayer:null;this.frameStatic=staticLayer;
@@ -323,7 +341,7 @@ export class RailRenderer{
     let count=0;for(let i=0;i<this.meshEdges.length;i++)if((pixels[i*16+4]||pixels[i*16+12])&&pathInView(this.meshEdges[i],view))count++;
     this.visibleCountCache={edges:this.meshEdges,pixels,view:{...view},count};return count;
   }
-  queueRaster(view,detail){
+  queueRaster(view,detail,paintView=view){
     const localThreshold=!detail.staticOnly&&!!this.raster.scene?.compactPrimitives&&this.meshEdges.length>5000&&view.zoom<=8;let visible=0;
     if(detail.staticOnly)visible=this.visible||0;
     else if(localThreshold){
@@ -332,7 +350,7 @@ export class RailRenderer{
       visible=this.visibleFrequencyCache.counts[Math.min(this.visibleFrequencyCache.counts.length-1,Math.max(0,Math.ceil(this.minimum)))];
     }else visible=this.countVisible(this.lastPixels,view,{settled:!detail.panFrame});
     this.canvas.setAttribute('aria-busy','true');this.map.getContainer().setAttribute('aria-busy','true');
-    this.raster.paint({...view,dpr:this.dpr},this.lastPixels,{staticLayer:this.frameStatic,edges:this.frameEdges,styleKey:this.currentStyleKey+':lod:'+this.lodBucket,baseKey:this.currentBaseKey,basePixels:this.lastStyleBase?.pixels,baseFrequencies:this.lastStyleBase?.frequencies,localThreshold,minimum:this.minimum,reviewOn:this.reviewOn,highlights:this.rasterHighlights||[],metadata:{intent:this.intent,thresholdPreview:!!this.thresholdPreview,baseKey:this.currentBaseKey,staticLayer:this.frameStatic,detail:{...detail,visible,minimum:this.minimum,staticLayer:this.frameStatic?.key??null}}});
+    this.raster.paint({...paintView,dpr:paintView===view?this.dpr:Math.min(this.dpr,RAIL_LOOKAHEAD_PIXEL_RATIO)},this.lastPixels,{staticLayer:this.frameStatic,edges:this.frameEdges,styleKey:this.currentStyleKey+':lod:'+this.lodBucket,baseKey:this.currentBaseKey,basePixels:this.lastStyleBase?.pixels,baseFrequencies:this.lastStyleBase?.frequencies,localThreshold,minimum:this.minimum,reviewOn:this.reviewOn,highlights:this.rasterHighlights||[],metadata:{intent:this.intent,thresholdPreview:!!this.thresholdPreview,baseKey:this.currentBaseKey,staticLayer:this.frameStatic,detail:{...detail,visible,minimum:this.minimum,staticLayer:this.frameStatic?.key??null}}});
   }
   // A frame painted earlier in the current gesture with the current filters: safe to show, since
   // workerPresented aligns it from its own camera to the live one.

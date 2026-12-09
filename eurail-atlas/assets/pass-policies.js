@@ -11,7 +11,17 @@ export function createPassPolicyAttacher(){
     const result=changed?{...edge,...(through?{_throughServices:through,throughConnection:true}:{}),...(policy?{_passPolicy:policy}:{}),...(directions?{_directionEdges:directions}:{})}:edge;
     cache.set(edge,result);cache.set(result,result);return result;
   };
-  return{attach,update(through,policies,display){throughServices=through;passPolicies=policies;displayMetrics=display;cache=new WeakMap();}};
+  // The whole pair list at once: rows at the same position as in the previous list (the complete-pair merger keeps
+  // every unchanged row) reuse their result without a WeakMap lookup. Hundreds of thousands of rows made the lookups
+  // themselves most of the full draw after a zoom or drag on a 4x CPU iPhone 13 profile (HL14, 8 Dec).
+  let listInput=null,listOutput=null;
+  const attachAll=edges=>{
+    if(edges===listInput)return listOutput;
+    const previous=listInput,reused=listOutput,output=new Array(edges.length);
+    for(let i=0;i<edges.length;i++){const edge=edges[i];output[i]=previous&&i<previous.length&&previous[i]===edge?reused[i]:attach(edge);}
+    listInput=edges;listOutput=output;return output;
+  };
+  return{attach,attachAll,update(through,policies,display){throughServices=through;passPolicies=policies;displayMetrics=display;cache=new WeakMap();listInput=null;listOutput=null;}};
 }
 export function decodePassPolicies(payload){
   const invalid=()=>{throw new Error('Invalid pass-policy projection');};

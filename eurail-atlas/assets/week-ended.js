@@ -4,7 +4,7 @@
 // "Ended" means the last service date is over everywhere in scope: the UTC
 // calendar date is past it (Europe's westernmost clocks are at UTC), so the
 // line never appears while that day is still running somewhere.
-import{dateRangeLabels}from'./atlas-core.js?v=8af4db9c687b74df';
+import{dateRangeLabels}from'./atlas-core.js?v=937c7c3642f46010';
 
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 // Owner, 3 Dec 2026: the public map is frozen on the week it shows; no further weeks are published for now. While

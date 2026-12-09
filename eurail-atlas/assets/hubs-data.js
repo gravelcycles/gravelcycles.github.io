@@ -110,7 +110,7 @@ export const PROJECTS = [
     officialYear: 2026, p50Year: 2026, p80Year: 2026,
     pmf: [100, 0, 0, 0, 0, 0, 0],
     cost: '€6.1B',
-    summary: 'Already open! 130 km 250 km/h line with 32.9 km Koralm Base Tunnel (0.8% max grade). Slashed Graz–Klagenfurt from ~3h to 41 min and already cut 30–45 min off Vienna–Venice.',
+    summary: 'Already open! 130 km 250 km/h line with 32.9 km Koralm Base Tunnel (0.8% max grade). Slashed Graz–Klagenfurt from ~2h 50m–3h to 41 min, cut 30 min off Vienna–Venice and 45 min off Vienna–Klagenfurt.',
     source: 'ÖBB Infrastruktur (Dec 2025 opening)',
     links: [{"label":"ÖBB Koralmbahn (Official)","url":"https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/southern-line-vienna-villach/koralm-railway"},{"label":"Wikipedia: Koralm Railway","url":"https://en.wikipedia.org/wiki/Koralm_Railway"}],
     effects: [] // Already baked into 2026 baseline; shown as completed proof!
@@ -119,7 +119,7 @@ export const PROJECTS = [
     id: 'belgrade_budapest',
     name: 'Belgrade–Budapest 200 km/h Upgrade',
     region: 'Balkans & East',
-    status2026: 'Freight live Feb 2026; HU passenger trials Oct 2026; full intl launch Dec 2026 / Q1 2027',
+    status2026: 'Freight live Feb 2026; HU ETCS tests done Oct 2026; 13 Dec passenger start postponed on 15 Nov 2026, no new date',
     officialYear: 2027, p50Year: 2027, p80Year: 2028,
     pmf: [86, 12, 2, 0, 0, 0, 0],
     cost: '€4.0B',
@@ -199,7 +199,7 @@ export const PROJECTS = [
     officialYear: 2030, p50Year: 2031, p80Year: 2033,
     pmf: [5, 40, 38, 13, 4, 0, 0],
     cost: '€6.2B',
-    summary: 'First stretches launched July 2026 (~3h 30m). Completing the Apice–Hirpinia–Orsara Apennine tunnels cuts Naples–Bari to 2h 00m and Rome–Bari to ~3h 10m.',
+    summary: 'New sections opened Feb and Jul 2026 (~3h 30m). Completing the Apice–Hirpinia–Orsara Apennine tunnels cuts Naples–Bari to 2h 00m and Rome–Bari to ~3h 10m.',
     source: 'RFI / Italia Domani (2026–2030)',
     links: [{"label":"Napoli–Bari (Official FS)","url":"https://www.napolibari.it/en"},{"label":"Wikipedia: Naples–Foggia–Bari Line","url":"https://en.wikipedia.org/wiki/Naples%E2%80%93Foggia_railway"}],
     effects: [
@@ -315,13 +315,13 @@ export const PROJECTS = [
   },
   {
     id: 'brenner_tunnel',
-    name: 'Brenner Base Tunnel (64 km Record Bore)',
+    name: 'Brenner Base Tunnel (64 km with Innsbruck Bypass)',
     region: 'Alps & Austria',
     status2026: 'Main tubes broke through July 2026; Oct 2026 redesign (service bore) pushed opening to 2034',
     officialYear: 2034, p50Year: 2035, p80Year: 2038,
     pmf: [0, 0, 6, 62, 22, 9, 1],
     cost: '€10.5B',
-    summary: 'World’s longest underground rail link (64 km with Inntal bypass). Drops crest from 1,371 m to 794 m and grade from 2.6% to 0.74%, cutting Innsbruck–Verona by ~70 min on day one—even while Germany’s approach waits.',
+    summary: 'World’s longest underground rail link (~55 km Innsbruck–Fortezza, 64 km with the Innsbruck bypass). Its ~790 m apex lies about 580 m below the 1,371 m pass, on 0.4–0.7% grades, cutting Innsbruck–Verona by ~70 min on day one—even while Germany’s approach waits.',
     source: 'BBT SE / EU Commission (Oct 2026 revised schedule)',
     links: [{"label":"BBT SE (Official Portal)","url":"https://www.bbt-se.com/en/"},{"label":"Wikipedia: Brenner Base Tunnel","url":"https://en.wikipedia.org/wiki/Brenner_Base_Tunnel"}],
     effects: [
@@ -369,7 +369,7 @@ export const PROJECTS = [
     officialYear: 2033, p50Year: 2036, p80Year: 2041,
     pmf: [0, 0, 5, 46, 26, 20, 3],
     cost: '€26–30B (incl. approaches)',
-    summary: 'Replaces the steep 3.0% 1871 Fréjus Pass with a flat 57.5 km base tunnel (220 km/h passenger / 100 km/h freight). Cuts Lyon–Turin from 3h 47m to ~1h 50m and pulls Paris–Milan down toward ~4h 40m.',
+    summary: 'Replaces the steep 1871 Fréjus Tunnel line with a flat 57.5 km base tunnel (220 km/h passenger / 100 km/h freight). Cuts Lyon–Turin from 3h 47m to ~1h 50m and pulls Paris–Milan down toward ~4h 40m.',
     source: 'TELT / European Court of Auditors',
     links: [{"label":"TELT Lyon–Turin (Official)","url":"https://www.telt.eu/en/"},{"label":"Wikipedia: Turin–Lyon HSR","url":"https://en.wikipedia.org/wiki/Turin%E2%80%93Lyon_high-speed_railway"}],
     effects: [
@@ -740,14 +740,14 @@ export const CORRIDORS = [
     distKm: 91, timeMin: 37, maxSpeed: 300, freqDay: 120, brands: 'Frecciarossa / Italo',
     tier: 'hsr', broken: false, labelPriority: 2,
     waypoints: [[44.51, 11.34], [44.14, 11.30], [43.78, 11.25]],
-    why: '93% underground through the Apennines (including the 18.7 km Vaglia Tunnel). Replaced a winding mountain pass, carrying 100+ high-speed trains/day.',
+    why: 'About 94% underground (73.8 of 78.5 km) through the Apennines (including the 18.7 km Vaglia Tunnel). Replaced a winding mountain pass, carrying 100+ high-speed trains/day.',
     eng: {
       separation: 'Dedicated Base Tunnel Spine', sepScore: 98, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 1.5, tunnelPct: 93, peakElevM: 420,
       profileType: 'tunnel_upgrade',
       oldProfile: [[0,55],[0.3,580],[0.55,616],[0.8,340],[1,50]],
       newProfile: [[0,55],[0.25,210],[0.55,310],[0.8,190],[1,50]],
-      profileNote: '73 km of the 78.5 km Bologna–Florence AV line is bored straight beneath the Apennines, isolating 300 km/h trains from steep regional lines.'
+      profileNote: '73.8 km of the 78.5 km Bologna–Florence AV line runs in tunnel beneath the Apennines, isolating 300 km/h trains from steep regional lines.'
     }
   },
   {
@@ -755,7 +755,7 @@ export const CORRIDORS = [
     distKm: 215, timeMin: 61, maxSpeed: 300, freqDay: 120, brands: 'Frecciarossa / Italo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[45.49, 9.20], [45.05, 9.70], [44.80, 10.33], [44.51, 11.34]],
-    why: 'Flat, arrow-straight 300 km/h Po Valley corridor bundled beside the A1 motorway. Together with Bologna–Florence–Rome it delivers Milan–Rome in 2h 59m.',
+    why: 'Flat, arrow-straight 300 km/h Po Valley corridor bundled beside the A1 motorway. Together with Bologna–Florence (Dec 2009) it brought Milan–Rome under 3 hours.',
     eng: {
       separation: 'Dedicated Passenger HSR', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 1.2, tunnelPct: 2, peakElevM: 125,
@@ -830,7 +830,7 @@ export const CORRIDORS = [
     distKm: 245, timeMin: 210, maxSpeed: 160, freqDay: 10, brands: 'Frecciargento / IC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[40.85, 14.27], [41.13, 14.78], [41.46, 15.55], [41.12, 16.87]],
-    why: 'First 2026 sections launched direct ~3h 30m service, but trains still twist over the central Apennines until the final 2030 Hirpinia–Orsara tunnels open (→ 2h 00m).',
+    why: 'New sections opened in Feb and Jul 2026 brought direct trains to ~3h 30m, but trains still twist over the central Apennines until the final 2030 Hirpinia–Orsara tunnels open (→ 2h 00m).',
     eng: {
       separation: 'Mountain Single/Double → 250 km/h AV', sepScore: 40, gauge: '1435 mm', voltage: '3 kV DC / 25 kV AC',
       maxGrade: 2.4, tunnelPct: 58, peakElevM: 580,
@@ -862,14 +862,14 @@ export const CORRIDORS = [
     distKm: 285, timeMin: 197, maxSpeed: 250, freqDay: 24, brands: 'EuroCity Giruno (SBB/TI)',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[47.38, 8.54], [46.80, 8.64], [46.20, 9.02], [45.49, 9.20]],
-    why: 'Already transformed by the 57 km Gotthard Base Tunnel (2016) & Ceneri Tunnel (2020): flat 250 km/h Alpine sprint! Slower Swiss/Italian lakeside approaches keep average speed at ~87 km/h straight-line (~105 km/h track).',
+    why: 'Already transformed by the 57 km Gotthard Base Tunnel (2016) & Ceneri Tunnel (2020): flat Alpine sprint (built for 250 km/h; trains run ~200 km/h)! Slower Swiss/Italian lakeside approaches keep average speed at ~87 km/h straight-line (~105 km/h track).',
     eng: {
       separation: 'Base Tunnel (Mixed Freight/Fast) + Lakeside', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
       maxGrade: 0.7, tunnelPct: 42, peakElevM: 550,
       profileType: 'tunnel_upgrade',
       oldProfile: [[0,408],[0.25,520],[0.45,1151],[0.7,340],[1,122]],
       newProfile: [[0,408],[0.25,455],[0.45,549],[0.7,230],[1,122]],
-      profileNote: 'Gotthard Base Tunnel (57 km) dropped the summit by 600 m (1,151 m → 549 m), proving how flat base tunnels unlock both 250 km/h passenger trains and 93% Swiss punctuality.'
+      profileNote: 'Gotthard Base Tunnel (57 km) dropped the summit by 600 m (1,151 m → 549 m), proving how flat base tunnels unlock fast flat running (200 km/h in service, 250 km/h design) and 93% Swiss punctuality (SBB, 2024).'
     }
   },
   {
@@ -922,7 +922,7 @@ export const CORRIDORS = [
     distKm: 162, timeMin: 106, maxSpeed: 160, freqDay: 22, brands: 'Railjet / EC',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[48.14, 11.56], [47.85, 12.13], [47.58, 12.17], [47.26, 11.40]],
-    why: 'Austria built a fast 4-track Lower Inn Valley approach, but Bavaria’s 2-track Rosenheim–Kiefersfelden line is choked by regional & freight traffic until Germany’s Brenner-Nordzulauf opens (~2043).',
+    why: 'Austria opened a 220 km/h 4-track Lower Inn Valley section (Kundl/Radfeld–Baumkirchen, 2012), but Bavaria’s 2-track Rosenheim–Kiefersfelden line is choked by regional & freight traffic until Germany’s Brenner-Nordzulauf opens (~2043).',
     eng: {
       separation: 'Overloaded 2-Track Mixed → 4-Track Approach', sepScore: 38, gauge: '1435 mm', voltage: '15 kV AC',
       maxGrade: 1.1, tunnelPct: 22, peakElevM: 580,
@@ -944,7 +944,7 @@ export const CORRIDORS = [
       profileType: 'tunnel_upgrade',
       oldProfile: [[0,574],[0.15,920],[0.26,1371],[0.45,749],[0.65,262],[1,59]],
       newProfile: [[0,574],[0.15,690],[0.26,794],[0.45,620],[0.65,240],[1,59]],
-      profileNote: 'World-record 64 km continuous bore drops crest by 577 m (1,371 m → 794 m) and cuts ruling grade from 2.6% to 0.74%, enabling 250 km/h passenger & double-weight electric freight.'
+      profileNote: 'The 64 km bore (with the Innsbruck bypass) puts the apex at ~790 m, about 580 m below the 1,371 m pass, on 0.4–0.7% grades, enabling 250 km/h passenger & double-weight electric freight.'
     }
   },
   {
@@ -967,7 +967,7 @@ export const CORRIDORS = [
     distKm: 390, timeMin: 274, maxSpeed: 230, freqDay: 8, brands: 'Railjet Xpress (via Koralm)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[47.07, 15.42], [46.62, 14.31], [46.07, 13.24], [45.44, 12.32]],
-    why: 'Already upgraded! The brand-new 33 km Koralm Tunnel opened Dec 12, 2025—slashing Graz–Klagenfurt from ~3h to 41 min and cutting 30–45 min off Vienna–Venice.',
+    why: 'Already upgraded! The brand-new 33 km Koralm Tunnel opened Dec 12, 2025—slashing Graz–Klagenfurt from ~2h 50m–3h to 41 min, cutting 30 min off Vienna–Venice and 45 min off Vienna–Klagenfurt.',
     eng: {
       separation: 'Koralm 250 km/h Base Tunnel (Open!)', sepScore: 82, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
       maxGrade: 0.8, tunnelPct: 38, peakElevM: 540,
@@ -1111,7 +1111,7 @@ export const CORRIDORS = [
       profileType: 'roller_coaster',
       oldProfile: [[0,42],[0.25,185],[0.48,489],[0.68,260],[0.82,445],[1,175]],
       newProfile: [[0,42],[0.25,185],[0.48,489],[0.68,260],[0.82,445],[1,175]],
-      profileNote: 'Zero tunnels across 409 km! French engineers rode 3.5% Morvan hill grades with pure TGV momentum, paying back build costs in ~10 years.'
+      profileNote: 'Zero tunnels across 409 km! French engineers rode 3.5% Morvan hill grades with pure TGV momentum, fully paying back its build costs by 1993, 12 years after opening.'
     }
   },
   {
@@ -1164,7 +1164,7 @@ export const CORRIDORS = [
     distKm: 312, timeMin: 227, maxSpeed: 140, freqDay: 8, brands: 'TGV InOui / Frecciarossa',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[45.76, 4.86], [45.57, 5.92], [45.20, 6.67], [45.06, 7.68]],
-    why: 'The steep 1871 Fréjus Pass hits 3.0% grades and climbs to 1,338 m (~82 km/h average). The 57.5 km Mont-Cenis Base Tunnel (~2033–36+) slashes this to ~1h 52m!',
+    why: 'The steep 1871 Fréjus Tunnel line climbs to 1,338 m inside the tunnel (3.0% grades on the Italian approach) (~82 km/h average). The 57.5 km Mont-Cenis Base Tunnel (~2033–36+) slashes this to ~1h 52m!',
     eng: {
       separation: '1871 Steep Pass → 57.5 km Base Tunnel', sepScore: 26, gauge: '1435 mm', voltage: '1.5 kV DC / 3 kV DC / 25 kV AC',
       maxGrade: 3.0, tunnelPct: 68, peakElevM: 1338,
@@ -1179,7 +1179,7 @@ export const CORRIDORS = [
     distKm: 537, timeMin: 124, maxSpeed: 320, freqDay: 42, brands: 'TGV InOui / Ouigo',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.86, 2.35], [47.39, 0.69], [46.15, 0.15], [44.83, -0.56]],
-    why: 'Dedicated 300 km/h LGV Sud Europe Atlantique (opened 2017) covers 540 km in 2h 04m (~261 km/h track average!), wiping out domestic flights.',
+    why: 'Dedicated 300 km/h LGV Sud Europe Atlantique (opened 2017) brings Paris–Bordeaux down to 2h 04m (302 km of new line plus approaches), wiping out domestic flights.',
     eng: {
       separation: 'Dedicated 300 km/h LGV SEA', sepScore: 99, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 2.5, tunnelPct: 1, peakElevM: 165,
@@ -1209,7 +1209,7 @@ export const CORRIDORS = [
     distKm: 635, timeMin: 295, maxSpeed: 300, freqDay: 6, brands: 'TGV InOui / AVE',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[45.76, 4.86], [43.61, 3.88], [42.70, 2.89], [41.98, 2.82], [41.38, 2.14]],
-    why: 'Direct trains exist (Paris–Barcelona ~6h 54m), and Spain built 300 km/h track all the way into Perpignan—but France’s 150 km coastal crawl between Montpellier & Perpignan drags down the whole corridor until LNMP (~2044+).',
+    why: 'Direct trains exist (Paris–Barcelona ~6h 54m), and the Franco-Spanish 300 km/h Perpignan–Figueres line (8.3 km Perthus Tunnel) reaches Perpignan—but France’s 150 km coastal crawl between Montpellier & Perpignan drags down the whole corridor until LNMP (~2044+).',
     eng: {
       separation: '300 km/h Ends + 150 km Coastal Bottleneck', sepScore: 54, gauge: '1435 mm', voltage: '25 kV AC / 1.5 kV DC',
       maxGrade: 2.5, tunnelPct: 8, peakElevM: 290,
@@ -1256,7 +1256,7 @@ export const CORRIDORS = [
     distKm: 420, timeMin: 275, maxSpeed: 250, freqDay: 10, brands: 'Alvia (gauge-changing)',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[40.41, -3.69], [41.64, -4.73], [42.34, -3.70], [43.29, -2.35]],
-    why: 'Fast 300 km/h to Burgos, then gauge-changes onto winding Iberian-gauge mountain tracks into the Basque Country. The standard-gauge Basque Y (~2032) cuts ~2 hours!',
+    why: 'Fast high-speed line to Burgos (350 km/h design), then gauge-changes onto winding Iberian-gauge mountain tracks into the Basque Country. The standard-gauge Basque Y (~2032) cuts ~2 hours!',
     eng: {
       separation: 'HSR + Gauge Change + Mountain Legacy', sepScore: 44, gauge: '1435 ↔ 1668 mm', voltage: '25 kV AC / 3 kV DC',
       maxGrade: 2.8, tunnelPct: 60, peakElevM: 1120,
@@ -1438,7 +1438,7 @@ export const CORRIDORS = [
     distKm: 623, timeMin: 235, maxSpeed: 300, freqDay: 28, brands: 'ICE Sprinter (VDE 8)',
     tier: 'hsr', broken: false, labelPriority: 1,
     waypoints: [[48.14, 11.56], [49.45, 11.08], [50.98, 11.03], [51.48, 11.98], [52.53, 13.37]],
-    why: 'Germany’s flagship 300 km/h north–south spine (VDE 8, completed 2017): Sprinter trains cover 623 km in 3h 55m, flipping rail ahead of domestic flights.',
+    why: 'Germany’s flagship 300 km/h north–south spine (VDE 8, completed 2017): Sprinter trains cover the ~620 km in 3h 55m, flipping rail ahead of domestic flights.',
     eng: {
       separation: 'Mostly Dedicated 300 km/h (VDE 8)', sepScore: 88, gauge: '1435 mm', voltage: '15 kV AC',
       maxGrade: 2.0, tunnelPct: 22, peakElevM: 560,
@@ -1483,7 +1483,7 @@ export const CORRIDORS = [
     distKm: 335, timeMin: 138, maxSpeed: 250, freqDay: 42, brands: 'ICE (HFS Hannover–Würzburg)',
     tier: 'fast', broken: false, labelPriority: 2,
     waypoints: [[52.38, 9.74], [51.31, 9.45], [50.55, 9.68], [50.11, 8.66]],
-    why: 'Germany’s 1991 flagship 250 km/h north–south NBS (built flat at 1.25% for night freight, 36% tunnels!), slowing down on the crowded Fulda–Frankfurt approach.',
+    why: 'Germany’s 1991 flagship 250 km/h north–south NBS (built flat at 1.25% for night freight, ~37% in tunnel!), slowing down on the crowded Fulda–Frankfurt approach.',
     eng: {
       separation: '250 km/h Freight-Capable NBS + Mixed South', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC',
       maxGrade: 1.25, tunnelPct: 36, peakElevM: 386,
@@ -1546,7 +1546,7 @@ export const CORRIDORS = [
     distKm: 620, timeMin: 310, maxSpeed: 200, freqDay: 14, brands: 'SJ X2000 (tilting) / Snälltåget',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[55.67, 12.57], [55.61, 13.00], [57.78, 14.16], [58.41, 15.62], [59.33, 18.06]],
-    why: 'Tilting X2000 trains cross the Øresund Bridge and cruise at 200 km/h on Sweden’s overloaded Southern Main Line (~5h 10m). Ostlänken (~2035–36) trims ~35 min.',
+    why: 'Tilting X2000 trains cross the Øresund Bridge and cruise at 200 km/h on Sweden’s overloaded Southern Main Line (~5h 15m at best). Ostlänken (~2035–36) trims ~35 min.',
     eng: {
       separation: 'Tilting 200 km/h Mixed → Ostlänken 250 km/h', sepScore: 64, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
       maxGrade: 1.2, tunnelPct: 4, peakElevM: 210,
@@ -1610,7 +1610,7 @@ export const CORRIDORS = [
     distKm: 190, timeMin: 112, maxSpeed: 200, freqDay: 22, brands: 'EC / IC / RJ',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[52.53, 13.37], [51.75, 13.55], [51.04, 13.73]],
-    why: 'Upgraded 200 km/h Dresdner Bahn (reopened late 2025) brings Berlin–Dresden under 2 hours—setting up the future Ore Mountains tunnel to Prague.',
+    why: 'Fastest Berlin–Dresden trains already run under 2 hours; the first rebuilt Dresdner Bahn section (Südkreuz–Blankenfelde, Dec 2025) trims ~10 min, and the full 200 km/h upgrade awaits permits—setting up the future Ore Mountains tunnel to Prague.',
     eng: {
       separation: 'Upgraded 200 km/h Trunk', sepScore: 78, gauge: '1435 mm', voltage: '15 kV AC',
       maxGrade: 0.6, tunnelPct: 1, peakElevM: 140,
@@ -1746,7 +1746,7 @@ export const CORRIDORS = [
     distKm: 350, timeMin: 480, maxSpeed: 80, freqDay: 0, brands: 'BROKEN (Reopening Dec 2026 / 2027 at 200 km/h)',
     tier: 'broken', broken: true, labelPriority: 1,
     waypoints: [[47.50, 19.08], [46.10, 19.67], [45.26, 19.83], [44.79, 20.45]],
-    why: 'Closed for years during Chinese/Hungarian reconstruction (forced onto buses/transfers). Final ETCS testing finishes late 2026/early 2027—restoring direct ~3h 15m trains (200 km/h Serbia / 160 km/h Hungary)!',
+    why: 'Closed for years during Chinese/Hungarian reconstruction (forced onto buses/transfers). ETCS testing finished in Oct 2026, but the passenger start planned for 13 Dec was postponed on 15 Nov 2026 with no new date—it will restore direct ~3h 15m trains (200 km/h Serbia / 160 km/h Hungary)!',
     eng: {
       separation: 'Rebuilt 200/160 km/h + Non-EU Border Stop', sepScore: 20, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 0.6, tunnelPct: 1, peakElevM: 120,
@@ -2093,7 +2093,7 @@ export const CORRIDORS = [
     distKm: 305, timeMin: 188, maxSpeed: 250, freqDay: 16, brands: 'SBB / Trenitalia EuroCity',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[46.95, 7.44], [46.60, 7.68], [46.31, 7.99], [46.12, 8.29], [45.49, 9.20]],
-    why: 'Dives straight beneath the Bernese & Pennine Alps through TWO mega base tunnels: 34.6 km Lötschberg Base Tunnel (250 km/h) + 19.8 km Simplon Tunnel, then slows on legacy Italian tracks past Domodossola.',
+    why: 'Dives straight beneath the Bernese & Pennine Alps through TWO mega base tunnels: 34.6 km Lötschberg Base Tunnel (250 km/h design, ~200 km/h in service) + 19.8 km Simplon Tunnel, then slows on legacy Italian tracks past Domodossola.',
     eng: {
       separation: 'Dual Alpine Base Tunnels + Legacy Italian Approach', sepScore: 76, gauge: '1435 mm', voltage: '15 kV AC / 3 kV DC',
       maxGrade: 1.3, tunnelPct: 36, peakElevM: 828, profileType: 'tunnel_upgrade',
@@ -2214,12 +2214,12 @@ export const CORRIDORS = [
     distKm: 315, timeMin: 215, maxSpeed: 200, freqDay: 30, brands: 'Öresundståg / SJ',
     tier: 'slow', broken: false, labelPriority: 2,
     waypoints: [[55.67, 12.57], [55.61, 13.00], [56.04, 12.70], [56.67, 12.86], [57.71, 11.97]],
-    why: 'Crosses the iconic Øresund Bridge and runs 200 km/h along Sweden’s newly doubled West Coast Line (Hallandsås Tunnel), though frequent Øresund regional stops hold average speed to ~88 km/h.',
+    why: 'Crosses the iconic Øresund Bridge and runs 200 km/h along Sweden’s West Coast Line, now mostly double-track (Hallandsås Tunnel 2015, Varberg 2025), though frequent Øresund regional stops hold average speed to ~88 km/h.',
     eng: {
       separation: 'Øresund Bridge + Upgraded 200 km/h Coastal Line', sepScore: 66, gauge: '1435 mm', voltage: '25 kV AC / 15 kV AC',
       maxGrade: 1.5, tunnelPct: 8, peakElevM: 70, profileType: 'mixed_flat',
       oldProfile: [[0,5],[0.12,55],[0.5,45],[1,12]], newProfile: [[0,5],[0.12,55],[0.5,45],[1,12]],
-      profileNote: 'Dual-voltage trains cross from Danish 25 kV AC to Swedish 15 kV AC right on the Øresund link; Varberg tunnel (2025) closed the last major single-track pinch.'
+      profileNote: 'Dual-voltage trains cross from Danish 25 kV AC to Swedish 15 kV AC right on the Øresund link; the Varberg tunnel double track opened in July 2025.'
     }
   },
   {
@@ -2307,7 +2307,7 @@ export const CORRIDORS = [
     distKm: 66, timeMin: 44, maxSpeed: 160, freqDay: 42, brands: 'ÖBB REX8 / EC (Electrified Marchegg)',
     tier: 'fast', broken: false, labelPriority: 3,
     waypoints: [[48.19, 16.38], [48.27, 16.90], [48.16, 17.11]],
-    why: 'Marchegg electrification already cut Europe’s closest twin capitals (66 km) to 44 min in 2026; completing full double-track 200 km/h sections trims to ~40 min and lifts capacity.',
+    why: 'Marchegg electrification (electric trains since Oct 2025) brought Europe’s closest twin capitals (66 km) under an hour; completing full double-track 200 km/h sections trims to ~40 min and lifts capacity.',
     eng: {
       separation: 'Upgrading to 200 km/h Double-Track Electrified', sepScore: 60, gauge: '1435 mm', voltage: '15 kV AC / 25 kV AC',
       maxGrade: 0.4, tunnelPct: 1, peakElevM: 195, profileType: 'mixed_flat',
@@ -2450,7 +2450,7 @@ export const CORRIDORS = [
     distKm: 575, timeMin: 660, maxSpeed: 130, freqDay: 2, brands: 'Sofia–Istanbul Express (Overnight) → Future 200 km/h',
     tier: 'slow', broken: false, labelPriority: 1,
     waypoints: [[42.71, 23.32], [42.14, 24.75], [41.77, 26.20], [41.67, 26.56], [41.01, 28.98]],
-    why: 'Historic Orient Express trunk still takes ~11h overnight (border checks + legacy Thrace line). Turkey’s 200 km/h Halkalı–Kapıkule HSR (opening ~2029) plus Bulgarian upgrades will slash this to ~4h 40m!',
+    why: 'Historic Orient Express trunk still takes ~11h overnight (border checks + legacy Thrace line). Turkey’s 200 km/h Halkalı–Kapıkule HSR (Çerkezköy–Kapıkule opened 9 Oct 2026; Halkalı–Çerkezköy still being built) plus Bulgarian upgrades will slash this to ~4h 40m!',
     eng: {
       separation: 'Legacy Single-Track → 200 km/h Halkalı–Kapıkule HSR', sepScore: 34, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 1.5, tunnelPct: 8, peakElevM: 680, profileType: 'fast_spine',
@@ -2489,7 +2489,7 @@ export const CORRIDORS = [
     distKm: 325, timeMin: 390, maxSpeed: 85, freqDay: 0, brands: 'Suspended Cross-Border Train (Kulata–Promachonas)',
     tier: 'broken', broken: true, labelPriority: 2,
     waypoints: [[42.71, 23.32], [42.02, 23.09], [41.38, 23.36], [40.64, 22.93]],
-    why: 'Greece’s only direct EU rail border (Bulgaria) has had no passenger trains since 2020; mountainous Struma Gorge tracks and Greek rolling-stock shortages keep it broken.',
+    why: 'Greece’s only direct EU rail border (Bulgaria) has had no direct passenger train since 2017 (replacement buses since; restoration announced for 2027); mountainous Struma Gorge tracks and Greek rolling-stock shortages keep it broken.',
     eng: {
       separation: 'Suspended EU Cross-Border Mountain Line', sepScore: 16, gauge: '1435 mm', voltage: '25 kV AC / Diesel',
       maxGrade: 2.0, tunnelPct: 9, peakElevM: 760, profileType: 'mountain_pass',
@@ -2502,7 +2502,7 @@ export const CORRIDORS = [
     distKm: 502, timeMin: 270, maxSpeed: 160, freqDay: 10, brands: 'Hellenic Train IC',
     tier: 'fast', broken: false, labelPriority: 1,
     waypoints: [[40.64, 22.93], [39.63, 22.42], [38.90, 22.43], [38.32, 23.32], [37.99, 23.72]],
-    why: 'Greece’s sole modern electrified double-track spine (including 9 km Kallidromo & 6.4 km Othrys tunnels), still recovering speed (~4h 30m vs pre-storm 3h 55m) during ETCS/flood reconstruction in Thessaly.',
+    why: 'Greece’s sole modern electrified double-track spine (including 9 km Kallidromo & 6.4 km Othrys tunnels), still recovering speed (~4h 30m vs pre-storm ~3h 57m) during ETCS/flood reconstruction in Thessaly.',
     eng: {
       separation: 'Modernized 160–200 km/h Double-Track (ETCS Rebuilding)', sepScore: 60, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 1.5, tunnelPct: 14, peakElevM: 490, profileType: 'tunnel_upgrade',
@@ -2528,12 +2528,12 @@ export const CORRIDORS = [
     distKm: 455, timeMin: 660, maxSpeed: 70, freqDay: 2, brands: 'Srbija Voz / ŽPCG (Belgrade–Bar)',
     tier: 'slow', broken: false, labelPriority: 3,
     waypoints: [[44.79, 20.45], [43.85, 19.84], [43.04, 19.75], [42.43, 19.27]],
-    why: 'One of the world’s most dramatic mountain railways (254 tunnels, 435 bridges, 200 m Mala Rijeka Viaduct), but decades of deferred maintenance slow it to ~11 hours (~41 km/h avg).',
+    why: 'One of the world’s most dramatic mountain railways (254 tunnels, hundreds of bridges, the 498 m Mala Rijeka Viaduct 200 m above the river), but decades of deferred maintenance slow it to ~11 hours (~41 km/h avg).',
     eng: {
       separation: 'Extreme Dinaric Mountain Single-Track', sepScore: 20, gauge: '1435 mm', voltage: '25 kV AC',
       maxGrade: 2.5, tunnelPct: 24, peakElevM: 1032, profileType: 'mountain_pass',
       oldProfile: [[0,80],[0.3,450],[0.65,1032],[0.88,520],[1,45]], newProfile: [[0,80],[0.3,450],[0.65,1032],[0.88,520],[1,45]],
-      profileNote: 'Built in 1976 for 7h 30m, but slow orders on aging bridges and rockslides stretch today’s run past 11 hours.'
+      profileNote: 'Opened in 1976 for a run of about 7 hours, but slow orders on aging bridges and rockslides stretch today’s run past 11 hours.'
     }
   },
   {

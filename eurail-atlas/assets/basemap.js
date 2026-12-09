@@ -109,7 +109,7 @@ export function canvasLeavesGap(map,position,size,translate,scale,margin=0){
   return left>view.x-margin+eps||top>view.y-margin+eps||right<view.x+viewSize.x+margin-eps||bottom<view.y+viewSize.y+margin-eps;
 }
 export function transformDuringPinch(L,layer,{schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id),
-  refreshMs=REFRESH_MS,zoomInRefreshMs=ZOOM_IN_REFRESH_MS,gesturePixelRatio=GESTURE_PIXEL_RATIO,lookahead=PINCH_OUT_LOOKAHEAD,now=()=>performance.now()}={}){
+  refreshMs=REFRESH_MS,zoomInRefreshMs=ZOOM_IN_REFRESH_MS,gesturePixelRatio=GESTURE_PIXEL_RATIO,lookahead=PINCH_OUT_LOOKAHEAD,now=()=>performance.now(),fullPixelRatio=null}={}){
   const update=layer._update,start=layer._zoomStart,end=layer._zoomEnd,pinch=layer._pinchZoom,animate=layer._animateZoom;
   const canRefresh=self=>refreshMs>0&&typeof self._glMap?.once==='function'&&typeof self._glMap.jumpTo==='function'&&
     typeof self._map?.containerPointToLayerPoint==='function'&&typeof self.getSize==='function';
@@ -118,6 +118,9 @@ export function transformDuringPinch(L,layer,{schedule=(fn,ms)=>setTimeout(fn,ms
   const setRatio=(self,gesture)=>{
     const gl=self._glMap;
     if(!(gesturePixelRatio>0)||typeof gl.setPixelRatio!=='function'||typeof gl.redraw!=='function')return false;
+    // The full ratio follows devicePixelRatio when the page gives fullPixelRatio (a browser zoom or a move to another
+    // screen changes it mid-session; lane A, batch 14c); otherwise the ratio first seen is kept.
+    if(typeof fullPixelRatio==='function'){const full=fullPixelRatio();if(full>0)self.__fullRatio=full;}
     if(self.__fullRatio==null)self.__fullRatio=gl.getPixelRatio?.()??self.options?.pixelRatio??1;
     const target=gesture?Math.min(gesturePixelRatio,self.__fullRatio):self.__fullRatio;
     if((gl.getPixelRatio?.()??self.__fullRatio)===target)return false;
@@ -184,7 +187,7 @@ export function transformDuringPinch(L,layer,{schedule=(fn,ms)=>setTimeout(fn,ms
     if(!this._map||this._zooming||this.__settling||!canRefresh(this))return;
     const center=this._map.getCenter(),shown=this._glMap.getCenter?.();
     if(shown&&!this.__refreshing&&Math.abs(shown.lng-center.lng)<1e-9&&Math.abs(shown.lat-center.lat)<1e-9&&
-      Math.abs(this._glMap.getZoom()-(this._map.getZoom()-1))<1e-9&&this._glMap.getPixelRatio?.()===(this.__fullRatio??this._glMap.getPixelRatio?.()))return;
+      Math.abs(this._glMap.getZoom()-(this._map.getZoom()-1))<1e-9&&this._glMap.getPixelRatio?.()===((typeof fullPixelRatio==='function'?fullPixelRatio():null)||this.__fullRatio||this._glMap.getPixelRatio?.()))return;
     refresh(this,false);
   };
   const events=layer.getEvents;
@@ -238,7 +241,8 @@ export async function startBasemap(map,{vendorBase,fallbackTiles,onState,setCred
   const layer=L.maplibreGL({style:OPENFREEMAP_STYLE,interactive:false,attributionControl:false,pixelRatio,fadeDuration:0,
     padding:tune.padding??BASEMAP_PADDING});
   if(tune.pinchTransform!==false)transformDuringPinch(L,layer,{refreshMs:tune.refreshMs??REFRESH_MS,zoomInRefreshMs:tune.zoomInRefreshMs??ZOOM_IN_REFRESH_MS,
-    gesturePixelRatio:tune.gesturePixelRatio??GESTURE_PIXEL_RATIO,lookahead:tune.lookahead??PINCH_OUT_LOOKAHEAD});
+    gesturePixelRatio:tune.gesturePixelRatio??GESTURE_PIXEL_RATIO,lookahead:tune.lookahead??PINCH_OUT_LOOKAHEAD,
+    fullPixelRatio:()=>Math.min(win.devicePixelRatio||1,tune.pixelRatio??BASEMAP_PIXEL_RATIO)});
   layer.addTo(map);
   const gl=layer.getMaplibreMap();
   let state='loading',tiles=0;

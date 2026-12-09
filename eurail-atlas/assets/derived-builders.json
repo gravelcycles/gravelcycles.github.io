@@ -36,15 +36,33 @@
     "state": "linked"
    }
   },
+  "hubsSpeed": {
+   "builderSha256": "ae66cd39b6b7d5954fdf1c0c54b49d5b8b3a85461b289d9aa0306fbc5662aacd",
+   "cached": true,
+   "files": {
+    "assets/hubs-speed.json": "6403533c9ebcfd82717c4081e571c612390f250cba07872d48743d198c4e1ca1"
+   },
+   "inputManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
+   "receipt": {
+    "builderSha256": "ae66cd39b6b7d5954fdf1c0c54b49d5b8b3a85461b289d9aa0306fbc5662aacd",
+    "bytes": 86918,
+    "corridors": 76,
+    "directions": 146,
+    "inputManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
+    "releaseId": "context-replacements-3c178ebcbcd70b7201",
+    "sha256": "6403533c9ebcfd82717c4081e571c612390f250cba07872d48743d198c4e1ca1",
+    "state": "built"
+   }
+  },
   "railDuplicates": {
-   "builderSha256": "dbb20ed9aad5fec8024606ceb077697d41615daa0d26d49d888131a21ce01c9f",
+   "builderSha256": "710c66af94533f2b9076b08f48585bb58a0be70255eec1423fb4dfaad4975aed",
    "cached": true,
    "files": {
     "assets/rail-duplicates.json": "9fc4ae2971283cb902c798aedd1379c8940beeb0e6c6e5391a56cc5c08dbe7f4"
    },
    "inputManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
    "receipt": {
-    "builderSha256": "dbb20ed9aad5fec8024606ceb077697d41615daa0d26d49d888131a21ce01c9f",
+    "builderSha256": "710c66af94533f2b9076b08f48585bb58a0be70255eec1423fb4dfaad4975aed",
     "bytes": 1191629,
     "duplicateDatedTrains": 39075,
     "inputManifestSha256": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
