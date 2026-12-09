@@ -1,7 +1,7 @@
 import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=937c7c3642f46010';
 import{RailGPU,rgb,frequencyPriority}from'./rail-gpu.js?v=2d741c97dcff71de';
 import{RouteIndex}from'./rail-picking.js?v=04b7472081d00c4a';
-import{renderWorld}from'./rail-lod.js?v=5b816d4ed30e8a5c';
+import{renderWorld}from'./rail-lod.js?v=424bf51ced3ad60c';
 import{cappedPixelRatio,releaseCanvas}from'./canvas-budget.js?v=4651c3870ca78129';
 import{RasterClient}from'./raster-client.js?v=b692c1f47602db66';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
@@ -11,6 +11,22 @@ import{createPhysicalCountCache}from'./physical-count-cache.js?v=b9b2203ba84603d
 import{supplementalFocusItems}from'./supplemental-availability.js?v=23d20321cad5fd53';
 import{staticLayerNear}from'./physical-heat-overview.js?v=21b3be9752043d34';
 
+// Carries the decisions of the edges an old memo shares with a new one (both lists in weekly order, so a shared edge
+// mostly keeps its place): a walk in step over the two lists, looking a few places ahead for an edge, and a Map only
+// over the old edges the walk stepped past. With each edge once per list, every shared edge is carried, as a Map of
+// all old edges would; it only ever copies an edge's own decisions, so anything left out is decided again. The walk
+// spares hashing ~60k edges after a pinch-out (~25 ms of that restyle on a 4x CPU iPhone 13, HL17).
+export function carryStyleMemo(m,next,ahead=16){
+  const a=m.edges,b=next.edges,n=a.length,skipped=[],pending=[];let j=0;
+  const copy=(i,k)=>{if(m.flags[k]){next.flags[i]=m.flags[k];next.values[i*2]=m.values[k*2];next.values[i*2+1]=m.values[k*2+1];}};
+  for(let i=0;i<b.length;i++){
+    const edge=b[i];if(j<n&&a[j]===edge){copy(i,j++);continue;}
+    let k=j+1;const end=Math.min(n,j+1+ahead);while(k<end&&a[k]!==edge)k++;
+    if(k<end){for(;j<k;j++)skipped.push(j);copy(i,j++);}else pending.push(i);
+  }
+  for(;j<n;j++)skipped.push(j);
+  if(pending.length&&skipped.length){const old=new Map();for(const k of skipped)if(m.flags[k])old.set(a[k],k);if(old.size)for(const i of pending){const k=old.get(b[i]);if(k!==undefined)copy(i,k);}}
+}
 export const sameCamera=(a,b)=>['width','height','zoom','scale','centerX','centerY'].every(key=>a[key]===b[key]);
 
 const intersects=(b,v,pad=12)=>b[2]>=v.centerX-(v.width/2+pad)/v.scale&&b[0]<=v.centerX+(v.width/2+pad)/v.scale&&b[3]>=v.centerY-(v.height/2+pad)/v.scale&&b[1]<=v.centerY+(v.height/2+pad)/v.scale;
@@ -32,6 +48,19 @@ function segmentHitsRect(ax,ay,bx,by,x0,y0,x1,y1){
     r=(y0-ay)/dy;const r2=(y1-ay)/dy,lo=r<r2?r:r2,hi=r<r2?r2:r;if(lo>t0)t0=lo;if(hi<t1)t1=hi;if(t0>t1)return false;
   }
   return true;
+}
+// The painted edges with a segment in view (pathInView of each). boxes (optional): the edges' bounding boxes packed four
+// numbers per edge (RailRenderer.meshBoxes), so only an edge whose box straddles the view is read itself.
+export function countPainted(edges,pixels,v,boxes=null,pad=12){
+  if(!boxes||boxes.length!==edges.length*4){let count=0;for(let i=0;i<edges.length;i++)if((pixels[i*16+4]||pixels[i*16+12])&&pathInView(edges[i],v,pad))count++;return count;}
+  const x0=v.centerX-(v.width/2+pad)/v.scale,x1=v.centerX+(v.width/2+pad)/v.scale,y0=v.centerY-(v.height/2+pad)/v.scale,y1=v.centerY+(v.height/2+pad)/v.scale;let count=0;
+  for(let i=0;i<edges.length;i++){
+    if(!(pixels[i*16+4]||pixels[i*16+12]))continue;
+    const b0=boxes[i*4],b1=boxes[i*4+1],b2=boxes[i*4+2],b3=boxes[i*4+3];
+    if(!(b2>=x0&&b0<=x1&&b3>=y0&&b1<=y1))continue;
+    if(b0>=x0&&b2<=x1&&b1>=y0&&b3<=y1||pathInView(edges[i],v,pad))count++;
+  }
+  return count;
 }
 export function pathInView(edge,v,pad=12){
   const b=edge._bbox;if(!b||!intersects(b,v,pad))return false;
@@ -66,10 +95,12 @@ export function idSetToken(ids){
 // under the same zoom-free filter key (RailRenderer.styleMemo). memo.index maps each of `edges` to its slot; a slot
 // holds flags (0 not yet decided, 1 hidden, 2 shown, 3 shown dashed) and the two per-day frequencies.
 export function prepareStyles(edges,{state,dates,stations,focusIds},zoom,memo=null){
-  const pixels=new Uint8Array(edges.length*16),frequencies=new Float64Array(edges.length*2),days=Math.max(1,selectedDays(state.day,dates).length),pass=effectivePass(state),colors=new Map();
+  const pixels=new Uint8Array(edges.length*16),frequencies=new Float64Array(edges.length*2),days=Math.max(1,selectedDays(state.day,dates).length),pass=effectivePass(state);
   const physicalCounts=state.mode==='traffic'?createPhysicalCountCache({...state,pass},selectedDays(state.day,dates)):null,normalPaint=[new Map(),new Map()],reviewPaint=[new Map(),new Map()],boost=zoomStrokeBoost(zoom);
-  const put=(offset,color,width,dash,value)=>{let c=colors.get(color);if(!c){c=rgb(color);colors.set(color,c);}pixels[offset]=Math.round(c[0]*255);pixels[offset+1]=Math.round(c[1]*255);pixels[offset+2]=Math.round(c[2]*255);pixels[offset+3]=Math.round(width/16*255);pixels[offset+4]=255;pixels[offset+5]=dash?255:0;pixels[offset+6]=255;pixels[offset+7]=frequencyPriority(value);};
-  const putPhysical=(offset,value,dashed,review)=>{
+  // The eight paint bytes are a function of the value, dashed, review and the zoom alone, for services and physical
+  // sections alike, so they are worked out once per distinct value: a restyle after a pinch-out paints ~41k edges whose
+  // decisions are memoized, and the colour, width and priority per edge were most of its cost (4x CPU iPhone 13, HL17).
+  const putPaint=(offset,value,dashed,review)=>{
     const cache=(review?reviewPaint:normalPaint)[dashed?1:0];let paint=cache.get(value);
     if(!paint){const color=rgb(review?'#a85c00':colorFor(value)),width=review?Math.min(3.3,.85+Math.log1p(value)*.32)+boost:Math.min(4.4,.75+Math.log1p(value)*.48)*(zoom<5?.95:1)+boost;paint=new Uint8Array([Math.round(color[0]*255),Math.round(color[1]*255),Math.round(color[2]*255),Math.round(width/16*255),255,dashed?255:0,255,frequencyPriority(value)]);cache.set(value,paint);}pixels.set(paint,offset);
   };
@@ -88,8 +119,8 @@ export function prepareStyles(edges,{state,dates,stations,focusIds},zoom,memo=nu
     }
     frequencies[i*2]=value;frequencies[i*2+1]=review;
     const dashed=flag===3;
-    if(value>0){if(physical)putPhysical(i*16,value,dashed,false);else put(i*16,colorFor(value),Math.min(4.4,.75+Math.log1p(value)*.48)*(zoom<5?.95:1)+boost,dashed,value);}
-    if(review>0){if(physical)putPhysical(i*16+8,review,dashed,true);else put(i*16+8,'#a85c00',Math.min(3.3,.85+Math.log1p(review)*.32)+boost,dashed,review);}
+    if(value>0)putPaint(i*16,value,dashed,false);
+    if(review>0)putPaint(i*16+8,review,dashed,true);
     if(focusIds&&!matchesFocus(edge,focusIds)){
       for(const offset of[i*16,i*16+8])if(pixels[offset+4]){pixels[offset]=176;pixels[offset+1]=184;pixels[offset+2]=179;}
     }
@@ -268,8 +299,11 @@ export class RailRenderer{
     const padded={...view,width:view.width*2,height:view.height*2};
     if(this.sortedEdgesReference!==edges){let ordered=true;for(let i=1;i<edges.length;i++)if((edges[i-1].weekly||0)>(edges[i].weekly||0)){ordered=false;break;}this.sortedEdges=ordered?edges:[...edges].sort((a,b)=>(a.weekly||0)-(b.weekly||0));this.sortedEdgesReference=edges;}
     const sorted=this.sortedEdges,slots=new Int32Array(sorted.length);let count=0;
-    for(let i=0;i<sorted.length;i++)if(intersects(sorted[i]._bbox,padded))slots[count++]=i;
-    this.meshSlots=slots.subarray(0,count);this.meshEdges=new Array(count);for(let i=0;i<count;i++)this.meshEdges[i]=sorted[slots[i]];
+    // The boxes of the meshed edges are packed while the scan has them at hand, for the visible count of each frame
+    // (countPainted), which then reads an edge itself only where its box straddles the view (4x CPU iPhone 13, HL17).
+    const boxes=new Float64Array(sorted.length*4);
+    for(let i=0;i<sorted.length;i++){const b=sorted[i]._bbox;if(intersects(b,padded)){boxes[count*4]=b[0];boxes[count*4+1]=b[1];boxes[count*4+2]=b[2];boxes[count*4+3]=b[3];slots[count++]=i;}}
+    this.meshBoxes=boxes.subarray(0,count*4);this.meshSlots=slots.subarray(0,count);this.meshEdges=new Array(count);for(let i=0;i<count;i++)this.meshEdges[i]=sorted[slots[i]];
     this.meshBounds=[view.centerX-padded.width/2/view.scale,view.centerY-padded.height/2/view.scale,view.centerX+padded.width/2/view.scale,view.centerY+padded.height/2/view.scale];
     this.routeIndex=null;clearTimeout(this.indexTimer);this.buildIndexSoon();this.edgesReference=edges;this.styleCache.clear();this.canvasGroups.clear();this.currentStyleKey=null;
     this.lodBucket=Math.ceil(view.zoom);
@@ -320,10 +354,7 @@ export class RailRenderer{
     if(!m||m.key!==key||m.edges!==sorted||m.dates!==data.dates){
       const next={key,edges:sorted,dates:data.dates,flags:new Uint8Array(sorted.length),values:new Float64Array(sorted.length*2)};
       // A new edge list under the same key (a detail chunk in or out) mostly holds the same edge objects: keep theirs.
-      if(m&&m.key===key&&m.dates===data.dates){
-        const old=new Map();for(let i=0;i<m.edges.length;i++)if(m.flags[i])old.set(m.edges[i],i);
-        if(old.size)for(let i=0;i<sorted.length;i++){const j=old.get(sorted[i]);if(j!==undefined){next.flags[i]=m.flags[j];next.values[i*2]=m.values[j*2];next.values[i*2+1]=m.values[j*2+1];}}
-      }
+      if(m&&m.key===key&&m.dates===data.dates)carryStyleMemo(m,next);
       this.memo=next;
     }
     this.memo.index=this.meshSlots;return this.memo;
@@ -399,7 +430,7 @@ export class RailRenderer{
   countVisible(pixels,view,{settled=true}={}){
     const c=this.visibleCountCache;
     if(c&&c.edges===this.meshEdges&&c.pixels===pixels&&(sameCamera(c.view,view)||!settled))return c.count;
-    let count=0;for(let i=0;i<this.meshEdges.length;i++)if((pixels[i*16+4]||pixels[i*16+12])&&pathInView(this.meshEdges[i],view))count++;
+    const count=countPainted(this.meshEdges,pixels,view,this.meshBoxes);
     this.visibleCountCache={edges:this.meshEdges,pixels,view:{...view},count};return count;
   }
   queueRaster(view,detail,paintView=view){

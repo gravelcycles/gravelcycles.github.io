@@ -1,14 +1,20 @@
 import{segmentDistanceSquared}from'./atlas-core.js?v=937c7c3642f46010';
 
-const worlds=new WeakMap();
+// The display lines of a world, per zoom bucket, are kept on the world itself under a non-enumerable symbol (never
+// enumerated, compared or cloned); a WeakMap holds them only for a world that cannot take one. A re-mesh looks up
+// every meshed edge (~41k after a pinch-out), and the WeakMap lookup plus Map has+get were ~45 ms of it on a 4x CPU
+// iPhone 13 (HL17).
+const worlds=new WeakMap(),LOD=Symbol('lod');
 
 // Display-only Douglas–Peucker in projected world coordinates. At every zoom
 // the retained line stays within half a CSS pixel of the original vertices.
 // The original transferred Float64Array remains untouched for exact picking.
 export function renderWorld(world,zoom){
   if(world.length<=4)return world;
-  const bucket=Math.ceil(zoom),tolerance=.5/2**bucket;let cached=worlds.get(world);
-  if(!cached){cached=new Map();worlds.set(world,cached);}if(cached.has(bucket))return cached.get(bucket);
+  const bucket=Math.ceil(zoom);let cached=world[LOD]||worlds.get(world);
+  if(cached){const hit=cached.get(bucket);if(hit!==undefined)return hit;}
+  else{cached=new Map();if(Object.isExtensible(world))Object.defineProperty(world,LOD,{value:cached});else worlds.set(world,cached);}
+  const tolerance=.5/2**bucket;
   const last=world.length-2,keep=new Uint8Array(world.length/2),stack=[];keep[0]=keep[last/2]=1;
   if(world[0]===world[last]&&world[1]===world[last+1]){
     let far=-1,distance=0;
