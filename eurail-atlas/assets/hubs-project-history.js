@@ -206,6 +206,20 @@ export default {
       "eib"
      ]
     }
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Belgrade–Bar",
+     "after": "7:00",
+     "sourceIds": [
+      "wbr"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "wbr"
+      ]
+     }
+    }
    ]
   },
   {
@@ -311,6 +325,13 @@ export default {
       "dirett_wk2"
      ],
      "note": "old Florence–Rome line: generally up to 100 km/h, except on some stretches"
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "note": "old Florence–Rome line",
+     "sourceIds": [
+      "dirett_wk2"
+     ]
     }
    },
    "after": {
@@ -320,6 +341,12 @@ export default {
       "dd_webuild"
      ],
      "note": "builder: speeds up to 250 km/h"
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "sourceIds": [
+      "wp"
+     ]
     }
    },
    "engFacts": [
@@ -338,6 +365,20 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wp"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Florence–Rome",
+     "after": "1:20",
+     "sourceIds": [
+      "wp"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "wp"
+      ]
+     }
+    }
    ]
   },
   {
@@ -556,6 +597,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Saint-Florentin,_Yonne",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_paris_marseille",
+     "title": "Paris–Marseille railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Paris%E2%80%93Marseille_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -626,7 +674,16 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w"
-   ]
+   ],
+   "before": {
+    "electrification": {
+     "value": "1.5 kV DC",
+     "note": "infobox of the classic Paris–Marseille line via Dijon",
+     "sourceIds": [
+      "b33_wp_paris_marseille"
+     ]
+    }
+   }
   },
   {
    "id": "mannheim_stuttgart_nbs",
@@ -1002,6 +1059,20 @@ export default {
    },
    "operatingSpeedSourceIds": [
     "wp-ecml"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "London–Edinburgh",
+     "before": "4:30",
+     "sourceIds": [
+      "wp-ecml"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "wp-ecml"
+      ]
+     }
+    }
    ]
   },
   {
@@ -1119,6 +1190,32 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "es_vl_25hs"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Madrid–Seville",
+     "after": "2:30",
+     "sourceIds": [
+      "wp-hsr-es"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "wp-hsr-es"
+      ]
+     }
+    }
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "after.lineSpeedKmh"
+     ],
+     "text": "es_vl_25hs: 300; wp-hsr-es: 270",
+     "sourceIds": [
+      "es_vl_25hs",
+      "wp-hsr-es"
+     ]
+    }
    ]
   },
   {
@@ -1181,6 +1278,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/LGV_Rh%C3%B4ne-Alpes",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "b33_fr_lgv_rhone_alpes",
+     "title": "LGV Rhône-Alpes",
+     "publisher": "Wikipedia (fr)",
+     "url": "https://fr.wikipedia.org/wiki/LGV_Rh%C3%B4ne-Alpes",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -1203,6 +1307,24 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Paris–Valence",
+     "before": "2:51",
+     "after": "2:20",
+     "sourceIds": [
+      "b33_fr_lgv_rhone_alpes"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "b33_fr_lgv_rhone_alpes"
+      ],
+      "after": [
+       "b33_fr_lgv_rhone_alpes"
+      ]
+     }
+    }
    ]
   },
   {
@@ -1257,6 +1379,13 @@ export default {
      "publisher": "Sénat",
      "url": "https://www.senat.fr/rap/1993-1994/i1993_1994_0103_18.pdf",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_frlgvn",
+     "title": "LGV Nord",
+     "publisher": "Wikipedia (fr)",
+     "url": "https://fr.wikipedia.org/wiki/LGV_Nord",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -1276,6 +1405,20 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wp-lgvn"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Paris–Lille",
+     "after": "1:00",
+     "sourceIds": [
+      "b33_frlgvn"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "b33_frlgvn"
+      ]
+     }
+    }
    ]
   },
   {
@@ -1486,6 +1629,20 @@ export default {
      "publisher": "RFI",
      "url": "https://www.rfi.it/it/rete/i-nostri-progetti/principali-interventi-lavori-programmati/linea-milano---bologna.html",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_mb_trad_it",
+     "title": "Ferrovia Milano-Bologna",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Bologna",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_mb_av_it",
+     "title": "Ferrovia Milano-Bologna (alta velocità)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Bologna_(alta_velocit%C3%A0)",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -1502,6 +1659,19 @@ export default {
       "wp"
      ],
      "note": "3 kV DC on the end sections near Milan and Bologna"
+    },
+    "lineSpeedKmh": {
+     "value": 300,
+     "note": "design speed",
+     "sourceIds": [
+      "wp"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_mb_av_it"
+     ]
     }
    },
    "engFacts": [
@@ -1520,7 +1690,42 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wp"
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Milan–Bologna",
+     "after": "1:05",
+     "sourceIds": [
+      "wp"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "wp"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 180,
+     "note": "old line, still in use alongside",
+     "sourceIds": [
+      "b33_mb_trad_it"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_mb_trad_it"
+     ]
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "sourceIds": [
+      "b33_mb_trad_it"
+     ]
+    }
+   }
   },
   {
    "id": "belgium_hsl1",
@@ -1731,6 +1936,13 @@ export default {
      "publisher": "IGEB / signalarchiv.de",
      "url": "https://signalarchiv.de/pdf/10002724.pdf",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_de_sfs_hannover_berlin",
+     "title": "Schnellfahrstrecke Hannover–Berlin",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_Hannover%E2%80%93Berlin",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "high",
@@ -1788,6 +2000,18 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w-hb"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.after"
+     ],
+     "text": "w-hb: 1:30; b33_de_sfs_hannover_berlin: 1:47",
+     "sourceIds": [
+      "w-hb",
+      "b33_de_sfs_hannover_berlin"
+     ]
+    }
    ]
   },
   {
@@ -1864,6 +2088,20 @@ export default {
      "publisher": "Deutsche Bahn",
      "url": "https://www.deutschebahn.com/de/Mischbetrieb-7032850",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_de_sfs_koeln_rheinmain",
+     "title": "Schnellfahrstrecke Köln–Rhein/Main",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Schnellfahrstrecke_K%C3%B6ln%E2%80%93Rhein/Main",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_de_linke_rheinstrecke",
+     "title": "Linke Rheinstrecke",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Linke_Rheinstrecke",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -1898,6 +2136,18 @@ export default {
       "w-cf"
      ],
      "note": "ETCS Level 2 planned from 2028"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_de_sfs_koeln_rheinmain"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "sourceIds": [
+      "b33_de_sfs_koeln_rheinmain"
+     ]
     }
    },
    "engFacts": [
@@ -1919,7 +2169,48 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w-cf"
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Cologne–Frankfurt",
+     "before": "2:15",
+     "after": "1:16",
+     "sourceIds": [
+      "b33_de_sfs_koeln_rheinmain"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "b33_de_sfs_koeln_rheinmain"
+      ],
+      "after": [
+       "b33_de_sfs_koeln_rheinmain"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 160,
+     "note": "old route mainly via the left Rhine line Cologne–Mainz",
+     "sourceIds": [
+      "b33_de_linke_rheinstrecke"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "old route mainly via the left Rhine line Cologne–Mainz",
+     "sourceIds": [
+      "b33_de_linke_rheinstrecke"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "old route mainly via the left Rhine line Cologne–Mainz",
+     "sourceIds": [
+      "b33_de_linke_rheinstrecke"
+     ]
+    }
+   }
   },
   {
    "id": "oresund_bridge",
@@ -2135,6 +2426,20 @@ export default {
      "publisher": "Élysée",
      "url": "https://www.elysee.fr/jacques-chirac/2001/06/07/discours-de-m-jacques-chirac-president-de-la-republique-sur-le-tgv-son-role-dans-lamenagement-du-territoire-dans-la-construction-europeenne-et-dans-la-protection-de-lenvironnement-la-modernisation-du-reseau-ferre-francais-et-la-necessite-damelio",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_fr_lgv_mediterranee",
+     "title": "LGV Méditerranée",
+     "publisher": "Wikipedia (fr)",
+     "url": "https://fr.wikipedia.org/wiki/LGV_M%C3%A9diterran%C3%A9e",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_paris_marseille",
+     "title": "Paris–Marseille railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Paris%E2%80%93Marseille_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -2179,7 +2484,39 @@ export default {
       "elysee01"
      ]
     }
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Paris–Marseille",
+     "after": "3:00",
+     "sourceIds": [
+      "b33_fr_lgv_mediterranee"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "b33_fr_lgv_mediterranee"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "electrification": {
+     "value": "1.5 kV DC",
+     "note": "infobox of the classic Paris–Marseille line",
+     "sourceIds": [
+      "b33_wp_paris_marseille"
+     ]
+    }
+   },
+   "after": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "note": "infobox",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   }
   },
   {
    "id": "belgium_hsl2",
@@ -2240,6 +2577,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/HSL_2",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_nl_spoorlijn36",
+     "title": "Spoorlijn 36",
+     "publisher": "Wikipedia (nl)",
+     "url": "https://nl.wikipedia.org/wiki/Spoorlijn_36",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -2268,6 +2612,12 @@ export default {
      "sourceIds": [
       "be_wp_hsl2"
      ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "be_wp_hsl2"
+     ]
     }
    },
    "engFacts": [
@@ -2292,7 +2642,30 @@ export default {
    ],
    "nameSourceIds": [
     "be_ertms_infrabel"
-   ]
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 140,
+     "note": "old route on the classic Leuven–Ans line",
+     "sourceIds": [
+      "b33_nl_spoorlijn36"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "old route on the classic Leuven–Ans line",
+     "sourceIds": [
+      "b33_nl_spoorlijn36"
+     ]
+    },
+    "electrification": {
+     "value": "3 kV",
+     "note": "old route on the classic Leuven–Ans line",
+     "sourceIds": [
+      "b33_nl_spoorlijn36"
+     ]
+    }
+   }
   },
   {
    "id": "hs1_section_1",
@@ -2646,6 +3019,20 @@ export default {
       "v_eswiki"
      ]
     }
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Madrid–Barcelona",
+     "after": "2:38",
+     "sourceIds": [
+      "ara-15"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "ara-15"
+      ]
+     }
+    }
    ]
   },
   {
@@ -2739,6 +3126,13 @@ export default {
      "sourceIds": [
       "hb230_signal_2005"
      ]
+    },
+    "electrification": {
+     "value": "electrified",
+     "note": "system not stated for the earlier state",
+     "sourceIds": [
+      "w-bh"
+     ]
     }
    },
    "after": {
@@ -2760,6 +3154,12 @@ export default {
       "hb230_signal_2005"
      ],
      "note": "560 km of cable loop laid"
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "sourceIds": [
+      "w-bh"
+     ]
     }
    },
    "engFacts": [
@@ -2975,6 +3375,20 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_it_roma_napoli_av",
+     "title": "Ferrovia Roma-Napoli (alta velocità)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Roma-Napoli_(alta_velocit%C3%A0)",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_rome_formia_naples",
+     "title": "Rome–Formia–Naples railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Rome%E2%80%93Formia%E2%80%93Naples_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -2991,6 +3405,12 @@ export default {
       "wp"
      ],
      "note": "first in the world in normal operation"
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "wp"
+     ]
     }
    },
    "designSpeedSourceIds": [
@@ -2998,7 +3418,30 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wp"
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Rome–Naples",
+     "after": "1:10",
+     "sourceIds": [
+      "b33_it_roma_napoli_av"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "b33_it_roma_napoli_av"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "electrification": {
+     "value": "3 kV DC",
+     "note": "infobox of the old direttissima via Formia",
+     "sourceIds": [
+      "b33_wp_rome_formia_naples"
+     ]
+    }
+   }
   },
   {
    "id": "turin_milan_av",
@@ -3084,6 +3527,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_ittm",
+     "title": "Ferrovia Torino-Milano (alta velocità)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Torino-Milano_(alta_velocit%C3%A0)",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -3109,6 +3559,25 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "v_wiki2"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Turin–Milan",
+     "before": "1:22",
+     "after": "0:50",
+     "sourceIds": [
+      "vn05",
+      "b33_ittm"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "vn05"
+      ],
+      "after": [
+       "b33_ittm"
+      ]
+     }
+    }
    ]
   },
   {
@@ -3443,6 +3912,20 @@ export default {
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/High-speed_rail_in_Italy",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_it_milano_venezia",
+     "title": "Ferrovia Milano-Venezia",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Venezia",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_it_milano_verona_av",
+     "title": "Ferrovia Milano-Verona (alta velocità)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Verona_(alta_velocit%C3%A0)",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -3451,7 +3934,24 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wp-hsr-it"
-   ]
+   ],
+   "before": {
+    "tracks": {
+     "value": 2,
+     "note": "old Milan–Venice line",
+     "sourceIds": [
+      "b33_it_milano_venezia"
+     ]
+    }
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_it_milano_verona_av"
+     ]
+    }
+   }
   },
   {
    "id": "lgv_est_phase_1",
@@ -3649,6 +4149,13 @@ export default {
      "publisher": "swissinfo.ch",
      "url": "https://www.swissinfo.ch/eng/loetschberg-tunnel-makes-rail-history/4482876",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "b33_lbt_de",
+     "title": "Lötschberg-Basistunnel",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/L%C3%B6tschberg-Basistunnel",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -3700,6 +4207,24 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wiki"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Bern–Brig",
+     "before": "1:19",
+     "after": "1:04",
+     "sourceIds": [
+      "b33_lbt_de"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "b33_lbt_de"
+      ],
+      "after": [
+       "b33_lbt_de"
+      ]
+     }
+    }
    ]
   },
   {
@@ -4280,6 +4805,13 @@ export default {
      "publisher": "Wikipedia (fr)",
      "url": "https://fr.wikipedia.org/wiki/LGV_3",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_be_line37",
+     "title": "Belgian railway line 37",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Belgian_railway_line_37",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -4297,6 +4829,20 @@ export default {
       "wp-hsl3"
      ],
      "note": "ETCS L2 problems delayed first trains to June 2009"
+    },
+    "tracks": {
+     "value": 2,
+     "note": "infobox",
+     "sourceIds": [
+      "wp-hsl3"
+     ]
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "note": "infobox",
+     "sourceIds": [
+      "wp-hsl3"
+     ]
     }
    },
    "engFacts": [
@@ -4327,7 +4873,23 @@ export default {
    ],
    "nameSourceIds": [
     "wp-hsl3"
-   ]
+   ],
+   "before": {
+    "tracks": {
+     "value": 2,
+     "note": "infobox of the classic Liège–Aachen line",
+     "sourceIds": [
+      "b33_wp_be_line37"
+     ]
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "note": "infobox of the classic Liège–Aachen line",
+     "sourceIds": [
+      "b33_wp_be_line37"
+     ]
+    }
+   }
   },
   {
    "id": "hsl_zuid",
@@ -4409,6 +4971,24 @@ export default {
    "summarySourceIds": [
     "wp-hslzuid",
     "wp-nl-hslzuid"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Amsterdam–Antwerp",
+     "before": "2:00",
+     "after": "1:10",
+     "sourceIds": [
+      "wp-hslzuid"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "wp-hslzuid"
+      ],
+      "after": [
+       "wp-hslzuid"
+      ]
+     }
+    }
    ]
   },
   {
@@ -4586,6 +5166,13 @@ export default {
      "publisher": "Wikipedia (it)",
      "url": "https://it.wikipedia.org/wiki/Ferrovia_Bologna-Firenze_(alta_velocit%C3%A0)",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_it_direttissima",
+     "title": "Ferrovia Bologna-Firenze (direttissima)",
+     "publisher": "Wikipedia (it)",
+     "url": "https://it.wikipedia.org/wiki/Ferrovia_Bologna-Firenze_(direttissima)",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -4603,6 +5190,25 @@ export default {
       "v_itwiki"
      ],
      "note": "no lineside signal fallback"
+    },
+    "lineSpeedKmh": {
+     "value": 300,
+     "sourceIds": [
+      "v_itwiki"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "v_itwiki"
+     ]
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "note": "terminal approaches and interconnections on DC",
+     "sourceIds": [
+      "v_itwiki"
+     ]
     }
    },
    "engFacts": [
@@ -4621,7 +5227,30 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "v_itwiki"
-   ]
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 180,
+     "note": "maximum of the parallel Direttissima as stated for its opening",
+     "sourceIds": [
+      "b33_it_direttissima"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "parallel Direttissima",
+     "sourceIds": [
+      "b33_it_direttissima"
+     ]
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "note": "parallel Direttissima, infobox",
+     "sourceIds": [
+      "b33_it_direttissima"
+     ]
+    }
+   }
   },
   {
    "id": "malmo_citytunnel",
@@ -4817,7 +5446,37 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w"
-   ]
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 90,
+     "stretch": "Bourg–Ceyzériat",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    "electrification": {
+     "value": "not electrified",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   },
+   "after": {
+    "lineSpeedKmh": {
+     "value": 120,
+     "stretch": "Bourg–Ceyzériat",
+     "sourceIds": [
+      "w"
+     ]
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "sourceIds": [
+      "w"
+     ]
+    }
+   }
   },
   {
    "id": "madrid_valencia_hsl",
@@ -4927,6 +5586,35 @@ export default {
       "wp-mad-val",
       "wp-hsr-es"
      ]
+    },
+    {
+     "fields": [
+      "journeyEffect.0.after"
+     ],
+     "text": "wp-mad-val: 1:40; wp-hsr-es: 1:38",
+     "sourceIds": [
+      "wp-mad-val",
+      "wp-hsr-es"
+     ]
+    }
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Madrid–Valencia (before derived: 1:40 + 2:00)",
+     "before": "3:40",
+     "after": "1:40",
+     "sourceIds": [
+      "wp-mad-val"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "wp-mad-val"
+      ],
+      "before": [
+       "wp-mad-val"
+      ]
+     },
+     "note": "Alaris on the classic line; after time plus the quoted saving"
     }
    ]
   },
@@ -5273,6 +5961,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://de.wikipedia.org/wiki/Neue_Unterinntalbahn",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_unterinntalbahn_de",
+     "title": "Unterinntalbahn",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Unterinntalbahn",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -5290,6 +5985,20 @@ export default {
       "eib"
      ],
      "note": "freight and passenger trains shared one two-track line"
+    },
+    "lineSpeedKmh": {
+     "value": 160,
+     "note": "infobox of the existing line",
+     "sourceIds": [
+      "b33_unterinntalbahn_de"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox of the existing line",
+     "sourceIds": [
+      "b33_unterinntalbahn_de"
+     ]
     }
    },
    "after": {
@@ -5305,6 +6014,13 @@ export default {
       "unteri_wk3"
      ],
      "note": "max speed on Kundl–Baumkirchen (design 250); Railjets at 220 since 2013/14"
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox entry",
+     "sourceIds": [
+      "wikiw"
+     ]
     }
    },
    "engFacts": [
@@ -5440,7 +6156,22 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w-kat"
-   ]
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 120,
+     "note": "highest of the limits quoted for the old line; most of it slower",
+     "sourceIds": [
+      "w-kat"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "w-kat"
+     ]
+    }
+   }
   },
   {
    "id": "westbahn_wien_st_poelten_nbs",
@@ -5478,11 +6209,21 @@ export default {
    ],
    "journeyEffect": [
     {
-     "pair": "Wien–St. Poelten",
+     "pair": "Wien–St. Poelten (before derived: 0:25 + 0:15)",
+     "before": "0:40",
      "after": "0:25",
      "sourceIds": [
       "oebb-ots"
-     ]
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "oebb-ots"
+      ],
+      "before": [
+       "oebb-ots"
+      ]
+     },
+     "note": "fastest railjet; after time plus the quoted saving"
     }
    ],
    "summary": "About 60 km line with Wienerwald and Lainzer tunnels; opened 9 Dec 2012: Vienna–St. Pölten in 25 min, 15 min faster.",
@@ -5700,6 +6441,24 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "v_wpb"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Barcelona–Figueres",
+     "before": "2:00",
+     "after": "0:53",
+     "sourceIds": [
+      "wp-hsr-es"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "wp-hsr-es"
+      ],
+      "after": [
+       "wp-hsr-es"
+      ]
+     }
+    }
    ]
   },
   {
@@ -5856,7 +6615,15 @@ export default {
    ],
    "nameSourceIds": [
     "hsp"
-   ]
+   ],
+   "after": {
+    "lineSpeedKmh": {
+     "value": 200,
+     "sourceIds": [
+      "hsp"
+     ]
+    }
+   }
   },
   {
    "id": "e65_warsaw_gdansk",
@@ -5941,6 +6708,20 @@ export default {
      "publisher": "Alstom",
      "url": "https://www.alstom.com/press-releases-news/2021/4/alstom-thales-and-nokia-consortium-completes-high-speed-signalling",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "b33_en_warsaw_gdansk",
+     "title": "Warsaw–Gdańsk railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Warsaw%E2%80%93Gda%C5%84sk_railway",
+     "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_pl_linia9",
+     "title": "Linia kolejowa nr 9",
+     "publisher": "Wikipedia (pl)",
+     "url": "https://pl.wikipedia.org/wiki/Linia_kolejowa_nr_9",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -5961,6 +6742,20 @@ export default {
      "value": "ETCS Level 2 with GSM-R",
      "sourceIds": [
       "alstom"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "Warsaw–Gdańsk line",
+     "sourceIds": [
+      "b33_pl_linia9"
+     ]
+    },
+    "electrification": {
+     "value": "3 kV DC",
+     "note": "Warsaw–Gdańsk line, infobox",
+     "sourceIds": [
+      "b33_en_warsaw_gdansk"
      ]
     }
    },
@@ -5986,7 +6781,23 @@ export default {
    ],
    "nameSourceIds": [
     "alstom"
-   ]
+   ],
+   "before": {
+    "lineSpeedKmh": {
+     "value": 120,
+     "note": "upper end of the quoted range; Warsaw–Gdańsk line",
+     "sourceIds": [
+      "b33_en_warsaw_gdansk"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "Warsaw–Gdańsk line",
+     "sourceIds": [
+      "b33_en_warsaw_gdansk"
+     ]
+    }
+   }
   },
   {
    "id": "vde8_erfurt_leipzig_halle",
@@ -6217,6 +7028,13 @@ export default {
      "publisher": "Trafikverket",
      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/skane/2025/december/tio-ar-av-lardomar--och-en-viktig-del-av-framtidens-jarnvag/",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_sv_hallandsastunneln",
+     "title": "Hallandsåstunneln",
+     "publisher": "Wikipedia (sv)",
+     "url": "https://sv.wikipedia.org/wiki/Hallands%C3%A5stunneln",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -6233,6 +7051,13 @@ export default {
       "ha_tv"
      ],
      "note": "2006, all trains (35 a day, 7 freight); direction not stated"
+    },
+    "tracks": {
+     "value": 1,
+     "note": "old line over the ridge",
+     "sourceIds": [
+      "b33_sv_hallandsastunneln"
+     ]
     }
    },
    "after": {
@@ -6242,6 +7067,12 @@ export default {
       "ha_tv"
      ],
      "note": "2025, all trains through tunnel (74 a day); direction not stated"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_sv_hallandsastunneln"
+     ]
     }
    },
    "engFacts": [
@@ -6373,6 +7204,13 @@ export default {
      "publisher": "Swiss Parliament, NEAT oversight delegation",
      "url": "https://www.parlament.ch/centers/documents/de/jahresbericht-nad-2010-d.pdf",
      "accessed": "2026-12-08"
+    },
+    {
+     "id": "b33_gotthard_railway",
+     "title": "Gotthard railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Gotthard_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "high",
@@ -6387,6 +7225,19 @@ export default {
      "value": "traditional Gotthard mountain route",
      "sourceIds": [
       "sbbbook"
+     ]
+    },
+    "tracks": {
+     "value": 2,
+     "note": "old summit line",
+     "sourceIds": [
+      "b33_gotthard_railway"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "sourceIds": [
+      "b33_gotthard_railway"
      ]
     }
    },
@@ -6415,6 +7266,13 @@ export default {
      "value": "Gotthard Base Tunnel, Erstfeld–Bodio",
      "sourceIds": [
       "sbbbook"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox entry",
+     "sourceIds": [
+      "wiki"
      ]
     }
    },
@@ -6542,7 +7400,16 @@ export default {
    ],
    "localNameSourceIds": [
     "v_frwiki"
-   ]
+   ],
+   "after": {
+    "lineSpeedKmh": {
+     "value": 320,
+     "note": "whole line including phase two",
+     "sourceIds": [
+      "v_frwiki"
+     ]
+    }
+   }
   },
   {
    "id": "naples_bari_av_first_sections",
@@ -7601,16 +8468,34 @@ export default {
     {
      "pair": "Erfurt–Nuremberg",
      "before": "2:15",
+     "after": "1:20",
      "sourceIds": [
       "w-ne"
-     ]
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "w-ne"
+      ],
+      "after": [
+       "w-ne"
+      ]
+     }
     },
     {
      "pair": "Berlin–Munich, before the 10 Dec 2017 opening",
      "before": "6:00",
+     "after": "3:45",
      "sourceIds": [
       "v_wiki_bm"
-     ]
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "v_wiki_bm"
+      ],
+      "after": [
+       "v_wiki_bm"
+      ]
+     }
     }
    ],
    "summary": "107 km line with 22 tunnels (~41 km); construction began 1996, paused 1999-2002, opened 10 Dec 2017 completing the Berlin–Munich VDE 8.",
@@ -7692,6 +8577,17 @@ export default {
    ],
    "localNameSourceIds": [
     "db_vde8_etcs"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.before"
+     ],
+     "text": "w-ne: 2:15 and 3:00 in different passages",
+     "sourceIds": [
+      "w-ne"
+     ]
+    }
    ]
   },
   {
@@ -7746,6 +8642,13 @@ export default {
      "publisher": "Tornos News",
      "url": "https://www.tornosnews.gr/en/transport/30157-longest-balkan-railway-tunnel-opens-in-central-greece-video.html",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_piraeus_platy",
+     "title": "Piraeus–Platy railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Piraeus%E2%80%93Platy_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -7769,7 +8672,23 @@ export default {
       "yp"
      ]
     }
-   ]
+   ],
+   "before": {
+    "tracks": {
+     "value": 1,
+     "sourceIds": [
+      "b33_piraeus_platy"
+     ]
+    }
+   },
+   "after": {
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "b33_piraeus_platy"
+     ]
+    }
+   }
   },
   {
    "id": "copenhagen_ringsted",
@@ -7823,6 +8742,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Copenhagen%E2%80%93Ringsted_Line",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_cph_fredericia",
+     "title": "Copenhagen–Fredericia/Taulov Line",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Copenhagen%E2%80%93Fredericia/Taulov_Line",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -7853,6 +8779,13 @@ export default {
       "copenh_wk3"
      ],
      "note": "current maximum line speed"
+    },
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "note": "infobox",
+     "sourceIds": [
+      "copenh_wk3"
+     ]
     }
    },
    "engFacts": [
@@ -7868,7 +8801,17 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "copenh_wk3"
-   ]
+   ],
+   "before": {
+    "electrification": {
+     "value": "25 kV 50 Hz AC",
+     "note": "old main line via Roskilde; infobox also gives AC system",
+     "derived": true,
+     "sourceIds": [
+      "b33_wp_cph_fredericia"
+     ]
+    }
+   }
   },
   {
    "id": "ceneri_base_tunnel",
@@ -7983,6 +8926,13 @@ export default {
      "publisher": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Ceneri_Base_Tunnel",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_gotthard_railway",
+     "title": "Gotthard railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Gotthard_railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "medium",
@@ -8025,6 +8975,13 @@ export default {
       "ceneri_wk6"
      ],
      "note": "passenger operating speed (technical 250, authorised 230)"
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox",
+     "sourceIds": [
+      "ceneri_wk6"
+     ]
     }
    },
    "engFacts": [
@@ -8052,7 +9009,34 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "ceneri_wk6"
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Locarno–Lugano",
+     "before": "0:50",
+     "after": "0:22",
+     "sourceIds": [
+      "ceneri_wk6"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "ceneri_wk6"
+      ],
+      "after": [
+       "ceneri_wk6"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "old Gotthard line over Monte Ceneri",
+     "sourceIds": [
+      "b33_wp_gotthard_railway"
+     ]
+    }
+   }
   },
   {
    "id": "munich_lindau_electrification",
@@ -8157,6 +9141,13 @@ export default {
      ],
      "note": "max speed on upgraded Buchloe–Lindau sections for tilting trains, from 2011",
      "stretch": "upgraded Buchloe–Lindau sections"
+    },
+    "electrification": {
+     "value": "not electrified",
+     "stretch": "Geltendorf–Lindau",
+     "sourceIds": [
+      "munich_wk5"
+     ]
     }
    },
    "after": {
@@ -8167,6 +9158,13 @@ export default {
      ],
      "note": "max speed of ETR 610 tilting trains on the upgraded line",
      "stretch": "upgraded line"
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox Stromsystem",
+     "sourceIds": [
+      "munich_wk6"
+     ]
     }
    },
    "summarySourceIds": [
@@ -8272,6 +9270,20 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "wbb"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Belgrade–Novi Sad",
+     "after": "0:33",
+     "sourceIds": [
+      "gs"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "gs"
+      ]
+     }
+    }
    ]
   },
   {
@@ -8451,6 +9463,13 @@ export default {
      "publisher": "Deutsche Bahn",
      "url": "https://www1.deutschebahn.com/resource/blob/9912054/5388f09c80a0a3249159057034ff099e/Faktenblatt_Neubaustrecke_Wendlingen-Ulm-data.pdf",
      "accessed": "2026-12-09"
+    },
+    {
+     "id": "b33_wp_fils_valley",
+     "title": "Fils Valley Railway",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Fils_Valley_Railway",
+     "accessed": "2026-12-09"
     }
    ],
    "confidence": "high",
@@ -8465,6 +9484,13 @@ export default {
      "value": 250,
      "sourceIds": [
       "wu_db_fs"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox",
+     "sourceIds": [
+      "w-wu"
      ]
     }
    },
@@ -8490,7 +9516,16 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "w-wu"
-   ]
+   ],
+   "before": {
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "note": "infobox of the old Fils Valley line",
+     "sourceIds": [
+      "b33_wp_fils_valley"
+     ]
+    }
+   }
   },
   {
    "id": "follo_line",
@@ -8568,6 +9603,18 @@ export default {
       "wfl"
      ],
      "note": "permitted line speed Oslo–Ski"
+    },
+    "tracks": {
+     "value": 2,
+     "sourceIds": [
+      "wfl"
+     ]
+    },
+    "electrification": {
+     "value": "15 kV 16.7 Hz AC",
+     "sourceIds": [
+      "wfl"
+     ]
     }
    },
    "engFacts": [
@@ -8586,7 +9633,41 @@ export default {
    ],
    "designSpeedSourceIds": [
     "wfl"
-   ]
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Oslo–Ski",
+     "before": "0:22",
+     "after": "0:11",
+     "sourceIds": [
+      "wfl"
+     ],
+     "sourceIdsBy": {
+      "before": [
+       "wfl"
+      ],
+      "after": [
+       "wfl"
+      ]
+     }
+    }
+   ],
+   "before": {
+    "tracks": {
+     "value": 2,
+     "note": "old Østfold Line",
+     "sourceIds": [
+      "wfl"
+     ]
+    },
+    "electrification": {
+     "value": "electrified",
+     "note": "old Østfold Line; system not stated",
+     "sourceIds": [
+      "wfl"
+     ]
+    }
+   }
   },
   {
    "id": "koralm",
@@ -8998,6 +10079,13 @@ export default {
       "db-ried"
      ],
      "note": "Mannheim-Waldhof–Biblis first; rest Q2 2025"
+    },
+    "lineSpeedKmh": {
+     "value": 200,
+     "note": "line maximum after the renovation, infobox",
+     "sourceIds": [
+      "riedba_wk1"
+     ]
     }
    },
    "engFacts": [
@@ -9316,6 +10404,20 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "tj"
+   ],
+   "journeyEffect": [
+    {
+     "pair": "Belgrade–Subotica",
+     "after": "1:19",
+     "sourceIds": [
+      "pd"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "pd"
+      ]
+     }
+    }
    ]
   },
   {
@@ -9414,7 +10516,24 @@ export default {
       "oebb"
      ]
     }
-   ]
+   ],
+   "before": {
+    "tracks": {
+     "value": 1,
+     "note": "line reduced to single track before the upgrade",
+     "sourceIds": [
+      "v_dewiki_mo"
+     ]
+    },
+    "electrification": {
+     "value": "not electrified",
+     "note": "implied by the electrification date and diesel units replaced",
+     "derived": true,
+     "sourceIds": [
+      "v_dewiki_mo"
+     ]
+    }
+   }
   },
   {
    "id": "dresdner_bahn_berlin_blankenfelde",
@@ -9518,6 +10637,17 @@ export default {
    ],
    "operatingSpeedSourceIds": [
     "db-dre"
+   ],
+   "conflicts": [
+    {
+     "fields": [
+      "journeyEffect.0.before"
+     ],
+     "text": "db-dre: 0:39 and 0:38 in different passages",
+     "sourceIds": [
+      "db-dre"
+     ]
+    }
    ]
   },
   {
@@ -9646,7 +10776,26 @@ export default {
      ],
      "note": "max speed before the general renovation"
     }
-   }
+   },
+   "journeyEffect": [
+    {
+     "pair": "Hamburg–Berlin (before derived: 1:47 − 0:02)",
+     "before": "1:45",
+     "after": "1:47",
+     "sourceIds": [
+      "hambur_wk4"
+     ],
+     "sourceIdsBy": {
+      "after": [
+       "hambur_wk4"
+      ],
+      "before": [
+       "hambur_wk4"
+      ]
+     },
+     "note": "shortest scheduled time; after value minus the quoted lengthening"
+    }
+   ]
   },
   {
    "id": "halkali_kapikule_cerkezkoy_kapikule",

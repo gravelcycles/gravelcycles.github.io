@@ -1539,7 +1539,7 @@ function bootHubsApp() {
   }
 
   async function loadHistory() {
-    const [mod, data] = await Promise.all([import('./hubs-history.js?v=a039bf3d51966fa0'), import('./hubs-project-history.js?v=9d5968dbb11da331')]);
+    const [mod, data] = await Promise.all([import('./hubs-history.js?v=a039bf3d51966fa0'), import('./hubs-project-history.js?v=6e297efbc38dc84a')]);
     const { entries, problems } = mod.normalizeHistory(data.default, {
       corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)), projectIds: new Set(Object.keys(PROJECT_BY_ID))
     });

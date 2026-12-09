@@ -7,7 +7,7 @@
    "id": "line",
    "state": "shown",
    "inputs": {
-    "ui": "b2a206ee63fb3f79f29757d9c482950db2a2054c47e02a44ba44402640926a44",
+    "ui": "24a08abb9a7183c0630ec1c0531c8d69243336aad0e23fabccfd02e896b142f1",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -19,9 +19,9 @@
      "durationMs": 5600,
      "quality": 0.5,
      "clip": {
-      "path": "line-desktop-343aa279d14d.webp",
-      "bytes": 45788,
-      "sha256": "343aa279d14d3822ea88853e7eb1aec0929f75a1fa408d51b6fa77c90df82c18"
+      "path": "line-desktop-038b0c09dd9a.webp",
+      "bytes": 45744,
+      "sha256": "038b0c09dd9a1bb73fa5c54bb06416828ebda0584cf484da061e9d4e4aa703d1"
      },
      "poster": {
       "path": "line-desktop-poster-5aaf2ab2044c.webp",
@@ -56,7 +56,7 @@
    "id": "station",
    "state": "shown",
    "inputs": {
-    "ui": "b2a206ee63fb3f79f29757d9c482950db2a2054c47e02a44ba44402640926a44",
+    "ui": "24a08abb9a7183c0630ec1c0531c8d69243336aad0e23fabccfd02e896b142f1",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -68,14 +68,14 @@
      "durationMs": 4100,
      "quality": 0.5,
      "clip": {
-      "path": "station-desktop-ea8e612326c9.webp",
-      "bytes": 40932,
-      "sha256": "ea8e612326c9f5d57d11422a640409a8a8e669fe6d034f226ba946da1efd81b3"
+      "path": "station-desktop-09317ee265ec.webp",
+      "bytes": 38848,
+      "sha256": "09317ee265eccd6d241e177ac3d2618a68b9b21cb6a8d4bec0a9ecba9e155c6a"
      },
      "poster": {
-      "path": "station-desktop-poster-6cf7d26ded1c.webp",
-      "bytes": 21050,
-      "sha256": "6cf7d26ded1cbeab4a03b598c92560aa3cd6bc669de8fdcde070b83272976565"
+      "path": "station-desktop-poster-d3bc59f7a0d7.webp",
+      "bytes": 18966,
+      "sha256": "d3bc59f7a0d7b63dfbd4433c438bae91895d01537c477bb8c4485db8e952f4f3"
      },
      "alt": "Clicking the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map.",
      "link": "?view=frequency&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
@@ -87,14 +87,14 @@
      "durationMs": 6600,
      "quality": 0.5,
      "clip": {
-      "path": "station-phone-5164a108e768.webp",
-      "bytes": 36224,
-      "sha256": "5164a108e768e1a9dfff1bbbb484370388c2c92449a46e0716ec0a9c84c83eac"
+      "path": "station-phone-7df84f72be42.webp",
+      "bytes": 34152,
+      "sha256": "7df84f72be428fc51a5427df8070bccc1a680b53df57806fe426e1c83680f2be"
      },
      "poster": {
-      "path": "station-phone-poster-42435a280f6f.webp",
-      "bytes": 13580,
-      "sha256": "42435a280f6f39ee44e816316e82a3760421d021c4c4403a595e8628dae60f39"
+      "path": "station-phone-poster-0aa6b362dbc3.webp",
+      "bytes": 13076,
+      "sha256": "0aa6b362dbc37887421dd4e4211689d3c98a86e793c665fd196dc22fa6ef5e63"
      },
      "alt": "Tapping the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map, shown after Show on map.",
      "link": "?view=frequency&key=0&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
@@ -105,7 +105,7 @@
    "id": "route",
    "state": "shown",
    "inputs": {
-    "ui": "b2a206ee63fb3f79f29757d9c482950db2a2054c47e02a44ba44402640926a44",
+    "ui": "24a08abb9a7183c0630ec1c0531c8d69243336aad0e23fabccfd02e896b142f1",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -154,7 +154,7 @@
    "id": "transit",
    "state": "shown",
    "inputs": {
-    "ui": "b2a206ee63fb3f79f29757d9c482950db2a2054c47e02a44ba44402640926a44",
+    "ui": "24a08abb9a7183c0630ec1c0531c8d69243336aad0e23fabccfd02e896b142f1",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "transit": "3d729a5e2ee4453401fa85fa1b4530881919c952a5b610ee0a6985e8a787fddd",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
@@ -167,9 +167,9 @@
      "durationMs": 7000,
      "quality": 0.5,
      "clip": {
-      "path": "transit-desktop-0f3506716c65.webp",
-      "bytes": 67118,
-      "sha256": "0f3506716c65aa201b739d046ecbc875e09a1e85d21e47ac596ee933cf2d0fe7"
+      "path": "transit-desktop-fc8177f3a92b.webp",
+      "bytes": 60076,
+      "sha256": "fc8177f3a92b7774845c199762cdc705724d08999f2695f9db1f26168af7fe92"
      },
      "poster": {
       "path": "transit-desktop-poster-aa24c95fd100.webp",
@@ -186,9 +186,9 @@
      "durationMs": 7000,
      "quality": 0.5,
      "clip": {
-      "path": "transit-phone-23e5d36d43b0.webp",
-      "bytes": 46148,
-      "sha256": "23e5d36d43b09c70bf7714bc87b56fe125dabd08fbcc2ea74a22ab90583bdfba"
+      "path": "transit-phone-bd8cd80b5054.webp",
+      "bytes": 45576,
+      "sha256": "bd8cd80b5054419989be59738aeda2ea14beddf2f02e0160a570d41cde821f8b"
      },
      "poster": {
       "path": "transit-phone-poster-321f31959822.webp",
@@ -204,7 +204,7 @@
    "id": "explore",
    "state": "shown",
    "inputs": {
-    "ui": "b2a206ee63fb3f79f29757d9c482950db2a2054c47e02a44ba44402640926a44",
+    "ui": "24a08abb9a7183c0630ec1c0531c8d69243336aad0e23fabccfd02e896b142f1",
     "explore": "74917aeab3f5bdf87e784d3dc70c27193970724026a94b5f9b62e6ff37ddaaf5",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
    },
@@ -216,16 +216,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-desktop-f3cdc82982bb.webp",
-      "bytes": 123748,
-      "sha256": "f3cdc82982bb933d5e6fd257d5e2c8c6e445693de8c1dcd2c6b896e29449a4f1"
+      "path": "explore-desktop-71ab7d10d7cc.webp",
+      "bytes": 123460,
+      "sha256": "71ab7d10d7cc75050166d8838df87b4def07d598791236273e72d3ffd9be954b"
      },
      "poster": {
-      "path": "explore-desktop-poster-43078f91fd43.webp",
-      "bytes": 28114,
-      "sha256": "43078f91fd436ad3c3d8766ad89a53449eb34b8a9465cb5da9fe37787976bb2c"
+      "path": "explore-desktop-poster-229fb9c5000d.webp",
+      "bytes": 28132,
+      "sha256": "229fb9c5000dabb114d910f711c69e1b296d0be0e4f01362fe5e2272be827421"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:21 CET to 09:34 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:21 CET to 09:35 CET.",
      "link": "assets/explore.html#motion"
     },
     "phone": {
@@ -235,16 +235,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-phone-02d02b06275e.webp",
-      "bytes": 78620,
-      "sha256": "02d02b06275e3b59467c52732ff738e416f21a7b2928101387a9d6cc814c61ed"
+      "path": "explore-phone-48aa74fa0fa2.webp",
+      "bytes": 78638,
+      "sha256": "48aa74fa0fa2608b8edf2e4c3c879ec22d0fe7500c3e7bd87a770803878b94c9"
      },
      "poster": {
-      "path": "explore-phone-poster-e73d98503c8d.webp",
-      "bytes": 17434,
-      "sha256": "e73d98503c8db96597418023541e60375f63010b6522ef90ddf92d97b3c6fd6e"
+      "path": "explore-phone-poster-24ee4531142d.webp",
+      "bytes": 17616,
+      "sha256": "24ee4531142d81e7638db826b533fc9443742a01725a74787a121604ac95b682"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:22 CET to 09:53 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:20 CET to 09:49 CET.",
      "link": "assets/explore.html#motion"
     }
    }

@@ -175,25 +175,25 @@
       "bytes": 6137,
       "sha256": "bfa9d6b5dfb69f0b72d1f92c2b9e87d5e799f7dc745025d412c2e4966eb8860d"
     },
-    "assets/about-visuals/explore-desktop-f3cdc82982bb.webp": {
-      "bytes": 123748,
-      "sha256": "f3cdc82982bb933d5e6fd257d5e2c8c6e445693de8c1dcd2c6b896e29449a4f1"
+    "assets/about-visuals/explore-desktop-71ab7d10d7cc.webp": {
+      "bytes": 123460,
+      "sha256": "71ab7d10d7cc75050166d8838df87b4def07d598791236273e72d3ffd9be954b"
     },
-    "assets/about-visuals/explore-desktop-poster-43078f91fd43.webp": {
-      "bytes": 28114,
-      "sha256": "43078f91fd436ad3c3d8766ad89a53449eb34b8a9465cb5da9fe37787976bb2c"
+    "assets/about-visuals/explore-desktop-poster-229fb9c5000d.webp": {
+      "bytes": 28132,
+      "sha256": "229fb9c5000dabb114d910f711c69e1b296d0be0e4f01362fe5e2272be827421"
     },
-    "assets/about-visuals/explore-phone-02d02b06275e.webp": {
-      "bytes": 78620,
-      "sha256": "02d02b06275e3b59467c52732ff738e416f21a7b2928101387a9d6cc814c61ed"
+    "assets/about-visuals/explore-phone-48aa74fa0fa2.webp": {
+      "bytes": 78638,
+      "sha256": "48aa74fa0fa2608b8edf2e4c3c879ec22d0fe7500c3e7bd87a770803878b94c9"
     },
-    "assets/about-visuals/explore-phone-poster-e73d98503c8d.webp": {
-      "bytes": 17434,
-      "sha256": "e73d98503c8db96597418023541e60375f63010b6522ef90ddf92d97b3c6fd6e"
+    "assets/about-visuals/explore-phone-poster-24ee4531142d.webp": {
+      "bytes": 17616,
+      "sha256": "24ee4531142d81e7638db826b533fc9443742a01725a74787a121604ac95b682"
     },
-    "assets/about-visuals/line-desktop-343aa279d14d.webp": {
-      "bytes": 45788,
-      "sha256": "343aa279d14d3822ea88853e7eb1aec0929f75a1fa408d51b6fa77c90df82c18"
+    "assets/about-visuals/line-desktop-038b0c09dd9a.webp": {
+      "bytes": 45744,
+      "sha256": "038b0c09dd9a1bb73fa5c54bb06416828ebda0584cf484da061e9d4e4aa703d1"
     },
     "assets/about-visuals/line-desktop-poster-5aaf2ab2044c.webp": {
       "bytes": 21128,
@@ -209,7 +209,7 @@
     },
     "assets/about-visuals/manifest.json": {
       "bytes": 9522,
-      "sha256": "37099a320197cbc63288b88163776313d756efda72390199a88049376198c851"
+      "sha256": "816ce5d8271e618a7f23e2d36985db441c238d07cbc4664e890f27b51a53c8d2"
     },
     "assets/about-visuals/route-desktop-6683cb199a2b.webp": {
       "bytes": 40350,
@@ -227,33 +227,33 @@
       "bytes": 10402,
       "sha256": "f70d7a9d762eccfc5cf8c88985fffca447ea06fc002a0210766d0280e13fbfff"
     },
-    "assets/about-visuals/station-desktop-ea8e612326c9.webp": {
-      "bytes": 40932,
-      "sha256": "ea8e612326c9f5d57d11422a640409a8a8e669fe6d034f226ba946da1efd81b3"
+    "assets/about-visuals/station-desktop-09317ee265ec.webp": {
+      "bytes": 38848,
+      "sha256": "09317ee265eccd6d241e177ac3d2618a68b9b21cb6a8d4bec0a9ecba9e155c6a"
     },
-    "assets/about-visuals/station-desktop-poster-6cf7d26ded1c.webp": {
-      "bytes": 21050,
-      "sha256": "6cf7d26ded1cbeab4a03b598c92560aa3cd6bc669de8fdcde070b83272976565"
+    "assets/about-visuals/station-desktop-poster-d3bc59f7a0d7.webp": {
+      "bytes": 18966,
+      "sha256": "d3bc59f7a0d7b63dfbd4433c438bae91895d01537c477bb8c4485db8e952f4f3"
     },
-    "assets/about-visuals/station-phone-5164a108e768.webp": {
-      "bytes": 36224,
-      "sha256": "5164a108e768e1a9dfff1bbbb484370388c2c92449a46e0716ec0a9c84c83eac"
+    "assets/about-visuals/station-phone-7df84f72be42.webp": {
+      "bytes": 34152,
+      "sha256": "7df84f72be428fc51a5427df8070bccc1a680b53df57806fe426e1c83680f2be"
     },
-    "assets/about-visuals/station-phone-poster-42435a280f6f.webp": {
-      "bytes": 13580,
-      "sha256": "42435a280f6f39ee44e816316e82a3760421d021c4c4403a595e8628dae60f39"
+    "assets/about-visuals/station-phone-poster-0aa6b362dbc3.webp": {
+      "bytes": 13076,
+      "sha256": "0aa6b362dbc37887421dd4e4211689d3c98a86e793c665fd196dc22fa6ef5e63"
     },
-    "assets/about-visuals/transit-desktop-0f3506716c65.webp": {
-      "bytes": 67118,
-      "sha256": "0f3506716c65aa201b739d046ecbc875e09a1e85d21e47ac596ee933cf2d0fe7"
+    "assets/about-visuals/transit-desktop-fc8177f3a92b.webp": {
+      "bytes": 60076,
+      "sha256": "fc8177f3a92b7774845c199762cdc705724d08999f2695f9db1f26168af7fe92"
     },
     "assets/about-visuals/transit-desktop-poster-aa24c95fd100.webp": {
       "bytes": 19142,
       "sha256": "aa24c95fd100933797b25a1ba159702666cfab2943074f392e0e2a7420d93d3e"
     },
-    "assets/about-visuals/transit-phone-23e5d36d43b0.webp": {
-      "bytes": 46148,
-      "sha256": "23e5d36d43b09c70bf7714bc87b56fe125dabd08fbcc2ea74a22ab90583bdfba"
+    "assets/about-visuals/transit-phone-bd8cd80b5054.webp": {
+      "bytes": 45576,
+      "sha256": "bd8cd80b5054419989be59738aeda2ea14beddf2f02e0160a570d41cde821f8b"
     },
     "assets/about-visuals/transit-phone-poster-321f31959822.webp": {
       "bytes": 13854,
@@ -1641,7 +1641,7 @@
     },
     "assets/buses.html": {
       "bytes": 9224,
-      "sha256": "c26f3e2e3b56404d923d4667876ebbe97dd91b3a7e519ef51e0f211b67a38d46"
+      "sha256": "0c8c94015c64914ad9e3344175fbdbe0a97aeba79130a75fc1afb3b4daa7723d"
     },
     "assets/canvas-budget.js": {
       "bytes": 1615,
@@ -1729,7 +1729,7 @@
     },
     "assets/explore-ideas.html": {
       "bytes": 78192,
-      "sha256": "861c815479477edb1fc7c546b682da68b647be21cdbaefaa026fdf0ccad6d750"
+      "sha256": "b497c2e37ca3c10acd8cef5c05a2a88c4ac722aa44931580e492a9e3218a42a9"
     },
     "assets/explore-labels.js": {
       "bytes": 4337,
@@ -1769,7 +1769,7 @@
     },
     "assets/explore.html": {
       "bytes": 15852,
-      "sha256": "691b77d7eeed789d719b3740e28f96e8bcdce08de23f98bf14ecab68ab450ff2"
+      "sha256": "03ee54a44fc581f720c7264f7fb3ed2769b89f62cec31fe1d1b5003a176fcd52"
     },
     "assets/explorer-core.js": {
       "bytes": 16775,
@@ -1797,7 +1797,7 @@
     },
     "assets/hubs-app.js": {
       "bytes": 160816,
-      "sha256": "62e8c5cef8a71378b56aa0855357bf3b2ac20479ce3839b5fdaecfe61f967fb9"
+      "sha256": "b52b4eba965a2597d4ce69774add972f42ccdab074dc3f1c4d8efa2828975413"
     },
     "assets/hubs-data.js": {
       "bytes": 255045,
@@ -1808,8 +1808,8 @@
       "sha256": "a039bf3d51966fa00c75d54fc8763e297b993c07b1868efc910bd22c9434979b"
     },
     "assets/hubs-project-history.js": {
-      "bytes": 230408,
-      "sha256": "9d5968dbb11da331f54bafb69bcc70d189738ff7a2441a65682f1e1f9253118e"
+      "bytes": 254127,
+      "sha256": "6e297efbc38dc84a038be0f8cc68f1a47ec86c07d09489da16007da716ab50d6"
     },
     "assets/hubs-speed.js": {
       "bytes": 8787,
@@ -1825,7 +1825,7 @@
     },
     "assets/hubs.html": {
       "bytes": 19200,
-      "sha256": "25c80ce987de43437a92eacc1787b54bf89895fa4fd09741b8cc0b8a4760996c"
+      "sha256": "0a9774eb93bd308c4f70844b5c0fb167f606ee62c71c93d970772ba58aa5c361"
     },
     "assets/infrastructure-context.js": {
       "bytes": 8836,
@@ -2325,7 +2325,7 @@
     },
     "assets/ui-assets.json": {
       "bytes": 6815,
-      "sha256": "67139de320c98b76e652ca670c9fefc3e0eba3323aa8897cead20c1d5de331e7"
+      "sha256": "8d2e186fb6314017c8e6c4516839fea21af5f94102f59f962bd694a2ff7f6c97"
     },
     "assets/viewport-refresh.js": {
       "bytes": 1853,
@@ -36001,7 +36001,7 @@
     },
     "index.html": {
       "bytes": 607342,
-      "sha256": "ee8bcaf0f29b3702ae779cacdf89413e36790dd8fd651ac8f409930e5873c454"
+      "sha256": "95f8378ce1c531d31f222728f4a6d9577b76af06075e8b7c21550be819713eb3"
     },
     "transit-data/assets.json.gz": {
       "bytes": 839229,
