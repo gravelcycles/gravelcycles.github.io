@@ -1,7 +1,7 @@
 import{BUS_LIMITS,BUS_OVERVIEW_LIMITS}from'./bus-core.js?v=f8ee7ad568982a08';
 import{worldPoint,FREQUENCY_COLORS}from'./atlas-core.js?v=937c7c3642f46010';
 import{BUS_NETWORK_LIMITS,busNetworkPaths,paintBusNetwork}from'./bus-network.js?v=959013db56febfce';
-import{renderWorld}from'./rail-lod.js?v=bcf22be66902c2c4';
+import{renderWorld}from'./rail-lod.js?v=5b816d4ed30e8a5c';
 import{RouteIndex}from'./rail-picking.js?v=a642daa4ab2a1f83';
 import{busFocusMembership,busRouteFocused}from'./bus-focus.js?v=a9e35809af94c85f';
 

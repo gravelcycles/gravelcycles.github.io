@@ -1,6 +1,6 @@
 import{BUS_LIMITS,validBusDocument,busMatches,busCount,busEstimate,activeBusTrips,busTripClock,permissionText,displayClock,busQualityNote,busBoardingScopeNote,noLicenceNotice}from'./bus-core.js?v=f8ee7ad568982a08';
 import{resolveBusDelivery}from'./bus-delivery.js?v=8d3a72cd22288fc3';
-import{BusCanvas}from'./bus-canvas.js?v=46c5902c10446960';
+import{BusCanvas}from'./bus-canvas.js?v=4864268bb3ea7fac';
 import{BusDataClient}from'./bus-data-client.js?v=afe9aadd74c2e88b';
 import{BUS_OVERVIEW}from'./bus-overview.js?v=a55fd0a7c2c94902';
 import{setupBusGeography}from'./bus-geography.js?v=5b69a0013fcc5fd7';

@@ -1,7 +1,7 @@
 import{FREQUENCY_BREAKS,colorFor,qualifiesEdge,effectivePass,selectedDays,threshold,conditionalCount,edgeCount,isItaly,approximateAlignment,dashedAlignment,matchesGeometry,serviceVisible,serviceLayers,isTemporaryReplacement,chargeFiltered}from'./atlas-core.js?v=937c7c3642f46010';
 import{RailGPU,rgb,frequencyPriority}from'./rail-gpu.js?v=2d741c97dcff71de';
 import{RouteIndex}from'./rail-picking.js?v=a642daa4ab2a1f83';
-import{renderWorld}from'./rail-lod.js?v=bcf22be66902c2c4';
+import{renderWorld}from'./rail-lod.js?v=5b816d4ed30e8a5c';
 import{cappedPixelRatio,releaseCanvas}from'./canvas-budget.js?v=4651c3870ca78129';
 import{RasterClient}from'./raster-client.js?v=b692c1f47602db66';
 import{matchesFocus}from'./route-focus.js?v=d9104e8037fb29cb';
@@ -62,7 +62,10 @@ export function idSetToken(ids){
   if(record&&record.copy.size===ids.size){let same=true;for(const id of ids)if(!record.copy.has(id)){same=false;break;}if(same)return record.token;}
   const next={copy:new Set(ids),token:'ids'+(++idTokenSeq)};idTokens.set(ids,next);return next.token;
 }
-export function prepareStyles(edges,{state,dates,stations,focusIds},zoom){
+// memo (optional): per-edge decisions that do not depend on the zoom, reused across re-meshes of the same edge list
+// under the same zoom-free filter key (RailRenderer.styleMemo). memo.index maps each of `edges` to its slot; a slot
+// holds flags (0 not yet decided, 1 hidden, 2 shown, 3 shown dashed) and the two per-day frequencies.
+export function prepareStyles(edges,{state,dates,stations,focusIds},zoom,memo=null){
   const pixels=new Uint8Array(edges.length*16),frequencies=new Float64Array(edges.length*2),days=Math.max(1,selectedDays(state.day,dates).length),pass=effectivePass(state),colors=new Map();
   const physicalCounts=state.mode==='traffic'?createPhysicalCountCache({...state,pass},selectedDays(state.day,dates)):null,normalPaint=[new Map(),new Map()],reviewPaint=[new Map(),new Map()],boost=zoomStrokeBoost(zoom);
   const put=(offset,color,width,dash,value)=>{let c=colors.get(color);if(!c){c=rgb(color);colors.set(color,c);}pixels[offset]=Math.round(c[0]*255);pixels[offset+1]=Math.round(c[1]*255);pixels[offset+2]=Math.round(c[2]*255);pixels[offset+3]=Math.round(width/16*255);pixels[offset+4]=255;pixels[offset+5]=dash?255:0;pixels[offset+6]=255;pixels[offset+7]=frequencyPriority(value);};
@@ -70,14 +73,21 @@ export function prepareStyles(edges,{state,dates,stations,focusIds},zoom){
     const cache=(review?reviewPaint:normalPaint)[dashed?1:0];let paint=cache.get(value);
     if(!paint){const color=rgb(review?'#a85c00':colorFor(value)),width=review?Math.min(3.3,.85+Math.log1p(value)*.32)+boost:Math.min(4.4,.75+Math.log1p(value)*.48)*(zoom<5?.95:1)+boost;paint=new Uint8Array([Math.round(color[0]*255),Math.round(color[1]*255),Math.round(color[2]*255),Math.round(width/16*255),255,dashed?255:0,255,frequencyPriority(value)]);cache.set(value,paint);}pixels.set(paint,offset);
   };
+  const hidden=edge=>!edgeInScope(edge,state)||(state.mode==='traffic')!==isPhysicalSection(edge)||!isPhysicalSection(edge)&&(state.sources&&!state.sources.has(edge.source)||edge.primary===false&&!state.alternatives&&!state.altSourceIds?.has(edge.source))||!serviceVisible(edge,state)||!matchesGeometry(edge,state)||state.mode==='italy'&&(()=>{const a=stations.get(edge.a),b=stations.get(edge.b);return a&&b?(!isItaly(a.country)||!isItaly(b.country)):!isItaly(edge.country);})();
   for(let i=0;i<edges.length;i++){
-    const edge=edges[i];
+    const edge=edges[i],slot=memo?memo.index[i]:-1;
     const physical=isPhysicalSection(edge);
-    if(!edgeInScope(edge,state)||(state.mode==='traffic')!==physical||!physical&&(state.sources&&!state.sources.has(edge.source)||edge.primary===false&&!state.alternatives&&!state.altSourceIds?.has(edge.source))||!serviceVisible(edge,state)||!matchesGeometry(edge,state))continue;
-    if(state.mode==='italy'){const a=stations.get(edge.a),b=stations.get(edge.b);if(a&&b?(!isItaly(a.country)||!isItaly(b.country)):!isItaly(edge.country))continue;}
-    const value=(physical?physicalCounts.count(edge):edgeCount(edge,state,dates))/days,review=pass&&state.review?(physical?(chargeFiltered(state)?0:physicalCounts.count(edge,{conditional:true})):conditionalCount(edge,state,dates))/days:0;
+    let flag=slot>=0?memo.flags[slot]:0,value,review;
+    if(flag===1)continue;
+    if(flag){value=memo.values[slot*2];review=memo.values[slot*2+1];}
+    else{
+      if(hidden(edge)){if(slot>=0)memo.flags[slot]=1;continue;}
+      value=(physical?physicalCounts.count(edge):edgeCount(edge,state,dates))/days;review=pass&&state.review?(physical?(chargeFiltered(state)?0:physicalCounts.count(edge,{conditional:true})):conditionalCount(edge,state,dates))/days:0;
+      flag=isTemporaryReplacement(edge)||dashedAlignment(edge)?3:2;
+      if(slot>=0){memo.flags[slot]=flag;memo.values[slot*2]=value;memo.values[slot*2+1]=review;}
+    }
     frequencies[i*2]=value;frequencies[i*2+1]=review;
-    const dashed=isTemporaryReplacement(edge)||dashedAlignment(edge);
+    const dashed=flag===3;
     if(value>0){if(physical)putPhysical(i*16,value,dashed,false);else put(i*16,colorFor(value),Math.min(4.4,.75+Math.log1p(value)*.48)*(zoom<5?.95:1)+boost,dashed,value);}
     if(review>0){if(physical)putPhysical(i*16+8,review,dashed,true);else put(i*16+8,'#a85c00',Math.min(3.3,.85+Math.log1p(review)*.32)+boost,dashed,review);}
     if(focusIds&&!matchesFocus(edge,focusIds)){
@@ -136,7 +146,7 @@ function canvas(){const c=document.createElement('canvas');c.className='atlas-ca
 export class RailRenderer{
   constructor(map,getData,onPick){
     this.map=map;this.getData=getData;this.onPick=onPick;this.canvas=canvas();this.surface=this.canvas;
-    this.paths=new WeakMap();this.styleCache=new Map();this.canvasGroups=new Map();this.frame=0;this.hoverFrame=0;this.dragging=false;this.gpuLost=false;this.intent=0;this.geometryEpoch=0;
+    this.paths=new WeakMap();this.styleCache=new Map();this.canvasGroups=new Map();this.frame=0;this.hoverFrame=0;this.dragging=false;this.gpuLost=false;this.intent=0;this.geometryEpoch=0;this.warmRun=0;
     // The static layer (setStaticLayer): set by the app, drawn or not per frame (frameStatic), and the one in the
     // frame on screen (staticPresented).
     this.staticLayer=null;this.frameStatic=null;this.frameEdges=true;this.staticPresented=null;this.staticPaths=new WeakMap();
@@ -232,8 +242,8 @@ export class RailRenderer{
     const size=this.map.getSize(),end={width:size.x,height:size.y,zoom:event.zoom,scale:factor,centerX:target.x,centerY:target.y};
     this.placeBackdrop(end,'transform 250ms cubic-bezier(0.25,0.1,0.25,1)');
   }
-  schedule(){this.thresholdPreview=false;this.intent++;this.fullFrame=true;this.requestFrame();}
-  previewThreshold(){this.thresholdPreview=true;this.intent++;this.fullFrame=true;this.requestFrame();}
+  schedule(){this.warmRun++;this.thresholdPreview=false;this.intent++;this.fullFrame=true;this.requestFrame();}
+  previewThreshold(){this.warmRun++;this.thresholdPreview=true;this.intent++;this.fullFrame=true;this.requestFrame();}
   scheduleView(){this.intent++;this.requestFrame();}
   requestFrame(){if(!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=0;if(this.fullFrame){this.fullFrame=false;this.draw();}else this.drawView();});}
   resize(view){
@@ -257,16 +267,67 @@ export class RailRenderer{
   prepareGeometry(edges,view){
     const padded={...view,width:view.width*2,height:view.height*2};
     if(this.sortedEdgesReference!==edges){let ordered=true;for(let i=1;i<edges.length;i++)if((edges[i-1].weekly||0)>(edges[i].weekly||0)){ordered=false;break;}this.sortedEdges=ordered?edges:[...edges].sort((a,b)=>(a.weekly||0)-(b.weekly||0));this.sortedEdgesReference=edges;}
-    this.meshEdges=this.sortedEdges.filter(edge=>intersects(edge._bbox,padded));
+    const sorted=this.sortedEdges,slots=new Int32Array(sorted.length);let count=0;
+    for(let i=0;i<sorted.length;i++)if(intersects(sorted[i]._bbox,padded))slots[count++]=i;
+    this.meshSlots=slots.subarray(0,count);this.meshEdges=new Array(count);for(let i=0;i<count;i++)this.meshEdges[i]=sorted[slots[i]];
     this.meshBounds=[view.centerX-padded.width/2/view.scale,view.centerY-padded.height/2/view.scale,view.centerX+padded.width/2/view.scale,view.centerY+padded.height/2/view.scale];
-    this.index=new RouteIndex(this.meshEdges);this.edgesReference=edges;this.styleCache.clear();this.canvasGroups.clear();this.currentStyleKey=null;
+    this.routeIndex=null;clearTimeout(this.indexTimer);this.buildIndexSoon();this.edgesReference=edges;this.styleCache.clear();this.canvasGroups.clear();this.currentStyleKey=null;
     this.lodBucket=Math.ceil(view.zoom);
     if(this.raster){this.geometryEpoch++;this.raster.geometry(this.geometryEpoch,this.meshEdges.map(edge=>renderWorld(edge._world,view.zoom)),{compactPrimitives:this.meshEdges.length>0&&this.meshEdges.every(isPhysicalSection)});}
     if(this.gpu&&!this.gpuLost)this.gpu.upload(this.meshEdges.map(edge=>({_world:renderWorld(edge._world,view.zoom)})),false,[view.centerX,view.centerY]);
   }
   // Traffic styles never read stations (only the Italy view does), so the
   // station list arriving later does not restyle 700k physical sections.
-  filterKey({state,stations,focusIds},zoom){const layers=serviceLayers(state);return JSON.stringify([state.scopeRevision||0,state.duplicateRevision||0,state.mode,state.day,state.pass,state.review,state.charge,state.chargeMatch,state.included,layers.trains,layers.replacements,state.alternatives,state.schematic,state.aligned,state.inferred,state.sources?[...state.sources].sort():null,[...state.altSourceIds||[]].sort(),zoom<5,zoomStrokeBoost(zoom),state.mode==='traffic'?0:stations.size,focusIds?idSetToken(focusIds):null]);}
+  filterKey({state,stations,focusIds},zoom){const layers=serviceLayers(state);return JSON.stringify([state.scopeRevision||0,state.duplicateRevision||0,state.mode,state.day,state.pass,state.review,state.charge,state.chargeMatch,state.included,layers.trains,layers.replacements,state.alternatives,state.schematic,state.aligned,state.inferred,state.sources?[...state.sources].sort():null,[...state.altSourceIds||[]].sort(),zoom==null?null:zoom<5,zoom==null?null:zoomStrokeBoost(zoom),state.mode==='traffic'?0:stations.size,focusIds?idSetToken(focusIds):null]);}
+  // The zoom-free style decisions of every edge of the current edge list (prepareStyles memo), kept while the edge
+  // list, the dates and the zoom-free filter key stay the same, so the restyle after a re-mesh (a pinch-out, a pan
+  // beyond the mesh) recomputes only the edges it has not styled before. 4x CPU iPhone 13 (HL15, 8 Dec): that
+  // restyle was a ~390 ms long task after a pinch-out.
+  // The picking index of the mesh is built on first use, or in its own task shortly after the re-mesh, not inside
+  // the frame that re-meshes (4x CPU iPhone 13, HL15: about half of an ~160 ms re-mesh task after a pinch-out).
+  get index(){if(!this.routeIndex&&this.meshEdges)this.routeIndex=new RouteIndex(this.meshEdges);return this.routeIndex;}
+  set index(value){this.routeIndex=value;}
+  // Not while a gesture or zoom animation runs: the timer waits for it to end (lane A, batch 18).
+  buildIndexSoon(){clearTimeout(this.indexTimer);this.indexTimer=setTimeout(()=>{if(this.gesturing||this.zoomAnimating||this.wheelZooming)this.buildIndexSoon();else this.index;},60);}
+  // After a full frame, the style decisions of the edges a pinch-out of up to RAIL_PINCH_OUT_LOOKAHEAD+1 zoom levels
+  // would bring in are filled into the memo in short tasks, so the restyle after that pinch-out reuses them. Stopped
+  // by the next full frame or gesture; edges already decided are skipped.
+  warmStyles(data,view){
+    if(!this.sortedEdges||!this.meshSlots||data.state.mode==='traffic')return;const run=++this.warmRun,memo=this.styleMemo(data),sorted=this.sortedEdges;
+    const factor=2**(RAIL_PINCH_OUT_LOOKAHEAD+2),box={...view,width:view.width*factor,height:view.height*factor};let next=0;
+    const step=()=>{
+      if(run!==this.warmRun||this.memo!==memo||this.gesturing||this.zoomAnimating||this.styleMemoKey(data)!==memo.key||memo.dates!==data.dates)return;
+      const until=performance.now()+4,slots=[];
+      for(let k=0;next<sorted.length&&slots.length<192;k++){if(!(k&255)&&performance.now()>until)break;const i=next++;if(!memo.flags[i]&&intersects(sorted[i]._bbox,box))slots.push(i);}
+      if(slots.length){const index=Int32Array.from(slots);prepareStyles(slots.map(i=>sorted[i]),data,view.zoom,{...memo,index});}
+      if(next<sorted.length)this.warmTimer=setTimeout(step,0);else{next=0;this.warmTimer=setTimeout(geometry,0);}
+    };
+    // Then the display lines of those edges at the two zoom buckets out (rail-lod.js renderWorld keeps them).
+    const buckets=[Math.ceil(view.zoom)-1,Math.ceil(view.zoom)-2].filter(bucket=>bucket>=0);
+    const geometry=()=>{
+      if(run!==this.warmRun||this.sortedEdges!==sorted||this.gesturing||this.zoomAnimating||!buckets.length)return;
+      const until=performance.now()+4;
+      for(let k=0;next<sorted.length;k++){if(!(k&15)&&performance.now()>until)break;const edge=sorted[next++];if(intersects(edge._bbox,box))for(const bucket of buckets)renderWorld(edge._world,bucket);}
+      if(next<sorted.length)this.warmTimer=setTimeout(geometry,0);
+    };
+    clearTimeout(this.warmTimer);this.warmTimer=setTimeout(step,400);
+  }
+  // Not in Traffic: its ~700k physical sections made the memo's arrays and carry-over a new ~200 ms share of a pan's
+  // long tasks (4x CPU iPhone 13, lane A condition 3), and Traffic has its own count cache and static layer.
+  styleMemoKey(data){return this.filterKey(data,null)+JSON.stringify([data.state.accommodation,data.state.service]);}
+  styleMemo(data){
+    const key=this.styleMemoKey(data),sorted=this.sortedEdges,m=this.memo;
+    if(!m||m.key!==key||m.edges!==sorted||m.dates!==data.dates){
+      const next={key,edges:sorted,dates:data.dates,flags:new Uint8Array(sorted.length),values:new Float64Array(sorted.length*2)};
+      // A new edge list under the same key (a detail chunk in or out) mostly holds the same edge objects: keep theirs.
+      if(m&&m.key===key&&m.dates===data.dates){
+        const old=new Map();for(let i=0;i<m.edges.length;i++)if(m.flags[i])old.set(m.edges[i],i);
+        if(old.size)for(let i=0;i<sorted.length;i++){const j=old.get(sorted[i]);if(j!==undefined){next.flags[i]=m.flags[j];next.values[i*2]=m.values[j*2];next.values[i*2+1]=m.values[j*2+1];}}
+      }
+      this.memo=next;
+    }
+    this.memo.index=this.meshSlots;return this.memo;
+  }
   draw(){
     if(this.zoomAnimating||this.wheelZooming)return;
     // While a drag or pinch is moving, the presented frame follows it (drawView), so a full frame (re-mesh,
@@ -300,14 +361,14 @@ export class RailRenderer{
     if(geometryChanged){this.prepareGeometry(data.edges,view);this.geometryStale=false;}
     const meshMs=performance.now()-meshStarted,baseKey=this.filterKey(data,view.zoom),minimum=threshold(data.state.min),key=baseKey+':min:'+minimum;
     let base=this.styleCache.get(baseKey),styleReused=!!base;
-    if(!base){base=prepareStyles(this.meshEdges,data,view.zoom);this.styleCache.set(baseKey,base);if(this.styleCache.size>4)this.styleCache.delete(this.styleCache.keys().next().value);}
+    if(!base){base=prepareStyles(this.meshEdges,data,view.zoom,data.state.mode==='traffic'?null:this.styleMemo(data));this.styleCache.set(baseKey,base);if(this.styleCache.size>4)this.styleCache.delete(this.styleCache.keys().next().value);}
     const localThreshold=!!this.raster?.scene?.compactPrimitives&&this.meshEdges.length>5000&&view.zoom<=8;
     const pixels=localThreshold?base.pixels:this.currentStyleKey===key&&this.lastStyleBase===base?this.lastPixels:thresholdStyles(base,minimum);
     this.lastStyleBase=base;this.lastPixels=pixels;this.minimum=minimum;this.currentBaseKey=baseKey;
     this.reviewOn=effectivePass(data.state)&&data.state.review;
     if(this.raster){
       this.currentStyleKey=key;this.lastPixels=pixels;this.rasterHighlights=this.rasterHighlightItems(data);
-      this.queueRaster(view,{geometryReused:!geometryChanged,styleReused,meshMs,cpuSubmitMs:performance.now()-started});return;
+      this.queueRaster(view,{geometryReused:!geometryChanged,styleReused,meshMs,cpuSubmitMs:performance.now()-started});this.warmStyles(data,view);return;
     }
     if(this.gpu&&!this.gpuLost){
       if(this.currentStyleKey!==key||geometryChanged)this.gpu.styles(pixels);
@@ -316,7 +377,7 @@ export class RailRenderer{
     }else this.drawCanvas(data,view,pixels,key,staticLayer,edges);
     this.currentStyleKey=key;this.paintView=view;this.staticPresented=staticLayer;if(staticLayer)this.captureBackdrop(this.surface,view);this.placeBackdrop(view);let visible=0;
     visible=this.countVisible(pixels,view);
-    this.visible=visible;this.canvas.dataset.frame=String((Number(this.canvas.dataset.frame)||0)+1);
+    this.visible=visible;this.warmStyles(data,view);this.canvas.dataset.frame=String((Number(this.canvas.dataset.frame)||0)+1);
     this.canvas.dispatchEvent(new CustomEvent('atlasdraw',{detail:{visible,minimum,renderMs:performance.now()-started,meshMs,geometryReused:!geometryChanged,styleReused,engine:this.gpu&&!this.gpuLost?'webgl':'canvas',segments:this.gpu&&!this.gpuLost?this.gpu.main.count:undefined,staticLayer:staticLayer?.key??null}}));
   }
   alignBitmap(view){
@@ -416,7 +477,7 @@ export class RailRenderer{
   freshGeometry(){if(this.geometryStale&&!this.zoomAnimating&&!this.wheelZooming){this.prepareGeometry(this.getData().edges,this.view());this.geometryStale=false;}}
   pick(x,y){
     this.freshGeometry();
-    if(!this.index||this.zoomAnimating||this.wheelZooming)return null;
+    if(this.zoomAnimating||this.wheelZooming||!this.index)return null;
     const data=this.getData(),zoom=this.map.getZoom(),baseKey=this.filterKey(data,zoom),minimum=threshold(data.state.min),key=baseKey+':min:'+minimum+':selected:'+(data.selected?.id||'')+':highlighted:'+idSetToken(data.highlightIds);
     if(this.pickStyleKey!==key||this.pickStyleEdges!==this.meshEdges){
       let base=this.styleCache.get(baseKey);if(!base){base=prepareStyles(this.meshEdges,data,zoom);this.styleCache.set(baseKey,base);if(this.styleCache.size>4)this.styleCache.delete(this.styleCache.keys().next().value);}
@@ -432,7 +493,7 @@ export class RailRenderer{
   }
   // All visible routes under the pointer, with the painted winner first.
   pickAll(x,y,winner=null){
-    this.freshGeometry();const data=this.getData();if(!this.index||this.dragging||this.zoomAnimating)return winner?[winner]:[];
+    this.freshGeometry();const data=this.getData();if(this.dragging||this.zoomAnimating||!this.index)return winner?[winner]:[];
     const rows=this.index.pickAll(x,y,this.view(),5,edge=>qualifiesEdge(edge,matchesFocus(edge,data.focusIds)?fullRouteState(data.state):data.state,data.dates,data.stations));
     return winner?[winner,...rows.filter(edge=>edge!==winner)]:rows;
   }

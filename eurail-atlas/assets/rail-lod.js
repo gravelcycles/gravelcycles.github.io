@@ -23,5 +23,5 @@ export function renderWorld(world,zoom){
   let count=0;for(const selected of keep)count+=selected;
   let result=world;
   if(count*2<world.length){result=new Float64Array(count*2);let offset=0;for(let i=0;i<world.length;i+=2)if(keep[i/2]){result[offset++]=world[i];result[offset++]=world[i+1];}}
-  cached.set(bucket,result);if(cached.size>3)cached.delete(cached.keys().next().value);return result;
+  cached.set(bucket,result);if(cached.size>4)cached.delete(cached.keys().next().value);return result;
 }
