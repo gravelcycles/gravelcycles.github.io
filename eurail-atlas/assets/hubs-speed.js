@@ -118,7 +118,10 @@ export function validateSpeed(doc, { corridorIds = null } = {}) {
   return { ok: problems.length === 0, problems };
 }
 
+// The cards (panelHtml, compactHtml) follow the same rule as the time model: only a `measured` corridor shows its
+// directions' times; a `partial` or other status never does, whatever the packet lists under it (lane A, 10 Dec).
 export function corridorSpeed(doc, corridorId) {
+  if (corridorStatus(doc, corridorId) !== 'measured') return null;
   const c = doc && doc.corridors ? doc.corridors[corridorId] : null;
   return c && Array.isArray(c.directions) && c.directions.length ? c : null;
 }

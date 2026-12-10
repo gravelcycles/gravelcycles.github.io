@@ -646,6 +646,8 @@ body.sidebar-closed #sidebar {
 .est-method { font-size: 10px; color: var(--text-3); margin-top: 4px; }
 .est-method summary { cursor: pointer; min-height: 24px; line-height: 24px; }
 .est-method div { line-height: 1.4; overflow-wrap: anywhere; }
+.est-method .est-criterion { margin-top: 4px; }
+.cf-quote { font-style: italic; color: var(--text-2); }
 
 /* PMF Bar Chart */
 .pmf-chart {

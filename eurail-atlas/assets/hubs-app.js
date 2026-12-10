@@ -1,7 +1,7 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=0c3ca150c9540974';
-import * as HUBS_DATA from './hubs-data.js?v=0c3ca150c9540974';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, PROJECT_FORECASTS, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=9eecac06aed9bf93';
+import * as HUBS_DATA from './hubs-data.js?v=9eecac06aed9bf93';
 import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
-import { corridorWeek, measuredLineCounts, measuredLinesText, weekLabel, ONE_DIRECTION_LABEL, COUNT_WITHHELD_TEXT } from './hubs-speed.js?v=0a2a8251cd6382d2';
+import { corridorWeek, measuredLineCounts, measuredLinesText, weekLabel, ONE_DIRECTION_LABEL, COUNT_WITHHELD_TEXT } from './hubs-speed.js?v=ed47a6917d49708c';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const CITY_BY_ID = Object.fromEntries(CITIES.map(c => [c.id, c]));
@@ -74,8 +74,9 @@ export function projectMapPrefix(p, rest) {
   return full.length + 3 + String(rest).length <= MAP_LABEL_PREFIX_MAX ? full : countryCodesLabel(p.countries);
 }
 
-// A project's opening year in a scenario, or null when the data has no sourced year (FC2's P1: 21 projects have no
-// official opening date). A null year is never active on the timeline and is shown as "opening date not known".
+// A project's opening year in a scenario, or null when there is none. The official scenario uses only the sourced
+// official year (null when unknown or disputed: never active there, shown as "opening date not known" or "sources
+// disagree"); the likely and cautious scenarios use our forecast years (SF1), which every unopened project has.
 // A project whose sourced official date is before the 2026 baseline (Koralm, Vienna–Bratislava: both opened in 2025)
 // is open in every scenario: an opening that happened is a fact, not an estimate.
 export function openedBeforeBaseline(proj) {
@@ -125,8 +126,10 @@ export function projectConflict(p, field, facts = PROJECT_FACTS, sources = PROJE
     if (!x || x.value === null || x.value === undefined || x.value === '') continue;
     const src = sources && sources[x.sourceId] ? sources[x.sourceId] : null;
     let row = out.find(o => o.value === x.value);
-    if (!row) { row = { value: x.value, sources: [] }; out.push(row); }
+    if (!row) { row = { value: x.value, sources: [], quotes: [] }; out.push(row); }
     if (src && !row.sources.some(s => s.url === src.url)) row.sources.push(src);
+    // The source's own words for this value (e.g. rail_baltica's 2030 is phase 1 only), shown beside it on the card.
+    if (typeof x.quote === 'string' && x.quote.trim() && !row.quotes.includes(x.quote.trim())) row.quotes.push(x.quote.trim());
   }
   return out.length >= 2 ? out : [];
 }
@@ -139,9 +142,11 @@ export function conflictValuesText(rows, fmt = v => String(v)) {
   return rows.map(r => fmt(r.value)).join(' / ');
 }
 const escHtml = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-// Each value with its source links: "2032 (Wikipedia (es)) / 2027 (Wikipedia (en))".
-export function conflictSourcesHtml(rows, fmt = v => String(v)) {
-  return rows.map(r => `<span class="cf-val"><strong>${escHtml(fmt(r.value))}</strong>${r.sources.length ? ` <span class="cf-src">(${r.sources.map(s => `<a href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(s.publisher || s.title || 'source')}</a>`).join(', ')})</span>` : ''}</span>`).join(' / ');
+// Each value with its source links: "2032 (Wikipedia (es)) / 2027 (Wikipedia (en))". With quotes (opening-date rows),
+// each value carries its source's quoted words beside it, so a date's scope (a first phase, a construction end) is
+// never lost.
+export function conflictSourcesHtml(rows, fmt = v => String(v), { quotes = false } = {}) {
+  return rows.map(r => `<span class="cf-val"><strong>${escHtml(fmt(r.value))}</strong>${quotes && r.quotes && r.quotes.length ? ` ${r.quotes.map(q => `<q class="cf-quote">${escHtml(q)}</q>`).join(' ')}` : ''}${r.sources.length ? ` <span class="cf-src">(${r.sources.map(s => `<a href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(s.publisher || s.title || 'source')}</a>`).join(', ')})</span>` : ''}</span>`).join(' / ');
 }
 const fmtConflictYear = v => (Number.isFinite(v) ? fmtYear(v) : String(v));
 // What a conflicting field is, in words, for the "Sources disagree" card.
@@ -174,7 +179,7 @@ export function officialConflictText(p) {
 export function projectConflictsCardHtml(p, edgeName = corridorNameOf) {
   const rows = projectConflictFields(p).map(f => {
     const cf = projectConflict(p, f);
-    return `<div class="cf-row" data-conflict="${escHtml(f)}"><span class="cf-k">${escHtml(conflictFieldLabel(p, f, edgeName))}:</span> ${f === 'officialYear' ? `${SOURCES_DISAGREE} (${conflictValuesText(cf, fmtConflictYear)}): ` : ''}${conflictSourcesHtml(cf, v => fmtConflictValue(f, v))}</div>`;
+    return `<div class="cf-row" data-conflict="${escHtml(f)}"><span class="cf-k">${escHtml(conflictFieldLabel(p, f, edgeName))}:</span> ${f === 'officialYear' ? `${SOURCES_DISAGREE} (${conflictValuesText(cf, fmtConflictYear)}): ` : ''}${conflictSourcesHtml(cf, v => fmtConflictValue(f, v), { quotes: f === 'officialYear' })}</div>`;
   });
   return rows.length ? `<div class="card cf-card" data-conflicts="${rows.length}"><div class="card-title">Sources disagree</div><div class="cf-note">Our sources give different values; we show each one and pick none.</div>${rows.join('')}</div>` : '';
 }
@@ -202,7 +207,14 @@ export function fmtScenarioYear(p, scenario) {
   // "2032 (Oiã–Soure construction end)") show on the row line, the inspector badge and the Sources disagree card.
   if (!Number.isFinite(y) && officialConflictText(p)) return SOURCES_DISAGREE;
   const t = fmtYear(y);
+  if (forecastOnlyYear(p, scenario, y)) return `${SCENARIO_SHORT[scenario] || SCENARIO_SHORT.p50}: ${t}`;
   return scenario === 'official' && officialIsDerived(p) ? `${t} (${DERIVED})` : t;
+}
+// A project with no sourced opening date (undated, or its sources disagree) has only our forecast year in the likely
+// and cautious scenarios, so that year always carries its forecast label ("Likely: 2039", "ACTIVE (2039, LIKELY)"),
+// never a bare year that reads as an opening date (HUB15, lane A). A dated project keeps its plain year.
+export function forecastOnlyYear(p, scenario, y) {
+  return scenario !== 'official' && !!p && !Number.isFinite(p.officialYear) && Number.isFinite(y);
 }
 
 // Ascending by year; projects with no known year sort last (never as year 0).
@@ -214,15 +226,18 @@ export function compareYears(a, b) {
   return 0;
 }
 
-// P50/P80 and the PMF are our own judgement, set by hand at the Hubs v2 import with no documented method (FC2), so the
-// page calls them "our estimate", never statistical chances (planning, 9 Dec, wording only). A project with none
-// (30 of 39 after P1d/P1e) reads "no estimate" and is never active in that scenario unless it opened before 2026.
+// P50/P80 and the PMF are our forecast from the superforecaster lane's written method (SF1, 10 Dec), so the page calls
+// them "our estimate" / "our forecast", never statistical chances (planning, 9 Dec, wording only). Every unopened
+// project carries one, dated or not (an undated or disputed official date shows as such beside our years). A project
+// with none reads "no estimate" and is never active in that scenario unless it opened before 2026.
 export const NO_ESTIMATE = 'no estimate';
 export const SCENARIO_LABELS = { official: 'Official target', p50: 'Our estimate: likely', p80: 'Our estimate: cautious' };
 // Short forms for tight rows; P50/P80 stay only as small secondary text.
 export const SCENARIO_SHORT = { official: 'Official target', p50: 'Likely', p80: 'Cautious' };
 export const ESTIMATE_TITLE = 'Our estimate of when it opens';
-export const ESTIMATE_NOTE = 'Judgement set by hand, not a statistical forecast.';
+export const ESTIMATE_NOTE = 'Our forecast, from a written method; not an official date.';
+export const METHOD_SUMMARY = 'How we forecast';
+export const CRITERION_LABEL = 'What counts as open';
 // FC2 adds a visitor sentence, PROJECT_FORECAST_METHOD_PUBLIC, in C2; until then the full method text is used when it
 // reads as prose (METHOD_CODE_WORDS below).
 const METHOD_SRC = typeof HUBS_DATA.PROJECT_FORECAST_METHOD_PUBLIC === 'string' && HUBS_DATA.PROJECT_FORECAST_METHOD_PUBLIC.trim()
@@ -269,18 +284,37 @@ export function fmtEstimate(p, scenario) {
 }
 // "Official target 2031 · Likely 2032 · Cautious 2034" pieces for the cards and the table. HL20, 9 Dec: no "P50" /
 // "P80" codes beside "not a statistical forecast" (they read as statistical percentiles).
+// A project open before 2026 carries no forecast: its line is the official date and the year it opened, no Likely or
+// Cautious slot (SF1: opened projects have no forecast).
 export function estimateLineHtml(p, sep = ' · ') {
+  if (openedBeforeBaseline(p)) return [
+    `${SCENARIO_SHORT.official}: <strong style="color:var(--c-spd-1)">${fmtOfficial(p)}</strong>`,
+    `Opened: <strong style="color:var(--c-upgraded)">${fmtOfficial(p)}</strong>`
+  ].map(x => `<span>${x}</span>`).join(sep);
   return [
     `${SCENARIO_SHORT.official}: <strong style="color:var(--c-spd-1)">${fmtOfficial(p)}</strong>`,
     `${SCENARIO_SHORT.p50}: <strong style="color:var(--c-upgraded)">${fmtEstimate(p, 'p50')}</strong>`,
     `${SCENARIO_SHORT.p80}: <strong style="color:#c084fc">${fmtEstimate(p, 'p80')}</strong>`
   ].map(x => `<span>${x}</span>`).join(sep);
 }
-// The estimate panel: the chart of our hand-set judgement, or a plain "no estimate" line, never an empty chart,
-// 0% bars or NaN. The method text is FC2's PROJECT_FORECAST_METHOD, read from the data.
+// This project's resolution criterion from the latest forecast round (what counts as open), or ''.
+export function forecastCriterion(p) {
+  const f = p && PROJECT_FORECASTS && PROJECT_FORECASTS[p.id];
+  return f && typeof f.criterion === 'string' ? f.criterion.trim() : '';
+}
+// "How we forecast": the method prose from the data, then this project's criterion; collapsed by default, all text
+// escaped. '' when the data has no method text, or the text reads as data documentation (METHOD_CODE_WORDS).
+export function forecastMethodHtml(p) {
+  if (!FORECAST_METHOD_TEXT || METHOD_CODE_WORDS.test(FORECAST_METHOD_TEXT)) return '';
+  const crit = forecastCriterion(p);
+  return `<details class="est-method"><summary>${METHOD_SUMMARY}</summary><div class="est-method-text">${escHtml(FORECAST_METHOD_TEXT)}</div>${crit ? `<div class="est-criterion" data-criterion="1"><strong>${CRITERION_LABEL}:</strong> ${escHtml(crit)}</div>` : ''}</details>`;
+}
+// The estimate panel: the chart of our forecast, or a plain "no estimate" line, never an empty chart, 0% bars or NaN.
+// A project open before 2026 has no forecast and no panel. The method text is PROJECT_FORECAST_METHOD, from the data.
 export function estimatePanelHtml(p, { title = true } = {}) {
+  if (openedBeforeBaseline(p)) return '';
   const head = title ? `<div class="est-title">${ESTIMATE_TITLE}</div><div class="est-note">${ESTIMATE_NOTE}</div>` : '';
-  const method = FORECAST_METHOD_TEXT && !METHOD_CODE_WORDS.test(FORECAST_METHOD_TEXT) ? `<details class="est-method"><summary>How we set it</summary><div>${FORECAST_METHOD_TEXT}</div></details>` : '';
+  const method = forecastMethodHtml(p);
   if (!hasPmf(p)) return `${head}<div class="est-none" data-est-none="1">${NO_ESTIMATE}</div>`;
   const maxPmf = Math.max(...p.pmf, 1);
   return `${head}<div class="pmf-chart" style="margin-top:4px" aria-label="${ESTIMATE_TITLE}: ${p.name}, by year">
@@ -371,8 +405,32 @@ export function projectYearBadge(yr, isOpen, openWord, pendingWord, scenario, de
     return OPENING_DATE_UNKNOWN.toUpperCase();
   }
   const mark = derived ? `, ${DERIVED.toUpperCase()}` : '';
-  if (isOpen) return `${openWord} (${fmtYear(yr)}${mark})`;
+  const fc = forecastOnlyYear(proj, scenario, yr) ? `, ${BADGE_SCENARIO[scenario] || String(scenario).toUpperCase()}` : '';
+  if (isOpen) return `${openWord} (${fmtYear(yr)}${mark}${fc})`;
   return `${pendingWord ? pendingWord + ' ' : ''}${fmtYear(yr)} (${BADGE_SCENARIO[scenario] || String(scenario).toUpperCase()}${mark})`;
+}
+
+// The project timeline bar (official, likely and cautious dots). Its titles name each year: the official target, or
+// our estimate (likely / cautious) for a forecast year, so an undated project's year never reads as an opening date.
+export function timelineBarHtml(p, year) {
+  const minY = 2026, maxY = 2052;
+  const pct = y => Math.max(2, Math.min(98, ((Math.min(y, maxY) - minY) / (maxY - minY)) * 100));
+  const hasOff = Number.isFinite(p.officialYear);
+  const has50 = Number.isFinite(p.p50Year), has80 = Number.isFinite(p.p80Year);
+  const pOff = hasOff ? pct(p.officialYear) : null, p50 = has50 ? pct(p.p50Year) : null, p80 = has80 ? pct(p.p80Year) : null;
+  const pNow = pct(year >= 2051 ? 2051 : year);
+  const dots = [pOff, p50, p80].filter(x => x !== null);
+  if (!dots.length) return '';
+  const left = Math.min(...dots), right = Math.max(...dots);
+  return `
+    <div class="tl-track" title="Timeline (2026–2050+): ${SCENARIO_SHORT.official} ${fmtOfficial(p)}, our estimate likely ${fmtEstimate(p, 'p50')}, cautious ${fmtEstimate(p, 'p80')}">
+      <div class="tl-now" style="left:${pNow.toFixed(1)}%"></div>
+      <div class="tl-range" style="left:${left.toFixed(1)}%;width:${Math.max(2, right - left).toFixed(1)}%"></div>
+      ${hasOff ? `<div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="${SCENARIO_SHORT.official}: ${fmtOfficial(p)}"></div>` : ''}
+      ${has50 ? `<div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="${SCENARIO_LABELS.p50}: ${fmtForecast(p.p50Year)}"></div>` : ''}
+      ${has80 ? `<div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="${SCENARIO_LABELS.p80}: ${fmtForecast(p.p80Year)}"></div>` : ''}
+    </div>
+  `;
 }
 
 // ---- The served week (batch C2, planning 9 Dec 2026) ----
@@ -1976,26 +2034,7 @@ function bootHubsApp() {
     return '#c084fc';                 // Long-term (2040-2050+)
   }
 
-  function renderTimelineBar(p) {
-    const minY = 2026, maxY = 2052;
-    const pct = y => Math.max(2, Math.min(98, ((Math.min(y, maxY) - minY) / (maxY - minY)) * 100));
-    const hasOff = Number.isFinite(p.officialYear);
-    const has50 = Number.isFinite(p.p50Year), has80 = Number.isFinite(p.p80Year);
-    const pOff = hasOff ? pct(p.officialYear) : null, p50 = has50 ? pct(p.p50Year) : null, p80 = has80 ? pct(p.p80Year) : null;
-    const pNow = pct(state.year >= 2051 ? 2051 : state.year);
-    const dots = [pOff, p50, p80].filter(x => x !== null);
-    if (!dots.length) return '';
-    const left = Math.min(...dots), right = Math.max(...dots);
-    return `
-      <div class="tl-track" title="Timeline (2026–2050+): ${SCENARIO_SHORT.official} ${fmtOfficial(p)}, our estimate likely ${fmtEstimate(p, 'p50')}, cautious ${fmtEstimate(p, 'p80')}">
-        <div class="tl-now" style="left:${pNow.toFixed(1)}%"></div>
-        <div class="tl-range" style="left:${left.toFixed(1)}%;width:${Math.max(2, right - left).toFixed(1)}%"></div>
-        ${hasOff ? `<div class="tl-dot off" style="left:${pOff.toFixed(1)}%" title="${SCENARIO_SHORT.official}: ${fmtOfficial(p)}"></div>` : ''}
-        ${has50 ? `<div class="tl-dot p50" style="left:${p50.toFixed(1)}%" title="${SCENARIO_LABELS.p50}: ${fmtForecast(p.p50Year)}"></div>` : ''}
-        ${has80 ? `<div class="tl-dot p80" style="left:${p80.toFixed(1)}%" title="${SCENARIO_LABELS.p80}: ${fmtForecast(p.p80Year)}"></div>` : ''}
-      </div>
-    `;
-  }
+  function renderTimelineBar(p) { return timelineBarHtml(p, state.year); }
 
   function renderLinksHtml(p) {
     if (!p.links || !p.links.length) return '';
@@ -2041,7 +2080,7 @@ function bootHubsApp() {
   }
   let speedLoading = null;
   async function fetchSpeed() {
-    const mod = await import('./hubs-speed.js?v=0a2a8251cd6382d2');
+    const mod = await import('./hubs-speed.js?v=ed47a6917d49708c');
     const url = mod.speedDataURL();
     if (!url) throw new Error('hubs-speed.json is not in this delivery');
     const res = await fetch(url);
@@ -2911,7 +2950,7 @@ function bootHubsApp() {
         .slice(0, 4);
       html += `
         <div class="card">
-          <div class="card-title">Next Milestones (${state.scenario.toUpperCase()})</div>
+          <div class="card-title">Next Milestones (${scenarioLabel(state.scenario)})</div>
           <div style="display:flex;flex-direction:column;gap:6px;font-size:11px">
             ${nextUp.length ? nextUp.map(({ p, yr }) => `
               <div class="dest-row" data-proj="${p.id}" style="padding:5px 7px">
