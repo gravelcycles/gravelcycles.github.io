@@ -152,52 +152,13 @@
   },
   {
    "id": "transit",
-   "state": "shown",
+   "state": "held",
+   "reason": "the City transit layer is not published with this site (transit_atlas_hold); the City transit layer is not published with this site (transit_atlas_hold)",
    "inputs": {
     "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
-    "transit": "3d729a5e2ee4453401fa85fa1b4530881919c952a5b610ee0a6985e8a787fddd",
+    "transit": "2e6bd8914d0390e4c09cd11245cc9b22cf950a9785200b83887d07ecf1b0ff90",
     "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
-   },
-   "sizes": {
-    "desktop": {
-     "width": 640,
-     "height": 400,
-     "frames": 4,
-     "durationMs": 7000,
-     "quality": 0.5,
-     "clip": {
-      "path": "transit-desktop-f6c7b412a925.webp",
-      "bytes": 67766,
-      "sha256": "f6c7b412a92581107d4f32294225dd8c222a30112784f86b88faafac56e0eb2b"
-     },
-     "poster": {
-      "path": "transit-desktop-poster-aa24c95fd100.webp",
-      "bytes": 19142,
-      "sha256": "aa24c95fd100933797b25a1ba159702666cfab2943074f392e0e2a7420d93d3e"
-     },
-     "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 217 Tram route patterns in view).",
-     "link": "?view=frequency&transit=1&lat=47.376&lon=8.540&z=12.50"
-    },
-    "phone": {
-     "width": 300,
-     "height": 510,
-     "frames": 4,
-     "durationMs": 7000,
-     "quality": 0.5,
-     "clip": {
-      "path": "transit-phone-bd8cd80b5054.webp",
-      "bytes": 45576,
-      "sha256": "bd8cd80b5054419989be59738aeda2ea14beddf2f02e0160a570d41cde821f8b"
-     },
-     "poster": {
-      "path": "transit-phone-poster-321f31959822.webp",
-      "bytes": 13854,
-      "sha256": "321f31959822c3160ee31627d4c63a7ebb20ada2c513721b8ecbb9c358e8b7d1"
-     },
-     "alt": "Opening Filters and switching on Trams & metros under City transit adds the city lines around Zürich to the map (Past week 2026-11-19 to 2026-11-25, not current. 6 Funicular route patterns · 211 Tram route patterns in view).",
-     "link": "?view=frequency&key=0&transit=1&lat=47.376&lon=8.540&z=12.50"
-    }
    }
   },
   {
