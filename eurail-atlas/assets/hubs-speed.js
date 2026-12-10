@@ -47,11 +47,56 @@ function trainProblems(t, where) {
   if (!t.bandMin || BANDS.some(b => !Number.isFinite(t.bandMin[b.code]) || t.bandMin[b.code] < 0)) out.push(`${where}: bandMin needs every band`);
   // Optional: the boarding and alighting stations the distance and time are measured between.
   for (const k of ['fromStation', 'toStation']) if (t[k] != null && typeof t[k] !== 'string') out.push(`${where}: ${k} is not a name`);
+  // A through train two timetables publish in parts, joined by a reviewed continuation, says so (PA5, 9 Dec).
+  if (t.source != null && t.source !== 'primary' && t.source !== 'continuation') out.push(`${where}: source is not primary or continuation`);
   if (out.length) return out;
   const moving = BANDS.reduce((s, b) => s + t.bandMin[b.code], 0);
   if (Math.abs(moving + t.dwellMin - t.runMin) > 1.01) out.push(`${where}: band minutes + dwell ≠ end-to-end time`);
   if (t.movingKmh + 0.5 < t.avgKmh) out.push(`${where}: moving average below the scheduled average`);
   return out;
+}
+
+// Trains a day (PA5, 9 Dec): perDay is the direct trains on each delivery date, trainsPerDay its median day (0 when
+// trains run on fewer than half the days), trainsWeek its sum. `trains` counts run patterns, not trains, and is not
+// read. The card refuses a file whose counts disagree with each other.
+export function medianDay(perDay) {
+  const s = [...perDay].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+}
+function countProblems(d, dates, w) {
+  const out = [];
+  const per = d.perDay;
+  if (!Array.isArray(per) || !per.length || !per.every(n => Number.isInteger(n) && n >= 0)) return [`${w}: no per-day train counts`];
+  if (Array.isArray(dates) && per.length !== dates.length) out.push(`${w}: ${per.length} per-day counts for ${dates.length} dates`);
+  if (!Number.isInteger(d.trainsWeek) || d.trainsWeek < 1) out.push(`${w}: no train count for the week`);
+  else if (per.reduce((a, b) => a + b, 0) !== d.trainsWeek) out.push(`${w}: trainsWeek is not the sum of the days`);
+  if (!Number.isInteger(d.trainsPerDay) || d.trainsPerDay < 0) out.push(`${w}: no trains-a-day count`);
+  else if (d.trainsPerDay !== medianDay(per)) out.push(`${w}: trainsPerDay is not the median day`);
+  for (const k of ['fromStation', 'toStation']) if (d[k] != null && typeof d[k] !== 'string') out.push(`${w}: ${k} is not a name`);
+  return out;
+}
+
+// Cross-feed copies (hubs-speed data lane, planning 9 Dec 2026): directions[].crossFeedCopyTrains counts trains the
+// detector found listed twice across timetable sources. Absent = no detector ran (packets before it): counts shown as
+// before. > 0 = that DIRECTION's trainsPerDay, perDay and trainsWeek are withheld everywhere, and so is any figure
+// built from them (the corridor's trains a day); the reverse direction keeps its own count.
+export const COUNT_WITHHELD_TEXT = 'Train count withheld: the timetable sources may list some trains twice';
+export function countWithheld(d) {
+  if (!d || !Object.prototype.hasOwnProperty.call(d, 'crossFeedCopyTrains') || d.crossFeedCopyTrains === undefined) return false;
+  const v = d.crossFeedCopyTrains;
+  // Fail safe: present but not a non-negative integer (negative, string, null, fraction) is read as withheld, since
+  // the detector ran and its answer cannot be trusted to say the count is clean.
+  if (!Number.isInteger(v) || v < 0) return true;
+  return v > 0;
+}
+
+// "about 108 direct trains a day"; a direction with trains on fewer than half the days: "9 direct trains a week".
+export function trainCountLabel(d) {
+  if (countWithheld(d)) return COUNT_WITHHELD_TEXT;
+  const n = d && d.trainsPerDay, w = d && d.trainsWeek;
+  if (Number.isInteger(n) && n > 0) return `about ${n} direct train${n === 1 ? '' : 's'} a day`;
+  if (Number.isInteger(w) && w > 0) return `${w} direct train${w === 1 ? '' : 's'} a week`;
+  return '';
 }
 
 // Check the file before anything is drawn from it. Returns { ok, problems }.
@@ -66,7 +111,7 @@ export function validateSpeed(doc, { corridorIds = null } = {}) {
     for (const [i, d] of (c.directions || []).entries()) {
       const w = `${id}[${i}]`;
       if (!d.from || !d.to) problems.push(`${w}: no direction`);
-      if (!Number.isInteger(d.trains) || d.trains < 1) problems.push(`${w}: no train count`);
+      problems.push(...countProblems(d, doc.dates, w));
       problems.push(...trainProblems(d.median, `${w}.median`), ...trainProblems(d.fastest, `${w}.fastest`));
     }
   }
@@ -120,15 +165,16 @@ export function panelHtml(doc, corridorId, cityName = id => id) {
       <div class="spd-row-head"><span>${kind}${t.dep && t.arr ? ` <span class="mono spd-times">${esc(t.dep)}→${esc(t.arr)}</span>` : ''}${t.service ? ` <span class="spd-svc">${esc(t.service)}</span>` : ''}</span><span class="mono">${fmtMin(t.runMin)}</span></div>
       ${speedBarHtml(t, { label: `${kind}: ${speedLine(t)}` })}
       <div class="spd-line mono">${esc(speedLine(t))}</div>
-      ${t.fromStation && t.toStation ? `<div class="spd-stations">${esc(t.fromStation)} → ${esc(t.toStation)}</div>` : ''}
+      ${t.fromStation && t.toStation ? `<div class="spd-stations">${esc(t.fromStation)} → ${esc(t.toStation)}${t.source === 'continuation' ? ' · one train, published in parts by two timetables' : ''}</div>` : ''}
     </div>`;
   const dirs = c.directions.map(d => {
     const shares = bandShares(d.median).filter(s => s.min > 0);
     return `
       <div class="spd-dir">
-        <div class="spd-dir-head">${esc(cityName(d.from))} → ${esc(cityName(d.to))} <span class="spd-n">${d.trains} direct train${d.trains === 1 ? '' : 's'} · ${Math.round(d.median.distKm)} km</span></div>
+        <div class="spd-dir-head">${esc(cityName(d.from))} → ${esc(cityName(d.to))} <span class="spd-n">${esc(trainCountLabel(d))} · ${Math.round(d.median.distKm)} km</span></div>
+        ${d.fromStation && d.toStation ? `<div class="spd-dir-stations">${esc(d.fromStation)} → ${esc(d.toStation)}</div>` : ''}
         ${row('Median', d.median)}
-        ${d.fastest && d.trains > 1 ? row('Fastest', d.fastest) : ''}
+        ${d.fastest && d.trainsWeek > 1 ? row('Fastest', d.fastest) : ''}
         ${shares.length ? `<div class="spd-shares">${shares.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)} ${s.pct}%</span>`).join('')}<span><i class="stop"></i>stopped ${Math.round(d.median.dwellMin)} min</span></div>` : ''}
       </div>`;
   }).join('');
@@ -138,4 +184,97 @@ export function panelHtml(doc, corridorId, cityName = id => id) {
       ${dirs}
       <div class="spd-note">Speeds are <strong>averages between stops</strong>: each stretch's rail distance ÷ its scheduled time from departure to the next arrival, not instantaneous speed. A nonstop stretch is one average, so slowing near cities inside it is not visible. Distance: ${esc(doc.distance)}. Based on the ${esc(week || 'served')} timetable.</div>
     </div>`;
+}
+
+// ---- Served-week corridor times (batch C2, planning 9 Dec 2026) ----
+// CORRIDORS carries no per-week value (time, distance, trains a day): a corridor's time is read at run time from the
+// served week's packet, and only a corridor with at least one measured direction has one. Every other status keeps
+// its own wording and no time. Never a fallback to an older hand-typed value.
+export const ONE_DIRECTION_LABEL = 'one direction measured';
+// Partial: direct trains run but too few could be measured (PA5: no time is ever given without a measured train).
+export const PARTIAL_TEXT = "Direct trains run, but this week's data gives no reliable time";
+export const NOT_MEASURED_TEXT = "No direct train found in this week's timetable data";
+export const SPLIT_TEXT = 'Train split at the border in the source';
+export const NOT_COVERED_TEXT = 'Not covered by our timetable sources';
+// "No direct train" only with a reviewed reason ("no rail link: sea crossing" → "No direct train: no rail link (sea
+// crossing)"); without one the corridor reads as not measured. PA5's own "… this week" wording is never used.
+export function noDirectTrainText(reason) {
+  const r = typeof reason === 'string' ? reason.trim() : '';
+  if (!r) return null;
+  const i = r.indexOf(':');
+  return `No direct train: ${i > 0 ? `${r.slice(0, i).trim()} (${r.slice(i + 1).trim()})` : r}`;
+}
+
+export const CORRIDOR_STATUSES = ['measured', 'partial', 'notMeasured', 'sourceNotCovered', 'splitAtBorder', 'cityNotCovered', 'noDirectTrain'];
+// The C2 model reads coverage.corridorStatus: a packet without it (or with an unknown corridor or status) gives no
+// times at all rather than a guess.
+export function validateWeekModel(doc, { corridorIds = null } = {}) {
+  const problems = [];
+  const st = doc && doc.coverage && doc.coverage.corridorStatus;
+  if (!st || typeof st !== 'object' || !Object.keys(st).length) return { ok: false, problems: ['no coverage.corridorStatus'] };
+  for (const [id, v] of Object.entries(st)) {
+    if (corridorIds && !corridorIds.has(id)) problems.push(`${id}: status for a corridor Hubs does not have`);
+    if (!CORRIDOR_STATUSES.includes(v)) problems.push(`${id}: unknown status ${JSON.stringify(v)}`);
+  }
+  if (corridorIds) for (const id of corridorIds) if (!(id in st)) problems.push(`${id}: no status`);
+  return { ok: problems.length === 0, problems };
+}
+
+export function corridorStatus(doc, id) {
+  const st = doc && doc.coverage && doc.coverage.corridorStatus;
+  return st && typeof st[id] === 'string' ? st[id] : null;
+}
+
+// Only a `measured` corridor's directions give a time: `partial` means too few trains could be measured (PA5), so it
+// never carries one, whatever the packet lists under it.
+function measuredDirections(doc, id) {
+  if (corridorStatus(doc, id) !== 'measured') return [];
+  const c = doc && doc.corridors ? doc.corridors[id] : null;
+  return (c && Array.isArray(c.directions) ? c.directions : [])
+    .filter(d => d && d.median && Number.isFinite(d.median.runMin) && d.median.runMin > 0 && Number.isFinite(d.median.distKm) && d.median.distKm > 0);
+}
+
+// One corridor in the served week: { status, timeMin, distKm, freqDay, directions, oneDirection, text }. timeMin is
+// the mean of the measured directions' median run time (rounded), distKm likewise; null with no measured direction,
+// and then `text` says why.
+export function corridorWeek(doc, id) {
+  const status = corridorStatus(doc, id);
+  const dirs = measuredDirections(doc, id);
+  if (dirs.length) {
+    const mean = f => Math.round(dirs.reduce((s, d) => s + f(d), 0) / dirs.length);
+    // The corridor's trains a day averages its directions: one withheld direction withholds the whole figure.
+    const withheld = dirs.some(countWithheld);
+    const perDay = withheld ? [] : dirs.map(d => d.trainsPerDay).filter(n => Number.isInteger(n) && n > 0);
+    return {
+      status, directions: dirs.length, oneDirection: dirs.length === 1,
+      timeMin: mean(d => d.median.runMin), distKm: mean(d => d.median.distKm),
+      freqDay: perDay.length ? Math.round(perDay.reduce((a, b) => a + b, 0) / perDay.length) : null,
+      countWithheld: withheld,
+      text: dirs.length === 1 ? ONE_DIRECTION_LABEL : null
+    };
+  }
+  let text;
+  if (status === 'partial') text = PARTIAL_TEXT;
+  else if (status === 'splitAtBorder') text = SPLIT_TEXT;
+  else if (status === 'sourceNotCovered' || status === 'cityNotCovered') text = NOT_COVERED_TEXT;
+  else if (status === 'noDirectTrain') text = noDirectTrainText(doc.coverage.noDirectTrainReasons && doc.coverage.noDirectTrainReasons[id]) || NOT_MEASURED_TEXT;
+  else text = NOT_MEASURED_TEXT; // notMeasured, a measured status with no usable direction, or no status at all
+  return { status, directions: 0, oneDirection: false, timeMin: null, distKm: null, freqDay: null, countWithheld: false, text };
+}
+
+// The one count every network-wide output quotes: N corridors with a time (at least one measured direction), K of
+// them measured in one direction only, out of the packet's corridors.
+export function measuredLineCounts(doc) {
+  const ids = Object.keys((doc && doc.coverage && doc.coverage.corridorStatus) || {});
+  let n = 0, k = 0;
+  for (const id of ids) {
+    const w = corridorWeek(doc, id);
+    if (w.timeMin != null) { n++; if (w.oneDirection) k++; }
+  }
+  return { n, k, total: ids.length };
+}
+
+export function measuredLinesText(doc) {
+  const { n, k, total } = measuredLineCounts(doc);
+  return `Times use measured lines only (${n} of ${total} this week${k ? `; ${k} measured in one direction only` : ''})`;
 }

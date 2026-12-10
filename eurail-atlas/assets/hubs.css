@@ -23,6 +23,7 @@
   --c-slow: #f59e0b;
   --c-broken: #ef4444;
   --c-ghost: rgba(148, 163, 184, 0.28);
+  --c-notime: #64748b; /* a line with no measured time this week */
 
   /* City Reach Isochrone Bands */
   --reach-1: #10b981; /* < 2h */
@@ -77,6 +78,7 @@ body.theme-light {
   --c-slow: #d97706;
   --c-broken: #dc2626;
   --c-ghost: rgba(100, 116, 139, 0.35);
+  --c-notime: #94a3b8;
 
   --ui-bg: rgba(255, 255, 255, 0.90);
   --ui-bg-strong: rgba(255, 255, 255, 0.96);
@@ -120,6 +122,7 @@ body.theme-blueprint {
   --c-slow: #fbbf24;
   --c-broken: #fb7185;
   --c-ghost: rgba(186, 230, 253, 0.25);
+  --c-notime: rgba(186, 230, 253, 0.5);
 
   --ui-bg: rgba(7, 25, 51, 0.88);
   --ui-bg-strong: rgba(7, 25, 51, 0.96);
@@ -1089,6 +1092,16 @@ body.sidebar-closed #speed-legend { max-width: calc(100vw - 90px); }
 }
 #map-left-dock > * { pointer-events: auto; }
 body.sidebar-closed #map-left-dock { left: 12px; }
+/* Served-week train times (batch C2): "Loading train times…" until hubs-speed.json arrives, then the network line;
+   on failure a plain message and a Retry button. */
+.times-status {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 11px; border-radius: 12px;
+  font-size: 11px; font-weight: 700; color: var(--text-2); max-width: min(420px, calc(100vw - 32px));
+}
+.times-status[hidden] { display: none; }
+.times-status.failed { color: var(--c-broken); }
+.times-retry { min-height: 32px; }
+.times-retry[hidden] { display: none; }
 .past-btn {
   display: none;
   min-height: 36px;
@@ -1475,6 +1488,7 @@ dialog#projects-dialog { width: min(980px, calc(100vw - 28px)); max-height: min(
 .spd-times { color: var(--text-3); font-weight: 600; }
 .spd-svc { color: var(--text-3); font-weight: 600; font-size: 9.5px; }
 .spd-stations { color: var(--text-3); font-size: 9.5px; margin-top: 1px; overflow-wrap: anywhere; }
+.spd-dir-stations { color: var(--text-2); font-size: 10px; margin: 1px 0 4px; overflow-wrap: anywhere; }
 .spd-shares { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 5px; font-size: 9.5px; color: var(--text-2); }
 .spd-shares i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
 .spd-shares i.stop { background: rgba(148,163,184,0.5); }
@@ -1581,6 +1595,8 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
     bottom: calc(var(--dock-h, 150px) + 16px + env(safe-area-inset-bottom));
   }
   .past-btn { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .times-retry { min-height: 44px; padding: 0 14px; }
+  .times-status { min-height: 44px; }
   .panel-back { min-height: 44px; }
   #speed-legend { display: none; }
   body.key-open #speed-legend {

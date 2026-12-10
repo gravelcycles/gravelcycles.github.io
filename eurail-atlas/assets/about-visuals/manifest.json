@@ -7,29 +7,29 @@
    "id": "line",
    "state": "shown",
    "inputs": {
-    "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
+    "ui": "5af70666d4600776ad61d30e31a768783ad429e764083f05ab2b2cceccebed1e",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
-    "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
+    "generator": "2fba9982da9274a755791d96c477901efc8480862fd56b7a72dbcc029d4ed2d9"
    },
    "sizes": {
     "desktop": {
      "width": 640,
      "height": 400,
-     "frames": 3,
-     "durationMs": 5600,
+     "frames": 5,
+     "durationMs": 8000,
      "quality": 0.5,
      "clip": {
-      "path": "line-desktop-d0ec984fc230.webp",
-      "bytes": 32758,
-      "sha256": "d0ec984fc230200763ad96e83d5023d5041e2907be7fc10dbefdcd8d37a8f4ec"
+      "path": "line-desktop-3ded6e407046.webp",
+      "bytes": 42586,
+      "sha256": "3ded6e407046ce99b8087d1efb0bb65eacaa6978f5a571e27bd850ad8fe12756"
      },
      "poster": {
-      "path": "line-desktop-poster-2d59716289cf.webp",
-      "bytes": 18830,
-      "sha256": "2d59716289cf5ec987d4e9468f90652722d5388de967cef790900fd75f086f1c"
+      "path": "line-desktop-poster-1372eef804e9.webp",
+      "bytes": 18880,
+      "sha256": "1372eef804e9b6987524d14c200d186896149c20ebdaf82bd663b831d1ca484e"
      },
-     "alt": "Clicking a railway line near Zürich HB opens a panel for Zürich Oerlikon ↕ Wallisellen that lists the routes and trains on it.",
-     "link": "?view=frequency&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%2214bfb9fe3de6423742%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
+     "alt": "Clicking a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
+     "link": "?view=frequency&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
     },
     "phone": {
      "width": 300,
@@ -38,17 +38,17 @@
      "durationMs": 8000,
      "quality": 0.5,
      "clip": {
-      "path": "line-phone-efd8c9d27ee2.webp",
-      "bytes": 41552,
-      "sha256": "efd8c9d27ee23e021c118df7f197aafa6032c088ab25950e40a72521cd40f6a4"
+      "path": "line-phone-7703df60a291.webp",
+      "bytes": 41690,
+      "sha256": "7703df60a291dd1c59adc36bac0edee1f9f61891c68a1706092768c7a1f109a0"
      },
      "poster": {
-      "path": "line-phone-poster-b1a19ff89d43.webp",
-      "bytes": 12078,
-      "sha256": "b1a19ff89d433d024131b07b44ec44075c6dbb71fecfa04e0f1f2857fe72c5d0"
+      "path": "line-phone-poster-455e76e0cf76.webp",
+      "bytes": 12094,
+      "sha256": "455e76e0cf766eb8f7a9f2a246674a0df1aab586b130917ec27736aff161ca52"
      },
-     "alt": "Tapping a railway line near Zürich HB opens a panel for Zürich HB ↕ Thalwil that lists the routes and trains on it.",
-     "link": "?view=frequency&key=0&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22db904a37ae9d690ed2%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
+     "alt": "Tapping a railway line near Zürich HB opens a panel for Zürich Stadelhofen ↕ Meilen that lists the routes and trains on it.",
+     "link": "?view=frequency&key=0&edge=pair%3A%5B%22ch_gtfs_2026%22%2C%22d75169fbb71aefeb7c%22%2Ctrue%2C%22inferred%22%5D&lat=47.378&lon=8.540&z=11.00"
     }
    }
   },
@@ -56,9 +56,9 @@
    "id": "station",
    "state": "shown",
    "inputs": {
-    "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
+    "ui": "5af70666d4600776ad61d30e31a768783ad429e764083f05ab2b2cceccebed1e",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
-    "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
+    "generator": "2fba9982da9274a755791d96c477901efc8480862fd56b7a72dbcc029d4ed2d9"
    },
    "sizes": {
     "desktop": {
@@ -87,14 +87,14 @@
      "durationMs": 6600,
      "quality": 0.5,
      "clip": {
-      "path": "station-phone-5164a108e768.webp",
-      "bytes": 36224,
-      "sha256": "5164a108e768e1a9dfff1bbbb484370388c2c92449a46e0716ec0a9c84c83eac"
+      "path": "station-phone-886fa6896664.webp",
+      "bytes": 33142,
+      "sha256": "886fa6896664924202365058f24a3c62967d6902eabb5019bd2e7d51b6be8a29"
      },
      "poster": {
-      "path": "station-phone-poster-42435a280f6f.webp",
-      "bytes": 13580,
-      "sha256": "42435a280f6f39ee44e816316e82a3760421d021c4c4403a595e8628dae60f39"
+      "path": "station-phone-poster-ba6036337191.webp",
+      "bytes": 12066,
+      "sha256": "ba60363371911d10d2fcacf9aa934d5712eceec888771575496d5ccb365ff334"
      },
      "alt": "Tapping the Zürich HB station dot opens its panel; the routes that call there stay coloured on the map, shown after Show on map.",
      "link": "?view=frequency&key=0&station=26e5cfadafd9a73c63&lat=47.378&lon=8.540&z=11.00"
@@ -105,9 +105,9 @@
    "id": "route",
    "state": "shown",
    "inputs": {
-    "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
+    "ui": "5af70666d4600776ad61d30e31a768783ad429e764083f05ab2b2cceccebed1e",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
-    "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
+    "generator": "2fba9982da9274a755791d96c477901efc8480862fd56b7a72dbcc029d4ed2d9"
    },
    "sizes": {
     "desktop": {
@@ -117,9 +117,9 @@
      "durationMs": 5800,
      "quality": 0.5,
      "clip": {
-      "path": "route-desktop-6683cb199a2b.webp",
-      "bytes": 40350,
-      "sha256": "6683cb199a2bd5e72d36c4fb39d1bb5bce7f68329d364ecfc44d2da20d0c73bb"
+      "path": "route-desktop-ac418e86cef0.webp",
+      "bytes": 40690,
+      "sha256": "ac418e86cef07c4ce54294c4fe70a1c5fe07587315f803c326f8d70db703286d"
      },
      "poster": {
       "path": "route-desktop-poster-228decb0a836.webp",
@@ -155,19 +155,19 @@
    "state": "held",
    "reason": "the City transit layer is not published with this site (transit_atlas_hold); the City transit layer is not published with this site (transit_atlas_hold)",
    "inputs": {
-    "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
+    "ui": "5af70666d4600776ad61d30e31a768783ad429e764083f05ab2b2cceccebed1e",
     "rail": "103311aa194edff09ab53aa924aabdd6ab09aff86ea8dc2fd30edaddc13d5c16",
     "transit": "2e6bd8914d0390e4c09cd11245cc9b22cf950a9785200b83887d07ecf1b0ff90",
-    "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
+    "generator": "2fba9982da9274a755791d96c477901efc8480862fd56b7a72dbcc029d4ed2d9"
    }
   },
   {
    "id": "explore",
    "state": "shown",
    "inputs": {
-    "ui": "8b8b11d390689db3d8aca9696ae2216f76f0eb9c5154ef045abf3a7277481672",
+    "ui": "5af70666d4600776ad61d30e31a768783ad429e764083f05ab2b2cceccebed1e",
     "explore": "74917aeab3f5bdf87e784d3dc70c27193970724026a94b5f9b62e6ff37ddaaf5",
-    "generator": "5dc4e0e542413e164d877525d2bb3122546023db9758b0dda332cc26a402d771"
+    "generator": "2fba9982da9274a755791d96c477901efc8480862fd56b7a72dbcc029d4ed2d9"
    },
    "sizes": {
     "desktop": {
@@ -177,16 +177,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-desktop-3f24b7b35d85.webp",
-      "bytes": 123250,
-      "sha256": "3f24b7b35d85a0d634e6b68f639172f02c29ac8eedab9473101735e8dd87d22f"
+      "path": "explore-desktop-13738c8fa4a6.webp",
+      "bytes": 123934,
+      "sha256": "13738c8fa4a6950f667a68170da1c3e19b1c1b0d5c112f7c416d6d33f488b72d"
      },
      "poster": {
-      "path": "explore-desktop-poster-c8c2f8885903.webp",
-      "bytes": 27888,
-      "sha256": "c8c2f88859034752d0f883a8ca0a44baf4e14bd2b9b58b59771019b3bd0d59e4"
+      "path": "explore-desktop-poster-d3ac1281c9f9.webp",
+      "bytes": 28194,
+      "sha256": "d3ac1281c9f9d076dfc6a1165aa64cc36d9caf464df42765571ebbcb30136444"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:22 CET to 09:36 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:20 CET to 09:31 CET.",
      "link": "assets/explore.html#motion"
     },
     "phone": {
@@ -196,16 +196,16 @@
      "durationMs": 3280,
      "quality": 0.5,
      "clip": {
-      "path": "explore-phone-14b399e8b1c1.webp",
-      "bytes": 78676,
-      "sha256": "14b399e8b1c171e03998c266c0bb9c7bd50fa152c87a078d8f84817dd1c01b79"
+      "path": "explore-phone-9c6882a7b466.webp",
+      "bytes": 78506,
+      "sha256": "9c6882a7b4669ca143fd959021c5ac523f252620dad51598170be7abe4d5d312"
      },
      "poster": {
-      "path": "explore-phone-poster-6364577f52c0.webp",
-      "bytes": 17748,
-      "sha256": "6364577f52c093686415deb6a9e83fd703c2965317cce159456c11193b2e3dfd"
+      "path": "explore-phone-poster-9b28f5d68dcc.webp",
+      "bytes": 17746,
+      "sha256": "9b28f5d68dcc98cc0ae3ef8ccec0297f4e62bf60d0f6e90a63dfd9bc0400b40c"
      },
-     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:17 CET to 09:49 CET.",
+     "alt": "Explore, Europe in motion: a dot for every timed train moves across the map while the clock runs from 08:17 CET to 09:44 CET.",
      "link": "assets/explore.html#motion"
     }
    }

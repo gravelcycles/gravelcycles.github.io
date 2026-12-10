@@ -1,6 +1,7 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=92dd4b935b831a55';
-import * as HUBS_DATA from './hubs-data.js?v=92dd4b935b831a55';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=0c3ca150c9540974';
+import * as HUBS_DATA from './hubs-data.js?v=0c3ca150c9540974';
 import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
+import { corridorWeek, measuredLineCounts, measuredLinesText, weekLabel, ONE_DIRECTION_LABEL, COUNT_WITHHELD_TEXT } from './hubs-speed.js?v=0a2a8251cd6382d2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const CITY_BY_ID = Object.fromEntries(CITIES.map(c => [c.id, c]));
@@ -374,6 +375,30 @@ export function projectYearBadge(yr, isOpen, openWord, pendingWord, scenario, de
   return `${pendingWord ? pendingWord + ' ' : ''}${fmtYear(yr)} (${BADGE_SCENARIO[scenario] || String(scenario).toUpperCase()}${mark})`;
 }
 
+// ---- The served week (batch C2, planning 9 Dec 2026) ----
+// Corridor times, distances and trains a day come from the served week's hubs-speed.json at run time; CORRIDORS
+// carries none. Until the packet is set, no corridor has a time (the page shows "Loading train times…" and computes
+// no route, ripple or ranking). Only a corridor with a measured direction gets a time; every other status keeps its
+// own wording. Never a fallback to the old curated values.
+let servedWeek = null; // { doc, byId: { [corridorId]: corridorWeek }, week, counts, linesText }
+let servedWeekFailed = false;
+export const LOADING_TIMES_TEXT = 'Loading train times…';
+export const TIMES_FAILED_TEXT = 'Train times could not be loaded.';
+export function setServedWeekFailed(v) { servedWeekFailed = !!v; }
+// What a line or city with no time says while the week is not set: loading, or the plain failure.
+export function timesPendingText() { return servedWeekFailed ? TIMES_FAILED_TEXT : LOADING_TIMES_TEXT; }
+export function setServedWeek(doc) {
+  if (!doc) { servedWeek = null; return null; }
+  servedWeekFailed = false;
+  const byId = {};
+  for (const c of CORRIDORS) byId[c.id] = corridorWeek(doc, c.id);
+  servedWeek = { doc, byId, week: weekLabel(doc.dates), counts: measuredLineCounts(doc), linesText: measuredLinesText(doc) };
+  return servedWeek;
+}
+export function getServedWeek() { return servedWeek; }
+// The measured-lines note (hubs-speed.js measuredLinesText): the one line every network-wide output carries.
+export function networkTimesNote() { return servedWeek ? servedWeek.linesText : ''; }
+
 export function evaluateNetwork(year, scenario) {
   const effYear = year >= 2051 ? 2065 : year;
   const activeProjects = PROJECTS.filter(p => isOpenBy(scenarioYear(p, scenario), effYear));
@@ -381,10 +406,22 @@ export function evaluateNetwork(year, scenario) {
 
   const edges = {};
   for (const c of CORRIDORS) {
+    const wk = servedWeek ? servedWeek.byId[c.id] : null;
+    const timeMin = wk ? wk.timeMin : null;
+    const distKm = wk ? wk.distKm : null;
     edges[c.id] = {
       ...c,
-      curDistKm: c.distKm,
-      curTime: c.timeMin,
+      // Per-week values from the served week only (null: no measured train, or the packet not loaded yet).
+      timeMin,
+      distKm,
+      freqDay: wk ? wk.freqDay : null,
+      countWithheld: !!(wk && wk.countWithheld), // a direction's count may list trains twice: no figure shown
+      weekStatus: wk ? wk.status : null,
+      weekText: wk ? wk.text : null,      // the status wording, or "one direction measured" beside a time
+      oneDirection: !!(wk && wk.oneDirection),
+      timeSource: timeMin != null ? 'week' : null,
+      curDistKm: distKm,
+      curTime: timeMin,
       curMaxSpeed: c.maxSpeed,
       curTier: c.tier,
       curBroken: c.broken,
@@ -413,10 +450,13 @@ export function evaluateNetwork(year, scenario) {
     p.effects.forEach((ef, ei) => {
       const e = edges[ef.edgeId];
       if (!e) return;
-      if (ef.distKm != null) e.curDistKm = Math.min(e.curDistKm, ef.distKm);
-      if (ef.timeMin != null && ef.timeMin < e.curTime) { e.curTime = ef.timeMin; e.timeDerived = factIsDerived(p, `effects.${ei}.timeMin`); }
-      if (ef.deltaMin != null) {
+      if (ef.distKm != null) e.curDistKm = e.curDistKm == null ? ef.distKm : Math.min(e.curDistKm, ef.distKm);
+      // A project's sourced time applies on its own (a line with no measured time takes it); a time cut needs a base,
+      // so on a line with no time it gives none (never a guessed time).
+      if (ef.timeMin != null && (e.curTime == null || ef.timeMin < e.curTime)) { e.curTime = ef.timeMin; e.timeSource = 'project'; e.timeDerived = factIsDerived(p, `effects.${ei}.timeMin`); }
+      if (ef.deltaMin != null && e.curTime != null) {
         e.curTime = Math.max(25, e.curTime + ef.deltaMin);
+        e.timeSource = 'project';
         if (factIsDerived(p, `effects.${ei}.deltaMin`)) e.timeDerived = true;
       }
       if (ef.maxSpeed != null) e.curMaxSpeed = Math.max(e.curMaxSpeed, ef.maxSpeed);
@@ -433,23 +473,35 @@ export function evaluateNetwork(year, scenario) {
     });
   }
 
+  const kmh = (km, min) => (Number.isFinite(km) && Number.isFinite(min) && min > 0 ? Math.round(km / (min / 60)) : null);
   for (const e of Object.values(edges)) {
-    e.savedMin = Math.max(0, e.timeMin - e.curTime);
-    e.avgSpeed = Math.round(e.curDistKm / (e.curTime / 60));
-    e.baseAvgSpeed = Math.round(e.distKm / (e.timeMin / 60));
+    e.hasTime = Number.isFinite(e.curTime);
+    if (!e.hasTime) e.curTime = null;
+    // A saving needs both times; a line that only gains a project's time has no "vs 2026".
+    e.savedMin = e.hasTime && Number.isFinite(e.timeMin) ? Math.max(0, e.timeMin - e.curTime) : 0;
+    e.avgSpeed = kmh(e.curDistKm, e.curTime);
+    e.baseAvgSpeed = kmh(e.distKm, e.timeMin);
     const straightKm = haversineKm(CITY_BY_ID[e.from], CITY_BY_ID[e.to]);
     e.straightKm = Math.round(straightKm);
-    e.straightSpeed = Math.round(straightKm / (e.curTime / 60));
+    e.straightSpeed = kmh(straightKm, e.curTime);
   }
 
   return { edges, activeProjects, activeIds };
 }
 
-// Dijkstra multi-hop shortest path across the hub graph
+// Dijkstra multi-hop shortest path across the hub graph. Only lines with a time are used (never a guessed time). A
+// city whose own direct line from the origin has no time is not reached at all: it shows that line's status
+// (`blockedBy`), never a detour time routed around it.
 export function computeShortestPaths(originId, edges) {
   const adj = {};
+  const blockedBy = {};
   for (const c of CITIES) adj[c.id] = [];
   for (const e of Object.values(edges)) {
+    if (!Number.isFinite(e.curTime)) {
+      if (e.from === originId) blockedBy[e.to] = e;
+      else if (e.to === originId) blockedBy[e.from] = e;
+      continue;
+    }
     adj[e.from].push({ to: e.to, edge: e });
     adj[e.to].push({ to: e.from, edge: e });
   }
@@ -482,6 +534,9 @@ export function computeShortestPaths(originId, edges) {
     }
   }
 
+  // Routing may pass through a blocked city to reach others; only the blocked pair itself gets no time.
+  for (const id of Object.keys(blockedBy)) if (id !== originId) dist[id] = Infinity;
+
   function getPath(targetId) {
     if (!Number.isFinite(dist[targetId])) return null;
     const hops = [];
@@ -493,7 +548,7 @@ export function computeShortestPaths(originId, edges) {
     return { totalMin: dist[targetId], hops };
   }
 
-  return { dist, getPath };
+  return { dist, getPath, blockedBy };
 }
 
 // Davis equation physics helper (from NOTES.md empirical 8-car electric train)
@@ -520,6 +575,8 @@ export function davisTelemetry(speedKmh, gradePct) {
 // Honest Effective-Speed Classification (NEVER hidden by "upgraded" flag!)
 export function speedBand(e) {
   if (e.curBroken) return { code: 'broken', color: 'var(--c-broken)', width: 2.1, dash: '2.5 5.5', label: 'Broken / Gap' };
+  // No time (no measured train this week, or the packet not loaded): a neutral line, never a speed colour.
+  if (!Number.isFinite(e.avgSpeed)) return { code: 'notime', color: 'var(--c-notime)', width: 1.6, dash: '1.5 4', label: e.hasTime ? 'average speed not known' : hasText(e.weekText) ? e.weekText : timesPendingText() };
   if (e.avgSpeed >= 175) return { code: 'hsr', color: 'var(--c-spd-1)', width: 3.6, dash: '', label: 'True HSR (175+ km/h)' };
   if (e.avgSpeed >= 135) return { code: 'fast', color: 'var(--c-spd-2)', width: 2.9, dash: '', label: 'Fast HSR / Mixed (135–174)' };
   if (e.avgSpeed >= 100) return { code: 'ic', color: 'var(--c-spd-3)', width: 2.25, dash: '', label: 'Intercity (100–134)' };
@@ -528,29 +585,89 @@ export function speedBand(e) {
 
 // Hover/tap tooltips are built from the network of the year on screen. A tooltip stays open across a re-render
 // (a tap on a phone, or a year change while hovering), so it is rebuilt from its subject, never kept as text.
+// The time line of a corridor: its time (marked as the served week's, or a project's), or its status wording and no
+// time. "one direction measured" sits beside every time built on a single measured direction.
+export function edgeTimeLabel(e) {
+  if (!e.hasTime) return hasText(e.weekText) ? e.weekText : timesPendingText();
+  const parts = [fmtTime(e.curTime) + (e.timeDerived ? ` (${DERIVED})` : '')];
+  if (e.oneDirection && e.timeSource === 'week') parts.push(ONE_DIRECTION_LABEL);
+  return parts.join(' · ');
+}
+export function edgeTimeSourceText(e) {
+  if (!e.hasTime) return '';
+  if (e.timeSource === 'week') return servedWeek && servedWeek.week ? `${servedWeek.week} timetable` : 'served week timetable';
+  return 'project time';
+}
 export function corridorTooltipHtml(e, extraHtml = '') {
   const a = CITY_BY_ID[e.from].name;
   const b = CITY_BY_ID[e.to].name;
-  const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs 2026)</span>` : '';
+  const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs ${servedWeek && servedWeek.week ? servedWeek.week : 'this week'})</span>` : '';
   const band = speedBand(e);
+  const maxShort = fmtEdgeMaxShort(e);
   const status = e.curBroken
     ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
-    : `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> ${fmtEdgeMaxShort(e) ? ` · ${fmtEdgeMaxShort(e)}` : ''} (${band.label})`;
+    : e.hasTime && Number.isFinite(e.avgSpeed)
+      ? `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> ${maxShort ? ` · ${maxShort}` : ''} (${band.label})`
+      : (maxShort ? maxShort : '');
+  const src = edgeTimeSourceText(e);
   return `
       <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
-      <div class="mono" style="font-size:11.5px;font-weight:700">${fmtTime(e.curTime)}${e.timeDerived ? ` (${DERIVED})` : ''}${delta}</div>
-      <div style="color:var(--text-2);margin-top:2px">${status}</div>
+      <div class="${e.hasTime ? 'mono ' : ''}tt-time" style="font-size:11.5px;font-weight:700">${escHtml(edgeTimeLabel(e))}${delta}</div>
+      ${src ? `<div class="tt-week" style="color:var(--text-3);font-size:10px">${escHtml(src)}</div>` : ''}
+      ${status ? `<div style="color:var(--text-2);margin-top:2px">${status}</div>` : ''}
       ${extraHtml}
-      <div style="color:var(--text-3);margin-top:3px;font-size:10px">${e.brands}</div>
+      ${hasText(e.brands) ? `<div style="color:var(--text-3);margin-top:3px;font-size:10px">${e.brands}</div>` : ''}
     `;
+}
+
+// One row of a project's "Corridors Upgraded" card: the line, its status text, and the time cell (C2: the base is the
+// served week's measured time, struck through; a sourced new time, a sourced cut on that base, or both sides of a
+// source conflict; a cut on a line with no measured time shows the line's status and no time).
+export function projectEffectRowHtml(p, ef, ei, e) {
+  if (!e) return '';
+  const a = CITY_BY_ID[e.from].short || CITY_BY_ID[e.from].name;
+  const b = CITY_BY_ID[e.to].short || CITY_BY_ID[e.to].name;
+  // A sourced time (or time cut) only; with neither, the new time is not known (never the old time again).
+  // C2: e.timeMin is the served week's time (null without a measured train); a time cut needs it.
+  const hasBase = Number.isFinite(e.timeMin);
+  const targetT = ef.timeMin != null ? ef.timeMin : (ef.deltaMin != null && hasBase ? Math.max(25, e.timeMin + ef.deltaMin) : null);
+  const cfTime = targetT === null ? projectConflict(p, `effects.${ei}.timeMin`) : [];
+  const cfDelta = targetT === null && !cfTime.length ? projectConflict(p, `effects.${ei}.deltaMin`) : [];
+  const cfSpeed = ef.maxSpeed == null ? projectConflict(p, `effects.${ei}.maxSpeed`) : [];
+  const cfTimeText = cfTime.length ? fmtConflict(cfTime.map(r => fmtShortTime(r.value)))
+    : cfDelta.length && hasBase ? fmtConflict(cfDelta.map(r => fmtShortTime(Math.max(25, e.timeMin + r.value)))) : '';
+  const baseLine = hasBase ? `<div class="base-struck" style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>` : '';
+  // A time cut on a line with no measured time this week: the line's status, never a guessed time.
+  const noBase = !hasBase && targetT === null && (ef.deltaMin != null || projectConflict(p, `effects.${ei}.deltaMin`).length)
+    ? `<div class="row-status" style="text-align:right;flex-shrink:1;font-size:9.5px;color:var(--text-3)">${escHtml(edgeTimeLabel(e))}</div>` : '';
+  return `
+    <div class="dest-row" data-edge="${e.id}">
+      <div>
+        <div style="font-weight:700">${a} ↔ ${b}</div>
+        ${hasText(ef.statusText) ? `<div style="font-size:9.5px;color:var(--text-3)">${ef.statusText}</div>` : ''}
+        ${cfSpeed.length ? `<div class="cf-line" data-conflict="effects.${ei}.maxSpeed" style="font-size:9.5px;color:var(--text-2)">Top speed ${fmtConflict(cfSpeed.map(r => r.value), 'km/h')}</div>` : ''}
+      </div>
+      ${targetT === null ? (cfTimeText ? `<div class="mono cf-line" data-conflict="effects.${ei}.${cfTime.length ? 'timeMin' : 'deltaMin'}" style="text-align:right;flex-shrink:1;font-size:10px">
+        ${baseLine}
+        <div style="font-weight:800;color:var(--c-upgraded)">${cfTimeText}</div>
+      </div>` : noBase) : `<div class="mono" style="text-align:right;flex-shrink:0">
+        ${baseLine}
+        <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}${factIsDerived(p, `effects.${ei}.timeMin`) || (ef.timeMin == null && factIsDerived(p, `effects.${ei}.deltaMin`)) ? ` (${DERIVED})` : ''}</div>
+      </div>`}
+    </div>
+  `;
 }
 
 // The cue on a tapped (pinned) corridor time card: the whole card opens the Hubs panel on that corridor.
 export const TIME_CARD_CUE_HTML = '<span class="tc-details" aria-hidden="true">Details <span class="tc-chev">›</span></span>';
 
-export function cityTooltipHtml(city, originId, reachMin, baseMin) {
+export function cityTooltipHtml(city, originId, reachMin, baseMin, blockedEdge = null) {
   let reachHtml = `<div style="color:var(--text-2)">Click to see fastest reach across Europe</div>`;
-  if (originId && originId !== city.id && Number.isFinite(reachMin)) {
+  if (originId && originId !== city.id && !Number.isFinite(reachMin)) {
+    // No time: the pair's own line status (never a detour), or loading / failed while the week is not set.
+    const why = !servedWeek ? timesPendingText() : blockedEdge ? edgeTimeLabel(blockedEdge) : 'No time from the measured lines';
+    reachHtml = `<div class="tt-time" style="font-weight:700;margin-top:2px">From ${CITY_BY_ID[originId].name}: ${escHtml(why)}</div>`;
+  } else if (originId && originId !== city.id && Number.isFinite(reachMin)) {
     const origName = CITY_BY_ID[originId].name;
     const saved = Number.isFinite(baseMin) ? Math.max(0, baseMin - reachMin) : 0;
     reachHtml = `
@@ -574,7 +691,8 @@ export function tooltipHtmlFor(subject, net, { originId = null, reachData = null
     if (!city) return null;
     const reachMin = reachData ? reachData.dist[city.id] : undefined;
     const baseMin = baseReachData ? baseReachData.dist[city.id] : null;
-    return cityTooltipHtml(city, originId, reachMin, baseMin);
+    const blocked = reachData && reachData.blockedBy ? reachData.blockedBy[city.id] || null : null;
+    return cityTooltipHtml(city, originId, reachMin, baseMin, blocked);
   }
   return null;
 }
@@ -744,6 +862,8 @@ function bootHubsApp() {
   const layerPills = document.getElementById('layer-pills');
   const layerCities = document.getElementById('layer-cities');
   const layerProjects = document.getElementById('layer-projects');
+  // City names painted above the completed-project dots (past mode only; see renderMap).
+  const layerCityNames = document.getElementById('layer-city-names');
   const tooltip = document.getElementById('map-tooltip');
   const toastEl = document.getElementById('toast');
   const toastTxt = document.getElementById('toast-txt');
@@ -947,6 +1067,12 @@ function bootHubsApp() {
     };
   }
 
+  // A city label's screen box for one candidate spot (dx, dy from the city dot; SVG text-anchor).
+  function cityLabelBox(sx, sy, dx, dy, anchor, estW, estH, owner) {
+    const x1 = anchor === 'start' ? sx + dx : anchor === 'end' ? sx + dx - estW : sx + dx - estW / 2;
+    return { x1, y1: sy + dy - estH + 2, x2: x1 + estW, y2: sy + dy + 2, owner };
+  }
+
   function boxesOverlap(a, b, pad = 2) {
     return !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
   }
@@ -1008,6 +1134,16 @@ function bootHubsApp() {
       [-7, 14, 'end']
     ];
 
+    // Completed-project dots (past mode; placed in 4b with the same screen math): see 2b. Where a name keeps a spot
+    // over a dot, the name is painted above the dot (layer-city-names).
+    const histDots = renderedHistMeta.map(m => {
+      const sk = (1 / Math.max(0.25, scale)) * scale;
+      const [hx, hy] = toScreen(+m.ux, +m.uy);
+      const cy = hy + m.dy * sk;
+      return { x1: hx - 5 * sk, y1: cy - 5 * sk, x2: hx + 5 * sk, y2: cy + 5 * sk };
+    });
+
+    const movable = [];
     for (const cm of sortedCities) {
       const { sx, sy, lblEl, textLen, mustShow, isCap, tier, city } = cm;
       if (sx < minVisX || sx > maxVisX || sy < minVisY || sy > maxVisY) {
@@ -1024,11 +1160,7 @@ function bootHubsApp() {
       let placed = null;
 
       for (const [dx, dy, anchor] of CANDIDATE_OFFSETS) {
-        let bx1;
-        if (anchor === 'start') bx1 = sx + dx;
-        else if (anchor === 'end') bx1 = sx + dx - estW;
-        else bx1 = sx + dx - estW / 2;
-        const box = { x1: bx1, y1: sy + dy - estH + 2, x2: bx1 + estW, y2: sy + dy + 2, owner: city.id };
+        const box = cityLabelBox(sx, sy, dx, dy, anchor, estW, estH, city.id);
         if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
         if (!occupied.some(o => o.owner !== city.id && boxesOverlap(box, o, 2.5))) {
           placed = { dx, dy, anchor, box };
@@ -1046,8 +1178,26 @@ function bootHubsApp() {
         lblEl.setAttribute('text-anchor', use.anchor);
         lblEl.style.display = '';
         occupied.push(use.box);
+        if (histDots.length && placed) movable.push({ cm, box: use.box, estW, estH });
       } else {
         lblEl.style.display = 'none';
+      }
+    }
+    // 2b. A placed name over a completed-project dot moves to another of its spots when one clears every dot, label
+    // and reserved box (its own old box aside): no name is dropped for it, and the dot stays in sight.
+    for (const mv of movable) {
+      if (!histDots.some(o => boxesOverlap(mv.box, o, 1))) continue;
+      const { sx, sy, lblEl, city } = mv.cm;
+      for (const [dx, dy, anchor] of CANDIDATE_OFFSETS) {
+        const box = cityLabelBox(sx, sy, dx, dy, anchor, mv.estW, mv.estH, city.id);
+        if (box.x1 < minVisX || box.x2 > maxVisX || box.y1 < minVisY || box.y2 > maxVisY) continue;
+        if (histDots.some(o => boxesOverlap(box, o, 1))) continue;
+        if (occupied.some(o => o !== mv.box && o.owner !== city.id && boxesOverlap(box, o, 2.5))) continue;
+        Object.assign(mv.box, box);
+        lblEl.setAttribute('x', (dx / scale).toFixed(2));
+        lblEl.setAttribute('y', (dy / scale).toFixed(2));
+        lblEl.setAttribute('text-anchor', anchor);
+        break;
       }
     }
 
@@ -1250,7 +1400,8 @@ function bootHubsApp() {
     let baseRoute = null;
     const highlightEdgeIds = new Set();
 
-    if (state.originId) {
+    // No route, reach or ranking without the served week's times (never from the old curated values).
+    if (state.originId && servedWeek) {
       reachData = computeShortestPaths(state.originId, net.edges);
       baseReachData = computeShortestPaths(state.originId, baseNet2026.edges);
       if (state.destId && state.destId !== state.originId) {
@@ -1263,6 +1414,11 @@ function bootHubsApp() {
     }
     if (state.selectedCorridorId) {
       highlightEdgeIds.add(state.selectedCorridorId);
+    }
+    // A pair joined by a direct line with no time (or no times yet): highlight that line, never a detour.
+    if (state.originId && state.destId && !activeRoute) {
+      const direct = CORRIDORS.find(c => (c.from === state.originId && c.to === state.destId) || (c.to === state.originId && c.from === state.destId));
+      if (direct) highlightEdgeIds.add(direct.id);
     }
     if (state.selectedProjectId && PROJECT_BY_ID[state.selectedProjectId]) {
       for (const ef of PROJECT_BY_ID[state.selectedProjectId].effects) highlightEdgeIds.add(ef.edgeId);
@@ -1286,6 +1442,7 @@ function bootHubsApp() {
     // A route's "Show past projects" toggle draws only that route's completed sections (any year).
     const routePast = hist && !pastMode && activeRoute && state.routePastKey === routeKey()
       ? hist.mod.routeCompleted(hist.entries, activeRoute.hops.map(h => h.edge.id)) : null;
+    const drawHist = !!hist && !!(pastMode || histSel || (routePast && routePast.length));
 
     // Clear dynamic layers
     layerRails.innerHTML = '';
@@ -1293,6 +1450,7 @@ function bootHubsApp() {
     layerPills.innerHTML = '';
     layerCities.innerHTML = '';
     layerProjects.innerHTML = '';
+    if (layerCityNames) layerCityNames.innerHTML = '';
     layerTrains.innerHTML = '';
     layerTerrain.style.display = state.showTerrain ? '' : 'none';
     trainSprites = [];
@@ -1311,7 +1469,7 @@ function bootHubsApp() {
       const aJust = evoMode && a.upgraded && (state.year >= 2051 ? a.latestOpenYear >= 2051 : a.latestOpenYear === state.year) ? 2 : (a.upgraded ? 1 : 0);
       const bJust = evoMode && b.upgraded && (state.year >= 2051 ? b.latestOpenYear >= 2051 : b.latestOpenYear === state.year) ? 2 : (b.upgraded ? 1 : 0);
       if (evoMode && aJust !== bJust) return aJust - bJust;
-      return (a.curBroken ? -1 : a.avgSpeed) - (b.curBroken ? -1 : b.avgSpeed);
+      return (a.curBroken || !Number.isFinite(a.avgSpeed) ? -1 : a.avgSpeed) - (b.curBroken || !Number.isFinite(b.avgSpeed) ? -1 : b.avgSpeed);
     });
 
     for (const e of sortedEdges) {
@@ -1401,6 +1559,8 @@ function bootHubsApp() {
       layerRails.appendChild(hit);
 
       if (pastMode) continue;
+      // A line with no time this week carries no pill and no train (its status is in its tooltip and panel).
+      if (!e.hasTime && !isBroken) continue;
       // Travel-Time or Effective-Speed Pill (positioned & collision-filtered in screen space!)
       const pillG = el('g', {
         class: `time-pill-g${isDim ? ' dimmed' : (isEvoQuiet ? ' evo-quiet-pill' : '')}`,
@@ -1409,10 +1569,10 @@ function bootHubsApp() {
       });
       let txt;
       if (state.pillMode === 'speed') {
-        txt = isBroken ? 'GAP ✕' : `${e.avgSpeed} km/h${e.savedMin >= 10 ? ' ↑' : ''}`;
+        txt = isBroken ? 'GAP ✕' : Number.isFinite(e.avgSpeed) ? `${e.avgSpeed} km/h${e.savedMin >= 10 ? ' ↑' : ''}` : fmtShortTime(e.curTime);
       } else {
         txt = isBroken
-          ? `${fmtShortTime(e.curTime)} ✕`
+          ? (e.hasTime ? `${fmtShortTime(e.curTime)} ✕` : 'GAP ✕')
           : (e.savedMin >= 10 ? `${fmtShortTime(e.curTime)} ↓` : fmtShortTime(e.curTime));
       }
       const padW = Math.max(30, txt.length * 5.4 + 10);
@@ -1440,7 +1600,7 @@ function bootHubsApp() {
       });
 
       // Animated Train Sprite (velocity strictly proportional to real effective avgSpeed!)
-      if (state.animateTrains && !isDim && !isEvoQuiet) {
+      if (state.animateTrains && !isDim && !isEvoQuiet && (isBroken || Number.isFinite(e.avgSpeed))) {
         const dot = el('circle', {
           r: isHL ? 3.2 : (band.code === 'hsr' ? 2.4 : 1.9),
           fill: isBroken ? 'var(--c-broken)' : '#ffffff',
@@ -1452,7 +1612,7 @@ function bootHubsApp() {
         const speedNorm = isBroken ? 0.03 : Math.max(0.035, Math.min(0.28, e.avgSpeed / 920));
         trainSprites.push({
           dot, pts, broken: isBroken,
-          t: (e.distKm % 100) / 100,
+          t: ((e.curDistKm || 0) % 100) / 100,
           dir: 1,
           speed: speedNorm,
           pauseTimer: 0
@@ -1511,7 +1671,15 @@ function bootHubsApp() {
         opacity: (hasFocus && !isOrigin && !isDest && !inRoute && !isCap && city.tier > 1) ? '0.42' : '1'
       });
       lbl.textContent = shortName;
-      g.appendChild(lbl);
+      // While completed-project dots are drawn (layer-projects, above the cities), the name goes to a layer above
+      // them, at the same place: no dot ever covers a city name (planning, 9 Dec: every project keeps its dot). The
+      // name keeps its halo and pointer-events: none, so a dot under it is still tapped, and the city dot, hit ring
+      // and tooltip stay in the city group below the dots.
+      if (drawHist && layerCityNames) {
+        const ng = el('g', { class: 'city-name-g', transform: g.getAttribute('transform') });
+        ng.appendChild(lbl);
+        layerCityNames.appendChild(ng);
+      } else g.appendChild(lbl);
 
       g.addEventListener('mouseenter', ev => showCityTooltip(ev, city, reachMin, baseReachData ? baseReachData.dist[city.id] : null));
       g.addEventListener('mousemove', moveTooltip);
@@ -1530,7 +1698,7 @@ function bootHubsApp() {
       });
     }
 
-    if (hist && (pastMode || histSel || (routePast && routePast.length))) renderHistoryLayer(pastMode, histSel, routePast);
+    if (drawHist) renderHistoryLayer(pastMode, histSel, routePast);
 
     // Render pop-in Arrival Callout Badges for projects unlocking THIS exact year during Evolution Focus!
     if (evoMode && !state.projectsSpotlight && !state.selectedProjectId) {
@@ -1857,20 +2025,55 @@ function bootHubsApp() {
   // The timetable is the served week's: it is shown for 2026 and for the history years (whose lines are 2026).
   const speedCompact = id => (spd && state.year <= YEAR_MIN ? spd.mod.compactHtml(spd.doc, id) : '');
   const speedPanel = id => (spd && state.year <= YEAR_MIN ? spd.mod.panelHtml(spd.doc, id, cid => CITY_BY_ID[cid]?.name || cid) : '');
-  async function loadSpeed() {
-    const mod = await import('./hubs-speed.js?v=09f11aa4abc1ab4f');
+  // C2: the corridor times themselves come from this file. It is asked for right after the first draw (the map never
+  // waits for it), by the served week's own versioned URL (cache-friendly). Until it arrives the map says "Loading
+  // train times…" and nothing is routed or ranked; on failure it says so plainly, with a Retry button.
+  const timesStatus = document.getElementById('times-status');
+  const timesStatusTxt = document.getElementById('times-status-txt');
+  const timesRetry = document.getElementById('times-retry');
+  function setTimesStatus(kind) {
+    if (!timesStatus) return;
+    timesStatus.hidden = kind === 'ready';
+    timesStatus.classList.toggle('failed', kind === 'failed');
+    timesStatus.dataset.state = kind;
+    timesStatusTxt.textContent = kind === 'failed' ? TIMES_FAILED_TEXT : LOADING_TIMES_TEXT;
+    if (timesRetry) timesRetry.hidden = kind !== 'failed';
+  }
+  let speedLoading = null;
+  async function fetchSpeed() {
+    const mod = await import('./hubs-speed.js?v=0a2a8251cd6382d2');
     const url = mod.speedDataURL();
-    if (!url) return; // not in this delivery's asset map
+    if (!url) throw new Error('hubs-speed.json is not in this delivery');
     const res = await fetch(url);
-    if (!res.ok) return;
+    if (!res.ok) throw new Error(`hubs-speed.json: HTTP ${res.status}`);
     const doc = await res.json();
     const { ok, problems } = mod.validateSpeed(doc, { corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)) });
-    if (!ok) { console.warn('Hubs: speed file not shown:', problems.slice(0, 5)); return; }
-    spd = { mod, doc };
-    document.body.classList.add('has-speed');
-    if (state.originId && state.destId) renderMap();
-    else if (tooltipSubject && tooltipSubject.kind === 'corridor' && tooltip.style.display === 'block' && lastNet) refreshTooltip(lastNet, null, null);
+    const model = mod.validateWeekModel(doc, { corridorIds: new Set(Object.keys(CORRIDOR_BY_ID)) });
+    if (!ok || !model.ok) throw new Error(`hubs-speed.json not used: ${[...problems, ...model.problems].slice(0, 5).join('; ')}`);
+    return { mod, doc };
   }
+  function loadSpeed() {
+    if (speedLoading) return speedLoading;
+    setServedWeekFailed(false);
+    setTimesStatus('loading');
+    speedLoading = fetchSpeed().then(({ mod, doc }) => {
+      spd = { mod, doc };
+      setServedWeek(doc);
+      baseNet2026 = null;
+      document.body.classList.add('has-speed');
+      document.body.classList.remove('times-failed');
+      setTimesStatus('ready');
+      renderMap();
+    }, err => {
+      console.warn('Hubs: train times not loaded:', err && err.message);
+      setServedWeekFailed(true);
+      document.body.classList.add('times-failed');
+      setTimesStatus('failed');
+      renderMap();
+    }).finally(() => { speedLoading = null; });
+    return speedLoading;
+  }
+  timesRetry?.addEventListener('click', () => loadSpeed());
 
   // ---- Completed projects (history data, loaded after the first draw; the page works the same without it) ----
   let hist = null; // { mod, entries, byId }
@@ -1882,13 +2085,12 @@ function bootHubsApp() {
   };
 
   function scheduleHistoryLoad() {
-    const goSpeed = () => loadSpeed().catch(err => console.info('Hubs: speed data not loaded:', err && err.message));
     const go = () => loadHistory().catch(err => {
       // An absent or unreadable history file leaves the page as it is (2026 to 2050+).
       if (typeof console !== 'undefined') console.info('Hubs: completed-project history not loaded:', err && err.message);
     });
-    if ('requestIdleCallback' in window) { window.requestIdleCallback(go, { timeout: 1500 }); window.requestIdleCallback(goSpeed, { timeout: 2000 }); }
-    else { setTimeout(go, 300); setTimeout(goSpeed, 400); }
+    if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
   }
 
   async function loadHistory() {
@@ -2383,7 +2585,7 @@ function bootHubsApp() {
     if (hist && state.year < YEAR_MIN) {
       hp.innerHTML = `<span class="honesty-dot proj"></span> ${state.year}: completed projects (sourced) · lines and times are 2026`;
     } else if (state.year === 2026) {
-      hp.innerHTML = `<span class="honesty-dot"></span> 2026 baseline (curated)`;
+      hp.innerHTML = `<span class="honesty-dot"></span> 2026 baseline (curated)${servedWeek && servedWeek.week ? ` · times: ${servedWeek.week} timetable` : ''}`;
     } else {
       const scenLabel = scenarioLabel(state.scenario);
       hp.innerHTML = `<span class="honesty-dot proj"></span> ${fmtYear(state.year)} Projected Infrastructure (${scenLabel})`;
@@ -2424,6 +2626,25 @@ function bootHubsApp() {
       return;
     }
 
+    // CASE A0: a pair with no time: before the week loads (loading / failed), or a pair whose own direct line has no
+    // time (its status, never a detour), or a pair no measured line joins.
+    if (state.originId && state.destId && state.destId !== state.originId && !activeRoute) {
+      // A direct line keeps its whole inspector (facts, projects), with its status or the loading line in place of a time.
+      const direct = Object.values(net.edges).find(e => (e.from === state.originId && e.to === state.destId) || (e.to === state.originId && e.from === state.destId));
+      if (direct) renderRouteInspector(net, { totalMin: null, hops: [{ from: state.originId, to: state.destId, edge: direct }] }, null);
+      else renderNoTimeRouteInspector(reachData);
+      addBackBar();
+      return;
+    }
+
+    // CASE B0: a city selected before the week loads: no reach is computed without times.
+    if (state.originId && !reachData) {
+      sbBody.innerHTML = `<div class="card"><div class="card-title"><span>${CITY_BY_ID[state.originId].name} Reach (${fmtYear(state.year)})</span></div>${timesPendingHtml()}</div>`;
+      bindTimesRetry();
+      addBackBar();
+      return;
+    }
+
     // CASE B: Single City Selected (Reach Expansion Explorer)
     if (state.originId && reachData) {
       renderCityReachInspector(net, reachData, baseReachData);
@@ -2434,6 +2655,34 @@ function bootHubsApp() {
     // CASE C: Europe Overview Dashboard (before 2026: the projects completed by that year come first)
     renderOverviewInspector(net);
     if (hist && state.year < YEAR_MIN) renderHistoryListCard();
+  }
+
+  // The note every network-wide output carries, and the neutral loading / plain failure line shown instead of times.
+  function networkNoteHtml() {
+    const t = networkTimesNote();
+    return t ? `<div class="net-times-note" style="font-size:10px;color:var(--text-3);margin-top:6px">${escHtml(t)}</div>` : '';
+  }
+  function timesPendingHtml() {
+    const failed = document.body.classList.contains('times-failed');
+    return `<div class="times-pending${failed ? ' failed' : ''}" style="font-size:11px;color:${failed ? 'var(--c-broken)' : 'var(--text-2)'};margin-top:4px">${escHtml(timesPendingText())}${failed ? ' <button type="button" class="chip-btn times-retry" data-times-retry>Retry</button>' : ''}</div>`;
+  }
+  function bindTimesRetry() {
+    sbBody.querySelectorAll('[data-times-retry]').forEach(b => b.addEventListener('click', () => loadSpeed()));
+  }
+
+  function renderNoTimeRouteInspector(reachData) {
+    const origin = CITY_BY_ID[state.originId];
+    const dest = CITY_BY_ID[state.destId];
+    const blocked = reachData && reachData.blockedBy ? reachData.blockedBy[dest.id] : null;
+    const body = !servedWeek ? timesPendingHtml()
+      : `<div class="route-status" style="font-size:12px;font-weight:700;color:var(--text-1);margin-top:4px">${escHtml(blocked ? edgeTimeLabel(blocked) : 'No time from the measured lines')}</div>
+         ${networkNoteHtml()}`;
+    sbBody.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span>${origin.name} ↔ ${dest.name}</span></div>
+        ${body}
+      </div>`;
+    bindTimesRetry();
   }
 
   function renderProjectInspector(net, p) {
@@ -2482,35 +2731,7 @@ function bootHubsApp() {
         <div class="card">
           <div class="card-title">Corridors Upgraded by This Project</div>
           <div style="display:flex;flex-direction:column;gap:5px">
-            ${p.effects.map((ef, ei) => {
-              const e = net.edges[ef.edgeId];
-              if (!e) return '';
-              const a = CITY_BY_ID[e.from].short || CITY_BY_ID[e.from].name;
-              const b = CITY_BY_ID[e.to].short || CITY_BY_ID[e.to].name;
-              // A sourced time (or time cut) only; with neither, the new time is not known (never the old time again).
-              const targetT = ef.timeMin != null ? ef.timeMin : (ef.deltaMin != null ? Math.max(25, e.timeMin + ef.deltaMin) : null);
-              const cfTime = targetT === null ? projectConflict(p, `effects.${ei}.timeMin`) : [];
-              const cfDelta = targetT === null && !cfTime.length ? projectConflict(p, `effects.${ei}.deltaMin`) : [];
-              const cfSpeed = ef.maxSpeed == null ? projectConflict(p, `effects.${ei}.maxSpeed`) : [];
-              const cfTimeText = cfTime.length ? fmtConflict(cfTime.map(r => fmtShortTime(r.value)))
-                : cfDelta.length ? fmtConflict(cfDelta.map(r => fmtShortTime(Math.max(25, e.timeMin + r.value)))) : '';
-              return `
-                <div class="dest-row" data-edge="${e.id}">
-                  <div>
-                    <div style="font-weight:700">${a} ↔ ${b}</div>
-                    ${hasText(ef.statusText) ? `<div style="font-size:9.5px;color:var(--text-3)">${ef.statusText}</div>` : ''}
-                    ${cfSpeed.length ? `<div class="cf-line" data-conflict="effects.${ei}.maxSpeed" style="font-size:9.5px;color:var(--text-2)">Top speed ${fmtConflict(cfSpeed.map(r => r.value), 'km/h')}</div>` : ''}
-                  </div>
-                  ${targetT === null ? (cfTimeText ? `<div class="mono cf-line" data-conflict="effects.${ei}.${cfTime.length ? 'timeMin' : 'deltaMin'}" style="text-align:right;flex-shrink:1;font-size:10px">
-                    <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
-                    <div style="font-weight:800;color:var(--c-upgraded)">${cfTimeText}</div>
-                  </div>` : '') : `<div class="mono" style="text-align:right;flex-shrink:0">
-                    <div style="font-size:10px;color:var(--text-3);text-decoration:line-through">${fmtShortTime(e.timeMin)}</div>
-                    <div style="font-weight:800;color:var(--c-upgraded)">${fmtShortTime(targetT)}${factIsDerived(p, `effects.${ei}.timeMin`) || (ef.timeMin == null && factIsDerived(p, `effects.${ei}.deltaMin`)) ? ` (${DERIVED})` : ''}</div>
-                  </div>`}
-                </div>
-              `;
-            }).join('')}
+            ${p.effects.map((ef, ei) => projectEffectRowHtml(p, ef, ei, net.edges[ef.edgeId])).join('')}
           </div>
         </div>
       ` : ''}
@@ -2597,16 +2818,19 @@ function bootHubsApp() {
     const allEdges = Object.values(net.edges);
     const brokenNow = allEdges.filter(e => e.curBroken).length;
     const brokenBase = CORRIDORS.filter(c => c.broken).length;
-    const hsrNow = allEdges.filter(e => !e.curBroken && e.avgSpeed >= 175).length;
-    const avgSpd = Math.round(allEdges.filter(e => !e.curBroken).reduce((s, e) => s + e.avgSpeed, 0) / Math.max(1, allEdges.filter(e => !e.curBroken).length));
-    const avgBase = Math.round(CORRIDORS.filter(c => !c.broken).reduce((s, c) => s + Math.round(c.distKm / (c.timeMin / 60)), 0) / CORRIDORS.filter(c => !c.broken).length);
+    // C2: speeds and rankings use measured lines only: the same set (lines with a served-week time) now and in 2026.
+    const timed = allEdges.filter(e => !e.curBroken && Number.isFinite(e.avgSpeed) && Number.isFinite(e.baseAvgSpeed));
+    const hsrNow = allEdges.filter(e => !e.curBroken && Number.isFinite(e.avgSpeed) && e.avgSpeed >= 175).length;
+    const avgSpd = timed.length ? Math.round(timed.reduce((s, e) => s + e.avgSpeed, 0) / timed.length) : null;
+    const avgBase = timed.length ? Math.round(timed.reduce((s, e) => s + e.baseAvgSpeed, 0) / timed.length) : null;
+    const ready = !!servedWeek;
 
     let html = `
       <div class="kpi-grid">
         <div class="kpi-box">
           <div class="kpi-lbl">Avg Link Speed</div>
-          <div class="kpi-val mono" style="color:var(--accent)">${avgSpd} <span style="font-size:10px">km/h</span></div>
-          <div class="kpi-sub">${avgSpd > avgBase ? `+${avgSpd - avgBase} vs 2026` : '2026 baseline'}</div>
+          <div class="kpi-val mono" style="color:var(--accent)">${ready && avgSpd !== null ? `${avgSpd} <span style="font-size:10px">km/h</span>` : '…'}</div>
+          <div class="kpi-sub">${!ready ? 'Train times' : avgSpd > avgBase ? `+${avgSpd - avgBase} vs 2026` : '2026 baseline'}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-lbl">Broken Links</div>
@@ -2616,9 +2840,10 @@ function bootHubsApp() {
         <div class="kpi-box">
           <div class="kpi-lbl">Projects Open</div>
           <div class="kpi-val mono" style="color:var(--c-upgraded)">${net.activeProjects.length} / ${PROJECTS.length}</div>
-          <div class="kpi-sub">${hsrNow} HSR links</div>
+          <div class="kpi-sub">${ready ? `${hsrNow} HSR links` : 'Train times'}</div>
         </div>
       </div>
+      ${ready ? networkNoteHtml() : timesPendingHtml()}
 
       <div class="card">
         <div class="card-title">Effective Speed Scale <span style="font-weight:600;color:var(--text-3)">Avg km/h First</span></div>
@@ -2639,11 +2864,25 @@ function bootHubsApp() {
         </div>
         <div style="display:flex;flex-direction:column;gap:5px">
           ${FEATURED_PAIRS.map(fp => {
-            const pNow = computeShortestPaths(fp.from, net.edges).getPath(fp.to);
-            const pBase = computeShortestPaths(fp.from, baseNet2026.edges).getPath(fp.to);
-            const saved = Math.max(0, pBase.totalMin - pNow.totalMin);
             const a = CITY_BY_ID[fp.from].short || CITY_BY_ID[fp.from].name;
             const b = CITY_BY_ID[fp.to].short || CITY_BY_ID[fp.to].name;
+            // No times yet, or this pair has none (its own line's status, never a detour): no time on the row.
+            const rNow = ready ? computeShortestPaths(fp.from, net.edges) : null;
+            const pNow = rNow ? rNow.getPath(fp.to) : null;
+            if (!pNow) {
+              const blocked = rNow && rNow.blockedBy[fp.to];
+              const why = !ready ? timesPendingText() : blocked ? edgeTimeLabel(blocked) : 'No time from the measured lines';
+              return `
+              <div class="dest-row" data-pair="${fp.from}|${fp.to}">
+                <div>
+                  <div style="font-weight:700">${a} ↔ ${b}</div>
+                  <div style="font-size:10px;color:var(--text-3)">${fp.tag}</div>
+                </div>
+                <div class="pair-status" style="text-align:right;font-size:9.5px;color:var(--text-3);max-width:50%">${escHtml(why)}</div>
+              </div>`;
+            }
+            const pBase = computeShortestPaths(fp.from, baseNet2026.edges).getPath(fp.to);
+            const saved = pBase ? Math.max(0, pBase.totalMin - pNow.totalMin) : 0;
             const hasBroken = pNow.hops.some(h => h.edge.curBroken);
             return `
               <div class="dest-row" data-pair="${fp.from}|${fp.to}">
@@ -2686,6 +2925,7 @@ function bootHubsApp() {
     }
 
     sbBody.innerHTML = html;
+    bindTimesRetry();
     sbBody.querySelectorAll('[data-pair]').forEach(row => {
       row.addEventListener('click', () => {
         const [f, t] = row.dataset.pair.split('|');
@@ -2705,7 +2945,8 @@ function bootHubsApp() {
         city: c,
         now: reachData.dist[c.id],
         base: baseReachData.dist[c.id],
-        saved: Math.max(0, baseReachData.dist[c.id] - reachData.dist[c.id]),
+        // A saving needs a 2026 time too (a city reached only through a future project's line has none).
+        saved: Number.isFinite(baseReachData.dist[c.id]) ? Math.max(0, baseReachData.dist[c.id] - reachData.dist[c.id]) : 0,
         path: reachData.getPath(c.id)
       }))
       .sort((a, b) => a.now - b.now);
@@ -2743,6 +2984,7 @@ function bootHubsApp() {
         <div style="font-size:10.5px;color:var(--text-2);margin-top:8px">
           Click any destination below (or on the map) to inspect the route and see how megaprojects ripple across it.
         </div>
+        ${networkNoteHtml()}
       </div>
 
       ${biggestWinners.length ? `
@@ -2795,16 +3037,19 @@ function bootHubsApp() {
   function renderRouteInspector(net, route, baseRoute) {
     const origin = CITY_BY_ID[state.originId];
     const dest = CITY_BY_ID[state.destId];
-    const totalDist = route.hops.reduce((s, h) => s + h.edge.curDistKm, 0);
+    // A leg that only has a project's time has no distance: then the route's track distance and speed are not known.
+    const totalDist = route.hops.every(h => Number.isFinite(h.edge.curDistKm)) ? route.hops.reduce((s, h) => s + h.edge.curDistKm, 0) : null;
     const straightKm = Math.round(haversineKm(origin, dest));
-    const avgSpd = Math.round(totalDist / (route.totalMin / 60));
-    const straightSpd = Math.round(straightKm / (route.totalMin / 60));
-    const saved = Math.max(0, baseRoute.totalMin - route.totalMin);
+    // route.totalMin is null for a direct line with no time (its status shows instead; nothing is computed).
+    const timed = Number.isFinite(route.totalMin);
+    const avgSpd = totalDist !== null && timed ? Math.round(totalDist / (route.totalMin / 60)) : null;
+    const straightSpd = timed ? Math.round(straightKm / (route.totalMin / 60)) : null;
+    const saved = baseRoute ? Math.max(0, baseRoute.totalMin - route.totalMin) : 0;
     const isDirect = route.hops.length === 1;
     // Pick the headline bottleneck/megaproject leg (slowest in 2026 baseline, or explicitly clicked corridor)
     const primaryEdge = (state.selectedCorridorId && route.hops.find(h => h.edge.id === state.selectedCorridorId)?.edge)
       || route.hops.reduce((best, h) =>
-        (!best || h.edge.baseAvgSpeed < best.baseAvgSpeed) ? h.edge : best
+        (!best || (h.edge.baseAvgSpeed ?? Infinity) < (best.baseAvgSpeed ?? Infinity)) ? h.edge : best
       , null);
 
     // Collect all unique megaprojects affecting ANY hop along this route!
@@ -2825,7 +3070,8 @@ function bootHubsApp() {
       ? `<span class="badge badge-broken">BROKEN / TRANSFER GAP</span>`
       : (saved >= 15
         ? `<span class="badge badge-up">UPGRADED (−${fmtTime(saved)})</span>`
-        : (avgSpd >= 165 ? `<span class="badge badge-hsr">TRUE HSR</span>` : `<span class="badge badge-fast">INTERCITY</span>`));
+        : (avgSpd === null ? '' : avgSpd >= 165 ? `<span class="badge badge-hsr">TRUE HSR</span>` : `<span class="badge badge-fast">INTERCITY</span>`));
+    const oneDirLegs = route.hops.filter(h => h.edge.oneDirection && h.edge.timeSource === 'week').length;
 
     let html = `
       <div class="card">
@@ -2834,11 +3080,14 @@ function bootHubsApp() {
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
           <div>
-            <div class="mono" style="font-size:22px;font-weight:900;line-height:1">${fmtTime(route.totalMin)}</div>
+            ${timed ? `<div class="mono" style="font-size:22px;font-weight:900;line-height:1">${fmtTime(route.totalMin)}</div>`
+              : !servedWeek ? timesPendingHtml()
+              : `<div class="route-status" style="font-size:13px;font-weight:800;line-height:1.25">${escHtml(edgeTimeLabel(primaryEdge))}</div>`}
+            ${oneDirLegs ? `<div class="one-dir" style="font-size:10px;color:var(--text-3);margin-top:2px">${isDirect ? ONE_DIRECTION_LABEL : `${oneDirLegs} leg${oneDirLegs === 1 ? '' : 's'}: ${ONE_DIRECTION_LABEL}`}</div>` : ''}
             <div style="font-size:10.5px;color:var(--text-2);margin-top:3px">
               ${saved >= 10
                 ? `2026 baseline: <strong class="mono">${fmtTime(baseRoute.totalMin)}</strong> → <strong style="color:var(--c-upgraded)">${Math.round((saved / baseRoute.totalMin) * 100)}% faster</strong>`
-                : `${isDirect ? 'Direct corridor' : `${route.hops.length} corridor segments`} · ${totalDist} km track (${straightKm} km direct)`}
+                : joinParts(isDirect ? 'Direct corridor' : `${route.hops.length} corridor segments`, totalDist !== null ? `${totalDist} km track (${straightKm} km direct)` : '')}
             </div>
           </div>
           ${statusBadge}
@@ -2846,18 +3095,18 @@ function bootHubsApp() {
         <div class="kpi-grid">
           <div class="kpi-box">
             <div class="kpi-lbl">Track Speed</div>
-            <div class="kpi-val mono">${avgSpd} <span style="font-size:9.5px">km/h</span></div>
-            <div class="kpi-sub">Crow-flies: ${straightSpd}</div>
+            <div class="kpi-val mono">${avgSpd !== null ? `${avgSpd} <span style="font-size:9.5px">km/h</span>` : '—'}</div>
+            <div class="kpi-sub">${straightSpd !== null ? `Crow-flies: ${straightSpd}` : 'Crow-flies: —'}</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">2026 → ${fmtYear(state.year)}</div>
-            <div class="kpi-val mono" style="color:${saved > 0 ? 'var(--c-upgraded)' : 'var(--text-2)'}">${saved > 0 ? `−${fmtShortTime(saved)}` : 'Same'}</div>
+            <div class="kpi-val mono" style="color:${saved > 0 ? 'var(--c-upgraded)' : 'var(--text-2)'}">${saved > 0 ? `−${fmtShortTime(saved)}` : timed && baseRoute ? 'Same' : '—'}</div>
             <div class="kpi-sub">${routeProjects.filter(x => x.openYear <= (state.year >= 2051 ? 2065 : state.year)).length}/${routeProjects.length} projects</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">Directness</div>
             <div class="kpi-val mono">${isDirect ? 'Direct' : `${route.hops.length - 1} chg`}</div>
-            <div class="kpi-sub">${isDirect ? `${primaryEdge.freqDay}/day` : 'Hub graph'}</div>
+            <div class="kpi-sub">${isDirect ? (primaryEdge.countWithheld && primaryEdge.timeSource === 'week' ? COUNT_WITHHELD_TEXT : Number.isFinite(primaryEdge.freqDay) && primaryEdge.timeSource === 'week' ? `about ${primaryEdge.freqDay}/day` : 'Direct') : 'Hub graph'}</div>
           </div>
         </div>
       </div>
@@ -2876,10 +3125,10 @@ function bootHubsApp() {
               <div class="dest-row" data-edge="${e.id}" style="${e.id === primaryEdge.id ? 'border-color:var(--ui-border)' : ''}">
                 <div>
                   <div style="font-weight:700">${fa} → ${tb}</div>
-                  <div style="font-size:9.5px;color:var(--text-3)">${joinParts(`${e.avgSpeed} km/h avg`, fmtEdgeMaxShort(e), `${e.curDistKm} km`)}</div>
+                  <div style="font-size:9.5px;color:var(--text-3)">${joinParts(Number.isFinite(e.avgSpeed) ? `${e.avgSpeed} km/h avg` : '', fmtEdgeMaxShort(e), Number.isFinite(e.curDistKm) ? `${e.curDistKm} km` : '')}</div>
                 </div>
                 <div class="mono" style="text-align:right">
-                  <div style="font-weight:800;color:${edgeStrokeColor(e)}">${fmtTime(e.curTime)}${e.timeDerived ? ` (${DERIVED})` : ''}</div>
+                  <div style="font-weight:800;color:${edgeStrokeColor(e)}">${escHtml(edgeTimeLabel(e))}</div>
                   ${e.savedMin >= 5 ? `<div style="font-size:9.5px;color:var(--c-upgraded)">−${fmtTime(e.savedMin)}</div>` : ''}
                 </div>
               </div>
@@ -2951,7 +3200,7 @@ function bootHubsApp() {
       if (hasWhy) html += `
         <div class="card">
           <div class="card-title">
-            Why It’s ${primaryEdge.curBroken ? 'Broken' : (primaryEdge.avgSpeed >= 165 ? 'Fast' : 'Slow / Constrained')}
+            ${primaryEdge.curBroken ? 'Why It’s Broken' : !Number.isFinite(primaryEdge.avgSpeed) ? 'Why It’s Like This' : (primaryEdge.avgSpeed >= 165 ? 'Why It’s Fast' : 'Why It’s Slow / Constrained')}
             <span style="color:var(--text-3)">${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name}</span>
           </div>
           <div class="why-box ${boxCls}">
@@ -2998,6 +3247,7 @@ function bootHubsApp() {
     }
 
     sbBody.innerHTML = html;
+    bindTimesRetry();
     renderRoutePastCard(route);
 
     sbBody.querySelectorAll('[data-edge]').forEach(row => {
@@ -3430,8 +3680,15 @@ function bootHubsApp() {
 
     // The dock grows to two or three rows on phones: publish its height so the Key sits just above it.
     const dock = document.getElementById('timeline-dock');
+    // The Key and past buttons move with it, and the map labels treat them as obstacles: lay the labels out again
+    // when the height changes (past mode grows the dock after the map has been drawn).
+    let dockH = null;
     const publishDockHeight = () => {
-      if (dock) document.documentElement.style.setProperty('--dock-h', `${Math.ceil(dock.getBoundingClientRect().height)}px`);
+      if (!dock) return;
+      const h = Math.ceil(dock.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--dock-h', `${h}px`);
+      if (dockH !== null && h !== dockH) scheduleCollisionLayout();
+      dockH = h;
     };
     publishDockHeight();
     if (dock && typeof ResizeObserver !== 'undefined') new ResizeObserver(publishDockHeight).observe(dock);
@@ -3577,6 +3834,7 @@ function bootHubsApp() {
     document.getElementById('projects-dialog').showModal();
   }
   requestAnimationFrame(animateFrame);
+  loadSpeed(); // after the first draw, never before it
   scheduleHistoryLoad();
 }
 
