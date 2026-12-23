@@ -4,116 +4,213 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>David Grossman - Projects</title>
+    <meta name="description" content="Things David Grossman has built and put online: train maps, a travel journal, a color finder and more.">
+    <meta property="og:title" content="David Grossman - Projects">
+    <meta property="og:description" content="Train maps, a travel journal, a color finder and more.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gravelcycles.github.io/">
+    <meta property="og:image" content="https://gravelcycles.github.io/assets/home/euro-rail.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f8f8f8;
+            --card: #fff;
+            --text: #222;
+            --muted: #595959;
+            --line: #e2e2e2;
+            --link: #0062cc;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #161616;
+                --card: #202020;
+                --text: #eee;
+                --muted: #b0b0b0;
+                --line: #353535;
+                --link: #7ab8ff;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Merriweather', serif;
-            margin: 20px;
+            font-family: 'Merriweather', Georgia, serif;
+            margin: 0;
+            padding: 48px 20px;
             line-height: 1.7;
-            color: #333;
-            background-color: #f8f8f8;
-            text-align: left;
+            color: var(--text);
+            background: var(--bg);
         }
 
         .container {
-            max-width: 800px;
+            max-width: 960px;
             margin: 0 auto;
-            padding: 30px;
-            background-color: #fff;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-        }
-
-        header {
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #eee;
         }
 
         h1 {
-            font-size: 2.8em;
-            margin-bottom: 5px; /* Added a bit of margin below name */
-            color: #222;
-            margin-top: 0; /* Reset top margin in case there was any */
+            font-size: clamp(2em, 6vw, 2.8em);
+            line-height: 1.2;
+            margin: 0 0 8px;
         }
 
         h2 {
-            font-size: 2em;
-            margin-top: 25px;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-            color: #444;
+            font-size: 1.3em;
+            line-height: 1.4;
+            margin: 0 0 6px;
         }
 
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        li {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px dashed #ddd;
-        }
-        li:last-child {
-            border-bottom: none;
+        p {
+            margin: 0;
         }
 
         a {
-            color: #007bff;
+            color: var(--link);
             text-decoration: none;
-            font-weight: 500;
-            margin-right: 0px;
         }
+
         a:hover {
             text-decoration: underline;
         }
 
-        .project-description {
-            font-size: 0.95em;
-            color: #666;
-            display: inline;
+        a:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 3px;
         }
 
+        header {
+            margin-bottom: 36px;
+        }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+            gap: 28px;
+        }
+
+        .project {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .project img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 8 / 5;
+            object-fit: cover;
+            object-position: top;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .project img.wide {
+            object-fit: contain;
+            object-position: center;
+            background: #fbfaf6;
+        }
+
+        .project-text {
+            padding: 20px 22px 24px;
+        }
+
+        .project-text p,
+        .more p {
+            font-size: 0.92em;
+            color: var(--muted);
+        }
+
+        .project-text p + p {
+            margin-top: 10px;
+        }
+
+        .more {
+            margin-top: 44px;
+        }
+
+        .more article {
+            padding: 18px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .more h2 {
+            font-size: 1.05em;
+        }
 
         footer {
-            text-align: left;
-            margin-top: 40px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-            color: #777;
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 0.9em;
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <div class="container">
         <header>
             <h1>David Grossman</h1>
-            <p>GitHub: <a href="https://github.com/gravelcycles" target="_blank">gravelcycles</a></p>
+            <p>GitHub: <a href="https://github.com/gravelcycles">gravelcycles</a></p>
         </header>
 
         <main>
-            <section>
-                <h2>Projects</h2>
-                <ul>
-                    <li>
-                        <a href="eurail-atlas/">Euro Rail</a>
-                        <span class="project-description"> - A map of passenger trains across Europe for one week of timetables: how often trains run, where a Eurail pass works and which cities connect directly. <a href="eurail-atlas/assets/explore.html">Explore the data</a> to watch every train move through a day, see how far you can get from any station by a given time, and compare speeds, station rhythms and borders.
-                        </span>
-                    </li>
-                    <li>
-                        <a href="projects/freetone/compare.html">Freetone Color Finder</a>
-                        <span class="project-description"> - Created to help my partner match colors to <a href="https://www.culturehustleusa.com/products/freetone" target="_blank" rel="noopener noreferrer">Freetone</a> colors, an alternative to the now costly Pantone system (<a href="https://www.reddit.com/r/graphic_design/comments/1irthyv/freetone_color_finder/" target="_blank" rel="noopener noreferrer">reddit discussion</a>).
+            <div class="projects">
+                <article class="project">
+                    <a href="eurail-atlas/" tabindex="-1" aria-hidden="true"><img src="assets/home/euro-rail.jpg" width="880" height="550" alt=""></a>
+                    <div class="project-text">
+                        <h2><a href="eurail-atlas/">Euro Rail</a></h2>
+                        <p>A map of passenger trains across Europe for one week of timetables: how often trains run, where a Eurail pass works and which cities connect directly.</p>
+                        <p><a href="eurail-atlas/assets/explore.html">Explore the data</a> to watch every train move through a day or see how far you can get from any station.</p>
+                    </div>
+                </article>
 
-                        </span>
-                    </li>
-                </ul>
+                <article class="project">
+                    <a href="travels/" tabindex="-1" aria-hidden="true"><img class="wide" src="assets/home/journey-atlas.jpg" width="880" height="462" alt=""></a>
+                    <div class="project-text">
+                        <h2><a href="travels/">Journey Atlas</a></h2>
+                        <p>A travel journal: the routes we took and the photos we brought home, one trip at a time. The photos need a password, but the routes are open.</p>
+                        <p>Or <a href="travels/demo.html">try a sample journey</a>.</p>
+                    </div>
+                </article>
+
+                <article class="project">
+                    <a href="projects/freetone/compare.html" tabindex="-1" aria-hidden="true"><img src="assets/home/freetone.jpg" width="880" height="550" alt=""></a>
+                    <div class="project-text">
+                        <h2><a href="projects/freetone/compare.html">Freetone Color Finder</a></h2>
+                        <p>Created to help my partner match colors to <a href="https://www.culturehustleusa.com/products/freetone">Freetone</a>, an alternative to the now costly Pantone system (<a href="https://www.reddit.com/r/graphic_design/comments/1irthyv/freetone_color_finder/">reddit discussion</a>).</p>
+                    </div>
+                </article>
+
+                <article class="project">
+                    <a href="mr-designs/" tabindex="-1" aria-hidden="true"><img src="assets/home/mr-designs.jpg" width="880" height="550" alt=""></a>
+                    <div class="project-text">
+                        <h2><a href="mr-designs/">Michelle Rushton</a></h2>
+                        <p>Portfolio site for a freelance womenswear designer who makes original dresses and separates.</p>
+                    </div>
+                </article>
+            </div>
+
+            <section class="more" aria-label="More">
+                <article>
+                    <h2><a href="2gotgrossman.github.io/">David's Blog</a></h2>
+                    <p>Short posts from 2017 to 2019 on habits, happiness and asking why.</p>
+                </article>
+                <article>
+                    <h2><a href="eurail-map-uploader/">Eurail Map Uploader</a></h2>
+                    <p>About page for the desktop tool I use to send railway map exports to Google Drive.</p>
+                </article>
             </section>
         </main>
 
         <footer>
-            <p>&copy; 2025 David Grossman</p>
+            <p>&copy; 2026 David Grossman</p>
         </footer>
     </div>
 
