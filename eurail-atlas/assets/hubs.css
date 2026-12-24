@@ -591,6 +591,7 @@ body.sidebar-closed #sidebar {
 .leg-swatch { width: 18px; height: 3px; border-radius: 2px; flex-shrink: 0; }
 .leg-swatch.dashed { background: repeating-linear-gradient(90deg, var(--c-slow) 0 5px, transparent 5px 9px); }
 .leg-swatch.broken { background: repeating-linear-gradient(90deg, var(--c-broken) 0 3px, transparent 3px 7px); }
+.leg-swatch.opened { background: repeating-linear-gradient(90deg, var(--c-upgraded) 0 5px, transparent 5px 9px); }
 
 /* Reach & Corridor Rows */
 .dest-row {

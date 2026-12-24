@@ -485,6 +485,11 @@ export function evaluateNetwork(year, scenario) {
       curBroken: c.broken,
       upgraded: false,
       healed: false,
+      // An open project whose effect says the line changes (a non-broken tier) but gives no sourced broken: false:
+      // the line is no longer drawn as the 2026 gap, and it is not counted as healed (the gap's fate is not known).
+      gapUnknown: false,
+      // An open project gave this line no sourced time (its status text stands in for a time).
+      projectNoTime: false,
       activeProjects: [],
       latestOpenYear: 0,
       allProjects: [],
@@ -511,6 +516,7 @@ export function evaluateNetwork(year, scenario) {
       if (ef.distKm != null) e.curDistKm = e.curDistKm == null ? ef.distKm : Math.min(e.curDistKm, ef.distKm);
       // A project's sourced time applies on its own (a line with no measured time takes it); a time cut needs a base,
       // so on a line with no time it gives none (never a guessed time).
+      if (ef.timeMin == null && !(ef.deltaMin != null && e.curTime != null)) e.projectNoTime = true;
       if (ef.timeMin != null && (e.curTime == null || ef.timeMin < e.curTime)) { e.curTime = ef.timeMin; e.timeSource = 'project'; e.timeDerived = factIsDerived(p, `effects.${ei}.timeMin`); }
       if (ef.deltaMin != null && e.curTime != null) {
         e.curTime = Math.max(25, e.curTime + ef.deltaMin);
@@ -522,6 +528,9 @@ export function evaluateNetwork(year, scenario) {
       if (ef.broken === false && e.broken) {
         e.curBroken = false;
         e.healed = true;
+        e.gapUnknown = false;
+      } else if (e.curBroken && ef.broken == null && ef.tier != null && ef.tier !== 'broken') {
+        e.gapUnknown = true;
       }
       if (ef.statusText) e.statusNote = ef.statusText;
       e.upgraded = true;
@@ -630,9 +639,18 @@ export function davisTelemetry(speedKmh, gradePct) {
   };
 }
 
+// Paint rules shared by the map and the tests: a line is drawn as a gap (red dashes, GAP pill, break markers, red
+// train dots, red glow) only while it is broken and no open project has changed it; it carries the upgrade mark
+// (halo) when an open project cut its time by 10+ minutes, healed it, changed its gap, or gave it no sourced time.
+export function edgeDrawnBroken(e) { return !!(e.curBroken && !e.gapUnknown); }
+export function edgeUpgradeMarked(e) { return !!(e.upgraded && (e.savedMin >= 10 || e.healed || e.gapUnknown || e.projectNoTime)); }
+export const OPENED_LABEL = 'Project open; effect on the gap unconfirmed';
 // Honest Effective-Speed Classification (NEVER hidden by "upgraded" flag!)
 export function speedBand(e) {
-  if (e.curBroken) return { code: 'broken', color: 'var(--c-broken)', width: 2.1, dash: '2.5 5.5', label: 'Broken / Gap' };
+  if (edgeDrawnBroken(e)) return { code: 'broken', color: 'var(--c-broken)', width: 2.1, dash: '2.5 5.5', label: 'Broken / Gap' };
+  // An open project changes a 2026 gap but its effect on through trains is not sourced: the project colour, dashed,
+  // never a speed colour without a time and never "healed".
+  if (e.gapUnknown && !Number.isFinite(e.avgSpeed)) return { code: 'opened', color: 'var(--c-upgraded)', width: 2.3, dash: '5 4', label: OPENED_LABEL };
   // No time (no measured train this week, or the packet not loaded): a neutral line, never a speed colour.
   if (!Number.isFinite(e.avgSpeed)) return { code: 'notime', color: 'var(--c-notime)', width: 1.6, dash: '1.5 4', label: e.hasTime ? 'average speed not known' : hasText(e.weekText) ? e.weekText : timesPendingText() };
   if (e.avgSpeed >= 175) return { code: 'hsr', color: 'var(--c-spd-1)', width: 3.6, dash: '', label: 'True HSR (175+ km/h)' };
@@ -656,23 +674,34 @@ export function edgeTimeSourceText(e) {
   if (e.timeSource === 'week') return servedWeek && servedWeek.week ? `${servedWeek.week} timetable` : 'served week timetable';
   return 'project time';
 }
+// An open project that gave this line no sourced time: its status text (or, with none, that it is open and its new
+// time is not known) is shown in place of a time, never a guessed time.
+export function projectNoTimeNote(e) {
+  if (!e.projectNoTime || !e.upgraded || e.hasTime) return '';
+  return hasText(e.statusNote) ? e.statusNote : PROJECT_OPEN_NO_TIME;
+}
+export const PROJECT_OPEN_NO_TIME = 'Project open; no published new time yet';
 export function corridorTooltipHtml(e, extraHtml = '') {
   const a = CITY_BY_ID[e.from].name;
   const b = CITY_BY_ID[e.to].name;
   const delta = e.savedMin > 0 ? ` <span style="color:var(--c-upgraded);font-weight:800">(−${fmtTime(e.savedMin)} vs ${servedWeek && servedWeek.week ? servedWeek.week : 'this week'})</span>` : '';
   const band = speedBand(e);
   const maxShort = fmtEdgeMaxShort(e);
-  const status = e.curBroken
+  const status = e.gapUnknown
+    ? `<span style="color:var(--c-upgraded);font-weight:800">${escHtml(OPENED_LABEL)}</span>`
+    : e.curBroken
     ? `<span style="color:var(--c-broken);font-weight:800">BROKEN / TRANSFER GAP</span>`
     : e.hasTime && Number.isFinite(e.avgSpeed)
       ? `<span style="color:${band.color};font-weight:800">${e.avgSpeed} km/h avg</span> ${maxShort ? ` · ${maxShort}` : ''} (${band.label})`
       : (maxShort ? maxShort : '');
   const src = edgeTimeSourceText(e);
+  const projNote = projectNoTimeNote(e);
   return `
       <div style="font-weight:800;font-size:12px;margin-bottom:2px">${a} ↔ ${b}</div>
       <div class="${e.hasTime ? 'mono ' : ''}tt-time" style="font-size:11.5px;font-weight:700">${escHtml(edgeTimeLabel(e))}${delta}</div>
       ${src ? `<div class="tt-week" style="color:var(--text-3);font-size:10px">${escHtml(src)}</div>` : ''}
       ${status ? `<div style="color:var(--text-2);margin-top:2px">${status}</div>` : ''}
+      ${projNote ? `<div class="tt-project" style="color:var(--c-upgraded);margin-top:2px;font-size:10.5px">${escHtml(projNote)}</div>` : ''}
       ${extraHtml}
       ${hasText(e.brands) ? `<div style="color:var(--text-3);margin-top:3px;font-size:10px">${e.brands}</div>` : ''}
     `;
@@ -862,7 +891,7 @@ function bootHubsApp() {
 
   function edgeGlowColor(e) {
     if (e.upgraded && e.savedMin >= 10 && state.showUpgradeHalos) return 'var(--c-upgraded-glow)';
-    if (e.curBroken) return 'rgba(239, 68, 68, 0.22)';
+    if (edgeDrawnBroken(e)) return 'rgba(239, 68, 68, 0.22)';
     if (e.avgSpeed >= 175) return 'var(--c-hsr-glow)';
     return 'transparent';
   }
@@ -1533,7 +1562,8 @@ function bootHubsApp() {
     for (const e of sortedEdges) {
       const isHL = highlightEdgeIds.has(e.id);
       const isDim = hasFocus && !isHL;
-      const isCumulativeUp = e.upgraded && (e.savedMin >= 10 || e.healed);
+      // A time-less open project still marks its line (halo), so a year change shows on the map.
+      const isCumulativeUp = edgeUpgradeMarked(e);
       const isJustOpened = evoMode && e.upgraded && (state.year >= 2051 ? e.latestOpenYear >= 2051 : e.latestOpenYear === state.year);
       if (isJustOpened) justOpenedEdgeIds.add(e.id);
       const isEvoQuiet = (evoMode && !isCumulativeUp && !isJustOpened) || (pastMode && !isHL);
@@ -1543,7 +1573,7 @@ function bootHubsApp() {
       const band = speedBand(e);
       const color = band.color;
       const glow = edgeGlowColor(e);
-      const isBroken = e.curBroken;
+      const isBroken = edgeDrawnBroken(e);
       const hasUpgradeHalo = isCumulativeUp && state.showUpgradeHalos;
 
       // If corridor switched alignment (e.g. Fehmarnbelt / Rail Baltica), draw ghost old alignment
@@ -2892,6 +2922,7 @@ function bootHubsApp() {
           <div class="leg-item"><span class="leg-swatch" style="height:2.3px;background:var(--c-spd-3)"></span>100–134 Intercity</div>
           <div class="leg-item"><span class="leg-swatch dashed"></span>&lt;100 Slow / Pass</div>
           <div class="leg-item"><span class="leg-swatch broken"></span>Broken / Gap</div>
+          <div class="leg-item"><span class="leg-swatch opened"></span>Project open, gap unconfirmed</div>
           <div class="leg-item"><span class="sleg-halo"></span>Upgraded Halo</div>
         </div>
       </div>
