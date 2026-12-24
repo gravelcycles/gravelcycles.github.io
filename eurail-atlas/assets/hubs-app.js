@@ -1,5 +1,5 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, PROJECT_FORECASTS, CORRIDOR_FACTS, PROJECT_FACT_SOURCES } from './hubs-data.js?v=9eecac06aed9bf93';
-import * as HUBS_DATA from './hubs-data.js?v=9eecac06aed9bf93';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, PROJECT_FORECASTS, CORRIDOR_FACTS, PROJECT_FACT_SOURCES, CORRIDOR_FACT_SOURCES } from './hubs-data.js?v=adc49fc8096f4a57';
+import * as HUBS_DATA from './hubs-data.js?v=adc49fc8096f4a57';
 import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
 import { corridorWeek, measuredLineCounts, measuredLinesText, weekLabel, ONE_DIRECTION_LABEL, COUNT_WITHHELD_TEXT } from './hubs-speed.js?v=ed47a6917d49708c';
 
@@ -743,6 +743,69 @@ export function projectEffectRowHtml(p, ef, ei, e) {
       </div>`}
     </div>
   `;
+}
+
+// Owner, 23 Dec 2026: a line's panel says why it is slow and, in a separate section, the projects to make it faster,
+// each about a paragraph with numbered references. FC5 writes the sourced text in hubs-writeups.js (WRITEUPS[corridorId]
+// = { slowWhy, fasterWhy: { text, refs: [source ids] } }; "[n]" in the text cites refs[n-1]); with none, the panel says
+// it is still being researched and never fills the gap with other wording. The write-ups load only when a line panel
+// first opens (HUB18, 24 Dec: ~38 KB gzip kept off page load); until then the panel says so, never "researching".
+export const LINE_SLOW_TITLE = 'Why it’s slow';
+export const LINE_FASTER_TITLE = 'Projects to make it faster';
+export const EXPLAIN_RESEARCHING = 'The explanation for this line is still being researched.';
+export const EXPLAIN_LOADING = 'Loading the explanation for this line…';
+export const EXPLAIN_FAILED = 'The explanation for this line could not be loaded. Open the line again to retry.';
+let lineWriteups = null; // { WRITEUPS, WRITEUP_SOURCES } once hubs-writeups.js is loaded
+let lineWriteupsLoading = null;
+export function setLineWriteups(mod) {
+  lineWriteups = mod ? { WRITEUPS: mod.WRITEUPS || {}, WRITEUP_SOURCES: mod.WRITEUP_SOURCES || {} } : null;
+}
+export function lineWriteupsLoaded() { return !!lineWriteups; }
+// The corridor's write-up entry ({ slowWhy?, fasterWhy? }), or null (none, or not loaded yet).
+export function lineWriteup(c) { return (lineWriteups && c && lineWriteups.WRITEUPS[c.id]) || null; }
+// The literal specifier lets the UI build stamp ?v= on it (ui_assets MODULE_REFERENCE). A failed load is retried on
+// the next call.
+export function loadLineWriteups() {
+  if (lineWriteups) return Promise.resolve(lineWriteups);
+  if (!lineWriteupsLoading) {
+    lineWriteupsLoading = import('./hubs-writeups.js?v=c6b177b9f4b6f0f7').then(mod => { setLineWriteups(mod); return lineWriteups; })
+      .finally(() => { lineWriteupsLoading = null; });
+  }
+  return lineWriteupsLoading;
+}
+// Source ids resolve in project, then corridor, then write-up-only sources (ids are unique across the three).
+export function lineRefSource(id) {
+  return (PROJECT_FACT_SOURCES && PROJECT_FACT_SOURCES[id]) || (CORRIDOR_FACT_SOURCES && CORRIDOR_FACT_SOURCES[id])
+    || (lineWriteups && lineWriteups.WRITEUP_SOURCES[id]) || null;
+}
+// The explanation as shown, from a write-up entry ({ slowWhy?, fasterWhy? }): null when it has none (or empty text).
+export function lineExplain(w, field) {
+  const x = w && w[field];
+  if (!x || !hasText(x.text)) return null;
+  const refs = (Array.isArray(x.refs) ? x.refs : []).map(id => ({ id, src: lineRefSource(id) }));
+  return { text: x.text, refs };
+}
+export function lineExplainHtml(w, field) {
+  const x = lineExplain(w, field);
+  if (!x) return `<p class="line-explain-none" data-explain="${field}">${EXPLAIN_RESEARCHING}</p>`;
+  const body = escHtml(x.text).replace(/\[(\d+)\]/g, (m, n) => {
+    const r = x.refs[Number(n) - 1];
+    return r && r.src ? `<sup class="ref-cite"><a href="${escHtml(r.src.url)}" target="_blank" rel="noopener">[${n}]</a></sup>` : m;
+  });
+  const list = x.refs.filter(r => r.src).map(r => `<li><a href="${escHtml(r.src.url)}" target="_blank" rel="noopener">${escHtml(r.src.title || r.src.url)}</a>${r.src.publisher ? ` <span class="ref-pub">${escHtml(r.src.publisher)}</span>` : ''}</li>`).join('');
+  return `<p class="line-explain" data-explain="${field}">${body}</p>${list ? `<ol class="line-refs">${list}</ol>` : ''}`;
+}
+
+// A line card's explanation body. Until hubs-writeups.js is in, a loading (or failed) line only: neither the paragraph
+// nor "still being researched" nor the short note, so a sourced line never flashes the researching text. Then the
+// paragraph; on the slow card, the corridor's short sourced note (PR1) shows only while it has no paragraph.
+export function lineExplainSlotHtml(edge, field, status = lineWriteups ? 'ready' : 'loading') {
+  if (status !== 'ready') {
+    return `<p class="line-explain-${status === 'failed' ? 'failed' : 'loading'}" data-explain-pending="${field}">${status === 'failed' ? EXPLAIN_FAILED : EXPLAIN_LOADING}</p>`;
+  }
+  const w = lineWriteup(edge);
+  const hasSlow = !!lineExplain(w, 'slowWhy');
+  return lineExplainHtml(w, field) + (field === 'slowWhy' && !hasSlow && hasText(edge.why) ? '<p class="line-explain-note">' + edge.why + '</p>' : '');
 }
 
 // The cue on a tapped (pinned) corridor time card: the whole card opens the Hubs panel on that corridor.
@@ -2144,6 +2207,21 @@ function bootHubsApp() {
   }
   timesRetry?.addEventListener('click', () => loadSpeed());
 
+  // ---- Line write-ups (hubs-writeups.js, loaded when a line panel first opens) ----
+  let lineExplainEdge = null; // the edge whose line cards are drawn
+  function fillLineExplainSlots(status) {
+    document.querySelectorAll('[data-explain-slot]').forEach(slot => {
+      if (!lineExplainEdge || slot.dataset.corridor !== lineExplainEdge.id) return;
+      slot.innerHTML = lineExplainSlotHtml(lineExplainEdge, slot.dataset.explainSlot, status);
+    });
+  }
+  function requestLineWriteups() {
+    loadLineWriteups().then(() => fillLineExplainSlots('ready'), err => {
+      console.warn('Hubs: line write-ups not loaded:', err && err.message);
+      fillLineExplainSlots('failed');
+    });
+  }
+
   // ---- Completed projects (history data, loaded after the first draw; the page works the same without it) ----
   let hist = null; // { mod, entries, byId }
   const pendingDeepLink = { year: null, hproject: null, past: false };
@@ -3266,28 +3344,34 @@ function bootHubsApp() {
       // PR1 nulls unverified prose (19 corridors have none, Vienna–Budapest among them): the card appears only when
       // there is a sourced sentence or a status note, never as an empty heading or box.
       const showNote = hasText(primaryEdge.statusNote) && !!primaryEdge.upgraded;
-      const hasWhy = hasText(primaryEdge.why) || showNote;
-      if (hasWhy) html += `
-        <div class="card">
-          <div class="card-title">
-            ${primaryEdge.curBroken ? 'Why It’s Broken' : !Number.isFinite(primaryEdge.avgSpeed) ? 'Why It’s Like This' : (primaryEdge.avgSpeed >= 165 ? 'Why It’s Fast' : 'Why It’s Slow / Constrained')}
-            <span style="color:var(--text-3)">${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name}</span>
-          </div>
-          <div class="why-box ${boxCls}">
-            ${showNote ? `<strong style="color:var(--c-upgraded)">${fmtYear(state.year)} Status:</strong> ${primaryEdge.statusNote}${hasText(primaryEdge.why) ? '<br><br>' : ''}` : ''}
-            ${hasText(primaryEdge.why) ? primaryEdge.why : ''}
-          </div>
+      const lineName = `${CITY_BY_ID[primaryEdge.from].short || CITY_BY_ID[primaryEdge.from].name}–${CITY_BY_ID[primaryEdge.to].short || CITY_BY_ID[primaryEdge.to].name}`;
+      // The write-ups load on the first line panel; the slots fill in place when they arrive (no full re-render).
+      lineExplainEdge = primaryEdge;
+      if (!lineWriteupsLoaded()) requestLineWriteups();
+      // Section 1: why the line is slow (FC5's sourced paragraph). Before it lands, the corridor's short sourced note
+      // (PR1) still shows, under the "still being researched" line.
+      html += `
+        <div class="card line-explain-card" data-section="slow">
+          <div class="card-title">${LINE_SLOW_TITLE} <span style="color:var(--text-3)">${lineName}</span></div>
+          <div class="why-box ${boxCls}" data-explain-slot="slowWhy" data-corridor="${primaryEdge.id}">${lineExplainSlotHtml(primaryEdge, 'slowWhy')}</div>
         </div>
       `;
 
-      if (routeProjects.length) {
+      // Section 2: the projects to make it faster: FC4's paragraph, this year's status, then the line's real projects
+      // (PROJECTS effects) with their dates and forecast labels.
+      {
         html += `
-          <div class="card">
+          <div class="card line-explain-card" data-section="faster">
             <div class="card-title">
-              Upgrade timeline and our estimate
-              <span style="color:var(--text-3)">${routeProjects.length} project${routeProjects.length > 1 ? 's' : ''}</span>
+              ${LINE_FASTER_TITLE}
+              <span style="color:var(--text-3)">${routeProjects.length ? `${routeProjects.length} project${routeProjects.length > 1 ? 's' : ''}` : lineName}</span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="why-box ${primaryEdge.upgraded ? 'upgraded' : ''}">
+              <div data-explain-slot="fasterWhy" data-corridor="${primaryEdge.id}">${lineExplainSlotHtml(primaryEdge, 'fasterWhy')}</div>
+              ${showNote ? `<p><strong style="color:var(--c-upgraded)">${fmtYear(state.year)} Status:</strong> ${primaryEdge.statusNote}</p>` : ''}
+            </div>
+            ${routeProjects.length ? '' : `<p class="line-no-projects" style="font-size:10.5px;color:var(--text-3)">No project on this line is listed.</p>`}
+            <div class="line-projects" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
               ${routeProjects.map(({ project: p, openYear }) => {
                 const effYr = state.year >= 2051 ? 2065 : state.year;
                 const isOpen = isOpenBy(openYear, effYr);

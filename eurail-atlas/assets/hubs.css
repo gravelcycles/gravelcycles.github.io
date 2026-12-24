@@ -1720,3 +1720,23 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
 .hist-pin-dot { fill: var(--c-upgraded); stroke: var(--bg-0, #0b1220); stroke-width: 1.6; }
 .hist-pin.just .hist-pin-dot, .hist-pin.sel .hist-pin-dot { stroke: #fff; }
 .hist-pin:focus-visible .hist-pin-dot { stroke: var(--accent); stroke-width: 2.4; }
+
+/* Line panel (owner, 23 Dec 2026): "Why it's slow" and "Projects to make it faster", each a paragraph with numbered references. */
+.line-explain-card .why-box p { margin: 0 0 6px; line-height: 1.5; font-size: 11px; overflow-wrap: anywhere; }
+.line-explain-card .why-box p:last-child { margin-bottom: 0; }
+.line-explain-none { color: var(--text-3); font-style: italic; }
+.line-explain-note { color: var(--text-2); }
+/* HUB18: the write-ups load with the first line panel; the faster slot sits above the status note. */
+.line-explain-loading, .line-explain-failed { color: var(--text-3); }
+.line-explain-card .why-box > [data-explain-slot]:not(:last-child) { margin-bottom: 6px; }
+.ref-cite { font-size: 0.75em; line-height: 0; }
+.ref-cite a { color: var(--accent, var(--c-upgraded)); text-decoration: none; }
+.line-refs { margin: 6px 0 0; padding-left: 18px; font-size: 10px; line-height: 1.45; color: var(--text-2); }
+.line-refs li { margin: 1px 0; overflow-wrap: anywhere; }
+.line-refs a { color: inherit; }
+.line-refs .ref-pub { color: var(--text-3); }
+@media (max-width: 600px) {
+  .line-explain-card .why-box p { font-size: 12px; }
+  .line-refs { font-size: 11px; }
+  .line-refs li { padding: 3px 0; } /* tap targets on phones */
+}
