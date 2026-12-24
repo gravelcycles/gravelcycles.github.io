@@ -40,3 +40,23 @@ export function dayPasses(q,journeys,start,end){
   if(trains.length&&fewest<Math.max(...trains))passes.push({query:{...q,maxChanges:fewest-1},from,until});
   return passes.filter(p=>p.until>p.from);
 }
+
+// Early starts (owner, 24 Dec 2026: "I say start finding routes from 6 a.m.
+// multi-day from like, say, Rome to Spain, and it starts showing me routes
+// from like noon, even though there are routes that start at 8 a.m.").
+// Refining (tightenAll) moves each journey of the first answer to the latest
+// departure with the same arrival, so a morning start that arrives the next
+// day became a noon start. For a journey that arrives on a later day than it
+// leaves, the first answer's own start is kept as well, marked earlyStart,
+// when it leaves at least EARLY_GAP minutes earlier than its refined twin:
+// a day of travel and a night stop rather than a noon start. Same-day
+// journeys keep only the refined one (an earlier start there only waits).
+// first: the first answer's journeys; refined: tightenAll's, in the same order.
+export const EARLY_GAP=60;
+export function withEarlyStarts(first,refined){
+  const out=[...refined],id=j=>j.dep+'|'+j.arr+'|'+j.trains,seen=new Set(refined.map(id));
+  first.forEach((j,i)=>{const r=refined[i];
+    if(!r||r.dep-j.dep<EARLY_GAP||!(j.arrLocal?.dayOffset>j.depLocal?.dayOffset)||seen.has(id(j)))return;
+    seen.add(id(j));out.push({...j,earlyStart:true});});
+  return out;
+}

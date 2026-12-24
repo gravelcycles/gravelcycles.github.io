@@ -5,7 +5,7 @@ import{uiAssetURL}from'./ui-assets.js?v=0df7139e1d582466';
 // did not search: a held week, sources without times, replacement buses
 // without times, trains a pass filter leaves out, the end of the week.
 // See docs/RAIL_ROUTE_FINDER.md.
-import{dayPasses}from'./route-finder-passes.js?v=019f6a9ddd7ffb95';
+import{dayPasses,withEarlyStarts}from'./route-finder-passes.js?v=6ec2c5f54b2dd42e';
 import{tripSummary}from'./trip-days.js?v=61e8863009f37e09';
 import{weekLabel,weekNotice,dateInWeek,nowInWeek}from'./timetable-week.js?v=622724e7ce05dc5f';
 import{MOBILE_LAYOUT}from'./mobile-sheets.js?v=798431a8be11532c';
@@ -250,7 +250,7 @@ export function createTripPlanner(api){
       // First answer shown at once; then each journey is refined to leave as late as it can for the same arrival.
       // A journey over several days (dates d + 2 and d + 3) is shown as found: no day list or refinement on date d alone.
       if(q.arriveBy==null&&result.journeys.length&&!extend&&!multiDay){const refined=await call('tightenAll',current.query,result.journeys);
-        if(last===current){current.journeys=refined;current.refinedMs=Math.round(performance.now()-started);if(selected<0)render(current);}}
+        if(last===current){current.journeys=withEarlyStarts(result.journeys,refined);current.refinedMs=Math.round(performance.now()-started);if(selected<0)render(current);}}
       if(q.arriveBy==null&&!extend&&last===current&&!multiDay)await fillDay(current);}
     catch(error){status(error);}
   }
@@ -264,9 +264,10 @@ export function createTripPlanner(api){
       // A later departure with the same arrival and no more trains replaces an earlier one.
       // Only within one corridor (border crossing): a slower route over another one stays listed.
       const same=x=>(x.corridor??null)===(j.corridor??null);
-      const i=all.findIndex(x=>same(x)&&x.arr===j.arr&&x.trains>=j.trains&&x.dep<=j.dep);
+      // A kept early start (route-finder-passes.js withEarlyStarts) is neither replaced nor a reason to drop one.
+      const i=all.findIndex(x=>!x.earlyStart&&same(x)&&x.arr===j.arr&&x.trains>=j.trains&&x.dep<=j.dep);
       if(i>=0){if(dayKey(all[i])!==dayKey(j))all[i]=j;continue;}
-      if(!all.some(x=>same(x)&&x.arr<=j.arr&&x.trains<=j.trains&&x.dep>=j.dep))all.push(j);
+      if(!all.some(x=>!x.earlyStart&&same(x)&&x.arr<=j.arr&&x.trains<=j.trains&&x.dep>=j.dep))all.push(j);
     }
     current.journeys=all;
   }
@@ -300,7 +301,7 @@ export function createTripPlanner(api){
   }
   function sorted(journeys){
     const key=$('tripSort').value,list=[...journeys];
-    if(key==='changes')list.sort((a,b)=>a.changes-b.changes||a.arr-b.arr);else if(key==='duration')list.sort((a,b)=>a.minutes-b.minutes||a.arr-b.arr);else list.sort((a,b)=>a.arr-b.arr||a.changes-b.changes);
+    if(key==='changes')list.sort((a,b)=>a.changes-b.changes||a.arr-b.arr);else if(key==='duration')list.sort((a,b)=>a.minutes-b.minutes||a.arr-b.arr);else list.sort((a,b)=>a.arr-b.arr||a.changes-b.changes||a.dep-b.dep);
     return list;
   }
   function render(result){
