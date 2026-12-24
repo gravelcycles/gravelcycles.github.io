@@ -2026,7 +2026,14 @@ function bootHubsApp() {
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     return `<div class="panel-back-bar"><button id="btn-panel-back" type="button" class="panel-back" aria-label="Back to ${esc(to)}"><span aria-hidden="true">←</span> <span class="pb-lab">Back to</span> <span class="pb-to">${esc(to)}</span></button></div>`;
   }
+  // Phones scroll the whole sheet (hubs.css, HUB17): after Back, show the top of the panel returned to, keeping the
+  // header scrolled away if it was. A no-op on desktop, where #sidebar does not scroll.
   function goBack() {
+    goBackTo();
+    const sheet = document.getElementById('sidebar');
+    if (sheet.scrollTop > sbBody.offsetTop) sheet.scrollTop = sbBody.offsetTop;
+  }
+  function goBackTo() {
     if (backStack.length) {
       const v = backStack.pop();
       if (v.pastMode !== state.pastMode) { if (state.playing) togglePlay(); state.pastMode = v.pastMode && !!hist; applyYearRange(); }
@@ -3782,6 +3789,8 @@ function bootHubsApp() {
       if (state.selectedCorridorId !== id) selectCorridor(id);
       setSidebarClosed(false);
       sbBody.scrollTop = 0;
+      // Phones scroll the whole sheet (hubs.css, HUB17), so the panel opens at its top there too.
+      document.getElementById('sidebar').scrollTop = 0;
     };
     tooltip.addEventListener('click', ev => { ev.stopPropagation(); openFromCard(); });
     tooltip.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFromCard(); } });

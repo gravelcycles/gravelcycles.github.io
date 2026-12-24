@@ -1659,6 +1659,12 @@ body.past-year .pill-bar { opacity: 0.45; transition: opacity 0.2s; }
     top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto; max-width: none; z-index: 45;
   }
+  /* HUB17 (planning, 23 Dec: iPhone): the title and city controls took ~60% of the sheet and never scrolled, so
+     cards had a thin strip at the bottom. On phones and short screens the whole sheet scrolls: the header and
+     controls scroll away with the cards, and only the Back bar stays pinned at the top. */
+  #sidebar { overflow-y: auto; overscroll-behavior: contain; }
+  #sb-body { flex: none; overflow: visible; }
+  .panel-back-bar { top: 0; }
 
   /* Timeline dock */
   #timeline-dock {
