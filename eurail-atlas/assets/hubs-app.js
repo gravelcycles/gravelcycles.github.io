@@ -750,6 +750,11 @@ export function projectEffectRowHtml(p, ef, ei, e) {
 // = { slowWhy, fasterWhy: { text, refs: [source ids] } }; "[n]" in the text cites refs[n-1]); with none, the panel says
 // it is still being researched and never fills the gap with other wording. The write-ups load only when a line panel
 // first opens (HUB18, 24 Dec: ~38 KB gzip kept off page load); until then the panel says so, never "researching".
+// The line panel's figure boxes: only those with a value (no "—" placeholders); none at all when empty.
+export function kpiGridHtml(boxes) {
+  const shown = (boxes || []).filter(Boolean);
+  return shown.length ? `<div class="kpi-grid">${shown.join('')}</div>` : '';
+}
 export const LINE_SLOW_TITLE = 'Why it’s slow';
 export const LINE_FASTER_TITLE = 'Projects to make it faster';
 export const EXPLAIN_RESEARCHING = 'The explanation for this line is still being researched.';
@@ -3242,30 +3247,32 @@ function bootHubsApp() {
             <div style="font-size:10.5px;color:var(--text-2);margin-top:3px">
               ${saved >= 10
                 ? `2026 baseline: <strong class="mono">${fmtTime(baseRoute.totalMin)}</strong> → <strong style="color:var(--c-upgraded)">${Math.round((saved / baseRoute.totalMin) * 100)}% faster</strong>`
-                : joinParts(isDirect ? 'Direct corridor' : `${route.hops.length} corridor segments`, totalDist !== null ? `${totalDist} km track (${straightKm} km direct)` : '')}
+                : joinParts(hasBroken ? 'No through train today' : isDirect ? 'Direct corridor' : `${route.hops.length} corridor segments`, totalDist !== null ? `${totalDist} km track (${straightKm} km direct)` : '')}
             </div>
           </div>
           ${statusBadge}
         </div>
-        <div class="kpi-grid">
-          <div class="kpi-box">
-            <div class="kpi-lbl">Track Speed</div>
-            <div class="kpi-val mono">${avgSpd !== null ? `${avgSpd} <span style="font-size:9.5px">km/h</span>` : '—'}</div>
-            <div class="kpi-sub">${straightSpd !== null ? `Crow-flies: ${straightSpd}` : 'Crow-flies: —'}</div>
-          </div>
-          <div class="kpi-box">
+        ${kpiGridHtml([
+          avgSpd !== null ? `<div class="kpi-box">
+            <div class="kpi-lbl">Average speed</div>
+            <div class="kpi-val mono">${avgSpd} <span style="font-size:9.5px">km/h</span></div>
+            ${straightSpd !== null ? `<div class="kpi-sub">As the crow flies: ${straightSpd} km/h</div>` : ''}
+          </div>` : '',
+          timed && baseRoute ? `<div class="kpi-box">
             <div class="kpi-lbl">2026 → ${fmtYear(state.year)}</div>
-            <div class="kpi-val mono" style="color:${saved > 0 ? 'var(--c-upgraded)' : 'var(--text-2)'}">${saved > 0 ? `−${fmtShortTime(saved)}` : timed && baseRoute ? 'Same' : '—'}</div>
-            <div class="kpi-sub">${routeProjects.filter(x => x.openYear <= (state.year >= 2051 ? 2065 : state.year)).length}/${routeProjects.length} projects</div>
-          </div>
-          <div class="kpi-box">
+            <div class="kpi-val mono" style="color:${saved > 0 ? 'var(--c-upgraded)' : 'var(--text-2)'}">${saved > 0 ? `−${fmtShortTime(saved)}` : 'Same'}</div>
+            ${routeProjects.length ? `<div class="kpi-sub">${routeProjects.filter(x => x.openYear <= (state.year >= 2051 ? 2065 : state.year)).length} of ${routeProjects.length} projects open</div>` : ''}
+          </div>` : '',
+          hasBroken ? '' : `<div class="kpi-box">
             <div class="kpi-lbl">Directness</div>
-            <div class="kpi-val mono">${isDirect ? 'Direct' : `${route.hops.length - 1} chg`}</div>
-            <div class="kpi-sub">${isDirect ? (primaryEdge.countWithheld && primaryEdge.timeSource === 'week' ? COUNT_WITHHELD_TEXT : Number.isFinite(primaryEdge.freqDay) && primaryEdge.timeSource === 'week' ? `about ${primaryEdge.freqDay}/day` : 'Direct') : 'Hub graph'}</div>
-          </div>
-        </div>
+            <div class="kpi-val mono">${isDirect ? 'Direct' : `${route.hops.length - 1} change${route.hops.length === 2 ? '' : 's'}`}</div>
+            ${isDirect ? `<div class="kpi-sub">${primaryEdge.countWithheld && primaryEdge.timeSource === 'week' ? COUNT_WITHHELD_TEXT : Number.isFinite(primaryEdge.freqDay) && primaryEdge.timeSource === 'week' ? `about ${primaryEdge.freqDay} trains/day` : ''}</div>` : ''}
+          </div>`,
+        ])}
       </div>
-
+    `;
+    // Owner, 24 Dec: the two paragraphs (why slow, projects) come first; the detail cards follow them.
+    let detailHtml = `
       ${isDirect ? speedPanel(primaryEdge.id) : ''}
 
       <!-- Segment Breakdown (always shown in all 3 modes!) -->
@@ -3306,7 +3313,10 @@ function bootHubsApp() {
       const physFlat = davisTelemetry(120, 0);
       const fromC = CITY_BY_ID[primaryEdge.from], toC = CITY_BY_ID[primaryEdge.to];
       const specs = [];
-      if (fmtEdgeTopSpeed(primaryEdge)) specs.push(`<div class="eng-spec" data-top-speed="1"><span>Top Speed</span><strong class="mono">${fmtEdgeTopSpeed(primaryEdge)}</strong></div>`);
+      // A broken line (no through train today) shows no top speed or "fit for" note: those describe track sections,
+      // not a journey anyone can make now (owner, 24 Dec: Madrid–Lisbon read "fit for 300 km/h").
+      const noTrainToday = !!primaryEdge.curBroken;
+      if (!noTrainToday && fmtEdgeTopSpeed(primaryEdge)) specs.push(`<div class="eng-spec" data-top-speed="1"><span>Top Speed</span><strong class="mono">${fmtEdgeTopSpeed(primaryEdge)}</strong></div>`);
       if (hasGrade) specs.push(`<div class="eng-spec"><span>Ruling Grade</span><strong class="mono">${eng.maxGrade}%</strong></div>`);
       if (hasText(eng.gauge)) specs.push(`<div class="eng-spec"><span>Track Gauge</span><strong class="mono">${eng.gauge}</strong></div>`);
       if (hasText(eng.voltage)) specs.push(`<div class="eng-spec"><span>Electrification</span><strong class="mono">${String(eng.voltage).split(' / ').map((v, i, a) => `<span class="nw">${v}${i < a.length - 1 ? ' /' : ''}</span>`).join(' ')}</strong></div>`);
@@ -3314,15 +3324,15 @@ function bootHubsApp() {
       if (Number.isFinite(eng.peakElevM)) specs.push(`<div class="eng-spec"><span>Highest point</span><strong class="mono">${eng.peakElevM} m</strong></div>`);
       if (Number.isFinite(eng.tunnelPct)) specs.push(`<div class="eng-spec"><span>In tunnel</span><strong class="mono">${eng.tunnelPct}%</strong></div>`);
 
-      html += `
+      detailHtml += `
         <div class="card" id="eng-facts-card" style="border-color:var(--accent)">
           <div class="card-title">
             <span>Engineering Facts (${fromC.short || fromC.name}–${toC.short || toC.name})</span>
             ${hasGrade ? `<span class="mono" style="color:var(--accent)">${eng.maxGrade}% MAX</span>` : ''}
           </div>
-          ${hasText(eng.profileNote) ? `<div style="font-size:10.5px;color:var(--text-2);line-height:1.4">${eng.profileNote}</div>` : ''}
+          ${!noTrainToday && hasText(eng.profileNote) ? `<div style="font-size:10.5px;color:var(--text-2);line-height:1.4">${eng.profileNote}</div>` : ''}
           ${specs.length ? `<div class="eng-specs">${specs.join('')}</div>` : ''}
-          ${!specs.length && !hasText(eng.profileNote) ? `<div class="eng-empty" style="font-size:10.5px;color:var(--text-3)">No sourced engineering facts for this line yet.</div>` : ''}
+          ${!specs.length && (noTrainToday || !hasText(eng.profileNote)) ? `<div class="eng-empty" style="font-size:10.5px;color:var(--text-3)">No sourced engineering facts for this line yet.</div>` : ''}
           ${showLab ? `
           <div class="lab-sliders">
             <div>
@@ -3406,6 +3416,7 @@ function bootHubsApp() {
         `;
       }
     }
+    html += detailHtml;
 
     sbBody.innerHTML = html;
     bindTimesRetry();
