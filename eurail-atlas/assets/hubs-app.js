@@ -1,5 +1,5 @@
-import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, PROJECT_FORECASTS, CORRIDOR_FACTS, PROJECT_FACT_SOURCES, CORRIDOR_FACT_SOURCES } from './hubs-data.js?v=adc49fc8096f4a57';
-import * as HUBS_DATA from './hubs-data.js?v=adc49fc8096f4a57';
+import { EUROPE_GEO, CITIES, PMF_BUCKETS, PROJECTS, CORRIDORS, FEATURED_PAIRS, PROJECT_FACTS, PROJECT_FORECAST_METHOD, PROJECT_FORECASTS, CORRIDOR_FACTS, PROJECT_FACT_SOURCES, CORRIDOR_FACT_SOURCES } from './hubs-data.js?v=b827a08299e81b01';
+import * as HUBS_DATA from './hubs-data.js?v=b827a08299e81b01';
 import { countriesLabel, countryCodesLabel, displayName } from './hubs-countries.js?v=14cf1c676d193266';
 import { corridorWeek, measuredLineCounts, measuredLinesText, weekLabel, ONE_DIRECTION_LABEL, COUNT_WITHHELD_TEXT } from './hubs-speed.js?v=ed47a6917d49708c';
 
@@ -773,7 +773,7 @@ export function lineWriteup(c) { return (lineWriteups && c && lineWriteups.WRITE
 export function loadLineWriteups() {
   if (lineWriteups) return Promise.resolve(lineWriteups);
   if (!lineWriteupsLoading) {
-    lineWriteupsLoading = import('./hubs-writeups.js?v=c6b177b9f4b6f0f7').then(mod => { setLineWriteups(mod); return lineWriteups; })
+    lineWriteupsLoading = import('./hubs-writeups.js?v=4d80375bccfb0ec8').then(mod => { setLineWriteups(mod); return lineWriteups; })
       .finally(() => { lineWriteupsLoading = null; });
   }
   return lineWriteupsLoading;

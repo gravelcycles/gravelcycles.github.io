@@ -13,6 +13,65 @@ export const WRITEUPS = {
    ]
   }
  },
+ "florence-rome": {
+  "slowWhy": {
+   "text": "The line's minimum curve radius of 3,000 m allows an operating speed of 250 km/h [1]. It is electrified at 3 kV DC [2]; re-electrification at 25 kV AC was proposed in the past but has been abandoned [1]. A planned increase to 275 km/h on the Arezzo–Rovezzano section was not carried out, and trials aimed at 275 km/h did not give satisfactory results [2]. The line and the old Florence–Rome line form one four-track system with ten interconnections, whose switches can be taken on the diverging route at up to 100 km/h [2].",
+   "refs": [
+    "c1-en-florence-rome-hsr",
+    "fc4-it-firenze-roma-dd"
+   ]
+  },
+  "fasterWhy": {
+   "text": "ETCS Level 2 signalling, the first phase of the plan to bring the line to high-speed/high-capacity standards, was brought into service in stages, and the last section, from Orvieto south to Settebagni, was completed on 12 April 2026 [1][2]. Raising the maximum speed from 250 km/h to 270 or 280 km/h has been proposed [1]. In Florence, a new tunnel of about 7 km is being built from the Castello and Rifredi area to near Campo di Marte, with a new underground through station at Belfiore, to take long-distance fast trains off the city's surface lines [3]. Works on the tunnel and station started on 15 May 2023 [3].",
+   "refs": [
+    "c1-en-florence-rome-hsr",
+    "fc4-it-firenze-roma-dd",
+    "fc4-it-firenze-belfiore"
+   ],
+   "projects": []
+  }
+ },
+ "bologna-florence": {
+  "slowWhy": {
+   "text": "The line is electrified at 25 kV AC only between Bologna San Ruffillo and Firenze Castello; the terminal approach sections and the interconnections are fed at 3 kV DC [1]. Its southern end is at Firenze Santa Maria Novella [2], a terminus where the tracks end at the station building [3]. The high-speed through tunnel under Florence is still under construction [1].",
+   "refs": [
+    "c1-it-bologna-firenze-av",
+    "c1-en-bologna-florence-hsr",
+    "fc4-it-firenze-smn"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A new high-speed line of about 7 km is being built under Florence in two parallel tunnels, on average about 20 m deep, running from between Firenze Castello and Firenze Rifredi in the north to near Firenze Campo di Marte in the south [1]. It includes Firenze Belfiore, a new underground through station, and is meant to take long-distance fast trains off the city's surface lines [1]. Works started on 15 May 2023, and the two tunnel boring machines reached the Belfiore station cavern on 3 July 2026 [1].",
+   "refs": [
+    "fc4-it-firenze-belfiore"
+   ],
+   "projects": []
+  }
+ },
+ "milan-bologna": {
+  "slowWhy": {
+   "text": "The line is electrified at 25 kV AC except between Milano Centrale and Melegnano (about 23 km) and between Castelfranco Est and Bologna Centrale (about 18 km), which are fed at 3 kV DC [1]. From Milano Centrale, trains for Bologna use the Milan belt railway or sometimes the Genoa line to Lambrate and Rogoredo, where the high-speed line leaves the conventional line [2]. Around Modena, urban planning constraints forced a tighter minimum curve radius of 3,450 m, which limited the maximum speed there, given as 240 km/h [2] and as between 240 and 260 km/h [1]. Shortly before Santa Viola, near Bologna, the ERTMS signalling changes to the traditional Italian system [2].",
+   "refs": [
+    "fc4-it-milano-bologna-av",
+    "c1-en-milan-bologna-hsr"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A project to raise the outer rails on the Modena curves, so that trains can take them at higher speed, is under study [1]. In 2017, high-speed type overhead line supports were installed on the Reggio Emilia–Modena section, allowing the speed on the Modena section to be raised from 250 to 270 km/h [1].",
+   "refs": [
+    "fc4-it-milano-bologna-av"
+   ],
+   "projects": []
+  }
+ },
+ "turin-milan": {
+  "slowWhy": {
+   "text": "The high-speed alignment covers 127 km between the former Stura junction, in Settimo Torinese, and Milano Certosa [1]. Between Torino Porta Nuova and Torino Stura, and between Milano Certosa and Milano Centrale, trains share the double track of the old line [1]. The high-speed section is fed at 2×25 kV AC from the former Stura junction to Rho Fiera, and the remaining sections at 3 kV DC [1].",
+   "refs": [
+    "fc4-it-torino-milano-av"
+   ]
+  }
+ },
  "milan-genoa": {
   "slowWhy": {
    "text": "Between Tortona and Genoa trains cross the Apennines on the Succursale dei Giovi, which still climbs at 17‰ with 600 m curve radii; the original, more tortuous Giovi line climbs at 35‰ [1]. Freight also uses the Succursale, with limits on train speed, length and type [1]. The Milan–Genoa line carries heavy freight, commuter and tourist traffic, especially in its northern part [2], and its Voghera–Tortona section is shared with the Alessandria–Piacenza line [2].",
@@ -29,6 +88,25 @@ export const WRITEUPS = {
    ],
    "projects": [
     "terzo_valico"
+   ]
+  }
+ },
+ "milan-verona": {
+  "slowWhy": {
+   "text": "The high-speed line is open only between Milano Lambrate and Brescia, and the rest to Verona Porta Nuova is under construction [1]; high-speed trains use the new line as far as Brescia and then the conventional line [2]. Between Milano Lambrate and Melzo the new tracks run beside the old line [1]. The line is fed at 2×25 kV AC only between Bivio Casirate and PM Brescia Ovest, and at 3 kV DC on the other sections and on the interconnections [1].",
+   "refs": [
+    "c1-it-milano-verona-av",
+    "c1-en-milan-verona-hsr"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The Brescia–Verona high-speed section is being built alongside the A4 motorway and the conventional line [1]. Its length is given as about 48 km, including 2.2 km for the Verona Merci interconnection to the Brenner line [1], and as 60 km [2]. Works began in autumn 2019, and the official start ceremony was held on 5 October 2020 when excavation of the Lonato tunnel began [2]. Test runs on the high-speed section between Bivio Mazzano and Bivio Lugagnano began in June 2026 [2].",
+   "refs": [
+    "c1-en-milan-verona-hsr",
+    "c1-it-milano-verona-av"
+   ],
+   "projects": [
+    "brescia_venice"
    ]
   }
  },
@@ -96,6 +174,13 @@ export const WRITEUPS = {
    "refs": [
     "c1-en-gotthard-base-tunnel"
    ]
+  },
+  "fasterWhy": {
+   "text": "The first phase of the Zimmerberg Base Tunnel, about 10 km long, opened in April 2003 and links Zürich with Thalwil [1]. If built as originally planned, a second phase would bring the tunnel to about 20 km and link Zürich with Zug [1]. Until then, capacity and speeds remain heavily constrained by the older routes [1]. Further work was reported in 2010 to be on hold indefinitely, and the Swiss federal parliament has voted to include it in its long-term expansion plan for 2030–2035 [1].",
+   "refs": [
+    "fc7-en-zimmerberg-base-tunnel"
+   ],
+   "projects": []
   }
  },
  "basel-zurich": {
@@ -204,6 +289,27 @@ export const WRITEUPS = {
    ]
   }
  },
+ "london-paris": {
+  "slowWhy": {
+   "text": "Trains are limited to 160 km/h in the 50.46 km Channel Tunnel for safety reasons, although it was designed for 200 km/h [1]. On High Speed 1 the speed limit within Ashford is 270 km/h, and the 39.4 km section from Ebbsfleet into London St Pancras, which ends in two long tunnels, has a line speed of 225 km/h [2]. In France the LGV Nord begins at Arnouville, on the Paris–Lille line out of Paris Gare du Nord [3]. Passports are checked before boarding by officials of both countries, and passengers pass airport-style security screening [1].",
+   "refs": [
+    "c1-en-channel-tunnel",
+    "c1-en-high-speed-1",
+    "c1-fr-lgv-nord"
+   ]
+  }
+ },
+ "london-brussels": {
+  "slowWhy": {
+   "text": "Trains are limited to 160 km/h in the 50.46 km Channel Tunnel for safety reasons, although it was designed for 200 km/h [1]. On High Speed 1 the speed limit within Ashford is 270 km/h, and the 39.4 km section from Ebbsfleet into London St Pancras has a line speed of 225 km/h [2]. The Belgian high-speed line ends at Lembeek, where trains join line 96N into Brussels; that line was built for a future 220 km/h, and its speed for high-speed trains is given as 160 km/h [3] and as 200 km/h for the 17 km from Lembeek to Brussels [4]. Passports are checked before boarding by officials of both countries, and passengers pass airport-style security screening [1].",
+   "refs": [
+    "c1-en-channel-tunnel",
+    "c1-en-high-speed-1",
+    "c1-nl-hsl-1",
+    "fc4-en-eurostar"
+   ]
+  }
+ },
  "london-birmingham": {
   "slowWhy": {
    "text": "Trains run on the West Coast Main Line, one of the busiest mixed-traffic railway routes in Europe, carrying inter-city, regional, commuter and freight traffic [1]. Its operating speed is 110 or 125 mph (177 or 201 km/h), with 125 mph for Class 390 Pendolino tilting trains only [1]. The route was laid out to avoid large estates and hilly areas, which gives it lower maximum speeds than the East Coast Main Line, and tilting technology was required to allow faster speeds on the curving route [1].",
@@ -221,6 +327,16 @@ export const WRITEUPS = {
    ]
   }
  },
+ "paris-brussels": {
+  "slowWhy": {
+   "text": "The LGV Nord begins at Arnouville, on the Paris–Lille line out of Paris Gare du Nord, so trains leave Paris on the existing line [1]. At the Belgian end the high-speed line joins the conventional network at Lembeek, south of Brussels [1], and trains continue on line 96N, which was built for a future 220 km/h; its speed for high-speed trains is given as 160 km/h [2] and as 200 km/h for the 17 km from Lembeek to Brussels [3].",
+   "refs": [
+    "c1-fr-lgv-nord",
+    "c1-nl-hsl-1",
+    "fc4-en-eurostar"
+   ]
+  }
+ },
  "brussels-amsterdam": {
   "slowWhy": {
    "text": "Between Amsterdam and Schiphol and around Rotterdam, high-speed trains use the existing line, and short sections near Rotterdam and Antwerp require trains to slow down because of conventional infrastructure [1]. At the Belgian border HSL-Zuid joins HSL 4 to Antwerp, and an existing line continues from Antwerp to Brussels [1]. After cracks were found on the Zuidweg viaduct near Rijpwetering in October 2022, a 160 km/h restriction was placed on ten viaducts on the northern part of the line [1]. It was lowered to 120 km/h in January 2024 and to 80 km/h on five viaducts in July 2024, and returned to 120 km/h on 15 December 2024 [1].",
@@ -232,6 +348,23 @@ export const WRITEUPS = {
    "text": "The ten weakened viaducts on the northern part of HSL-Zuid will likely need to be replaced, with ProRail suggesting the work would be completed by 2026 at the earliest [1]. In February 2025 ProRail reported that the repairs would take a number of years, with issues unique to each viaduct, and that work on the Zuidweg viaduct near Rijpwetering would start later that year [1].",
    "refs": [
     "c2-en-hsl-zuid"
+   ],
+   "projects": []
+  }
+ },
+ "brussels-cologne": {
+  "slowWhy": {
+   "text": "Between Schaarbeek and Leuven the outer tracks allow 160 km/h, and ETCS-equipped trains may run at 200 km/h; trains pass Leuven station at 160 km/h, and between Ans and Liège-Guillemins they run at 70 km/h downhill [1]. Leaving Liège, speeds rise only to 120 km/h on the classic line, the Soumagne Tunnel is limited to 200 km/h, and trains also use line 37 at 140 km/h [2]. In Germany, speeds between Eschweiler and Stolberg are only up to 120 km/h, partly 110 km/h [3]. Aachen is the station where Belgian and German traction power meet [3], and trains switch from left-hand to right-hand running there [2].",
+   "refs": [
+    "c2-en-hsl2",
+    "c2-en-hsl3",
+    "c2-de-koeln-aachen"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Between Cologne and Düren the long-distance tracks are designed for 250 km/h [1]. A second construction stage is to upgrade Düren–Langerwehe for up to 200 km/h, with Düren station passable at 200 km/h, and the section via Eschweiler to Aachen for 140 km/h; in the final state almost 50 km between Cologne and Langerwehe could be run at 200 km/h or more [1]. Work began in 2018 at Eschweiler Hauptbahnhof, where two passing tracks were lengthened to 750 m [1]. Work to extend a third track by about 1,700 m was stopped in November 2023 for lack of funds, and the remaining work is to be done in a planned general renovation of the line [1].",
+   "refs": [
+    "c2-de-koeln-aachen"
    ],
    "projects": []
   }
@@ -251,6 +384,38 @@ export const WRITEUPS = {
     "c2-de-koeln-duisburg"
    ],
    "projects": []
+  }
+ },
+ "paris-strasbourg": {
+  "slowWhy": {
+   "text": "The LGV Est runs from Vaires-sur-Marne, east of Paris, to Vendenheim near Strasbourg [1]. Between Paris and Vaires-sur-Marne, TGVs run at 220 km/h on existing lines that were rebuilt at Chelles-Gournay to separate them from suburban traffic [1]. Vendenheim lies 11 km north of Strasbourg station, and the high-speed line joins the end of the Vendenheim–Wissembourg line there [1]. The last 8 km of the line are approved for 300 km/h, against 320 km/h before an accident on the line [1].",
+   "refs": [
+    "c2-fr-lgv-est"
+   ]
+  }
+ },
+ "paris-lyon": {
+  "slowWhy": {
+   "text": "The high-speed line does not reach the centres of Paris and Lyon: trains use the existing network on the way out of both cities, so no new line had to be built through dense urban areas [1]. The line was designed for 300 km/h, but seven curves have radii below the 4,000 m standard, down to 3,200 m, and some sections are limited to 270 km/h [1]. Since the 2000s SNCF has been concerned about saturation of the line as traffic keeps rising; the number of trains is limited by train spacing, slowing and acceleration, the connections with conventional lines, and platform space at Paris-Gare-de-Lyon and Lyon-Part-Dieu [1].",
+   "refs": [
+    "c2-fr-lgv-sud-est"
+   ]
+  },
+  "fasterWhy": {
+   "text": "European Train Control System level 2 is being installed on the line as part of the European corridors; it is to allow three more trains per hour and, in time, better connections with the conventional lines [1]. Installation began in 2019, and the line was closed from 9 to 12 November 2024 for the system's technical commissioning [1]. A second line, the LGV Paris Orléans Clermont-Ferrand Lyon, was proposed to relieve the existing line, but the project has been suspended since 2018 as not cost-effective [1].",
+   "refs": [
+    "c2-fr-lgv-sud-est"
+   ],
+   "projects": []
+  }
+ },
+ "lyon-marseille": {
+  "slowWhy": {
+   "text": "The high-speed line bypasses Lyon to the east, so trains from central Lyon first run on the conventional Paris–Marseille line and join the high-speed line through connecting tracks at Saint-Quentin-Fallavier [1]. The Lyon rail node saturated rapidly, and the Rhône valley's terrain limits the performance of the conventional line [1]. The LGV Méditerranée was designed for 350 km/h but has been run in service at a maximum of 300 km/h, with one zone between Avignon and Aix-en-Provence TGV authorised at 320 km/h [2]. At Marseille the line joins the conventional network at the city entrance in Saint-Louis, and the Marseille rail node is saturated [2].",
+   "refs": [
+    "fc4-fr-lgv-rhone-alpes",
+    "c2-fr-lgv-med"
+   ]
   }
  },
  "marseille-nice": {
@@ -297,6 +462,14 @@ export const WRITEUPS = {
    ]
   }
  },
+ "paris-bordeaux": {
+  "slowWhy": {
+   "text": "The LGV Sud Europe Atlantique runs from Tours to Bordeaux and extends the south-western branch of the LGV Atlantique from Paris-Montparnasse [1]. Its alignment would in theory allow 350 km/h, but the extra energy and maintenance costs compared with the time gained make this not viable, so the maximum commercial speed is 320 km/h [1]. No new station was built between Saint-Pierre-des-Corps and Bordeaux: Poitiers and Angoulême are served at their existing stations through connections from the historic line [1].",
+   "refs": [
+    "c2-fr-lgv-sea"
+   ]
+  }
+ },
  "bordeaux-toulouse": {
   "slowWhy": {
    "text": "Bordeaux–Toulouse trains use the classic Bordeaux–Sète line along the Garonne valley, opened from 1855 to 1857; the Bordeaux–Montauban section was electrified at 1500 V DC only in 1980, when the line's base speed was raised to 160 km/h [1]. In 2012 the Intercités limits between Bordeaux and Toulouse ranged from 160 km/h down to 130 km/h near Moissac [1]. The line is nearly level, with gradients never above 5 ‰, and it is shared by TGV, Intercités and regional TER trains [1]. North of Toulouse the existing tracks are saturated [2].",
@@ -335,6 +508,22 @@ export const WRITEUPS = {
    ],
    "projects": [
     "lnmp_france"
+   ]
+  }
+ },
+ "madrid-barcelona": {
+  "slowWhy": {
+   "text": "The line was designed for 350 km/h, but the highest commercial speed is 300 km/h; 310 km/h was allowed from 2011 to 2016 on a 60 km section between Guadalajara and Calatayud [1]. Above 300 km/h the air moved under the trains lifts stones from the ballast, which strike the trains; the line is laid on ballast rather than concrete slab track [1]. The Calatayud–Ricla section was not designed for the 350 km/h of the rest of the line [1]. Leaving Madrid Atocha, the speed limits step up from 30 km/h to 240 km/h before 300 km/h, and on the approach to Barcelona Sants they step down from 245 km/h to 85 km/h [1].",
+   "refs": [
+    "c2-es-lav-madrid-barcelona"
+   ]
+  }
+ },
+ "madrid-seville": {
+  "slowWhy": {
+   "text": "The line has been in use since 1992 at speeds of up to 300 km/h, and trains run at 300 km/h on the sections close to Madrid [1]. Through the Sierra Morena they run at 200 km/h, possibly because the S/100 trains are not pressure-sealed in a section with many tunnels, and also because of tight curves there, with radii occasionally as low as 2,300 m [1]. In crossing the Sierra Morena the line climbs to an altitude of 800 metres [1].",
+   "refs": [
+    "fc4-en-madrid-seville-hsr"
    ]
   }
  },
@@ -444,6 +633,44 @@ export const WRITEUPS = {
    ]
   }
  },
+ "cologne-frankfurt": {
+  "slowWhy": {
+   "text": "The line is run at 300 km/h between Siegburg and Frankfurt Airport [1]. Between Cologne and Siegburg it is cleared for 200 km/h, and after km 161 the limit falls to 220 km/h and then 200 km/h, with 100 km/h through the Frankfurt Airport long-distance station [1]. In Cologne, the Hohenzollern Bridge can in part only be run at 30 km/h [1]. ICE 3 trains of classes 403 and 406 may run on the line at no more than 230 km/h when their eddy-current brake is switched off [1].",
+   "refs": [
+    "c2-de-koeln-rhein-main"
+   ]
+  },
+  "fasterWhy": {
+   "text": "In the Cologne node, the high-speed tracks are to be taken from the current provisional connection at the Köln Steinstraße junction, passable at 130 km/h, through Köln Messe/Deutz (tief) to Köln-Mülheim [1]. The Federal Transport Infrastructure Plan 2030 provides for shorter block sections between Zeppelinheim and the Frankfurt Airport long-distance station, with an average block length of 2 km [1]. The Deutschlandtakt concept presented in October 2018 puts the journey time between the Cologne and Frankfurt main stations at between 68 minutes for 300 km/h trains without stops and 93 minutes with four intermediate stops [1].",
+   "refs": [
+    "c2-de-koeln-rhein-main"
+   ],
+   "projects": []
+  }
+ },
+ "frankfurt-basel": {
+  "slowWhy": {
+   "text": "The line between Frankfurt and Mannheim is among the connections with the highest traffic volumes in Germany [1]. The Rhine Valley line between Karlsruhe and Basel is more than 170 years old and carries more trains than it can handle [2]. Between Rastatt Süd and Offenburg the line can be run at 250 km/h, but south of Offenburg station a tight curve with a radius of 300 to 400 metres limits speed to 80 km/h [3].",
+   "refs": [
+    "fc4-db-fm-glance",
+    "fc4-db-kab-desc",
+    "c2-de-karlsruhe-basel"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A new Frankfurt–Mannheim line for speeds of up to 300 km/h is to relieve the existing Riedbahn and Main-Neckar-Bahn and cut the journey time between the Rhine-Main and Rhine-Neckar regions to about 30 minutes [1]. The report on its preliminary planning was submitted to the Bundestag on 3 July 2026 [2]. Between Karlsruhe and Basel, two additional tracks are being built so that passenger and freight trains run separately and long-distance trains can reach up to 250 km/h, cutting the Karlsruhe–Basel journey to about 70 minutes [3]. The long-distance saving is given as about 20 minutes compared with today and almost half an hour compared with before the project [3], and as 31 minutes [4]. The overhead line through the Rastatt tunnel was energised in June 2026 [4].",
+   "refs": [
+    "fc4-db-fm-glance",
+    "fc4-en-frankfurt-mannheim",
+    "fc4-db-kab-desc",
+    "c2-de-karlsruhe-basel"
+   ],
+   "projects": [
+    "frankfurt_mannheim_nbs",
+    "karlsruhe_basel_4t"
+   ]
+  }
+ },
  "frankfurt-stuttgart": {
   "slowWhy": {
    "text": "Between Frankfurt and Mannheim, long-distance trains use the Riedbahn, a double-track line shared by long-distance, local and freight trains; it has been considered overloaded for years, causes regular delays and includes the Biblis curve, limited to 90 km/h [1]. The Mannheim–Stuttgart high-speed line is approved for up to 280 km/h, but ICE 3 trains are usually limited to 250 km/h to avoid overheating their disc brakes [2]. That line was laid out for heavy freight as well, which set its 1.25 percent maximum gradient, and freight trains use it only at night [2]. In Stuttgart, trains still end in a 16-platform terminus [3].",
@@ -467,6 +694,43 @@ export const WRITEUPS = {
    ]
   }
  },
+ "stuttgart-munich": {
+  "slowWhy": {
+   "text": "Until Stuttgart 21 opens, only limited operation of the Wendlingen–Ulm line is possible: trains use existing lines between Stuttgart Hauptbahnhof and Wendlingen, and the roughly 12 km section between Wendlingen and the Nabern crossover is worked as single track [1]. In Stuttgart, the terminus has 16 platforms that have been shortened, with access impeded by the construction pit [2]. Between Ulm and Augsburg, 200 km/h is permitted only in parts, between Dinkelscherben and Augsburg [3].",
+   "refs": [
+    "c3-de-sfs-wendlingen-ulm",
+    "fc4-en-stuttgart-21",
+    "fc4-de-augsburg-ulm"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Stuttgart 21 is to replace the 16-track terminus with an underground through station with 8 tracks, which is under construction [1]. A new line through the Filder Tunnel is to link the new main station with a new Filder station serving the airport, and then connect to the Wendlingen–Ulm high-speed line, which opened in late 2022 [1]. With both high-speed lines open, the long-distance journey time from Stuttgart to Ulm is given as falling from 54 minutes to 28 or 31 minutes [2]. Between Ulm and Augsburg, a largely new and upgraded line has been planned since 2019 as part of the Ulm–Augsburg rail project [3].",
+   "refs": [
+    "fc4-en-stuttgart-21",
+    "c3-de-sfs-wendlingen-ulm",
+    "fc4-de-augsburg-ulm"
+   ],
+   "projects": [
+    "stuttgart21"
+   ]
+  }
+ },
+ "strasbourg-stuttgart": {
+  "slowWhy": {
+   "text": "Long-distance trains from Strasbourg cross the Rhine at Kehl and take the Appenweier curve onto the main line north towards Baden-Baden [1]. The Appenweier–Strasbourg line has a line speed of 140 km/h, and the changeover between the German 15 kV and French 25 kV power systems is on the Rhine bridge [1]. Since the new double-track Rhine bridge and the rebuilt west end of Kehl station opened in 2010, the bridge can be run at 120 km/h instead of 50 km/h [1]. Between Karlsruhe and the Rollenberg junction, TGV and ICE trains on the Stuttgart–Paris route use the Heidelberg–Karlsruhe line before joining the Mannheim–Stuttgart high-speed line [2].",
+   "refs": [
+    "fc4-de-appenweier-strasbourg",
+    "c3-de-sfs-mannheim-stuttgart"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Under the name POS Süd, the Kehl–Appenweier line is being upgraded as a feeder to the LGV Est européenne for up to 160 km/h [1]. A line speed of 200 km/h was originally planned and was reduced to 160 km/h in the 2010 review of the federal requirement plan [1]. The northern connecting curve at Appenweier station is to be upgraded for 180 km/h [1]. The third Deutschlandtakt expert draft assumes a double-track Appenweier curve with an additional freight overtaking track and a grade-separated connection to the Baden Rhine Valley line [1].",
+   "refs": [
+    "fc4-de-appenweier-strasbourg"
+   ],
+   "projects": []
+  }
+ },
  "frankfurt-berlin": {
   "slowWhy": {
    "text": "The corridor runs from Frankfurt via Erfurt and Halle to Berlin [1]. Only a 16 km three-track section between Hanau and Gelnhausen allows up to 200 km/h; the rest of the Kinzig valley line to Fulda is double-track at up to 160 km/h, with curves limited to 130 km/h and to 110 km/h between Bad Soden-Salmünster and Schlüchtern, and the Hailer-Meerholz–Fulda section was declared overloaded in 2008 [2]. Towards Erfurt, the Thuringian line allows 200 km/h only from Wandersleben to Eisenach, with 140 to 160 km/h between Erfurt and Wandersleben [3]. East of Erfurt the high-speed line is designed largely for 300 km/h, but for 160 km/h on the branch to Halle [1]. North of Halle, Bitterfeld–Teltow allows 200 km/h, except 160 km/h around Lutherstadt Wittenberg [4].",
@@ -481,6 +745,37 @@ export const WRITEUPS = {
    "text": "The federal transport infrastructure plan lists an upgraded Hanau–Gelnhausen line and a new Gelnhausen–Fulda line as urgent need, and because the Fulda–Bebra section is largely at capacity, a new line for Fulda–Erfurt is also part of the planning [1]. Hanau–Gelnhausen is to be widened to four tracks [1]. DB's preferred Gelnhausen–Fulda option runs largely in tunnel, including a 10 km tunnel between Schlüchtern and Mittelkalbach, where it would join the Hannover–Würzburg high-speed line [1]. Since mid-2018, route planning has been under way for a relief line linking Fulda directly to the Erfurt line at Gerstungen [1].",
    "refs": [
     "fc4-de-kinzigtalbahn"
+   ],
+   "projects": []
+  }
+ },
+ "frankfurt-munich": {
+  "slowWhy": {
+   "text": "On the Fürth–Würzburg line, used by long-distance trains between Munich and the Ruhr area, the 19th-century alignment with a minimum curve radius of about 600 m causes numerous speed reductions down to 100 km/h [1]. As of 2015, the stations of Neustadt (Aisch), Rottendorf and Kitzingen could only be passed at 100 km/h [1]. The line is also used throughout by many trains of the Rhine–Danube freight corridor [1]. The Nuremberg–Ingolstadt new line is designed for 300 km/h, but between Petershausen and Ingolstadt some line improvements were left out, giving a maximum of 160 or 190 km/h instead of 200 km/h throughout [2].",
+   "refs": [
+    "fc4-de-fuerth-wuerzburg",
+    "c3-en-sfs-nuremberg-munich"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A general renovation of the Fürth–Würzburg line is expected in 2031 [1]. The line is to be fitted with ETCS, and the speed through the western end of Emskirchen station and the eastern end of Neustadt (Aisch) station is to rise from 110 to 140 km/h [1]. A much larger project, a new Nuremberg–Würzburg line foreseen in the Deutschlandtakt since 2020, was due to start planning in 2024 but has been deferred indefinitely [1].",
+   "refs": [
+    "fc4-de-fuerth-wuerzburg"
+   ],
+   "projects": []
+  }
+ },
+ "munich-berlin": {
+  "slowWhy": {
+   "text": "Between Nuremberg and Bamberg the line runs almost straight through the Regnitz valley and is largely passable at 160 km/h, but tighter curves between Fürth and Erlangen limit the top speed to 140 km/h [1]. The Fürth junction is the main operational constraint, as trains towards Würzburg cross the track used by trains from Bamberg [1]. Planning approval has not yet been issued for the roughly 9 km section through the Bamberg junction [1].",
+   "refs": [
+    "c3-de-vde8"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The 83 km four-track section from Eltersdorf to Ebensfeld is being upgraded for up to 160 km/h between Nuremberg and Erlangen and up to 230 km/h between Erlangen and Ebensfeld [1]. Through Bamberg the existing line is to be widened at ground level, with the two outer tracks designed for 230 km/h and the two inner ones for 160 km/h [1]. The first expert draft of the Deutschlandtakt clock-face timetable set a scheduled Munich–Berlin journey time of 3 hours 49 minutes, and the second draft cut it to 3 hours 40 minutes [1]. Long-distance trains are to run in a new tunnel between Fürth-Bislohe and Nuremberg Hauptbahnhof [1].",
+   "refs": [
+    "c3-de-vde8"
    ],
    "projects": []
   }
@@ -500,12 +795,63 @@ export const WRITEUPS = {
    "projects": []
   }
  },
+ "hamburg-hannover": {
+  "slowWhy": {
+   "text": "The Uelzen–Stelle section was declared an overloaded line in December 2012 [1]. The line's utilisation is given as 126% in 2011, which means trains must run at very close intervals [1], and as 147% today [2]. Between Celle and Hamburg-Harburg, ICE, Intercity and metronom trains share the tracks with dense freight traffic [1]. One in four freight wagons in Germany starts or ends its journey in Hamburg, and the line serves Maschen, Europe's largest marshalling yard [2]. South of Celle, long-distance trains use the Hannover–Celle line via Langenhagen, which is upgraded for 200 km/h only in parts [1].",
+   "refs": [
+    "fc4-de-lehrte-harburg",
+    "fc4-db-hh-hannover-hamburg"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The preferred option adds two new tracks between Hannover and Hamburg as a new line via Soltau and Bergen, with a design speed of 250 km/h [1]. On 8 October 2026 the Bundestag adopted this preferred variant and further core demands, including up to €250 million for capacity measures and noise protection on the existing line [1]. A three-track upgrade between Lüneburg and Uelzen was among the options judged not to meet the project goals [1]. Raising the maximum speed to up to 250 km/h is to save travellers 11 minutes between Hamburg and Hannover [2].",
+   "refs": [
+    "fc4-db-hh-hannover-hamburg",
+    "fc4-db-hh-home"
+   ],
+   "projects": [
+    "hamburg_hannover_nbs"
+   ]
+  }
+ },
+ "hannover-frankfurt": {
+  "slowWhy": {
+   "text": "On the Hannover–Würzburg high-speed line the maximum speed in tunnels is generally limited to 250 km/h, and trains pass Fulda, Kassel-Wilhelmshöhe and Göttingen stations at 100 to 140 km/h [1]. Trains sensitive to side winds, including ICE 3 and ICE T sets, may run at only 200 km/h on some sections [1]. Between Fulda and Frankfurt the route follows the conventional line through the Kinzig valley, which apart from a 16 km three-track section between Hanau and Gelnhausen cleared for 200 km/h is double-track and limited to 160 km/h [2]. The Hailer-Meerholz–Fulda section was declared an overloaded line in 2008 [2].",
+   "refs": [
+    "c3-en-sfs-hanover-wurzburg",
+    "fc4-de-frankfurt-goettingen"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Construction of a four-track upgrade between Hanau and Gelnhausen has begun, with the long-distance tracks in the middle and a design speed of 230 km/h [1]. A new line from Gelnhausen towards Fulda is planned; its variant IV would run largely in tunnel, including a 10 km tunnel between Schlüchtern and Mittelkalbach, and join the Hannover–Würzburg line at Mittelkalbach [1]. Fast Fulda–Frankfurt trains would then use the high-speed line between Fulda and the Kalbach tunnel [2]. A general renewal of the Hanau–Fulda section is to equip it with ETCS Level 2, and a further planned project would remove the need for long-distance trains to reverse in the main station [1].",
+   "refs": [
+    "fc4-de-frankfurt-goettingen",
+    "c3-en-sfs-hanover-wurzburg"
+   ],
+   "projects": []
+  }
+ },
  "hannover-berlin": {
   "slowWhy": {
    "text": "Only the 148 km new line between Oebisfelde and Staaken is built for 250 km/h; Hannover–Lehrte is upgraded for 160 km/h and Lehrte–Wolfsburg for 200 km/h, and the link from Staaken into Berlin allows 60 to 160 km/h [1]. In the great bustard protection area between the 148 and 166 km marks the maximum speed is 200 km/h [1]. On part of that stretch the overhead line was built lower, and the third track of the parallel Lehrte line was left out, so trains from it run on the new line [1].",
    "refs": [
     "c3-en-sfs-hanover-berlin"
    ]
+  }
+ },
+ "cologne-hannover": {
+  "slowWhy": {
+   "text": "Between Wunstorf and Minden the line has only two tracks, so freight trains must repeatedly pull into passing loops to let faster passenger trains through [1]. This section has been classed as an overloaded line since 2012, and the line carries dense freight traffic alongside ICE, Intercity, regional and S-Bahn trains [1]. The short section between Haste and Wunstorf is not designed for 200 km/h [1].",
+   "refs": [
+    "c3-de-hannover-minden"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A new high-speed line between Bielefeld and Hannover is planned to link the two cities in 31 minutes and is needed for the Deutschlandtakt clock-face timetable [1]. A draft federal transport plan included new tracks between Porta Westfalica and Letter designed for 230 km/h, with the Porta Westfalica–Löhne section at up to 180 km/h, saving 10 minutes [1]. The federal requirements plan lists the Hannover–Bielefeld project on condition that it achieves the journey-time cut of probably eight minutes required for the Deutschlandtakt [1].",
+   "refs": [
+    "c3-de-hannover-minden"
+   ],
+   "projects": []
   }
  },
  "hamburg-copenhagen": {
@@ -679,6 +1025,24 @@ export const WRITEUPS = {
    "projects": []
   }
  },
+ "warsaw-poznan": {
+  "slowWhy": {
+   "text": "Line 3 from Warsaw towards Poznań is electrified and mostly double-track; its design speed is 160 km/h, but depending on the section it allows speeds from 60 km/h to 160 km/h [1]. Freight traffic runs mainly on the long Warszawa Gołąbki – Swarzędz section, which is part of Rail Freight Corridor 8 [1]. The line is on the list of lines with no or limited available capacity, and it has regular 4-hour technical breaks at night [1].",
+   "refs": [
+    "c3-pl-linia-3"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The planned high-speed Y line is to link Warsaw, Łódź, Wrocław and Poznań, with a maximum speed of 350 km/h and 25 kV AC power [1]. In the variant chosen in 2020 it passes through Łódź in a tunnel built for this railway, and a contract for the high-speed tunnel under Łódź was signed on 27 June 2025 [1]. The planned Warsaw–Poznań journey time is 1:35 h [1]. On the existing line 3, capacity between Warsaw and Kutno is to be improved, including expansion to four tracks on the approach into Warsaw [2].",
+   "refs": [
+    "fc4-pl-kdp-y",
+    "c3-pl-linia-3"
+   ],
+   "projects": [
+    "poland_y"
+   ]
+  }
+ },
  "warsaw-wroclaw": {
   "slowWhy": {
    "text": "EIP services from Warsaw to Wrocław run via the CMK line, Częstochowa and Opole [1]. An earlier plan for a Y-shaped line from Warsaw via Łódź, splitting into branches to Wrocław and Poznań, with construction planned to begin around 2014, was cancelled in 2011 due to insufficient funding [1]. The CMK itself is used mainly by long-distance trains linking Warsaw with Kraków, Katowice and Wrocław [2].",
@@ -709,6 +1073,23 @@ export const WRITEUPS = {
    "text": "PKP PLK plans to raise the CMK maximum speed from 200 km/h to 250 km/h, no earlier than December 2027, once ETCS Level 2 replaces Level 1 [1]. ETCS Level 2 is to be installed on the 210 km section from Korytów to Zawiercie, controlled from a local control centre in Idzikowice [1]. In April 2026 PKP PLK began fitting the last GSM-R base station on the line, with 35 radio sites built along about 224 km [1].",
    "refs": [
     "c3-pl-cmk"
+   ],
+   "projects": []
+  }
+ },
+ "krakow-vienna": {
+  "slowWhy": {
+   "text": "The route changes electrification system more than once: the Austrian Nordbahn uses 15 kV and the short Czech section from the border to Břeclav 25 kV [1], while the Přerov–Břeclav line uses both 3 kV DC and 25 kV AC, with the change point at Říkovice [2]. On the Nordbahn, the Drösing–Stillfried section has allowed 140 km/h towards Vienna since late 2013, while only 120 km/h is allowed in the other direction [1]. The renewal of the roughly 66 km Austrian line is being carried out while trains keep running [1]. Přerov–Bohumín has a top speed of 160 km/h and is one of the busiest lines in the Czech Republic [3].",
+   "refs": [
+    "c4-de-nordbahn",
+    "c4-cs-prerov-breclav",
+    "c4-cs-prerov-bohumin"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Since early 2022 the Nordbahn between Wien Süßenbrunn and Bernhardsthal at the state border has been undergoing a comprehensive renewal and is being equipped for a top speed of 160 km/h [1]. From Stillfried to the state border near Břeclav the top speed is to be raised to 200 km/h [1]. The works also remove all 18 level crossings on the line [1].",
+   "refs": [
+    "c4-de-nordbahn"
    ],
    "projects": []
   }
@@ -779,6 +1160,24 @@ export const WRITEUPS = {
    ]
   }
  },
+ "toulouse-marseille": {
+  "slowWhy": {
+   "text": "The route uses conventional lines electrified at 1,500 V DC [1][2]. Between Toulouse-Matabiau and Carcassonne the speed limit for Intercités trains in 2012 was 160 km/h, and east of Lézignan-Corbières the line becomes more winding to cross the Corbières massif [1]. On the Tarascon–Sète line the limit for TGVs in 2012 was 160 km/h, with 60 km/h for all trains through Montpellier-Saint-Roch and Sète stations [2]. Freight, regional and long-distance trains share a single route, which is very busy between Nîmes and Béziers despite the Nîmes–Montpellier bypass [3].",
+   "refs": [
+    "c4-fr-bordeaux-sete",
+    "c4-fr-tarascon-sete",
+    "p3-lnmp-home"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Part of the long-distance and freight traffic on the Tarascon–Sète line was to move to the Nîmes–Montpellier bypass [1]. The Narbonne–Sète section is to be paralleled by the new Montpellier–Perpignan line, with connections to the existing line [2]. A further new line between Toulouse and Narbonne, extending a possible Bordeaux–Toulouse high-speed line, has been studied [2].",
+   "refs": [
+    "c4-fr-tarascon-sete",
+    "c4-fr-bordeaux-sete"
+   ],
+   "projects": []
+  }
+ },
  "toulouse-barcelona": {
   "slowWhy": {
    "text": "Between Toulouse and Narbonne trains use the classic Bordeaux–Sète line, electrified at 1500 V DC, where the 2012 Intercités limits were 155 to 160 km/h; after Lézignan-Corbières the route becomes more sinuous, with curves and reverse curves to cross the Corbières massif [1]. Narbonne–Perpignan is the classic line opened in 1858 [2]. South of Perpignan the 44.4 km Perpignan–Figueres line crosses the border in an 8.3 km tunnel; its maximum speed is 350 km/h, but the commercial maximum is 300 km/h [3]. A design speed of 290 km/h is also given for that section, and 290 km/h is the maximum between Figueres and Barcelona [4].",
@@ -800,6 +1199,56 @@ export const WRITEUPS = {
    ]
   }
  },
+ "barcelona-marseille": {
+  "slowWhy": {
+   "text": "The LGV Méditerranée has been connected to the Nîmes–Montpellier bypass since December 2017, but between Montpellier and Perpignan there is still no new line: the Montpellier–Perpignan line is the missing link between that bypass and the 45 km Perpignan–Figueres line [1][2]. On this gap, freight, regional and long-distance trains share a single route, which is very busy between Nîmes and Béziers and saturated at peak hours between Montpellier and Béziers [3][4]. The existing line between Narbonne and Sète is electrified at 1,500 V DC, while the LGV Méditerranée uses 25 kV 50 Hz [5][1].",
+   "refs": [
+    "c2-fr-lgv-med",
+    "p3-enwiki-lnmp",
+    "p3-lnmp-home",
+    "p3-lnmp-global",
+    "c4-fr-bordeaux-sete"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The Montpellier–Perpignan new line (LNMP) is planned in two phases, Montpellier–Béziers and Béziers–Perpignan, with 150 km of new line, 30 km of connections and two new stations, Béziers Est and Narbonne Ouest [1]. The Montpellier–Béziers and Rivesaltes–Toulouges sections are to carry mixed freight and passenger traffic, and Béziers–Toulouges passengers only [2]. Its operational speed is given as 220 km/h and its design speed as 350 km/h [2], and its maximum commercial speed as 220/320 km/h [3]. Phase 1 was declared of public utility on 16 February 2023 [4].",
+   "refs": [
+    "p3-lnmp-global",
+    "p3-enwiki-lnmp",
+    "fc4-fr-lnmp",
+    "p3-lnmp-home"
+   ],
+   "projects": [
+    "lnmp_france"
+   ]
+  }
+ },
+ "madrid-valencia": {
+  "slowWhy": {
+   "text": "The line is fit for 350 km/h, but the authorised speeds between Madrid and Valencia reach at most 300 km/h [1]. Leaving Madrid Chamartín, trains pass under Madrid Puerta de Atocha through a single-track tunnel [1]. From the Torrejón de Velasco junction the authorised speed starts at 200 km/h, then 285 and 300 km/h, with short stretches at 270 and 245 km/h further on [1]. On the approach to Valencia Joaquín Sorolla the limits step down from 245 km/h to 30 km/h [1].",
+   "refs": [
+    "c4-es-lav-levante"
+   ]
+  }
+ },
+ "valencia-barcelona": {
+  "slowWhy": {
+   "text": "The Valencia–Sant Vicenç de Calders line is 1,668 mm Iberian gauge [1]. Its renovated sections were built for 220 km/h, above the 200 km/h limit of conventional Spanish signalling, and today trains may exceed 200 km/h on them only where ERTMS is installed [2]. Two subsections that reuse the old infrastructure, Castellón–Moncófar and Alboraya–Valencia, are limited to 160 km/h [2]. The corridor lines carry both passengers and freight, and commuter (Cercanías) traffic saturates the Valencia–Castellón section [2].",
+   "refs": [
+    "c4-en-valencia-svc",
+    "p4-es-wiki-corredor-med"
+   ]
+  },
+  "fasterWhy": {
+   "text": "Within the Mediterranean Corridor, the roughly 200 km Tarragona–Valencia section is planned to be unified on international gauge, with commercial speeds of up to 200 km/h [1]. The renovated sections already have dual-gauge sleepers so that they can be changed easily to standard gauge [1]. Moving the tracks to 1435 mm standard gauge requires a planned full closure of about six months between Tarragona and Castellón [1]. Between Valencia and Castellón, a third rail on one of the existing tracks already lets standard-gauge AVE trains run on the conventional line [1]. A new cut-off replaced the single-track Vandellós–Tarragona section, about 40 km long with a 160 km/h maximum, which was taken out of service on 12 January 2020 [1].",
+   "refs": [
+    "p4-es-wiki-corredor-med"
+   ],
+   "projects": [
+    "mediterranean_corridor_es"
+   ]
+  }
+ },
  "bilbao-barcelona": {
   "slowWhy": {
    "text": "Bilbao is linked to the Ebro valley and Zaragoza by the Iberian-gauge Casetas–Bilbao line, opened in 1863 and 233.8 km long, which climbs steep grades at the Orduña pass [1]. Trains between Barcelona and the north of Spain join the high-speed line by changing gauge near Zaragoza, at the Plasencia de Jalón-Grisén gauge changer [2]. On the high-speed line, built for 350 km/h, the commercial maximum is 300 km/h [2].",
@@ -807,6 +1256,29 @@ export const WRITEUPS = {
     "c4-es-castejon-bilbao",
     "c4-es-lav-mzbf"
    ]
+  },
+  "fasterWhy": {
+   "text": "The Basque Y is a high-speed rail network being built between Bilbao, Vitoria-Gasteiz and San Sebastián [1]. It will include a connection to the Navarrese Corridor, a high-speed line projected between Zaragoza and Pamplona [1]. Two alternative routes for the connection with Pamplona, one via Vitoria-Gasteiz and one via Ezkio/Itsaso, are under debate [1].",
+   "refs": [
+    "fc4-en-basque-y"
+   ],
+   "projects": []
+  }
+ },
+ "paris-basel": {
+  "slowWhy": {
+   "text": "The LGV Rhin-Rhône is run at 320 km/h, but it has no high-speed link to the Paris region: trains must use the conventional network via Dijon to reach the LGV Sud-Est [1]. Only the first phase of its eastern branch has been built [1]. The section of about 35 km from Petit-Croix to Lutterbach, near Mulhouse, belongs to a second phase whose works have never been funded [1]. Between Mulhouse and the Swiss border, TGV speed limits on track 1 were given for 2012 as 130 km/h, then 160 and 200 km/h, falling to 160 km/h to Saint-Louis and 130 km/h to the border [2].",
+   "refs": [
+    "c4-fr-lgv-rhin-rhone",
+    "c4-fr-strasbourg-stlouis"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The second phase of the eastern branch would add 50 km of new line, 35 km at the eastern end and 15 km at the western end, with costs estimated at 850 million euros and 310 million euros respectively [1]. The 50 km would save 7 minutes on a Paris–Mulhouse TGV with its current stops [1]. The go-ahead for tenders and works has not been given, and the 15 km section towards Dijon appears to have been abandoned [1]. A western branch through Dijon, intended to speed up links with the Paris region, has been postponed [1].",
+   "refs": [
+    "c4-fr-lgv-rhin-rhone"
+   ],
+   "projects": []
   }
  },
  "paris-geneva": {
@@ -814,6 +1286,39 @@ export const WRITEUPS = {
    "text": "After the LGV Sud-Est, trains reach Geneva over the Haut-Bugey line, which is not a high-speed line but a classic line joining the LGV Sud-Est and the Lyon–Geneva line [1]. The single-track line runs 65 km through the Jura with gradients of 29 ‰ and curves down to a radius of 250 m [1]. The steep terrain and tight curves (down to 292 m) keep trains to no more than 120 km/h [1]. Several sections are limited to 90–100 km/h, the Cize-Bolozon viaduct to 80 km/h, and most crossing loops to 60 km/h [1].",
    "refs": [
     "c4-fr-haut-bugey"
+   ]
+  }
+ },
+ "paris-luxembourg": {
+  "slowWhy": {
+   "text": "The first phase of the LGV Est runs 300 km from Vaires-sur-Marne to Baudrecourt, where it joins the conventional Metz–Saarbrücken and Metz–Strasbourg lines [1]. The line from Metz to the Luxembourg border at Zoufftgen is a conventional line with speed limits of 110 km/h from Metz-Ville to Woippy, 160 km/h on to near Thionville, 130 km/h into Thionville, then 140 and 150 km/h to the border [2]. It has four tracks from Woippy to Thionville and two elsewhere, and carries TGV, regional and freight trains [2].",
+   "refs": [
+    "c4-fr-lgv-est",
+    "c4-fr-metz-zoufftgen"
+   ]
+  }
+ },
+ "strasbourg-basel": {
+  "slowWhy": {
+   "text": "The Alsace plain line has long straight sections that allow high speeds, especially between Strasbourg and Mulhouse, and TGVs may run at up to 220 km/h [1]. Speeds are lower at both ends: for 2012, TGV limits on track 1 were given as 130 km/h leaving Strasbourg, 200 km/h through Colmar station and from Richwiller to Mulhouse, and 130 to 200 km/h between Mulhouse and the Swiss border [1]. Passenger traffic keeps growing and freight trains remain numerous, so the line's capacity is reaching its limits [1].",
+   "refs": [
+    "c4-fr-strasbourg-stlouis"
+   ]
+  },
+  "fasterWhy": {
+   "text": "To relieve the capacity limits, a third track was laid between Fegersheim and Benfeld in 2007 to 2009, as two long overtaking sections either side of Erstein [1]. The works cost 93 million euros [1]. Earlier, after the TER 200 entered service in the early 1990s, the signalling was modernised with automatic block signalling and KVB pre-warning to allow 200 km/h, then 220 km/h for TGVs [1]. Since 2022 the line has had ETCS level 1 signalling under the European rail freight corridors [1].",
+   "refs": [
+    "c4-fr-strasbourg-stlouis"
+   ],
+   "projects": []
+  }
+ },
+ "strasbourg-luxembourg": {
+  "slowWhy": {
+   "text": "The LGV Est is laid out as a 'fishbone', which suits journeys to and from Paris but is much less convenient for intercity services between eastern cities [1]. For Metz–Strasbourg, the high-speed line connects to the conventional network near Baudrecourt through the Lucy connection, which is largely single-track [1]. North of Metz, the line to the Luxembourg border has speed limits between 110 km/h, from Metz-Ville to Woippy, and 160 km/h [2].",
+   "refs": [
+    "c4-fr-lgv-est",
+    "c4-fr-metz-zoufftgen"
    ]
   }
  },
@@ -929,6 +1434,21 @@ export const WRITEUPS = {
    ]
   }
  },
+ "salzburg-vienna": {
+  "slowWhy": {
+   "text": "Between St. Pölten and Linz a new two-track line built close to the old one gives four tracks, and the new sections are designed for up to 250 km/h [1]. Some points remain slower: directly after St. Pölten Hauptbahnhof a right-hand curve can only be run at 80 km/h [1]. The section from Linz Kleinmünchen into Linz Hauptbahnhof, which includes the Linz marshalling yard, has only two tracks [1]. Between Köstendorf and Salzburg the capacity of the existing line does not allow more trains [1].",
+   "refs": [
+    "c5-de-westbahn"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The Westbahn is to have four tracks throughout from Vienna to Wels, as two two-track lines linked at crossover points [1]. On the Linz–Wels part, work on the western end of Linz Hauptbahnhof began in 2019 and construction of the Marchtrenk – Wels section officially started in November 2021 [1]. A further four-track expansion is planned over the 21 km between Köstendorf and Salzburg-Kasern, partly in the Flachgauertunnel [1]. Once the expansion is complete, the journey time from Vienna to Salzburg is to be about two hours [1].",
+   "refs": [
+    "c5-de-westbahn"
+   ],
+   "projects": []
+  }
+ },
  "munich-salzburg": {
   "slowWhy": {
    "text": "Trains run via Rosenheim on two conventional lines, Munich–Rosenheim and Rosenheim–Salzburg, each with a line speed of 160 km/h [1][2]. Rosenheim–Salzburg is double track, with a third track only between Freilassing and Salzburg [2]. Both lines meet at the Rosenheim junction, which Deutsche Bahn's Brenner project office describes as heavily loaded [3]. DB InfraGO announced that the Rosenheim–Freilassing section will be closed for 150 days, from 7 February to 9 July 2027, for renewal, with long-distance trains to Salzburg diverted via Mühldorf [2].",
@@ -937,6 +1457,41 @@ export const WRITEUPS = {
     "c5-de-rosenheim-salzburg",
     "fc4-db-brenner-nordzulauf-projektueberblick"
    ]
+  }
+ },
+ "zurich-bern": {
+  "slowWhy": {
+   "text": "The Mattstetten–Rothrist new line is 45.079 km long, with a line speed of 200 km/h and a maximum gradient of 20‰ [1]. Towards Zürich, on the Heitersberg line, a realigned entry at Rupperswil with a larger curve radius allows 140 km/h between Rupperswil and Lenzburg [2]. Between Aarau and Olten, a section with only two tracks long had to be shared by international, national and freight trains [3].",
+   "refs": [
+    "c5-de-nbs-mattstetten-rothrist",
+    "fc4-de-heitersberglinie",
+    "fc4-de-eppenbergtunnel"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The Eppenberg tunnel, the core of a new section, completed four tracks between Aarau and Olten and replaced an alignment with a tight curve at Schönenwerd [1]. Its full opening is given as 13 December 2020 [1] and as the end of 2021 [2]. A further upgrade of the Heitersberg line, including a Chestenberg tunnel between Rupperswil and Gruemet, was dropped because of its high cost of up to CHF 7 billion [2]. In the long term, a direct link from Zürich Altstetten to Rupperswil with a 30 km tunnel is planned instead [2].",
+   "refs": [
+    "fc4-de-eppenbergtunnel",
+    "fc4-de-heitersberglinie"
+   ],
+   "projects": []
+  }
+ },
+ "basel-bern": {
+  "slowWhy": {
+   "text": "Between Basel and Olten the line crosses the Jura through the Hauenstein Base Tunnel, a single bore 8134 m long with a maximum speed of 140 km/h [1]. The Hauenstein base line is one of the busiest railway lines in Switzerland and part of the north–south freight axis, and the high traffic threatens a capacity bottleneck [1]. When the base tunnel is closed, fast trains use the old summit line, which takes about four minutes longer [1]. On the Mattstetten–Rothrist new line towards Bern, trains run at up to 200 km/h [2].",
+   "refs": [
+    "c5-de-hauenstein",
+    "c5-de-nbs-mattstetten-rothrist"
+   ]
+  },
+  "fasterWhy": {
+   "text": "The Adler tunnel, just over 5 km long between Muttenz and Liestal, bypasses the Pratteln bottleneck [1]. A third Jura crossing, the Wisenberg tunnel between Liestal or Sissach and Olten, has been discussed but has so far failed on funding [1]. It would save 4 minutes between Liestal and Olten [2]. It was dropped from Bahn 2000 in 1998 for cost reasons and was not included in the 2035 expansion step adopted in 2019 [2].",
+   "refs": [
+    "c5-de-hauenstein",
+    "fc4-de-wisenbergtunnel"
+   ],
+   "projects": []
   }
  },
  "bern-geneva": {
@@ -1043,6 +1598,21 @@ export const WRITEUPS = {
    "refs": [
     "fu2-de-alsa",
     "fc4-en-hanover-minden"
+   ],
+   "projects": []
+  }
+ },
+ "cologne-hamburg": {
+  "slowWhy": {
+   "text": "Between Hamburg and Buchholz numerous curves limit the line to 160 km/h, and in the curving section through the Wiehengebirge hills the top speed falls to 110 km/h [1]. Trains pass Münster at 60 km/h and Osnabrück at 100 km/h [1]. Between Dortmund and Münster long-distance trains use the single-track link from Lünen to Münster, so additional trains mostly detour via Hamm [1]. The Hamburg Hauptbahnhof–Hamburg-Harburg and Wanne-Eickel–Münster sections have been declared overloaded, and the line carries dense freight traffic between the Ruhr and the North Sea ports [1].",
+   "refs": [
+    "c5-de-wanne-hamburg"
+   ]
+  },
+  "fasterWhy": {
+   "text": "A double-track upgrade of the single-track Lünen–Münster link is planned, but the project is still at the basic evaluation stage and no construction period can yet be given [1]. The third expert draft of the Deutschlandtakt assumes a central buffer track beyond the Utbremen junction, with €41 million of investment at 2015 prices [1].",
+   "refs": [
+    "c5-de-wanne-hamburg"
    ],
    "projects": []
   }
@@ -1229,6 +1799,14 @@ export const WRITEUPS = {
    "projects": []
   }
  },
+ "warsaw-gdansk": {
+  "slowWhy": {
+   "text": "Line 9 from Warsaw to Gdańsk is an electrified double-track line 323.393 km long [1]. In 2006–2014 it was rebuilt for 200 km/h for passenger trains, or 160 km/h without ETCS, and 120 km/h for freight trains, which share the line [1]. Before this modernisation the permitted speed was 80–120 km/h; the maximum line speed was raised to 200 km/h on 13 December 2020 [1].",
+   "refs": [
+    "c6-pl-lk9"
+   ]
+  }
+ },
  "prague-wroclaw": {
   "slowWhy": {
    "text": "The Czech border line from Ústí nad Orlicí to Międzylesie is single track, electrified at 3 kV DC, with a maximum speed of 100 km/h [1]. On the Polish side, line 276 from Wrocław to Międzylesie is only partly double track, and south of Kłodzko it becomes single track with a hilly character and steeper gradients at each station [2]. Its listed passenger speeds are at most 120 km/h, with stretches at 80 km/h [2]. Towards Prague the route joins the Prague–Česká Třebová line, the busiest line in Czechia, where the Choceň–Ústí nad Orlicí section has a line speed of 70 km/h [3].",
@@ -1263,6 +1841,15 @@ export const WRITEUPS = {
    "projects": [
     "eu_gauge_lviv"
    ]
+  }
+ },
+ "lviv-kyiv": {
+  "fasterWhy": {
+   "text": "In February 2021 the Ministry of Infrastructure drafted plans for four standard-gauge sections totalling 2,000 km, with a top train speed of over 250 km/h [1]. The first and longest would be an 896 km track between Kyiv and Lviv, continuing to the Ukrainian-Polish border [1]. Following the October 2022 EU decision to extend the TEN-T system, it was agreed in June 2023 to bring a European standard-gauge passenger line from Poland to Kyiv via Lviv [1].",
+   "refs": [
+    "fc4-en-rail-ukraine"
+   ],
+   "projects": []
   }
  },
  "budapest-bucharest": {
@@ -1454,6 +2041,12 @@ export const WRITEUPS = {
 };
 
 export const WRITEUP_SOURCES = {
+ "c4-fr-metz-zoufftgen": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne de Metz-Ville à Zoufftgen",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_de_Metz-Ville_à_Zoufftgen"
+ },
  "fc4-cfr-bv-sighisoara-s2": {
   "accessed": "2026-12-23",
   "publisher": "CFR SA (Compania Naţională de Căi Ferate)",
@@ -1472,17 +2065,53 @@ export const WRITEUP_SOURCES = {
   "title": "Der Projektüberblick – Bahnprojekt Brenner-Nordzulauf",
   "url": "https://www.brennernordzulauf.eu/projektueberblick.html"
  },
+ "fc4-db-fm-glance": {
+  "accessed": "2026-12-23",
+  "publisher": "DB InfraGO AG",
+  "title": "Projekt auf einen Blick – Neubaustrecke Frankfurt – Mannheim",
+  "url": "https://www.frankfurt-mannheim.de/auf-einen-blick.html"
+ },
  "fc4-db-frankfurt-mannheim-overview": {
   "accessed": "2026-12-23",
   "publisher": "DB InfraGO (Frankfurt–Mannheim project)",
   "title": "Neubaustrecke Frankfurt–Mannheim: Auf einen Blick",
   "url": "https://www.frankfurt-mannheim.de/auf-einen-blick.html"
  },
+ "fc4-db-hh-hannover-hamburg": {
+  "accessed": "2026-12-23",
+  "publisher": "DB InfraGO, Bahnprojekt Hamburg/Bremen–Hannover",
+  "title": "Hannover – Hamburg",
+  "url": "https://www.hamburg-bremen-hannover.de/hannover-hamburg.html"
+ },
+ "fc4-db-hh-home": {
+  "accessed": "2026-12-23",
+  "publisher": "DB InfraGO, Bahnprojekt Hamburg/Bremen–Hannover",
+  "title": "Bahnprojekt Hamburg/Bremen – Hannover",
+  "url": "https://www.hamburg-bremen-hannover.de/"
+ },
+ "fc4-db-kab-desc": {
+  "accessed": "2026-12-23",
+  "publisher": "DB InfraGO AG",
+  "title": "Projektbeschreibung – Bahnprojekt Karlsruhe – Basel",
+  "url": "https://www.karlsruhe-basel.de/projektbeschreibung.html"
+ },
  "fc4-db-nob-vorplanung": {
   "accessed": "2026-12-23",
   "publisher": "DB InfraGO (Bahnausbau Nordostbayern)",
   "title": "Metropolenbahn: Vorplanung für die Elektrifizierung Nürnberg – Furth im Wald startet",
   "url": "https://www.bahnausbau-nordostbayern.de/aktuelle-meldungen/metropolenbahn-vorplanung-fuer-die-elektrifizierung-nuernberg-furth-im-wald-startet.html"
+ },
+ "fc4-de-appenweier-strasbourg": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Appenweier–Strasbourg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Appenweier–Strasbourg"
+ },
+ "fc4-de-augsburg-ulm": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Augsburg–Ulm",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Augsburg–Ulm"
  },
  "fc4-de-bahnstrecke-doboj-banja-luka": {
   "accessed": "2026-12-23",
@@ -1538,11 +2167,41 @@ export const WRITEUP_SOURCES = {
   "title": "Brenner-Nordzulauf",
   "url": "https://de.wikipedia.org/wiki/Brenner-Nordzulauf"
  },
+ "fc4-de-eppenbergtunnel": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Eppenbergtunnel",
+  "url": "https://de.wikipedia.org/wiki/Eppenbergtunnel"
+ },
+ "fc4-de-frankfurt-goettingen": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Frankfurt–Göttingen",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Frankfurt–Göttingen"
+ },
+ "fc4-de-fuerth-wuerzburg": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Fürth–Würzburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Fürth–Würzburg"
+ },
+ "fc4-de-heitersberglinie": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Heitersberglinie",
+  "url": "https://de.wikipedia.org/wiki/Heitersberglinie"
+ },
  "fc4-de-kinzigtalbahn": {
   "accessed": "2026-12-23",
   "publisher": "Wikipedia (de)",
   "title": "Kinzigtalbahn (Hessen)",
   "url": "https://de.wikipedia.org/wiki/Kinzigtalbahn_(Hessen)"
+ },
+ "fc4-de-lehrte-harburg": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Bahnstrecke Lehrte–Hamburg-Harburg",
+  "url": "https://de.wikipedia.org/wiki/Bahnstrecke_Lehrte–Hamburg-Harburg"
  },
  "fc4-de-nbs-dresden-prag": {
   "accessed": "2026-12-23",
@@ -1567,6 +2226,12 @@ export const WRITEUP_SOURCES = {
   "publisher": "Wikipedia (de)",
   "title": "Thüringer Bahn",
   "url": "https://de.wikipedia.org/wiki/Thüringer_Bahn"
+ },
+ "fc4-de-wisenbergtunnel": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (de)",
+  "title": "Wisenbergtunnel",
+  "url": "https://de.wikipedia.org/wiki/Wisenbergtunnel"
  },
  "fc4-ec-madrid-lisbon-2034": {
   "accessed": "2026-12-23",
@@ -1615,6 +2280,18 @@ export const WRITEUP_SOURCES = {
   "publisher": "Wikipedia (en)",
   "title": "East Link (Sweden)",
   "url": "https://en.wikipedia.org/wiki/East_Link_Project"
+ },
+ "fc4-en-eurostar": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (en)",
+  "title": "Eurostar",
+  "url": "https://en.wikipedia.org/wiki/Eurostar"
+ },
+ "fc4-en-frankfurt-mannheim": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (en)",
+  "title": "Frankfurt–Mannheim high-speed railway",
+  "url": "https://en.wikipedia.org/wiki/Frankfurt%E2%80%93Mannheim_high-speed_railway"
  },
  "fc4-en-frankfurt-mannheim-hsr": {
   "accessed": "2026-12-23",
@@ -1676,6 +2353,12 @@ export const WRITEUP_SOURCES = {
   "title": "Madrid–Extremadura high-speed rail line",
   "url": "https://en.wikipedia.org/wiki/Madrid%E2%80%93Extremadura_high-speed_rail_line"
  },
+ "fc4-en-madrid-seville-hsr": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (en)",
+  "title": "Madrid–Seville high-speed rail line",
+  "url": "https://en.wikipedia.org/wiki/Madrid%E2%80%93Seville_high-speed_rail_line"
+ },
  "fc4-en-milan-verona-hsr": {
   "accessed": "2026-12-23",
   "publisher": "Wikipedia (en)",
@@ -1705,6 +2388,12 @@ export const WRITEUP_SOURCES = {
   "publisher": "Wikipedia (en)",
   "title": "Porto–Vigo high-speed rail line",
   "url": "https://en.wikipedia.org/wiki/Porto%E2%80%93Vigo_high-speed_rail_line"
+ },
+ "fc4-en-rail-ukraine": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (en)",
+  "title": "Rail transport in Ukraine",
+  "url": "https://en.wikipedia.org/wiki/Rail_transport_in_Ukraine"
  },
  "fc4-en-schwandorf-furth": {
   "accessed": "2026-12-23",
@@ -1766,6 +2455,18 @@ export const WRITEUP_SOURCES = {
   "title": "Y vasca",
   "url": "https://es.wikipedia.org/wiki/Y_vasca"
  },
+ "fc4-fr-lgv-rhone-alpes": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (fr)",
+  "title": "LGV Rhône-Alpes",
+  "url": "https://fr.wikipedia.org/wiki/LGV_Rhône-Alpes"
+ },
+ "fc4-fr-lnmp": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (fr)",
+  "title": "Ligne nouvelle Montpellier - Perpignan",
+  "url": "https://fr.wikipedia.org/wiki/Ligne_nouvelle_Montpellier_-_Perpignan"
+ },
  "fc4-infrabel-axis3": {
   "accessed": "2026-12-23",
   "publisher": "Infrabel",
@@ -1789,6 +2490,36 @@ export const WRITEUP_SOURCES = {
   "publisher": "Wikipedia (it)",
   "title": "Ferrovia Leopolda",
   "url": "https://it.wikipedia.org/wiki/Ferrovia_Leopolda"
+ },
+ "fc4-it-firenze-belfiore": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (it)",
+  "title": "Stazione di Firenze Belfiore",
+  "url": "https://it.wikipedia.org/wiki/Stazione_di_Firenze_Belfiore"
+ },
+ "fc4-it-firenze-roma-dd": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Firenze-Roma (direttissima)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Firenze-Roma_(direttissima)"
+ },
+ "fc4-it-firenze-smn": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (it)",
+  "title": "Stazione di Firenze Santa Maria Novella",
+  "url": "https://it.wikipedia.org/wiki/Stazione_di_Firenze_Santa_Maria_Novella"
+ },
+ "fc4-it-milano-bologna-av": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Milano-Bologna (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Milano-Bologna_(alta_velocità)"
+ },
+ "fc4-it-torino-milano-av": {
+  "accessed": "2026-12-23",
+  "publisher": "Wikipedia (it)",
+  "title": "Ferrovia Torino-Milano (alta velocità)",
+  "url": "https://it.wikipedia.org/wiki/Ferrovia_Torino-Milano_(alta_velocità)"
  },
  "fc4-it-venezia-trieste-av": {
   "accessed": "2026-12-23",
@@ -1843,5 +2574,11 @@ export const WRITEUP_SOURCES = {
   "publisher": "Wikipedia (sv)",
   "title": "Ostlänken",
   "url": "https://sv.wikipedia.org/wiki/Ostlänken"
+ },
+ "fc7-en-zimmerberg-base-tunnel": {
+  "accessed": "2026-12-29",
+  "publisher": "Wikipedia (en)",
+  "title": "Zimmerberg Base Tunnel",
+  "url": "https://en.wikipedia.org/wiki/Zimmerberg_Base_Tunnel"
  }
 };
